@@ -34,6 +34,7 @@ import io.github.rupakc.travelplanner.core.model.feedback.AnalyticsBatch
 import io.github.rupakc.travelplanner.core.model.feedback.FeedbackRequest
 import io.github.rupakc.travelplanner.core.model.health.AgentsHealth
 import io.github.rupakc.travelplanner.core.model.health.Health
+import io.github.rupakc.travelplanner.core.model.importlink.BookingPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportRequest
 import io.github.rupakc.travelplanner.core.model.importlink.ResolvePlaceRequest
@@ -392,6 +393,12 @@ interface ImportApi {
     suspend fun extract(
         @Body body: ImportRequest,
     ): ImportPreview
+
+    /** "From a booking": same request as [extract], reservations back (`422 no_bookings` when nothing was found). */
+    @POST("api/import/booking")
+    suspend fun booking(
+        @Body body: ImportRequest,
+    ): BookingPreview
 
     @POST("api/import/resolve-place")
     suspend fun resolvePlace(
