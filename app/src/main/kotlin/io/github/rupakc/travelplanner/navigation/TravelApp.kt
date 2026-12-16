@@ -369,6 +369,7 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
                 onOpenAlerts = { navController.navigateToTopLevel(TopLevelDestination.ALERTS) },
                 onOpenCoPilot = { navController.navigate(CoPilotRoute()) },
                 coPilotAvailable = shell.coPilot,
+                onAskCoPilot = { prompt -> navController.navigate(CoPilotRoute(seed = prompt)) },
             )
             planGraph(
                 onOpenPlan = { navController.navigate(PlanDetailRoute(it)) },
