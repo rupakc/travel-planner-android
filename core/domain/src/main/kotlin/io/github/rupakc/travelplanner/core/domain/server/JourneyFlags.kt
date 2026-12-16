@@ -34,6 +34,8 @@ data class JourneyFlags(
     val play: Boolean = false,
     /** Trip carbon footprint card (`features.carbon >= 1`); off hides the card and never calls `/carbon/trip`. */
     val carbon: Boolean = false,
+    /** Trip co-pilot on Results (`features.workspace_v2`); off hides the entry point. */
+    val workspaceV2: Boolean = false,
 ) {
     companion object {
         /** Everything off (config not loaded, or an older backend). */
@@ -57,6 +59,7 @@ data class JourneyFlags(
                 social = (f.social ?: 0) >= 1,
                 play = (f.play ?: 0) >= 1,
                 carbon = (f.carbon ?: 0) >= 1,
+                workspaceV2 = f.workspaceV2,
             )
         }
     }
