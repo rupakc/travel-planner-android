@@ -8,4 +8,5 @@
         <item quantity="other">%1$d éléments</item>
     </plurals>
     <string name="results_section_error">Impossible de charger cette section.</string>
+    <string name="results_copilot">Copilote de voyage</string>
 </resources>

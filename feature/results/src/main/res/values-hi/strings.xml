@@ -7,4 +7,5 @@
         <item quantity="other">%1$d आइटम</item>
     </plurals>
     <string name="results_section_error">यह सेक्शन लोड नहीं हो सका।</string>
+    <string name="results_copilot">यात्रा को-पायलट</string>
 </resources>

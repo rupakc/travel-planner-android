@@ -9,4 +9,5 @@
         <item quantity="other">%1$d elementos</item>
     </plurals>
     <string name="results_section_error">No se pudo cargar esta sección.</string>
+    <string name="results_copilot">Copiloto de viaje</string>
 </resources>
