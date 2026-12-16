@@ -61,4 +61,14 @@
     <string name="chat_replace_title">Commencer un nouveau plan ?</string>
     <string name="chat_replace_message">Mon plan contient des modifications non enregistrées. L’enregistrement de cet itinéraire crée un nouveau plan à la place.</string>
     <string name="chat_replace_confirm">Commencer un nouveau plan</string>
+    <string name="copilot_title">Copilote de voyage</string>
+    <string name="copilot_intro">Posez n\'importe quelle question sur ce voyage ou commencez par l\'une de celles-ci :</string>
+    <string name="copilot_placeholder">Demandez au copilote…</string>
+    <string name="copilot_send">Envoyer</string>
+    <string name="copilot_close">Fermer le copilote</string>
+    <string name="copilot_open_full">Ouvrir dans le chat complet</string>
+    <string name="copilot_quick_lighter">Allège mon itinéraire</string>
+    <string name="copilot_quick_rain">Que faire s\'il pleut ?</string>
+    <string name="copilot_quick_food">Quelle cuisine locale devrais-je essayer ?</string>
+    <string name="copilot_quick_hidden">Des trésors cachés appréciés des locaux ?</string>
 </resources>

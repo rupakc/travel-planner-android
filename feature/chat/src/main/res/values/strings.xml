@@ -139,4 +139,15 @@
     <string name="chat_replace_message">My Plan has unsaved changes. Saving this itinerary starts a new plan instead.</string>
     <string name="chat_replace_confirm">Start new plan</string>
     <string name="chat_save_failed">Save failed</string>
+    <!-- Trip co-pilot (web page.copilot) -->
+    <string name="copilot_title">Trip co-pilot</string>
+    <string name="copilot_intro">Ask anything about this trip, or start with one of these:</string>
+    <string name="copilot_placeholder">Ask the co-pilot…</string>
+    <string name="copilot_send">Send</string>
+    <string name="copilot_close">Close co-pilot</string>
+    <string name="copilot_open_full">Open in full chat</string>
+    <string name="copilot_quick_lighter">Make my itinerary less packed</string>
+    <string name="copilot_quick_rain">What should I do if it rains?</string>
+    <string name="copilot_quick_food">What local food should I try?</string>
+    <string name="copilot_quick_hidden">Any hidden gems locals love?</string>
 </resources>

@@ -57,4 +57,14 @@
     <string name="chat_replace_title">নতুন প্ল্যান শুরু করবেন?</string>
     <string name="chat_replace_message">আমার প্ল্যানে সেভ না করা পরিবর্তন আছে। এই ভ্রমণসূচি সেভ করলে বদলে একটি নতুন প্ল্যান তৈরি হবে।</string>
     <string name="chat_replace_confirm">নতুন প্ল্যান শুরু করুন</string>
+    <string name="copilot_title">ভ্রমণ কো-পাইলট</string>
+    <string name="copilot_intro">এই ভ্রমণ সম্পর্কে যা খুশি জিজ্ঞাসা করুন, বা এগুলোর একটি দিয়ে শুরু করুন:</string>
+    <string name="copilot_placeholder">কো-পাইলটকে জিজ্ঞাসা করুন…</string>
+    <string name="copilot_send">পাঠান</string>
+    <string name="copilot_close">কো-পাইলট বন্ধ করুন</string>
+    <string name="copilot_open_full">সম্পূর্ণ চ্যাটে খুলুন</string>
+    <string name="copilot_quick_lighter">আমার ভ্রমণসূচি কম ব্যস্ত করুন</string>
+    <string name="copilot_quick_rain">বৃষ্টি হলে আমি কী করব?</string>
+    <string name="copilot_quick_food">আমার কোন স্থানীয় খাবার চেষ্টা করা উচিত?</string>
+    <string name="copilot_quick_hidden">স্থানীয়রা পছন্দ করে এমন কোনো লুকানো রত্ন আছে?</string>
 </resources>

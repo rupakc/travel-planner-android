@@ -57,4 +57,14 @@
     <string name="chat_replace_title">Neuen Plan beginnen?</string>
     <string name="chat_replace_message">Mein Plan hat ungespeicherte Änderungen. Wenn du diese Reiseroute speicherst, wird stattdessen ein neuer Plan angelegt.</string>
     <string name="chat_replace_confirm">Neuen Plan beginnen</string>
+    <string name="copilot_title">Reise-Copilot</string>
+    <string name="copilot_intro">Frag alles zu dieser Reise oder beginne mit einem dieser Vorschläge:</string>
+    <string name="copilot_placeholder">Frag den Copiloten…</string>
+    <string name="copilot_send">Senden</string>
+    <string name="copilot_close">Copilot schließen</string>
+    <string name="copilot_open_full">Im vollständigen Chat öffnen</string>
+    <string name="copilot_quick_lighter">Mach meinen Reiseplan entspannter</string>
+    <string name="copilot_quick_rain">Was mache ich, wenn es regnet?</string>
+    <string name="copilot_quick_food">Welches lokale Essen sollte ich probieren?</string>
+    <string name="copilot_quick_hidden">Gibt es Geheimtipps, die Einheimische lieben?</string>
 </resources>

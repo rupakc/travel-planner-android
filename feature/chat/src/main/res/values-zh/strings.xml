@@ -53,4 +53,14 @@
     <string name="chat_replace_title">开始新计划？</string>
     <string name="chat_replace_message">我的计划中有未保存的更改。保存此行程将改为新建一个计划。</string>
     <string name="chat_replace_confirm">开始新计划</string>
+    <string name="copilot_title">旅行副驾</string>
+    <string name="copilot_intro">关于这次旅行尽管问，或从以下问题开始：</string>
+    <string name="copilot_placeholder">向副驾提问…</string>
+    <string name="copilot_send">发送</string>
+    <string name="copilot_close">关闭副驾</string>
+    <string name="copilot_open_full">在完整聊天中打开</string>
+    <string name="copilot_quick_lighter">让我的行程不那么紧凑</string>
+    <string name="copilot_quick_rain">下雨了该怎么办？</string>
+    <string name="copilot_quick_food">我应该尝试哪些当地美食？</string>
+    <string name="copilot_quick_hidden">有哪些当地人喜爱的隐藏景点？</string>
 </resources>
