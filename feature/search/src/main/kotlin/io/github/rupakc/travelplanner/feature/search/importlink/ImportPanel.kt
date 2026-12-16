@@ -94,8 +94,14 @@ private fun ImportInputCard(state: ImportUiState, onEvent: (ImportEvent) -> Unit
                 supportingText = { InputHint(state) },
                 tid = "search.search_import_input_label",
             )
-            ScreenshotRow(state, onEvent, onPickImages)
-            state.error?.let { ErrorCard(it, onEvent) }
+            ScreenshotRow(
+                shots = state.shots,
+                problems = state.shotProblems,
+                keptShots = state.keptShots,
+                onRemove = { onEvent(ImportEvent.RemoveShot(it)) },
+                onPickImages = onPickImages,
+            )
+            state.error?.let { ErrorCard(it) { action -> onEvent(ImportEvent.RunAction(action)) } }
             Text(stringResource(R.string.search_import_examples), style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant)
             val examples =
                 listOf(
@@ -152,16 +158,16 @@ private fun InputHint(state: ImportUiState) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ScreenshotRow(state: ImportUiState, onEvent: (ImportEvent) -> Unit, onPickImages: () -> Unit) {
+internal fun ScreenshotRow(shots: List<PreparedShot>, problems: List<ShotProblem>, keptShots: Int?, onRemove: (Long) -> Unit, onPickImages: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-            state.shots.forEach { shot ->
+            shots.forEach { shot ->
                 Box(Modifier.size(SearchDimens.Thumbnail).clip(TravelShape.Input)) {
                     shot.thumbnail?.let {
                         Image(it, contentDescription = shot.name, contentScale = ContentScale.Crop, modifier = Modifier.size(SearchDimens.Thumbnail))
                     }
                     Surface(shape = CircleShape, color = TravelTheme.colors.inverseSurface, modifier = Modifier.align(Alignment.TopEnd)) {
-                        TpIconButton(onClick = { onEvent(ImportEvent.RemoveShot(shot.id)) }, tid = "search.import_panel_icon_button") {
+                        TpIconButton(onClick = { onRemove(shot.id) }, tid = "search.import_panel_icon_button") {
                             Icon(
                                 Icons.Filled.Close,
                                 contentDescription = stringResource(R.string.search_import_remove_shot, shot.name),
@@ -171,9 +177,9 @@ private fun ScreenshotRow(state: ImportUiState, onEvent: (ImportEvent) -> Unit, 
                     }
                 }
             }
-            if (state.shots.size < ImportLimits.MAX_IMAGES) {
+            if (shots.size < ImportLimits.MAX_IMAGES) {
                 TpButton(
-                    stringResource(if (state.shots.isEmpty()) R.string.search_import_add_shots else R.string.search_import_add_another),
+                    stringResource(if (shots.isEmpty()) R.string.search_import_add_shots else R.string.search_import_add_another),
                     onPickImages,
                     variant = TpButtonVariant.Secondary,
                     modifier = Modifier.testTag("import_pick"),
@@ -188,8 +194,8 @@ private fun ScreenshotRow(state: ImportUiState, onEvent: (ImportEvent) -> Unit, 
         )
         val messages =
             buildList {
-                state.keptShots?.let { add(pluralStringResource(R.plurals.search_import_kept, ImportLimits.MAX_IMAGES, ImportLimits.MAX_IMAGES, it)) }
-                state.shotProblems.forEach { add(shotProblemText(it)) }
+                keptShots?.let { add(pluralStringResource(R.plurals.search_import_kept, ImportLimits.MAX_IMAGES, ImportLimits.MAX_IMAGES, it)) }
+                problems.forEach { add(shotProblemText(it)) }
             }
         if (messages.isNotEmpty()) {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
@@ -223,7 +229,7 @@ private fun shotProblemText(problem: ShotProblem): String =
 /** Web error card: the message (backend text as-is) and the next steps it offers. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ErrorCard(error: ImportErrorView, onEvent: (ImportEvent) -> Unit) {
+internal fun ErrorCard(error: ImportErrorView, onAction: (ImportAction) -> Unit) {
     val message =
         error.message ?: stringResource(
             when (error.code) {
@@ -248,20 +254,20 @@ private fun ErrorCard(error: ImportErrorView, onEvent: (ImportEvent) -> Unit) {
                         when (action) {
                             ImportAction.TEXT -> {
                                 TpButton(stringResource(R.string.search_import_action_text), {
-                                    onEvent(ImportEvent.RunAction(action))
+                                    onAction(action)
                                 }, variant = TpButtonVariant.Secondary, tid = "search.search_import_action_text")
                             }
 
                             ImportAction.IMAGES -> {
                                 TpButton(stringResource(R.string.search_import_action_images), {
-                                    onEvent(ImportEvent.RunAction(action))
+                                    onAction(action)
                                 }, variant = TpButtonVariant.Secondary, tid = "search.search_import_action_images")
                             }
 
                             ImportAction.RETRY -> {
                                 TpButton(
                                     stringResource(R.string.search_import_action_retry),
-                                    { onEvent(ImportEvent.RunAction(action)) },
+                                    { onAction(action) },
                                     variant = TpButtonVariant.Secondary,
                                     leadingIcon = Icons.Filled.Refresh,
                                     tid = "search.search_import_action_retry",

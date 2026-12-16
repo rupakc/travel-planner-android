@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from the web `sections.booking` / `search.booking` catalogues; the source-switch strings are hand-translated. -->
+<resources>
+    <string name="search_booking_heading">একটি বুকিং আমদানি করুন</string>
+    <string name="search_booking_sub">নিশ্চিতকরণ ইমেল, লিঙ্ক বা স্ক্রিনশট পেস্ট করুন — আমরা আপনার ফ্লাইট, হোটেল ও ট্রান্সফার বের করে আনব।</string>
+    <string name="search_booking_source_group">কী আমদানি করবেন</string>
+    <string name="search_booking_source_post">ভ্রমণ পোস্ট</string>
+    <string name="search_booking_source_booking">একটি বুকিং</string>
+    <string name="search_booking_input_label">আপনার নিশ্চিতকরণ বা লিঙ্ক পেস্ট করুন</string>
+    <string name="search_booking_submit">আমার বুকিং পড়ুন</string>
+    <string name="search_booking_reading">আপনার বুকিং পড়া হচ্ছে</string>
+    <string name="search_booking_route">%1$s থেকে %2$s</string>
+    <string name="search_booking_review_heading">আপনার বুকিং</string>
+    <string name="search_booking_review_sub">আমরা এটি খুঁজে পেয়েছি। এর চারপাশে একটি ভ্রমণ পরিকল্পনা করুন।</string>
+    <string name="search_booking_flights">ফ্লাইট</string>
+    <string name="search_booking_stays">আবাস</string>
+    <string name="search_booking_ground">পরিবহন</string>
+    <string name="search_booking_conf">রেফ</string>
+    <string name="search_booking_start_over">আবার শুরু করুন</string>
+    <string name="search_booking_plan_trip">এর চারপাশে ভ্রমণ পরিকল্পনা করুন</string>
+    <string name="search_booking_no_destination">ভ্রমণ পরিকল্পনা করতে একটি গন্তব্য যোগ করুন।</string>
+    <string name="search_booking_kind_car">গাড়ি</string>
+    <string name="search_booking_kind_rail">ট্রেন</string>
+    <string name="search_booking_kind_bus">বাস</string>
+    <string name="search_booking_kind_ferry">ফেরি</string>
+    <string name="search_booking_kind_transfer">ট্রান্সফার</string>
+    <string name="search_booking_kind_other">বুকিং</string>
+</resources>
