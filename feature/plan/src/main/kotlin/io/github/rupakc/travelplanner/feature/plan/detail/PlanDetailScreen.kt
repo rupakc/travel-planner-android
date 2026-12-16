@@ -101,6 +101,8 @@ internal fun PlanDetailScreen(
     onWatchTrip: (() -> Unit)? = null,
     /** The dismissible "watch prices for this trip?" prompt, shown under the header; null/empty hides it. */
     offerSlot: (@Composable () -> Unit)? = null,
+    /** The co-editors section (owner invites, collaborator leaves); null hides it (older backend or not yet loaded). */
+    collaboratorsSlot: (@Composable () -> Unit)? = null,
 ) {
     val content = state.content
     Scaffold(
@@ -117,7 +119,7 @@ internal fun PlanDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 content != null -> {
-                    DetailBody(content, state, onEvent, onOpenLink, onWatchTrip, offerSlot)
+                    DetailBody(content, state, onEvent, onOpenLink, onWatchTrip, offerSlot, collaboratorsSlot)
                 }
 
                 state.error != null -> {
@@ -180,6 +182,7 @@ private fun DetailBody(
     onOpenLink: (String) -> Unit,
     onWatchTrip: (() -> Unit)?,
     offerSlot: (@Composable () -> Unit)?,
+    collaboratorsSlot: (@Composable () -> Unit)?,
 ) {
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -191,6 +194,9 @@ private fun DetailBody(
         item(key = "header", contentType = "header") { TripHeader(content.summary) }
         item(key = "actions", contentType = "actions") { ActionRow(content.summary, state, onEvent, onWatchTrip) }
         offerSlot?.let { slot -> item(key = "watch_offer", contentType = "watch_offer") { slot() } }
+        collaboratorsSlot?.let { slot ->
+            item(key = "collaborators", contentType = "collaborators") { Box(Modifier.padding(top = TravelTheme.spacing.lg)) { slot() } }
+        }
         if (content.costParts.isNotEmpty()) {
             item(key = "cost", contentType = "cost") {
                 CostCard(content.costParts, content.budgetStatus, content.hasTransport, Modifier.padding(top = TravelTheme.spacing.lg))
