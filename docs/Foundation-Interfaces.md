@@ -211,6 +211,11 @@ interface PlansRepository {
 
     /** Public share link (no auth). */
     suspend fun shared(token: String): AppResult<SharedPlan>
+
+    /** Plan collaboration (404 = older backend, hide the UI). */
+    suspend fun collaborators(planId: Long): AppResult<PlanCollaborators>
+    suspend fun addCollaborator(planId: Long, username: String): AppResult<Collaborator>
+    suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit>
 }
 
 /** Server preferences (PUT replaces all fields) and the Taste Graph. */
@@ -325,6 +330,9 @@ interface ImportRepository {
     suspend fun extract(request: ImportRequest): AppResult<ImportPreview>
 
     suspend fun resolvePlace(request: ResolvePlaceRequest): AppResult<ResolvedPlace>
+
+    /** `POST /api/import/booking` ("From a booking"): same request as [extract], `BookingPreview` back. */
+    suspend fun extractBooking(request: ImportRequest): AppResult<BookingPreview>
 }
 
 interface FareCalendarRepository {
