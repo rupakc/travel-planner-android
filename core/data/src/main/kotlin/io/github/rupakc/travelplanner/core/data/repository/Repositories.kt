@@ -27,7 +27,9 @@ import io.github.rupakc.travelplanner.core.model.nearby.LocationCell
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyItemsResponse
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyRequest
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyResponse
+import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.Plan
+import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.preferences.Preferences
@@ -209,6 +211,15 @@ interface PlansRepository {
 
     /** Public share link (no auth). */
     suspend fun shared(token: String): AppResult<SharedPlan>
+
+    /** Owner and co-editors of plan [planId]; a 404 ([AppError.NotFound]) also means the backend has no collaboration. */
+    suspend fun collaborators(planId: Long): AppResult<PlanCollaborators>
+
+    /** Invites [username] as an editor (owner only); the backend's message is kept on failure (unknown user, limit of 10). */
+    suspend fun addCollaborator(planId: Long, username: String): AppResult<Collaborator>
+
+    /** Removes [username] (the owner: anyone; a collaborator: themselves = leave the plan). */
+    suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit>
 }
 
 /** Server preferences (PUT replaces all fields) and the Taste Graph. */

@@ -136,4 +136,60 @@ class PlansRepositoryImplTest {
             assertEquals("P2", repository().plans.first().single().name)
             assertTrue(dao.observedOn != null && dao.observedOn != Thread.currentThread())
         }
+
+    @Test
+    fun `collaborators are listed with the owner`() =
+        runTest {
+            server.enqueue(
+                MockResponse.Builder().code(200)
+                    .body("""{"owner":"alice","collaborators":[{"username":"bob","role":"editor","invited_by":"alice"}]}""").build(),
+            )
+            val result = (repository().collaborators(7) as AppResult.Success).value
+            assertEquals("alice", result.owner)
+            assertEquals("bob", result.collaborators.single().username)
+            assertEquals("/api/plans/7/collaborators", server.takeRequest().target)
+        }
+
+    @Test
+    fun `an invite posts the trimmed username and returns the new collaborator`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().code(200).body("""{"username":"bob","role":"editor","invited_by":"alice"}""").build())
+            val added = (repository().addCollaborator(7, "  bob ") as AppResult.Success).value
+            assertEquals("bob", added.username)
+            val req = server.takeRequest()
+            assertEquals("POST", req.method)
+            assertEquals("/api/plans/7/collaborators", req.target)
+            assertEquals("""{"username":"bob"}""", req.body!!.utf8())
+        }
+
+    @Test
+    fun `a rejected invite keeps the backend message`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().code(404).body("""{"detail":"No active user with that username"}""").build())
+            val error = (repository().addCollaborator(7, "nobody") as AppResult.Failure).error
+            assertTrue(error is AppError.NotFound)
+            assertEquals("No active user with that username", error.message)
+        }
+
+    @Test
+    fun `removing and leaving call the same delete and 404 reads as an older backend`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().code(200).body("""{"success":true}""").build())
+            assertTrue(repository().removeCollaborator(7, "bob") is AppResult.Success)
+            val req = server.takeRequest()
+            assertEquals("DELETE", req.method)
+            assertEquals("/api/plans/7/collaborators/bob", req.target)
+            server.enqueue(MockResponse.Builder().code(404).body("""{"detail":"Not Found"}""").build())
+            assertTrue((repository().collaborators(7) as AppResult.Failure).error is AppError.NotFound)
+        }
+
+    @Test
+    fun `a plan shared with the user is cached under the user, not the owner`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().code(200).body("""{"id":9,"username":"carol","name":"Shared","updated_at":"2026-12-16 00:00:00"}""").build())
+            val repo = repository()
+            repo.get(9)
+            assertEquals("Shared", repo.plan(9).first()?.name)
+            assertEquals(TestUser.username, dao.get(9)?.username)
+        }
 }
