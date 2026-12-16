@@ -1,12 +1,17 @@
 package io.github.rupakc.travelplanner.feature.search.booking
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -28,7 +33,11 @@ class BookingPanelTest {
     private val events = mutableListOf<BookingEvent>()
 
     private fun show(state: BookingUiState) {
-        compose.setContent { TravelTheme { BookingPanel(state, { events += it }, {}) } }
+        compose.setContent {
+            TravelTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) { BookingPanel(state, { events += it }, {}) }
+            }
+        }
     }
 
     private val preview =
@@ -88,7 +97,7 @@ class BookingPanelTest {
         compose.onNodeWithText("Ref: ABC123").assertExists()
         compose.onNodeWithText("The Hotel").assertExists()
         compose.onNodeWithText("Train").assertExists()
-        compose.onNodeWithTag("booking_plan_trip").assertIsEnabled().performClick()
+        compose.onNodeWithTag("booking_plan_trip").performScrollTo().assertIsEnabled().performClick()
         assertEquals(BookingEvent.PlanTrip, events.single())
     }
 
@@ -102,7 +111,7 @@ class BookingPanelTest {
     @Test
     fun `start over is offered in the review`() {
         show(BookingUiState(active = true, preview = preview))
-        compose.onNodeWithTag("booking_start_over").performClick()
+        compose.onNodeWithTag("booking_start_over").performScrollTo().performClick()
         assertEquals(BookingEvent.StartOver, events.single())
     }
 }
