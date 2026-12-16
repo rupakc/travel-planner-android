@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -96,7 +97,7 @@ private fun CollaboratorList(state: CollaboratorsUiState, onEvent: (Collaborator
                     TpIconButton(
                         onClick = { onEvent(CollaboratorsEvent.Remove(name)) },
                         enabled = !state.busy,
-                        modifier = Modifier.testTag("collaborator_remove_$name"),
+                        modifier = Modifier.size(TravelTheme.spacing.minTouchTarget).testTag("collaborator_remove_$name"),
                         tid = "plan.collaborator_remove",
                     ) {
                         Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.plan_collab_remove_a11y, name))
