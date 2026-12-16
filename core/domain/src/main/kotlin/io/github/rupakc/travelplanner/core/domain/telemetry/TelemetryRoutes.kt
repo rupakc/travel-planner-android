@@ -9,6 +9,7 @@ import io.github.rupakc.travelplanner.core.model.navigation.AppearanceRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ChangePasswordRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ChatRoute
 import io.github.rupakc.travelplanner.core.model.navigation.CheckEmailRoute
+import io.github.rupakc.travelplanner.core.model.navigation.CoPilotRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ConnectionsRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ExpensesRoute
 import io.github.rupakc.travelplanner.core.model.navigation.FeaturesRoute
@@ -75,6 +76,7 @@ object TelemetryRoutes {
             PlanDetailRoute::class to "/plans/:id",
             MyPlanRoute::class to "/my-plan",
             ChatRoute::class to "/chat",
+            CoPilotRoute::class to "/results/copilot",
             AlertsRoute::class to "/alerts",
             NotificationsRoute::class to "/notifications",
             AlertPrefsRoute::class to "/alerts/preferences",
