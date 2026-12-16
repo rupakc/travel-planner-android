@@ -130,7 +130,7 @@ class TelemetryRoutesTest {
                 PlanDetailRoute(1),
                 MyPlanRoute,
                 ChatRoute(),
-                CoPilotRoute,
+                CoPilotRoute(),
                 AlertsRoute(),
                 NotificationsRoute,
                 AlertPrefsRoute,

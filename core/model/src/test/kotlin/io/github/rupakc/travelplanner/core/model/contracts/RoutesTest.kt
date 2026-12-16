@@ -30,7 +30,9 @@ class RoutesTest {
 
     @Test
     fun `the co-pilot route round-trips`() {
-        assertEquals(CoPilotRoute, roundTrip(CoPilotRoute))
+        assertEquals(CoPilotRoute(), roundTrip(CoPilotRoute()))
+        assertNull(roundTrip(CoPilotRoute()).seed)
+        assertEquals(CoPilotRoute("Swap \"Time Out Market\" for something else"), roundTrip(CoPilotRoute("Swap \"Time Out Market\" for something else")))
     }
 
     @Test

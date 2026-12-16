@@ -367,7 +367,7 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
                 onBack = { navController.popBackStack() },
                 onOpenMyPlan = { navController.navigate(MyPlanRoute) },
                 onOpenAlerts = { navController.navigateToTopLevel(TopLevelDestination.ALERTS) },
-                onOpenCoPilot = { navController.navigate(CoPilotRoute) },
+                onOpenCoPilot = { navController.navigate(CoPilotRoute()) },
                 coPilotAvailable = shell.coPilot,
             )
             planGraph(
