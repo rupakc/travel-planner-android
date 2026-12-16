@@ -31,7 +31,9 @@ class CollaboratorsSectionTest {
 
     private fun show(state: CollaboratorsUiState, dark: Boolean = false) {
         compose.setContent {
-            TravelTheme(themeMode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT) { CollaboratorsSection(state) { events += it } }
+            TravelTheme(themeMode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT) {
+                CollaboratorsSection(state, onEvent = { events += it })
+            }
         }
     }
 
