@@ -10,7 +10,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 import io.github.rupakc.travelplanner.feature.chat.ui.CoPilotScreen
 
-/** Co-pilot route: wires [CoPilotViewModel] to [CoPilotScreen]; "Open in full chat" leaves through [onOpenFullChat]; a non-blank [seed] is asked once on arrival. */
+/**
+ * Co-pilot route: wires [CoPilotViewModel] to [CoPilotScreen]. "Open in full
+ * chat" leaves through [onOpenFullChat]; a non-blank [seed] is asked once on
+ * arrival.
+ */
 @Composable
 fun CoPilotRoute(
     onBack: () -> Unit,
