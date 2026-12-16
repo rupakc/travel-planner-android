@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from the web `itinerary.timeline.copilot` catalogue; {{activity}} is %1$s. The a11y labels are hand-translated. -->
+<resources>
+    <string name="itinerary_copilot_swap">Remplacer</string>
+    <string name="itinerary_copilot_why">Pourquoi ici ?</string>
+    <string name="itinerary_copilot_ask_swap">Propose une alternative à \"%1$s\" dans mon itinéraire et explique pourquoi elle conviendrait mieux.</string>
+    <string name="itinerary_copilot_ask_why">Pourquoi \"%1$s\" est-il placé à cet endroit de mon itinéraire ? Le moment et le placement sont-ils judicieux ?</string>
+    <string name="itinerary_copilot_swap_a11y">Remplacer %1$s</string>
+    <string name="itinerary_copilot_why_a11y">Pourquoi %1$s est-il ici ?</string>
+</resources>
