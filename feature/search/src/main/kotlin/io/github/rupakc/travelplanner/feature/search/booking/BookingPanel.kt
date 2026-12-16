@@ -32,7 +32,6 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedText
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.search.ImportInput
-import io.github.rupakc.travelplanner.core.domain.search.ImportLimits
 import io.github.rupakc.travelplanner.core.model.importlink.BookingFlight
 import io.github.rupakc.travelplanner.core.model.importlink.BookingGround
 import io.github.rupakc.travelplanner.core.model.importlink.BookingPreview
