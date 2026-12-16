@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from the web `sections.booking` / `search.booking` catalogues; the source-switch strings are hand-translated. -->
+<resources>
+    <string name="search_booking_heading">Buchung importieren</string>
+    <string name="search_booking_sub">Füge eine Bestätigungs-E-Mail, einen Link oder Screenshots ein – wir lesen Flüge, Hotels und Transfers heraus.</string>
+    <string name="search_booking_source_group">Was importieren</string>
+    <string name="search_booking_source_post">Ein Reisebeitrag</string>
+    <string name="search_booking_source_booking">Eine Buchung</string>
+    <string name="search_booking_input_label">Füge deine Bestätigung oder einen Link ein</string>
+    <string name="search_booking_submit">Meine Buchung lesen</string>
+    <string name="search_booking_reading">Deine Buchung wird gelesen</string>
+    <string name="search_booking_route">%1$s nach %2$s</string>
+    <string name="search_booking_review_heading">Deine Buchung</string>
+    <string name="search_booking_review_sub">Das haben wir gefunden. Plane eine Reise darum herum.</string>
+    <string name="search_booking_flights">Flüge</string>
+    <string name="search_booking_stays">Unterkünfte</string>
+    <string name="search_booking_ground">Transport</string>
+    <string name="search_booking_conf">Ref.</string>
+    <string name="search_booking_start_over">Neu beginnen</string>
+    <string name="search_booking_plan_trip">Reise darum planen</string>
+    <string name="search_booking_no_destination">Füge ein Ziel hinzu, um eine Reise zu planen.</string>
+    <string name="search_booking_kind_car">Mietwagen</string>
+    <string name="search_booking_kind_rail">Zug</string>
+    <string name="search_booking_kind_bus">Bus</string>
+    <string name="search_booking_kind_ferry">Fähre</string>
+    <string name="search_booking_kind_transfer">Transfer</string>
+    <string name="search_booking_kind_other">Buchung</string>
+</resources>

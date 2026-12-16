@@ -34,6 +34,7 @@ import io.github.rupakc.travelplanner.core.model.feedback.AnalyticsBatch
 import io.github.rupakc.travelplanner.core.model.feedback.FeedbackRequest
 import io.github.rupakc.travelplanner.core.model.health.AgentsHealth
 import io.github.rupakc.travelplanner.core.model.health.Health
+import io.github.rupakc.travelplanner.core.model.importlink.BookingPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportRequest
 import io.github.rupakc.travelplanner.core.model.importlink.ResolvePlaceRequest
@@ -42,8 +43,11 @@ import io.github.rupakc.travelplanner.core.model.nearby.NearbyItemsRequest
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyItemsResponse
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyRequest
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyResponse
+import io.github.rupakc.travelplanner.core.model.plan.AddCollaboratorRequest
+import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.CreatePlanRequest
 import io.github.rupakc.travelplanner.core.model.plan.Plan
+import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.ShareTokenResponse
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.plan.SuccessResponse
@@ -255,6 +259,26 @@ interface PlansApi {
         @Path("id") id: Long,
     ): SuccessResponse
 
+    /** Owner and co-editors of a saved plan; `404` on a backend without collaboration. */
+    @GET("api/plans/{id}/collaborators")
+    suspend fun collaborators(
+        @Path("id") id: Long,
+    ): PlanCollaborators
+
+    /** Invite [body] as an editor (owner only; `409` past 10, `404` unknown user). */
+    @POST("api/plans/{id}/collaborators")
+    suspend fun addCollaborator(
+        @Path("id") id: Long,
+        @Body body: AddCollaboratorRequest,
+    ): Collaborator
+
+    /** The owner removes anyone; a collaborator removes themselves. */
+    @DELETE("api/plans/{id}/collaborators/{username}")
+    suspend fun removeCollaborator(
+        @Path("id") id: Long,
+        @Path("username") username: String,
+    ): SuccessResponse
+
     /** Public (no auth). */
     @GET("api/share/{token}")
     suspend fun shared(
@@ -392,6 +416,12 @@ interface ImportApi {
     suspend fun extract(
         @Body body: ImportRequest,
     ): ImportPreview
+
+    /** "From a booking": same request as [extract], reservations back (`422 no_bookings` when nothing was found). */
+    @POST("api/import/booking")
+    suspend fun booking(
+        @Body body: ImportRequest,
+    ): BookingPreview
 
     @POST("api/import/resolve-place")
     suspend fun resolvePlace(

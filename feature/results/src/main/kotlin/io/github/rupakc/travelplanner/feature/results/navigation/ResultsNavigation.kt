@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,6 +29,8 @@ import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.Hotel
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
+import io.github.rupakc.travelplanner.core.ui.itinerary.CoPilotAsker
+import io.github.rupakc.travelplanner.core.ui.itinerary.LocalCoPilotAsker
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 import io.github.rupakc.travelplanner.core.ui.watch.FareWatchSheet
 import io.github.rupakc.travelplanner.core.ui.watch.PriceWatchSheet
@@ -48,7 +51,8 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Streamed results + compare table.
  * [onOpenMyPlan] opens the My Plan sheet (Team D's route); [onOpenAlerts] opens Alerts after a watch;
- * [onOpenCoPilot] opens the trip co-pilot, offered only while [coPilotAvailable] (`features.workspace_v2`).
+ * [onOpenCoPilot] opens the trip co-pilot, offered only while [coPilotAvailable] (`features.workspace_v2`);
+ * [onAskCoPilot] opens it with a prompt from an itinerary slot's "Swap" / "Why here?" (null = those actions are not shown).
  */
 fun NavGraphBuilder.resultsGraph(
     onBack: () -> Unit,
@@ -56,17 +60,28 @@ fun NavGraphBuilder.resultsGraph(
     onOpenAlerts: () -> Unit = {},
     onOpenCoPilot: () -> Unit = {},
     coPilotAvailable: Boolean = false,
+    onAskCoPilot: ((prompt: String) -> Unit)? = null,
 ) {
     composable<ResultsRoute> {
-        ResultsRoute(
-            onBack = onBack,
-            onOpenMyPlan = onOpenMyPlan,
-            onOpenAlerts = onOpenAlerts,
-            onOpenCoPilot = onOpenCoPilot,
-            coPilotAvailable = coPilotAvailable,
-        )
+        val asker = remember(coPilotAvailable, onAskCoPilot) { coPilotAsker(coPilotAvailable, onAskCoPilot) }
+        CompositionLocalProvider(LocalCoPilotAsker provides asker) {
+            ResultsRoute(
+                onBack = onBack,
+                onOpenMyPlan = onOpenMyPlan,
+                onOpenAlerts = onOpenAlerts,
+                onOpenCoPilot = onOpenCoPilot,
+                coPilotAvailable = coPilotAvailable,
+            )
+        }
     }
 }
+
+/**
+ * The itinerary's "Swap" / "Why here?" asker (web `CoPilotContext`): only while the co-pilot is available and the app
+ * handles [onAsk]; null leaves every slot exactly as before.
+ */
+internal fun coPilotAsker(available: Boolean, onAsk: ((String) -> Unit)?): CoPilotAsker? =
+    if (available && onAsk != null) CoPilotAsker { onAsk(it) } else null
 
 /** Wires [ResultsViewModel] to [ResultsScreen]: state, snackbar messages, Custom Tabs and section actions. */
 @Composable

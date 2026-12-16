@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from the web `plan.collab` catalogue (feat/plan-collaborators-ui); remove_a11y, retry and load_failed are hand-translated. -->
+<resources>
+    <string name="plan_collab_title">Collaborators</string>
+    <string name="plan_collab_loading">Loading…</string>
+    <string name="plan_collab_none">Just you so far. Invite someone to edit together.</string>
+    <string name="plan_collab_invite">Invite</string>
+    <string name="plan_collab_invite_placeholder">Username to invite</string>
+    <string name="plan_collab_invite_failed">Couldn\'t add that person.</string>
+    <string name="plan_collab_remove_failed">Couldn\'t remove that person.</string>
+    <string name="plan_collab_remove">Remove collaborator</string>
+    <string name="plan_collab_leave">Leave this plan</string>
+    <string name="plan_collab_remove_a11y">Remove collaborator %1$s</string>
+    <string name="plan_collab_retry">Try again</string>
+    <string name="plan_collab_load_failed">Couldn\'t load collaborators.</string>
+</resources>

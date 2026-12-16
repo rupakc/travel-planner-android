@@ -12,6 +12,7 @@ import app.cash.turbine.test
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.domain.feature.FeatureId
+import io.github.rupakc.travelplanner.core.domain.search.BookingTrip
 import io.github.rupakc.travelplanner.core.domain.search.ExtraStop
 import io.github.rupakc.travelplanner.core.domain.search.SearchFormIssue
 import io.github.rupakc.travelplanner.core.domain.search.TravellerCounts
@@ -349,5 +350,29 @@ class SearchViewModelTest {
         assertNull(request.returnDate)
         assertNull(request.destinations)
         assertFalse(vm.state.value.issues.isNotEmpty())
+    }
+
+    @Test
+    fun `planning around a booking prefills the known form and searches when it is complete`() {
+        val vm = vm()
+        vm.onEvent(SearchFormEvent.SelectMode(SearchMode.IMPORT))
+        vm.planBooking(BookingTrip("LHR", "JFK", "2026-12-01", "2026-12-08"))
+        val request = search.started.single()
+        assertEquals("LHR", request.origin)
+        assertEquals("JFK", request.destination)
+        assertEquals("2026-12-01", request.departureDate)
+        assertEquals("2026-12-08", request.returnDate)
+        assertEquals("Indian", request.nationality)
+        assertEquals(SearchMode.KNOWN, vm.state.value.mode)
+    }
+
+    @Test
+    fun `a booking without an origin opens the known form with its issues instead of searching`() {
+        val vm = vm()
+        vm.planBooking(BookingTrip("", "New York", "2026-12-01", "2026-12-06"))
+        assertTrue(search.started.isEmpty())
+        assertEquals("New York", vm.state.value.form.destination)
+        assertEquals(SearchMode.KNOWN, vm.state.value.mode)
+        assertEquals(listOf(SearchFormIssue.ORIGIN_REQUIRED), vm.state.value.issues)
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from the web `plan.collab` catalogue (feat/plan-collaborators-ui); remove_a11y, retry and load_failed are hand-translated. -->
+<resources>
+    <string name="plan_collab_title">सहयोगी</string>
+    <string name="plan_collab_loading">लोड हो रहा है…</string>
+    <string name="plan_collab_none">अभी सिर्फ़ आप। साथ संपादन के लिए किसी को आमंत्रित करें।</string>
+    <string name="plan_collab_invite">आमंत्रित करें</string>
+    <string name="plan_collab_invite_placeholder">आमंत्रित करने हेतु उपयोगकर्ता नाम</string>
+    <string name="plan_collab_invite_failed">उस व्यक्ति को जोड़ा नहीं जा सका।</string>
+    <string name="plan_collab_remove_failed">उस व्यक्ति को हटाया नहीं जा सका।</string>
+    <string name="plan_collab_remove">सहयोगी हटाएँ</string>
+    <string name="plan_collab_leave">इस योजना को छोड़ें</string>
+    <string name="plan_collab_remove_a11y">सहयोगी %1$s हटाएँ</string>
+    <string name="plan_collab_retry">फिर कोशिश करें</string>
+    <string name="plan_collab_load_failed">सहयोगी लोड नहीं हो सके।</string>
+</resources>

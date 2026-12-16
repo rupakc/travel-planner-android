@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
+import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.itinerary.DayRow
@@ -265,36 +267,66 @@ fun ItinerarySlotRow(
                 Text(range, style = TravelTheme.typography.labelMedium.copy(fontFeatureSettings = TABULAR), color = TravelTheme.colors.onSurface)
             }
         }
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
-            Text(activity, style = TravelTheme.typography.titleSmall)
-            if (s.fromLink == true) FromLinkTag(s.linkQuote)
-            location?.takeIf { it.isNotEmpty() }?.let {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Place,
-                        contentDescription = null,
-                        modifier = Modifier.size(ItineraryDimens.Icon),
-                        tint = TravelTheme.colors.onSurfaceVariant,
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+            Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+                Text(activity, style = TravelTheme.typography.titleSmall)
+                if (s.fromLink == true) FromLinkTag(s.linkQuote)
+                location?.takeIf { it.isNotEmpty() }?.let {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Place,
+                            contentDescription = null,
+                            modifier = Modifier.size(ItineraryDimens.Icon),
+                            tint = TravelTheme.colors.onSurfaceVariant,
+                        )
+                        Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+                    }
+                }
+                s.notes?.takeIf { it.isNotEmpty() && edit.activity.isNullOrEmpty() }?.let {
+                    Text(it, style = TravelTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = TravelTheme.colors.onSurfaceVariant)
+                }
+                note?.takeIf { it.isNotEmpty() }?.let {
+                    Text(
+                        stringResource(R.string.itinerary_user_note, it),
+                        style = TravelTheme.typography.bodySmall,
+                        fontStyle = FontStyle.Italic,
+                        color = TravelTheme.colors.primary,
                     )
-                    Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
                 }
             }
-            s.notes?.takeIf { it.isNotEmpty() && edit.activity.isNullOrEmpty() }?.let {
-                Text(it, style = TravelTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = TravelTheme.colors.onSurfaceVariant)
-            }
-            note?.takeIf { it.isNotEmpty() }?.let {
-                Text(
-                    stringResource(R.string.itinerary_user_note, it),
-                    style = TravelTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
-                    color = TravelTheme.colors.primary,
-                )
-            }
+            CoPilotActions(activity)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
             if (cost != null) PriceText(cost, style = TravelTheme.typography.labelLarge, hideWhenUnknown = true)
             trailing()
         }
+    }
+}
+
+/** "Swap" / "Why here?" (web `TimelineView`): only where a [LocalCoPilotAsker] exists and the slot has an activity. */
+@Composable
+private fun CoPilotActions(activity: String) {
+    val asker = LocalCoPilotAsker.current
+    if (asker == null || activity.isBlank()) return
+    val askSwap = stringResource(R.string.itinerary_copilot_ask_swap, activity)
+    val askWhy = stringResource(R.string.itinerary_copilot_ask_why, activity)
+    val swapLabel = stringResource(R.string.itinerary_copilot_swap_a11y, activity)
+    val whyLabel = stringResource(R.string.itinerary_copilot_why_a11y, activity)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        TpButton(
+            stringResource(R.string.itinerary_copilot_swap),
+            { asker.ask(askSwap) },
+            modifier = Modifier.semantics { contentDescription = swapLabel },
+            variant = TpButtonVariant.Text,
+            tid = "workspace.copilot.slot-swap",
+        )
+        TpButton(
+            stringResource(R.string.itinerary_copilot_why),
+            { asker.ask(askWhy) },
+            modifier = Modifier.semantics { contentDescription = whyLabel },
+            variant = TpButtonVariant.Text,
+            tid = "workspace.copilot.slot-why",
+        )
     }
 }
 

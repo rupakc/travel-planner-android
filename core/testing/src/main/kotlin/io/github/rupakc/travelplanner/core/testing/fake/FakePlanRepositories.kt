@@ -8,7 +8,9 @@ import io.github.rupakc.travelplanner.core.data.repository.PlansRepository
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncher
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncherImpl
+import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.Plan
+import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
@@ -89,6 +91,27 @@ class FakePlansRepository(initial: List<Plan> = emptyList()) : PlansRepository {
 
     override suspend fun shared(token: String): AppResult<SharedPlan> =
         sharedPlans[token]?.let { AppResult.Success(it) } ?: AppResult.Failure(AppError.NotFound("Shared plan not found"))
+
+    /** Collaborators per plan id and the owner [collaboratorOwner] they are reported under; [failNext] applies to these calls too. */
+    val collaboratorsByPlan: MutableMap<Long, List<Collaborator>> = mutableMapOf()
+    var collaboratorOwner: String = "alice"
+    val removedCollaborators = mutableListOf<Pair<Long, String>>()
+
+    override suspend fun collaborators(planId: Long): AppResult<PlanCollaborators> =
+        guard { PlanCollaborators(collaboratorOwner, collaboratorsByPlan[planId].orEmpty()) }
+
+    override suspend fun addCollaborator(planId: Long, username: String): AppResult<Collaborator> =
+        guard {
+            Collaborator(username.trim(), invitedBy = collaboratorOwner).also { added ->
+                collaboratorsByPlan[planId] = collaboratorsByPlan[planId].orEmpty() + added
+            }
+        }
+
+    override suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit> =
+        guard {
+            collaboratorsByPlan[planId] = collaboratorsByPlan[planId].orEmpty().filterNot { it.username == username }
+            removedCollaborators += planId to username
+        }
 }
 
 /** In-memory CurrentPlanStore with the real selection rules, saving through [plans]. */

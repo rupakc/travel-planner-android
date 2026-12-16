@@ -57,6 +57,7 @@ class CoPilotViewModel
         private var streamJob: Job? = null
         private var nextId = 1L
         private var announcementSeq = 0
+        private var seeded = false
 
         /** Navigation effects, consumed once by the route. */
         val effectFlow: Flow<CoPilotEffect> = effects.receiveAsFlow()
@@ -65,6 +66,17 @@ class CoPilotViewModel
             combine(transcript, announcement) { turns, announced ->
                 CoPilotUiState(messages = turns, streaming = turns.lastOrNull()?.streaming == true, announcement = announced)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), CoPilotUiState())
+
+        /**
+         * Itinerary "Swap" / "Why here?" open the co-pilot with a prompt: sent once, as the first question, when
+         * the screen appears. A blank prompt is ignored; the route may call this again after recomposition.
+         */
+        fun seed(prompt: String?) {
+            val question = prompt?.trim().orEmpty()
+            if (seeded || question.isEmpty()) return
+            seeded = true
+            send(question)
+        }
 
         fun onEvent(event: CoPilotEvent) {
             when (event) {

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from the web `plan.collab` catalogue (feat/plan-collaborators-ui); remove_a11y, retry and load_failed are hand-translated. -->
+<resources>
+    <string name="plan_collab_title">协作者</string>
+    <string name="plan_collab_loading">加载中…</string>
+    <string name="plan_collab_none">目前只有你。邀请他人一起编辑。</string>
+    <string name="plan_collab_invite">邀请</string>
+    <string name="plan_collab_invite_placeholder">要邀请的用户名</string>
+    <string name="plan_collab_invite_failed">无法添加该用户。</string>
+    <string name="plan_collab_remove_failed">无法移除该用户。</string>
+    <string name="plan_collab_remove">移除协作者</string>
+    <string name="plan_collab_leave">退出此行程</string>
+    <string name="plan_collab_remove_a11y">移除协作者 %1$s</string>
+    <string name="plan_collab_retry">重试</string>
+    <string name="plan_collab_load_failed">无法加载协作者。</string>
+</resources>

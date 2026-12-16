@@ -32,6 +32,10 @@ import io.github.rupakc.travelplanner.core.ui.watch.PriceWatchSheet
 import io.github.rupakc.travelplanner.core.ui.watch.WatchOfferCard
 import io.github.rupakc.travelplanner.core.ui.watch.quickWatchText
 import io.github.rupakc.travelplanner.feature.plan.R
+import io.github.rupakc.travelplanner.feature.plan.detail.CollabStatus
+import io.github.rupakc.travelplanner.feature.plan.detail.CollaboratorsEffect
+import io.github.rupakc.travelplanner.feature.plan.detail.CollaboratorsSection
+import io.github.rupakc.travelplanner.feature.plan.detail.CollaboratorsViewModel
 import io.github.rupakc.travelplanner.feature.plan.detail.DetailNavigation
 import io.github.rupakc.travelplanner.feature.plan.detail.PlanDetailScreen
 import io.github.rupakc.travelplanner.feature.plan.detail.PlanDetailViewModel
@@ -143,6 +147,12 @@ private fun DetailContent(viewModel: PlanDetailViewModel, onBack: (() -> Unit)?,
     val watchAvailable by tripWatch.available.collectAsStateWithLifecycle()
     val plan = viewModel.currentPlan
     val onWatchTrip = plan?.takeIf { watchAvailable && tripWatch.canWatch(it) }?.let { p -> { tripWatch.open(p) } }
+    val collaborators: CollaboratorsViewModel = hiltViewModel(key = "plan-collaborators")
+    val collabState by collaborators.state.collectAsStateWithLifecycle()
+    // Re-targeted with the shown plan (the list-detail pane reuses one ViewModel); a collaborator who leaves closes the detail.
+    LaunchedEffect(savedPlanId) { savedPlanId?.let(collaborators::load) }
+    val closeAfterLeaving by rememberUpdatedState(onDeleted)
+    LaunchedEffect(collaborators) { collaborators.effect.collect { if (it == CollaboratorsEffect.Left) closeAfterLeaving() } }
     PlanDetailScreen(
         state,
         viewModel::onEvent,
@@ -151,6 +161,10 @@ private fun DetailContent(viewModel: PlanDetailViewModel, onBack: (() -> Unit)?,
         snackbar = snackbar,
         onWatchTrip = onWatchTrip,
         offerSlot = watchOfferSlot(tripWatch),
+        collaboratorsSlot =
+            savedPlanId?.takeIf { collabState.status != CollabStatus.Hidden }?.let {
+                { CollaboratorsSection(collabState, collaborators::onEvent) }
+            },
     )
     val sheet by tripWatch.sheet.collectAsStateWithLifecycle()
     val email by tripWatch.userEmail.collectAsStateWithLifecycle()
