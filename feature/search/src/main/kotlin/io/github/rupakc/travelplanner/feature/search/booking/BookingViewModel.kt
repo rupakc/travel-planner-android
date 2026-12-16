@@ -185,7 +185,9 @@ class BookingViewModel
             when (action) {
                 // A failed link makes room for its text; pasted text is kept to trim.
                 ImportAction.TEXT -> _state.update { s -> s.copy(text = if (failedWithLink) "" else s.text, shots = emptyList()) }
+
                 ImportAction.IMAGES -> effects.trySend(BookingEffect.PickImages)
+
                 ImportAction.RETRY -> submit()
             }
         }

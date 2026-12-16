@@ -98,9 +98,18 @@ internal class CollaboratorsViewModel
         fun onEvent(event: CollaboratorsEvent) {
             val id = planId ?: return
             when (event) {
-                is CollaboratorsEvent.InputChanged -> _state.update { it.copy(input = event.text) }
-                CollaboratorsEvent.Invite -> invite(id)
-                is CollaboratorsEvent.Remove -> remove(id, event.username)
+                is CollaboratorsEvent.InputChanged -> {
+                    _state.update { it.copy(input = event.text) }
+                }
+
+                CollaboratorsEvent.Invite -> {
+                    invite(id)
+                }
+
+                is CollaboratorsEvent.Remove -> {
+                    remove(id, event.username)
+                }
+
                 CollaboratorsEvent.Retry -> {
                     _state.update { it.copy(status = CollabStatus.Loading) }
                     fetch(id)
