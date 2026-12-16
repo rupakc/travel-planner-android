@@ -31,7 +31,7 @@ fun NavGraphBuilder.chatGraph(
             onOpenPlan = onOpenPlan,
         )
     }
-    composable<CoPilotDestination> {
-        CoPilotRoute(onBack = onCloseCoPilot, onOpenFullChat = onOpenCoPilotFullChat)
+    composable<CoPilotDestination> { entry ->
+        CoPilotRoute(onBack = onCloseCoPilot, onOpenFullChat = onOpenCoPilotFullChat, seed = entry.toRoute<CoPilotDestination>().seed)
     }
 }

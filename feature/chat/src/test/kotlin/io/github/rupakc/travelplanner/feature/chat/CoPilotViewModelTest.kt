@@ -81,6 +81,29 @@ class CoPilotViewModelTest {
         }
 
     @Test
+    fun `a seed prompt is sent once as the first question`() =
+        runTest {
+            val vm = viewModel()
+            vm.seed("  Why is \"Tower\" scheduled where it is?  ")
+            vm.seed("Why is \"Tower\" scheduled where it is?")
+            vm.seed("another question")
+            val sent = repo.sent.single()
+            assertEquals(listOf(ChatMessage("user", "Why is \"Tower\" scheduled where it is?")), sent.messages)
+        }
+
+    @Test
+    fun `a blank or missing seed sends nothing`() =
+        runTest {
+            val vm = viewModel()
+            vm.seed(null)
+            vm.seed("   ")
+            assertTrue(repo.sent.isEmpty())
+            // A later real seed still goes (the guard only closes on a sent prompt).
+            vm.seed("Swap it")
+            assertEquals(1, repo.sent.size)
+        }
+
+    @Test
     fun `without a search the sections and the context are empty`() =
         runTest {
             val vm = viewModel()
