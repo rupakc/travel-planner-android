@@ -74,6 +74,7 @@ import io.github.rupakc.travelplanner.core.model.navigation.AppRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ChangePasswordRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ChatRoute
 import io.github.rupakc.travelplanner.core.model.navigation.CheckEmailRoute
+import io.github.rupakc.travelplanner.core.model.navigation.CoPilotRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ForgotPasswordRoute
 import io.github.rupakc.travelplanner.core.model.navigation.GlobalSearchRoute
 import io.github.rupakc.travelplanner.core.model.navigation.HomeRoute
@@ -223,6 +224,8 @@ data class ShellMode(
     val social: Boolean = false,
     /** Quizzes, head-to-head and boards exist on the server (`features.play >= 1`; the game gate is separate). */
     val play: Boolean = false,
+    /** The trip co-pilot is on (`features.workspace_v2`): Results offers it. */
+    val coPilot: Boolean = false,
 )
 
 /** The non-modal consent card: first run (no close button), reopened choices (current choice selected), or nothing. */
@@ -364,6 +367,8 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
                 onBack = { navController.popBackStack() },
                 onOpenMyPlan = { navController.navigate(MyPlanRoute) },
                 onOpenAlerts = { navController.navigateToTopLevel(TopLevelDestination.ALERTS) },
+                onOpenCoPilot = { navController.navigate(CoPilotRoute) },
+                coPilotAvailable = shell.coPilot,
             )
             planGraph(
                 onOpenPlan = { navController.navigate(PlanDetailRoute(it)) },
@@ -380,6 +385,12 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
                 },
                 onOpenMyPlan = { navController.navigate(MyPlanRoute) },
                 onOpenPlan = { navController.navigate(PlanDetailRoute(it)) },
+                // The full chat replaces the co-pilot (Back from it returns to Results).
+                onOpenCoPilotFullChat = {
+                    navController.popBackStack()
+                    navController.navigate(ChatRoute())
+                },
+                onCloseCoPilot = { navController.popBackStack() },
             )
             alertsGraph(
                 onReplan = { navController.navigate(ResultsRoute) },

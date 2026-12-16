@@ -28,7 +28,7 @@ class JourneyFlagsCache
     }
 
 internal fun encode(f: JourneyFlags): Int =
-    listOf(f.accounts, f.game, f.trips, f.journey, f.offlinePack, f.signupAvailable, f.resetAvailable, f.sharing, f.social, f.play)
+    listOf(f.accounts, f.game, f.trips, f.journey, f.offlinePack, f.signupAvailable, f.resetAvailable, f.sharing, f.social, f.play, f.workspaceV2)
         .foldIndexed(0) { i, acc, on -> if (on) acc or (1 shl i) else acc }
 
 internal fun decode(bits: Int): JourneyFlags =
@@ -43,4 +43,5 @@ internal fun decode(bits: Int): JourneyFlags =
         sharing = bits and 128 != 0,
         social = bits and 256 != 0,
         play = bits and 512 != 0,
+        workspaceV2 = bits and 1024 != 0,
     )
