@@ -191,7 +191,13 @@ private fun CoPilotReply(turn: ChatTurn, onOpenLink: (String) -> Unit, modifier:
                 }
             }
             if (turn.showsErrorCopy) ErrorCopy(turn)
-            if (turn.stopped) Text(stringResource(R.string.chat_stopped), style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant)
+            if (turn.stopped) {
+                Text(
+                    stringResource(R.string.chat_stopped),
+                    style = TravelTheme.typography.labelMedium,
+                    color = TravelTheme.colors.onSurfaceVariant,
+                )
+            }
         }
     }
 }
