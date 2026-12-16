@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
@@ -138,7 +139,7 @@ fun ResultsScreen(
                 actions = {
                     // The co-pilot talks about the results on screen: only with a search and something to talk about.
                     if (state.request != null && state.hasResults && coPilotAvailable) {
-                        TpIconButton(onClick = onOpenCoPilot, tid = "results.copilot") {
+                        TpIconButton(onClick = onOpenCoPilot, tid = "results.copilot", modifier = Modifier.size(TravelTheme.spacing.minTouchTarget)) {
                             Icon(painterResource(R.drawable.ic_results_copilot), contentDescription = stringResource(R.string.results_copilot))
                         }
                     }
