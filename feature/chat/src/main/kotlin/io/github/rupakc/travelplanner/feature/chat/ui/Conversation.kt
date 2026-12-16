@@ -174,7 +174,7 @@ private fun Turn(turn: ChatTurn, plan: PlanCallbacks, saving: Boolean, onEvent: 
 
 /** Polite live region: announces each finished reply once (spec §9). */
 @Composable
-private fun ReplyAnnouncer(announcement: ReplyAnnouncement?, onShown: (Int) -> Unit) {
+internal fun ReplyAnnouncer(announcement: ReplyAnnouncement?, onShown: (Int) -> Unit) {
     val announced =
         when (announcement) {
             is ReplyAnnouncement.Text -> {

@@ -60,6 +60,9 @@ sealed interface AppRoute
 /** Chat; null [threadId] = the most recent thread (or a new one). */
 @Serializable data class ChatRoute(val threadId: Long? = null) : AppRoute
 
+/** The trip co-pilot (`features.workspace_v2`): a short in-memory chat about the search on screen; opened from Results. */
+@Serializable data object CoPilotRoute : AppRoute
+
 /** Watched prices. Deep link parity with web `/alerts?kind=<kind>&watch=<id>`. */
 @Serializable data class AlertsRoute(val kind: String? = null, val watchId: Long? = null) : AppRoute
 

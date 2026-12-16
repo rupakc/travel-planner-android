@@ -201,7 +201,7 @@ private fun InlineStatus(text: String) {
 }
 
 @Composable
-private fun ErrorCopy(turn: ChatTurn) {
+internal fun ErrorCopy(turn: ChatTurn) {
     val text =
         when (turn.error) {
             TurnError.EMPTY -> stringResource(R.string.chat_error_empty)

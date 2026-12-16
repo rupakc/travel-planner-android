@@ -73,4 +73,14 @@ class JourneyFlagsTest {
         assertFalse(JourneyFlags(absent).social)
         assertFalse(JourneyFlags(absent).play)
     }
+
+    @Test
+    fun `workspace v2 is on only when the backend says so`() {
+        val on = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true,"workspace_v2":true}}""")
+        assertTrue(JourneyFlags(on).workspaceV2)
+        val off = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"workspace_v2":false}}""")
+        assertFalse(JourneyFlags(off).workspaceV2)
+        val absent = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true}}""")
+        assertFalse(JourneyFlags(absent).workspaceV2)
+    }
 }

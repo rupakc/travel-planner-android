@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
@@ -16,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -38,6 +40,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -45,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.EmptyState
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
+import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTopBar
 import io.github.rupakc.travelplanner.core.designsystem.component.rememberReduceMotion
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -111,6 +115,8 @@ fun ResultsScreen(
     onOpenMyPlan: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    coPilotAvailable: Boolean = false,
+    onOpenCoPilot: () -> Unit = {},
 ) {
     var sheet by rememberSaveable { mutableStateOf<FilterSheet?>(null) }
     val commerce =
@@ -126,7 +132,20 @@ fun ResultsScreen(
         )
     Scaffold(
         modifier = modifier,
-        topBar = { TpTopBar(state.request?.destinationName(state.placeNames) ?: stringResource(R.string.results_title), onBack = onBack) },
+        topBar = {
+            TpTopBar(
+                state.request?.destinationName(state.placeNames) ?: stringResource(R.string.results_title),
+                onBack = onBack,
+                actions = {
+                    // The co-pilot talks about the results on screen: only with a search and something to talk about.
+                    if (state.request != null && state.hasResults && coPilotAvailable) {
+                        TpIconButton(onClick = onOpenCoPilot, tid = "results.copilot", modifier = Modifier.size(TravelTheme.spacing.minTouchTarget)) {
+                            Icon(painterResource(R.drawable.ic_results_copilot), contentDescription = stringResource(R.string.results_copilot))
+                        }
+                    }
+                },
+            )
+        },
         bottomBar = { if (state.request != null) PlanBar(state.plan, onOpen = onOpenMyPlan) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->

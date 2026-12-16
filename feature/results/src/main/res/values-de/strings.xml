@@ -7,4 +7,5 @@
         <item quantity="other">%1$d Einträge</item>
     </plurals>
     <string name="results_section_error">Dieser Abschnitt konnte nicht geladen werden.</string>
+    <string name="results_copilot">Reise-Copilot</string>
 </resources>

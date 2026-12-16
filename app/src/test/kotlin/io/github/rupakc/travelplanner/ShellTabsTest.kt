@@ -86,6 +86,13 @@ class ShellTabsTest {
         assertEquals(JourneyFlags(sharing = true), decode(encode(JourneyFlags(sharing = true))))
         assertEquals(JourneyFlags(social = true, play = true), decode(encode(JourneyFlags(social = true, play = true))))
         assertEquals(JourneyFlags(play = true), decode(encode(JourneyFlags(play = true))))
+        assertEquals(JourneyFlags(workspaceV2 = true), decode(encode(JourneyFlags(workspaceV2 = true))))
+    }
+
+    @Test
+    fun `the shell offers the co-pilot only when workspace v2 is on`() {
+        assertEquals(false, MainUiState().shellMode().coPilot)
+        assertEquals(true, MainUiState(flags = JourneyFlags(workspaceV2 = true)).shellMode().coPilot)
     }
 
     @Test

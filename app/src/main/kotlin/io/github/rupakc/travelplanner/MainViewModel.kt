@@ -85,6 +85,7 @@ fun MainUiState.shellMode(): ShellMode =
         sharing = flags.sharing,
         social = flags.social && !communityHidden,
         play = flags.play,
+        coPilot = flags.workspaceV2,
     )
 
 private const val HTTP_NOT_FOUND = 404

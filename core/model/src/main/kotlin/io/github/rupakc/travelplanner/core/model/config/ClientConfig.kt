@@ -47,6 +47,8 @@ data class FeaturesDto(
      * with at least one fact, which a backend with the feature off (or an older one) never does.
      */
     @SerialName("place_facts") val placeFacts: LenientInt = null,
+    /** Workspace v2 (the trip co-pilot); absent or false on older backends. */
+    @SerialName("workspace_v2") val workspaceV2: Boolean = false,
 )
 
 /** `auth` of `GET /api/config`. [signupMode] is `open` | `invite`. */

@@ -141,4 +141,14 @@
     <string name="chat_replace_message">Mi plan tiene cambios sin guardar. Guardar este itinerario empezará un plan nuevo.</string>
     <string name="chat_replace_confirm">Empezar plan nuevo</string>
     <string name="chat_save_failed">Error al guardar</string>
+    <string name="copilot_title">Copiloto de viaje</string>
+    <string name="copilot_intro">Pregunta lo que quieras sobre este viaje o empieza con una de estas:</string>
+    <string name="copilot_placeholder">Pregunta al copiloto…</string>
+    <string name="copilot_send">Enviar</string>
+    <string name="copilot_close">Cerrar copiloto</string>
+    <string name="copilot_open_full">Abrir en el chat completo</string>
+    <string name="copilot_quick_lighter">Haz mi itinerario menos apretado</string>
+    <string name="copilot_quick_rain">¿Qué hago si llueve?</string>
+    <string name="copilot_quick_food">¿Qué comida local debería probar?</string>
+    <string name="copilot_quick_hidden">¿Algún tesoro escondido que adoren los locales?</string>
 </resources>

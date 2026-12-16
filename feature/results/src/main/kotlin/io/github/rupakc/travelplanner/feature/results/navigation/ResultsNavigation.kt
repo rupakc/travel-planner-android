@@ -47,19 +47,37 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Streamed results + compare table.
- * [onOpenMyPlan] opens the My Plan sheet (Team D's route); [onOpenAlerts] opens Alerts after a watch.
+ * [onOpenMyPlan] opens the My Plan sheet (Team D's route); [onOpenAlerts] opens Alerts after a watch;
+ * [onOpenCoPilot] opens the trip co-pilot, offered only while [coPilotAvailable] (`features.workspace_v2`).
  */
 fun NavGraphBuilder.resultsGraph(
     onBack: () -> Unit,
     onOpenMyPlan: () -> Unit = {},
     onOpenAlerts: () -> Unit = {},
+    onOpenCoPilot: () -> Unit = {},
+    coPilotAvailable: Boolean = false,
 ) {
-    composable<ResultsRoute> { ResultsRoute(onBack = onBack, onOpenMyPlan = onOpenMyPlan, onOpenAlerts = onOpenAlerts) }
+    composable<ResultsRoute> {
+        ResultsRoute(
+            onBack = onBack,
+            onOpenMyPlan = onOpenMyPlan,
+            onOpenAlerts = onOpenAlerts,
+            onOpenCoPilot = onOpenCoPilot,
+            coPilotAvailable = coPilotAvailable,
+        )
+    }
 }
 
 /** Wires [ResultsViewModel] to [ResultsScreen]: state, snackbar messages, Custom Tabs and section actions. */
 @Composable
-internal fun ResultsRoute(onBack: () -> Unit, onOpenMyPlan: () -> Unit, onOpenAlerts: () -> Unit, viewModel: ResultsViewModel = hiltViewModel()) {
+internal fun ResultsRoute(
+    onBack: () -> Unit,
+    onOpenMyPlan: () -> Unit,
+    onOpenAlerts: () -> Unit,
+    onOpenCoPilot: () -> Unit = {},
+    coPilotAvailable: Boolean = false,
+    viewModel: ResultsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val open = rememberLinkOpener()
     val snackbar = remember { SnackbarHostState() }
@@ -99,6 +117,8 @@ internal fun ResultsRoute(onBack: () -> Unit, onOpenMyPlan: () -> Unit, onOpenAl
         onBack = onBack,
         onOpenMyPlan = onOpenMyPlan,
         snackbarHostState = snackbar,
+        coPilotAvailable = coPilotAvailable,
+        onOpenCoPilot = onOpenCoPilot,
     )
     // Team G's watch sheets (web FareWatchDialog / PriceWatchDialog) instead of creating watches directly.
     val sheet by viewModel.watchSheet.collectAsStateWithLifecycle()

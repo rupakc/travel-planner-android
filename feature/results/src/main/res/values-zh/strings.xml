@@ -6,4 +6,5 @@
         <item quantity="other">%1$d 项</item>
     </plurals>
     <string name="results_section_error">无法加载此板块。</string>
+    <string name="results_copilot">旅行副驾</string>
 </resources>
