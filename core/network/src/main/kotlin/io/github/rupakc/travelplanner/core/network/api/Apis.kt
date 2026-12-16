@@ -43,8 +43,11 @@ import io.github.rupakc.travelplanner.core.model.nearby.NearbyItemsRequest
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyItemsResponse
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyRequest
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyResponse
+import io.github.rupakc.travelplanner.core.model.plan.AddCollaboratorRequest
+import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.CreatePlanRequest
 import io.github.rupakc.travelplanner.core.model.plan.Plan
+import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.ShareTokenResponse
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.plan.SuccessResponse
@@ -254,6 +257,26 @@ interface PlansApi {
     @DELETE("api/plans/{id}/share")
     suspend fun unshare(
         @Path("id") id: Long,
+    ): SuccessResponse
+
+    /** Owner and co-editors of a saved plan; `404` on a backend without collaboration. */
+    @GET("api/plans/{id}/collaborators")
+    suspend fun collaborators(
+        @Path("id") id: Long,
+    ): PlanCollaborators
+
+    /** Invite [body] as an editor (owner only; `409` past 10, `404` unknown user). */
+    @POST("api/plans/{id}/collaborators")
+    suspend fun addCollaborator(
+        @Path("id") id: Long,
+        @Body body: AddCollaboratorRequest,
+    ): Collaborator
+
+    /** The owner removes anyone; a collaborator removes themselves. */
+    @DELETE("api/plans/{id}/collaborators/{username}")
+    suspend fun removeCollaborator(
+        @Path("id") id: Long,
+        @Path("username") username: String,
     ): SuccessResponse
 
     /** Public (no auth). */
