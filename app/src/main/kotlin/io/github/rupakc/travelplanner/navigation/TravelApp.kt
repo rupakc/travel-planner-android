@@ -74,7 +74,6 @@ import io.github.rupakc.travelplanner.core.model.navigation.AppRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ChangePasswordRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ChatRoute
 import io.github.rupakc.travelplanner.core.model.navigation.CheckEmailRoute
-import io.github.rupakc.travelplanner.core.model.navigation.CoPilotRoute
 import io.github.rupakc.travelplanner.core.model.navigation.ForgotPasswordRoute
 import io.github.rupakc.travelplanner.core.model.navigation.GlobalSearchRoute
 import io.github.rupakc.travelplanner.core.model.navigation.HomeRoute
@@ -107,6 +106,7 @@ import io.github.rupakc.travelplanner.core.model.settings.ConsentChoice
 import io.github.rupakc.travelplanner.core.model.share.ShareKind
 import io.github.rupakc.travelplanner.core.model.social.IdeaKind
 import io.github.rupakc.travelplanner.core.ui.game.GameDeltaHost
+import io.github.rupakc.travelplanner.core.ui.itinerary.LocalCoPilotPanel
 import io.github.rupakc.travelplanner.core.ui.map.LocalInAppMapsEnabled
 import io.github.rupakc.travelplanner.core.ui.privacy.ConsentPrompt
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
@@ -120,6 +120,7 @@ import io.github.rupakc.travelplanner.feature.alerts.navigation.alertsGraph
 import io.github.rupakc.travelplanner.feature.auth.navigation.AuthNavActions
 import io.github.rupakc.travelplanner.feature.auth.navigation.authGraph
 import io.github.rupakc.travelplanner.feature.chat.navigation.chatGraph
+import io.github.rupakc.travelplanner.feature.chat.ui.CoPilotPanel
 import io.github.rupakc.travelplanner.feature.home.navigation.homeGraph
 import io.github.rupakc.travelplanner.feature.nearby.navigation.nearbyGraph
 import io.github.rupakc.travelplanner.feature.onboarding.navigation.onboardingGraph
@@ -204,6 +205,7 @@ fun TravelApp(
     CompositionLocalProvider(
         LocalUiEventSink provides uiEventSink,
         LocalShareLauncher provides shareLauncher,
+        LocalCoPilotPanel provides { seed, nonce, onFull, onClose, mod -> CoPilotPanel(seed, nonce, onFull, onClose, mod) },
         LocalIdeaLauncher provides ideaLauncher,
         LocalInAppMapsEnabled provides true,
     ) {
@@ -373,9 +375,8 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
                 onBack = { navController.popBackStack() },
                 onOpenMyPlan = { navController.navigate(MyPlanRoute) },
                 onOpenAlerts = { navController.navigateToTopLevel(TopLevelDestination.ALERTS) },
-                onOpenCoPilot = { navController.navigate(CoPilotRoute()) },
                 coPilotAvailable = shell.coPilot,
-                onAskCoPilot = { prompt -> navController.navigate(CoPilotRoute(seed = prompt)) },
+                onOpenFullChat = { navController.navigate(ChatRoute()) },
             )
             planGraph(
                 onOpenPlan = { navController.navigate(PlanDetailRoute(it)) },
