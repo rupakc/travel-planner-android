@@ -8,7 +8,6 @@ import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +39,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.itinerary.MapStop
 import io.github.rupakc.travelplanner.core.ui.R
@@ -102,7 +102,7 @@ fun ItineraryMap(stops: List<MapStop>, modifier: Modifier = Modifier, height: Dp
             modifier =
                 Modifier
                     .heightIn(min = TravelTheme.spacing.minTouchTarget)
-                    .clickable(role = Role.Button) { open(OSM_COPYRIGHT_URL) }
+                    .tpClickable(tid = "ui.map_attribution", role = Role.Button) { open(OSM_COPYRIGHT_URL) }
                     .testTag("core_ui_map_attribution"),
         )
     }
