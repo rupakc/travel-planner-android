@@ -63,6 +63,9 @@ object TelemetryRoutes {
     /** Screen name for anything without a template. */
     const val OTHER = "/other"
 
+    /** The docked co-pilot sheet over Results (also the full-screen co-pilot route's name). */
+    const val COPILOT = "/results/copilot"
+
     val table: List<Pair<KClass<out AppRoute>, String>> =
         listOf(
             LoginRoute::class to "/login",
@@ -76,7 +79,7 @@ object TelemetryRoutes {
             PlanDetailRoute::class to "/plans/:id",
             MyPlanRoute::class to "/my-plan",
             ChatRoute::class to "/chat",
-            CoPilotRoute::class to "/results/copilot",
+            CoPilotRoute::class to COPILOT,
             AlertsRoute::class to "/alerts",
             NotificationsRoute::class to "/notifications",
             AlertPrefsRoute::class to "/alerts/preferences",
