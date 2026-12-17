@@ -19,9 +19,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +44,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -49,6 +52,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.EmptyState
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
+import io.github.rupakc.travelplanner.core.designsystem.component.TpTab
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTopBar
 import io.github.rupakc.travelplanner.core.designsystem.component.rememberReduceMotion
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -117,6 +121,7 @@ fun ResultsScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     coPilotAvailable: Boolean = false,
     onOpenCoPilot: () -> Unit = {},
+    workspaceV2: Boolean = false,
 ) {
     var sheet by rememberSaveable { mutableStateOf<FilterSheet?>(null) }
     val commerce =
@@ -155,6 +160,7 @@ fun ResultsScreen(
             BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
                 when {
                     state.request == null -> NoSearch(onBack)
+                    workspaceV2 -> WorkspaceLayout(state, onEvent, actions, onOpenFilters = { sheet = it })
                     maxWidth >= EXPANDED_WIDTH -> ExpandedLayout(state, onEvent, actions, onOpenFilters = { sheet = it })
                     else -> CompactLayout(state, onEvent, actions, onOpenFilters = { sheet = it })
                 }
@@ -317,18 +323,50 @@ private fun LazyListScope.sectionItems(
 
 /** The fixed items above the sections; always exactly [HEADER_ITEMS] (empty ones render nothing). */
 private fun LazyListScope.headerItems(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, actions: SectionActions) {
+    summaryItem(state)
+    bannerItem(state, onEvent)
+    remixItems(state, onEvent, withEase = false)
+    bestValueItem(state, onEvent, actions)
+    completenessItem(state)
+    budgetItem(state, onEvent)
+    carbonItem(state, onEvent)
+    easeItem(state)
+    searchItem(state, onEvent)
+}
+
+private fun LazyListScope.summaryItem(state: ResultsUiState) {
     item(key = "summary", contentType = "summary") { TripSummary(state) }
+}
+
+private fun LazyListScope.bannerItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit) {
     item(key = "banner", contentType = "banner") {
         StreamBanner(state, onRetry = { onEvent(ResultsEvent.RetryStream) }, onRunSaved = { onEvent(ResultsEvent.RunSavedSearch) })
     }
+}
+
+/** The remix comparison banner and the remix bar (and, with [withEase], Travel Ease first, as Discover leads). */
+private fun LazyListScope.remixItems(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, withEase: Boolean) {
+    if (withEase) easeItem(state)
     item(key = "remix_diff", contentType = "remix_diff") { state.remix?.let { RemixComparisonBanner(it, onDismiss = { onEvent(ResultsEvent.DismissRemix) }) } }
     item(key = "remix", contentType = "remix") { if (state.isDone) state.request?.let { RemixBar(it, onEvent) } }
+}
+
+private fun LazyListScope.bestValueItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, actions: SectionActions) {
     item(key = "best_value", contentType = "best_value") { state.bestValue?.let { BestValueCard(it, onEvent, onOpenLink = actions::onOpenLink) } }
+}
+
+private fun LazyListScope.completenessItem(state: ResultsUiState) {
     item(key = "completeness", contentType = "completeness") {
         val meter = state.completeness
         if (meter != null && state.hasResults) CompletenessMeter(meter)
     }
+}
+
+private fun LazyListScope.budgetItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit) {
     item(key = "budget", contentType = "budget") { state.budget?.let { BudgetPlannerCard(it, onEvent) } }
+}
+
+private fun LazyListScope.carbonItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit) {
     item(key = "carbon", contentType = "carbon") {
         CarbonFootprintCard(
             state.carbon,
@@ -336,10 +374,87 @@ private fun LazyListScope.headerItems(state: ResultsUiState, onEvent: (ResultsEv
             onRetry = { onEvent(ResultsEvent.CarbonRetry) },
         )
     }
+}
+
+private fun LazyListScope.easeItem(state: ResultsUiState) {
     item(key = "ease", contentType = "ease") { state.confidence?.let { TravelEaseBanner(it) } }
+}
+
+private fun LazyListScope.searchItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit) {
     item(key = "search", contentType = "search") {
         ResultsSearchField(state.query, state.hiddenByQuery, onQuery = { onEvent(ResultsEvent.Query(it)) })
     }
+}
+
+/**
+ * Workspace v2 (`features.workspace_v2`): the trip summary, stream banner, completeness meter and search stay above
+ * a four-tab row; each tab shows only its own sections (the cards, filters and plan selection are the classic ones).
+ * Discover leads with Travel Ease and the remix tools, Deals & Budget follows flights with the best-value package,
+ * budget planner and carbon footprint. The selected tab survives rotation and process death.
+ */
+@Composable
+private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, actions: SectionActions, onOpenFilters: (FilterSheet) -> Unit) {
+    var tab by rememberSaveable { mutableStateOf(WorkspaceTab.Discover) }
+    val listState = rememberLazyListState()
+    // Each tab starts at its top (the shared header is above it).
+    LaunchedEffect(tab) { listState.scrollToItem(0) }
+    val rows = rememberRows(state)
+    val tabSections = remember(state.sections, tab) { state.sections.forTab(tab) }
+    Column(Modifier.fillMaxSize()) {
+        WorkspaceTabRow(tab, onSelect = { tab = it })
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxWidth().testTag("results_list"),
+            contentPadding = PaddingValues(TravelTheme.spacing.gutter),
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
+        ) {
+            summaryItem(state)
+            bannerItem(state, onEvent)
+            completenessItem(state)
+            searchItem(state, onEvent)
+            if (tab == WorkspaceTab.Discover) remixItems(state, onEvent, withEase = true)
+            if (tabSections.isEmpty()) {
+                item(key = "tab_empty", contentType = "tab_empty") { WorkspaceTabEmpty() }
+            }
+            tabSections.forEach { section -> sectionItems(section, rows[section.id].orEmpty(), state, onEvent, actions, onOpenFilters) }
+            if (tab == WorkspaceTab.Deals) {
+                bestValueItem(state, onEvent, actions)
+                budgetItem(state, onEvent)
+                carbonItem(state, onEvent)
+            }
+        }
+    }
+}
+
+/** The four tabs, scrollable so long labels at 200 % font scale still fit; each is a 48 dp target with a selected state. */
+@Composable
+private fun WorkspaceTabRow(selected: WorkspaceTab, onSelect: (WorkspaceTab) -> Unit) {
+    val label = stringResource(R.string.results_tabs_label)
+    ScrollableTabRow(
+        selectedTabIndex = selected.ordinal,
+        edgePadding = TravelTheme.spacing.gutter,
+        modifier = Modifier.fillMaxWidth().testTag("results_workspace_tabs").semantics { contentDescription = label },
+    ) {
+        WorkspaceTab.entries.forEach { tab ->
+            TpTab(
+                selected = tab == selected,
+                onClick = { onSelect(tab) },
+                tid = tab.tid,
+                modifier = Modifier.testTag(tab.tid),
+                text = { Text(stringResource(tab.label)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun WorkspaceTabEmpty() {
+    Text(
+        stringResource(R.string.results_tab_empty),
+        style = TravelTheme.typography.bodyMedium,
+        color = TravelTheme.colors.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(vertical = TravelTheme.spacing.md).testTag("results_tab_empty"),
+    )
 }
 
 @Composable
