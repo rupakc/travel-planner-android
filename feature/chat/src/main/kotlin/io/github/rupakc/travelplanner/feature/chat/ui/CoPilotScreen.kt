@@ -82,7 +82,7 @@ fun CoPilotScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxSize().imePadding()) {
+    Column(modifier.fillMaxSize()) {
         TpTopBar(
             title = stringResource(R.string.copilot_title),
             actions = {
@@ -91,6 +91,22 @@ fun CoPilotScreen(
                 }
             },
         )
+        CoPilotContent(state = state, onEvent = onEvent, onOpenLink = onOpenLink, modifier = Modifier.weight(1f))
+    }
+}
+
+/**
+ * Everything below the title: transcript or intro, reply announcer, "Open in full chat" and the composer. Shared by
+ * the full-screen [CoPilotScreen] and the docked [CoPilotPanel]; it lifts itself above the keyboard.
+ */
+@Composable
+internal fun CoPilotContent(
+    state: CoPilotUiState,
+    onEvent: (CoPilotEvent) -> Unit,
+    onOpenLink: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxSize().imePadding()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.isEmpty) {
                 CoPilotIntro(enabled = !state.isStreaming, onQuickAction = { onEvent(CoPilotEvent.QuickAction(it)) })

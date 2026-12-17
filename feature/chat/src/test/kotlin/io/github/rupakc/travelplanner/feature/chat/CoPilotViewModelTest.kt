@@ -17,6 +17,7 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeChatRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeCurrentPlanStore
 import io.github.rupakc.travelplanner.core.testing.fake.FakePlansRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeSearchRepository
+import io.github.rupakc.travelplanner.core.testing.fake.FakeTelemetry
 import io.github.rupakc.travelplanner.feature.chat.model.TurnError
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -56,7 +57,7 @@ class CoPilotViewModelTest {
         }
 
     private fun viewModel(chat: ChatRepository = repo) =
-        CoPilotViewModel(chat, search, store, prompts, TestAppDispatchers(main.testDispatcher))
+        CoPilotViewModel(chat, search, store, prompts, TestAppDispatchers(main.testDispatcher), FakeTelemetry())
 
     @Test
     fun `the request carries the current sections, My Plan selections and the trip context`() =

@@ -8,6 +8,8 @@ import io.github.rupakc.travelplanner.core.common.AppException
 import io.github.rupakc.travelplanner.core.data.plan.CurrentPlanStore
 import io.github.rupakc.travelplanner.core.data.repository.ChatRepository
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
+import io.github.rupakc.travelplanner.core.data.telemetry.Telemetry
+import io.github.rupakc.travelplanner.core.domain.telemetry.TelemetryRoutes
 import io.github.rupakc.travelplanner.core.model.chat.ChatMessage
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
@@ -50,6 +52,7 @@ class CoPilotViewModel
         private val planStore: CurrentPlanStore,
         private val prompts: CoPilotPrompts,
         private val dispatchers: AppDispatchers,
+        private val telemetry: Telemetry,
     ) : ViewModel() {
         private val transcript = MutableStateFlow<List<ChatTurn>>(emptyList())
         private val announcement = MutableStateFlow<ReplyAnnouncement?>(null)
@@ -77,6 +80,18 @@ class CoPilotViewModel
             seeded = true
             send(question)
         }
+
+        /**
+         * The docked sheet asks [prompt] (a swap / "why here?" question) each time it is opened with one; blank is
+         * ignored and [send] ignores it while a reply streams. Unlike [seed] there is no once-only guard.
+         */
+        fun ask(prompt: String?) {
+            val question = prompt?.trim().orEmpty()
+            if (question.isNotEmpty()) send(question)
+        }
+
+        /** The docked sheet appeared: record the co-pilot screen view. */
+        fun onPanelShown() = telemetry.screenView(TelemetryRoutes.COPILOT)
 
         fun onEvent(event: CoPilotEvent) {
             when (event) {
