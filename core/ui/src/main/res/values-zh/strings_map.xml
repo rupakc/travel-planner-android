@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_map_attribution">© OpenStreetMap 贡献者</string>
+    <string name="core_ui_map_content_description">行程站点地图</string>
+    <string name="core_ui_map_marker_a11y">第 %1$d 站：%2$s</string>
+    <string name="core_ui_map_unavailable">此处无法显示地图。</string>
+</resources>

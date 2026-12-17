@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_map_attribution">© contributeurs d’OpenStreetMap</string>
+    <string name="core_ui_map_content_description">Carte des étapes du voyage</string>
+    <string name="core_ui_map_marker_a11y">Étape %1$d : %2$s</string>
+    <string name="core_ui_map_unavailable">La carte n’est pas disponible ici.</string>
+</resources>

@@ -56,14 +56,17 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpTab
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTopBar
 import io.github.rupakc.travelplanner.core.designsystem.component.rememberReduceMotion
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.itinerary.ItineraryMapRoute
 import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
+import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
 import io.github.rupakc.travelplanner.core.ui.StreamingStatusAnnouncer
 import io.github.rupakc.travelplanner.core.ui.carbon.CarbonFootprintCard
 import io.github.rupakc.travelplanner.core.ui.journey.CompletenessMeter
+import io.github.rupakc.travelplanner.core.ui.map.ItineraryMap
 import io.github.rupakc.travelplanner.feature.results.sections.CommerceRow
 import io.github.rupakc.travelplanner.feature.results.sections.CommerceRowContent
 import io.github.rupakc.travelplanner.feature.results.sections.LocalSelections
@@ -416,6 +419,7 @@ private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Un
             if (tabSections.isEmpty()) {
                 item(key = "tab_empty", contentType = "tab_empty") { WorkspaceTabEmpty() }
             }
+            if (tab == WorkspaceTab.ItineraryStudio) studioMapItem(state)
             tabSections.forEach { section -> sectionItems(section, rows[section.id].orEmpty(), state, onEvent, actions, onOpenFilters) }
             if (tab == WorkspaceTab.Deals) {
                 bestValueItem(state, onEvent, actions)
@@ -423,6 +427,16 @@ private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Un
                 carbonItem(state, onEvent)
             }
         }
+    }
+}
+
+/** Itinerary Studio: the trip map above the timeline cards; nothing when the itinerary has no stop with coordinates. */
+private fun LazyListScope.studioMapItem(state: ResultsUiState) {
+    val itinerary = state.sections.firstOrNull { it.id == SectionId.ITINERARY }?.data as? ItineraryData ?: return
+    val stops = ItineraryMapRoute.stops(itinerary.days)
+    if (stops.isEmpty()) return
+    item(key = "studio_map", contentType = "studio_map") {
+        ItineraryMap(stops = stops, modifier = Modifier.testTag("results_studio_map"))
     }
 }
 

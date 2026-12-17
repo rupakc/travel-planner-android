@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.search.StreamPhase
+import io.github.rupakc.travelplanner.core.model.section.ItineraryData
+import io.github.rupakc.travelplanner.core.model.section.ItineraryDay
+import io.github.rupakc.travelplanner.core.model.section.ItinerarySlot
 import io.github.rupakc.travelplanner.core.model.section.SectionData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SectionStatus
@@ -102,6 +105,47 @@ class ResultsWorkspaceTest {
         tab(WorkspaceTab.ItineraryStudio).performClick()
         heading("Itinerary").assertIsDisplayed()
         heading("Visa & Entry").assertDoesNotExist()
+    }
+
+    @Test
+    fun `itinerary studio shows the timeline and the map placeholder when stops have coordinates`() {
+        val itinerary =
+            ItineraryData(
+                days =
+                    listOf(
+                        ItineraryDay(
+                            dayNumber = 1,
+                            slots =
+                                listOf(
+                                    ItinerarySlot(timeOfDay = "morning", activity = "Temple", lat = 35.71, lng = 139.79),
+                                    ItinerarySlot(timeOfDay = "afternoon", activity = "Market", lat = 35.66, lng = 139.70),
+                                ),
+                        ),
+                    ),
+            )
+        val withMap = state.copy(sections = state.sections.map { if (it.id == SectionId.ITINERARY) it.copy(data = itinerary) else it })
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                ResultsScreen(withMap, onEvent = {}, actions = NoOpSectionActions, onBack = {}, onOpenMyPlan = {}, workspaceV2 = true)
+            }
+        }
+        tab(WorkspaceTab.ItineraryStudio).performClick()
+        heading("Itinerary").assertIsDisplayed()
+        compose.onNodeWithTag("results_studio_map_placeholder", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("results_studio_map_native", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `itinerary studio has no map without coordinates and other tabs never show it`() {
+        val noCoords = state.copy(sections = state.sections.map { if (it.id == SectionId.ITINERARY) it.copy(data = ItineraryData()) else it })
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                ResultsScreen(noCoords, onEvent = {}, actions = NoOpSectionActions, onBack = {}, onOpenMyPlan = {}, workspaceV2 = true)
+            }
+        }
+        compose.onNodeWithTag("results_studio_map_placeholder", useUnmergedTree = true).assertDoesNotExist()
+        tab(WorkspaceTab.ItineraryStudio).performClick()
+        compose.onNodeWithTag("results_studio_map_placeholder", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

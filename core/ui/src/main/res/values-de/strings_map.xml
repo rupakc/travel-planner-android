@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_map_attribution">© OpenStreetMap-Mitwirkende</string>
+    <string name="core_ui_map_content_description">Karte der Reisestationen</string>
+    <string name="core_ui_map_marker_a11y">Station %1$d: %2$s</string>
+    <string name="core_ui_map_unavailable">Die Karte ist hier nicht verfügbar.</string>
+</resources>
