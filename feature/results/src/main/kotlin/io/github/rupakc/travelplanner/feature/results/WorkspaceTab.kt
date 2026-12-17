@@ -7,7 +7,11 @@ import io.github.rupakc.travelplanner.core.model.section.SectionId
  * The four tabs of Workspace v2 (`features.workspace_v2`), in screen order, each owning a fixed set of result
  * sections and a [tid] for telemetry and tests. Mirrors the web's workspace tabs.
  */
-internal enum class WorkspaceTab(@StringRes val label: Int, val tid: String, val sections: Set<SectionId>) {
+internal enum class WorkspaceTab(
+    @StringRes val label: Int,
+    val tid: String,
+    val sections: Set<SectionId>,
+) {
     /** Where to go and what to do: weather, stays, things to do. Leads with Travel Ease and the remix tools. */
     Discover(
         R.string.results_tab_discover,
