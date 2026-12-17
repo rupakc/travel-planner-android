@@ -14,4 +14,6 @@ dependencies {
     implementation(projects.core.domain)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.osmdroid.android)
 }

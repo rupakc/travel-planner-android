@@ -107,6 +107,7 @@ import io.github.rupakc.travelplanner.core.model.settings.ConsentChoice
 import io.github.rupakc.travelplanner.core.model.share.ShareKind
 import io.github.rupakc.travelplanner.core.model.social.IdeaKind
 import io.github.rupakc.travelplanner.core.ui.game.GameDeltaHost
+import io.github.rupakc.travelplanner.core.ui.map.LocalInAppMapsEnabled
 import io.github.rupakc.travelplanner.core.ui.privacy.ConsentPrompt
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 import io.github.rupakc.travelplanner.core.ui.share.LocalShareLauncher
@@ -200,7 +201,12 @@ fun TravelApp(
                 null
             }
         }
-    CompositionLocalProvider(LocalUiEventSink provides uiEventSink, LocalShareLauncher provides shareLauncher, LocalIdeaLauncher provides ideaLauncher) {
+    CompositionLocalProvider(
+        LocalUiEventSink provides uiEventSink,
+        LocalShareLauncher provides shareLauncher,
+        LocalIdeaLauncher provides ideaLauncher,
+        LocalInAppMapsEnabled provides true,
+    ) {
         Box(Modifier.fillMaxSize()) {
             TravelAppContent(gate, remember { start }, navController, shell)
             // Over every destination (Login and Share included), above the system navigation bar.

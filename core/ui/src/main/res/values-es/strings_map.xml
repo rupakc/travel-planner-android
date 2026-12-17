@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_map_attribution">© colaboradores de OpenStreetMap</string>
+    <string name="core_ui_map_content_description">Mapa de las paradas del viaje</string>
+    <string name="core_ui_map_marker_a11y">Parada %1$d: %2$s</string>
+    <string name="core_ui_map_unavailable">El mapa no está disponible aquí.</string>
+</resources>

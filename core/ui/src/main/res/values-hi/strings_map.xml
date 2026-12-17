@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_map_attribution">© OpenStreetMap योगदानकर्ता</string>
+    <string name="core_ui_map_content_description">यात्रा के पड़ावों का नक्शा</string>
+    <string name="core_ui_map_marker_a11y">पड़ाव %1$d: %2$s</string>
+    <string name="core_ui_map_unavailable">यहाँ नक्शा उपलब्ध नहीं है।</string>
+</resources>
