@@ -10,4 +10,10 @@
     </plurals>
     <string name="results_section_error">No se pudo cargar esta sección.</string>
     <string name="results_copilot">Copiloto de viaje</string>
+    <string name="results_tab_discover">Descubrir</string>
+    <string name="results_tab_itinerary">Estudio de itinerario</string>
+    <string name="results_tab_logistics">Logística y cartera</string>
+    <string name="results_tab_deals">Ofertas y presupuesto</string>
+    <string name="results_tabs_label">Secciones del espacio de viaje</string>
+    <string name="results_tab_empty">Aún no hay nada que mostrar aquí.</string>
 </resources>

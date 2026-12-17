@@ -134,6 +134,8 @@ internal fun ResultsRoute(
         snackbarHostState = snackbar,
         coPilotAvailable = coPilotAvailable,
         onOpenCoPilot = onOpenCoPilot,
+        // The same `features.workspace_v2` flag turns on the four-tab layout.
+        workspaceV2 = coPilotAvailable,
     )
     // Team G's watch sheets (web FareWatchDialog / PriceWatchDialog) instead of creating watches directly.
     val sheet by viewModel.watchSheet.collectAsStateWithLifecycle()

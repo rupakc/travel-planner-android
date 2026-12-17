@@ -7,4 +7,10 @@
     </plurals>
     <string name="results_section_error">无法加载此板块。</string>
     <string name="results_copilot">旅行副驾</string>
+    <string name="results_tab_discover">发现</string>
+    <string name="results_tab_itinerary">行程工作室</string>
+    <string name="results_tab_logistics">出行与钱包</string>
+    <string name="results_tab_deals">优惠与预算</string>
+    <string name="results_tabs_label">行程工作区</string>
+    <string name="results_tab_empty">此处暂无内容。</string>
 </resources>
