@@ -73,6 +73,28 @@ jobs:
             -Pandroid.testInstrumentationRunnerArguments.e2eScreenshots=true
             --stacktrace
 
+      # A connectedAndroidTest run reports success even when its filters matched no tests; fail loudly on that so a
+      # green check always means the smoke tests actually executed. Prints the count for the log.
+      - name: Assert smoke tests executed
+        if: always()
+        run: |
+          shopt -s globstar nullglob
+          files=(app/build/outputs/androidTest-results/**/*.xml)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::no androidTest result XML found — tests did not run"
+            exit 1
+          fi
+          total=0
+          for f in "${files[@]}"; do
+            n=$(grep -oE 'testsuite[^>]*tests="[0-9]+"' "$f" | grep -oE '[0-9]+' | head -1)
+            total=$((total + ${n:-0}))
+          done
+          echo "smoke tests executed: $total"
+          if [ "$total" -lt 1 ]; then
+            echo "::error::zero smoke tests executed — check the package filter"
+            exit 1
+          fi
+
       - name: Upload screenshots and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
