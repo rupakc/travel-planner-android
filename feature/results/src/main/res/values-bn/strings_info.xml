@@ -59,6 +59,7 @@
     <string name="packing_saved_a11y">প্ল্যানে সেভ হয়েছে। “আমার প্ল্যান” থেকে প্যাকিং তালিকা সরান</string>
     <string name="packing_add_item">আইটেম যোগ করুন…</string>
     <string name="packing_add_item_a11y">%1$s-এ আইটেম যোগ করুন</string>
+    <string name="packing_remove_item_a11y">%1$s সরান</string>
     <string name="packing_essential_a11y">%1$s, অত্যাবশ্যক</string>
     <string name="packing_luggage">🧳 %1$s</string>
 </resources>

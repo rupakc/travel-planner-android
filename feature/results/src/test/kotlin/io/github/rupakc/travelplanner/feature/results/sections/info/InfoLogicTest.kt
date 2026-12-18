@@ -58,7 +58,7 @@ class InfoLogicTest {
     @Test
     fun `packing plan json has the web shape and round-trips`() {
         val json = PackingState().toggle("Clothing", "Light jacket").addCustom("Clothing", "Umbrella").toPlanJson(packing)
-        assertEquals(setOf("categories", "luggage_note", "checked_items", "custom_items", "total_items", "checked_count"), json.keys)
+        assertEquals(setOf("categories", "luggage_note", "checked_items", "custom_items", "removed_items", "total_items", "checked_count"), json.keys)
         assertEquals(true, json["checked_items"]!!.jsonObject["Clothing::Light jacket"]!!.jsonPrimitive.content.toBoolean())
         assertEquals("2", json["total_items"]!!.jsonPrimitive.content)
         assertEquals("1", json["checked_count"]!!.jsonPrimitive.content)
@@ -71,6 +71,35 @@ class InfoLogicTest {
         assertEquals(raw, PackingState().toPlanJson(packing, raw)["categories"])
         val sel = PlanSelectionsSerializer.fromJson(PlanSelectionsSerializer.toJson(PlanSelections(packingList = json)))
         assertEquals(json, sel.packingList)
+    }
+
+    @Test
+    fun `packing state removes suggested and custom items like the web`() {
+        val data =
+            PackingListData(
+                categories = listOf(PackingCategory("Clothing", "👕", items = listOf(PackingItem("Light jacket", true), PackingItem("Socks")))),
+                totalItems = 2,
+            )
+        // Start with both suggested checked plus a custom item, then remove one suggested and the custom one.
+        val s =
+            PackingState()
+                .toggle("Clothing", "Light jacket")
+                .toggle("Clothing", "Socks")
+                .addCustom("Clothing", "Umbrella")
+                .remove("Clothing", "Light jacket")
+                .removeCustom("Clothing", "Umbrella")
+        assertTrue(s.isRemoved("Clothing", "Light jacket"))
+        assertFalse(s.isRemoved("Clothing", "Socks"))
+        assertEquals(emptyList<String>(), s.custom["Clothing"])
+        // Light jacket is hidden (removed) and Umbrella deleted → only "Socks" remains.
+        assertEquals(1, s.total(data))
+        // A checked-but-removed item no longer counts as packed; Socks is still checked.
+        assertEquals(1, s.checkedCount)
+        // removed_items is persisted in the plan json and round-trips.
+        val json = s.toPlanJson(data)
+        assertEquals(true, json["removed_items"]!!.jsonObject["Clothing::Light jacket"]!!.jsonPrimitive.content.toBoolean())
+        assertEquals(s, PackingState.decode(s.encode()))
+        assertEquals(setOf("Clothing::Light jacket"), PackingState.fromPlan(json).removed)
     }
 
     // ---- itinerary editing ----------------------------------------------------------------

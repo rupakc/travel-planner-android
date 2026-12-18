@@ -321,6 +321,17 @@ class PlanEditingUiTest {
     }
 
     @Test
+    fun `packing remove hides a suggested item and updates the counter`() {
+        val actions = FakeSectionActions()
+        show { PackingListSectionContent(fixture(SectionId.PACKING_LIST), actions) }
+        compose.onNodeWithText("0/1 item packed").assertExists()
+        compose.onNodeWithContentDescription("Light jacket, essential").assertExists()
+        compose.onNodeWithContentDescription("Remove Light jacket").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Light jacket, essential").assertDoesNotExist()
+        compose.onNodeWithText("0/0 items packed").assertExists()
+    }
+
+    @Test
     fun `packing list opened from a saved plan restores ticks`() {
         val data: PackingListData = fixture(SectionId.PACKING_LIST)
         val saved = PackingState(mapOf("Clothing::Light jacket" to true)).toPlanJson(data)

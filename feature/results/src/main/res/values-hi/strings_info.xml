@@ -59,6 +59,7 @@
     <string name="packing_saved_a11y">प्लान में सेव हो गया। पैकिंग सूची को “मेरा प्लान” से हटाएँ</string>
     <string name="packing_add_item">आइटम जोड़ें…</string>
     <string name="packing_add_item_a11y">%1$s में आइटम जोड़ें</string>
+    <string name="packing_remove_item_a11y">%1$s हटाएँ</string>
     <string name="packing_essential_a11y">%1$s, ज़रूरी</string>
     <string name="packing_luggage">🧳 %1$s</string>
 </resources>

@@ -245,6 +245,7 @@
     <string name="packing_saved_a11y">Guardada en el plan. Quitar la lista de equipaje de Mi plan</string>
     <string name="packing_add_item">Añadir artículo…</string>
     <string name="packing_add_item_a11y">Añadir artículo a %1$s</string>
+    <string name="packing_remove_item_a11y">Quitar %1$s</string>
     <string name="packing_essential_footnote">* = artículos imprescindibles</string>
     <string name="packing_essential_a11y">%1$s, imprescindible</string>
     <string name="packing_luggage">🧳 %1$s</string>
