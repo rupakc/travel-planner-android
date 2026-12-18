@@ -11,7 +11,6 @@
     <string name="results_tab_discover">Entdecken</string>
     <string name="results_tab_itinerary">Reiseplan-Studio</string>
     <string name="results_tab_logistics">Logistik &amp; Brieftasche</string>
-    <string name="results_tab_deals">Angebote &amp; Budget</string>
     <string name="results_tabs_label">Reise-Arbeitsbereich</string>
     <string name="results_tab_empty">Hier gibt es noch nichts anzuzeigen.</string>
 </resources>

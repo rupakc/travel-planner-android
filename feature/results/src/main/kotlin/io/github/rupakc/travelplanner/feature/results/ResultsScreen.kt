@@ -391,9 +391,9 @@ private fun LazyListScope.searchItem(state: ResultsUiState, onEvent: (ResultsEve
 
 /**
  * Workspace v2 (`features.workspace_v2`): the trip summary, stream banner, completeness meter and search stay above
- * a four-tab row; each tab shows only its own sections (the cards, filters and plan selection are the classic ones).
- * Discover leads with Travel Ease and the remix tools, Deals & Budget follows flights with the best-value package,
- * budget planner and carbon footprint. The selected tab survives rotation and process death.
+ * a three-tab row; each tab shows only its own sections (the cards, filters and plan selection are the classic ones).
+ * Discover leads with Travel Ease and the remix tools then flights; Itinerary Studio follows the timeline with the
+ * best-value package, budget planner and carbon footprint. The selected tab survives rotation and process death.
  */
 @Composable
 private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, actions: SectionActions, onOpenFilters: (FilterSheet) -> Unit) {
@@ -421,7 +421,7 @@ private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Un
             }
             if (tab == WorkspaceTab.ItineraryStudio) studioMapItem(state)
             tabSections.forEach { section -> sectionItems(section, rows[section.id].orEmpty(), state, onEvent, actions, onOpenFilters) }
-            if (tab == WorkspaceTab.Deals) {
+            if (tab == WorkspaceTab.ItineraryStudio) {
                 bestValueItem(state, onEvent, actions)
                 budgetItem(state, onEvent)
                 carbonItem(state, onEvent)
@@ -440,7 +440,7 @@ private fun LazyListScope.studioMapItem(state: ResultsUiState) {
     }
 }
 
-/** The four tabs, scrollable so long labels at 200 % font scale still fit; each is a 48 dp target with a selected state. */
+/** The three tabs, scrollable so long labels at 200 % font scale still fit; each is a 48 dp target with a selected state. */
 @Composable
 private fun WorkspaceTabRow(selected: WorkspaceTab, onSelect: (WorkspaceTab) -> Unit) {
     val label = stringResource(R.string.results_tabs_label)

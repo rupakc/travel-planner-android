@@ -33,7 +33,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Workspace v2 on Results: the four tabs show their own sections; with the flag off the classic list stays. */
+/** Workspace v2 on Results: the three tabs show their own sections; with the flag off the classic list stays. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, qualifiers = "w411dp-h891dp")
 class ResultsWorkspaceTest {
@@ -70,10 +70,10 @@ class ResultsWorkspaceTest {
 
     @Test
     fun `forTab keeps only the tab's sections in screen order`() {
-        assertEquals(listOf(SectionId.WEATHER), state.sections.forTab(WorkspaceTab.Discover).map { it.id })
+        // Flights now lead Discover; forTab preserves the order sections arrive in (state.sections).
+        assertEquals(listOf(SectionId.FLIGHTS, SectionId.WEATHER), state.sections.forTab(WorkspaceTab.Discover).map { it.id })
         assertEquals(listOf(SectionId.ITINERARY), state.sections.forTab(WorkspaceTab.ItineraryStudio).map { it.id })
         assertEquals(listOf(SectionId.VISA), state.sections.forTab(WorkspaceTab.Logistics).map { it.id })
-        assertEquals(listOf(SectionId.FLIGHTS), state.sections.forTab(WorkspaceTab.Deals).map { it.id })
     }
 
     @Test
@@ -85,22 +85,21 @@ class ResultsWorkspaceTest {
     }
 
     @Test
-    fun `flag on shows four tabs, starts on Discover and switches sections per tab`() {
+    fun `flag on shows three tabs, starts on Discover and switches sections per tab`() {
         show(workspaceV2 = true)
         compose.onNodeWithTag("results_workspace_tabs").assertExists()
         compose.onNodeWithTag("results_section_nav").assertDoesNotExist()
         WorkspaceTab.entries.forEach { tab(it).assertHeightIsAtLeast(48.dp) }
         tab(WorkspaceTab.Discover).assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
-        heading("Weather").assertIsDisplayed()
-        heading("Flights").assertDoesNotExist()
-
-        tab(WorkspaceTab.Deals).performClick()
-        tab(WorkspaceTab.Deals).assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        // Flights now lead Discover, alongside weather.
         heading("Flights").assertIsDisplayed()
-        heading("Weather").assertDoesNotExist()
+        heading("Weather").assertIsDisplayed()
+        heading("Visa & Entry").assertDoesNotExist()
 
         tab(WorkspaceTab.Logistics).performClick()
+        tab(WorkspaceTab.Logistics).assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
         heading("Visa & Entry").assertIsDisplayed()
+        heading("Flights").assertDoesNotExist()
 
         tab(WorkspaceTab.ItineraryStudio).performClick()
         heading("Itinerary").assertIsDisplayed()
@@ -150,10 +149,11 @@ class ResultsWorkspaceTest {
 
     @Test
     fun `a tab without sections shows a hint`() {
+        // Only a Logistics section is present, so the default Discover tab is empty and shows the hint.
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) {
                 ResultsScreen(
-                    state.copy(sections = state.sections.filter { it.id == SectionId.FLIGHTS }),
+                    state.copy(sections = state.sections.filter { it.id == SectionId.VISA }),
                     onEvent = {},
                     actions = NoOpSectionActions,
                     onBack = {},
@@ -163,6 +163,6 @@ class ResultsWorkspaceTest {
             }
         }
         compose.onNodeWithTag("results_tab_empty").assertIsDisplayed()
-        assertTrue(WorkspaceTab.entries.size == 4)
+        assertTrue(WorkspaceTab.entries.size == 3)
     }
 }
