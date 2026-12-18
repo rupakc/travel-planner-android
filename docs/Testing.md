@@ -101,3 +101,22 @@ plain `connectedLocalDebugAndroidTest` (and CI, which runs no device tests) neve
 - The price-drop flow lowers prices through the fake SerpAPI's test-control endpoint
   `GET http://10.0.2.2:9100/__scale?value=0.8` (`-Pe2eFakeSerpUrl` overrides the base), which rewrites its scale file,
   and sets it back to 1.0 afterwards.
+
+## On-device smoke tests (no backend) and the emulator workflow
+
+A small set of instrumented tests in `app/src/androidTest/.../smoke/` are **not** `@E2eTest`, so a plain
+`./gradlew :app:connectedLocalDebugAndroidTest` runs only them (the `@E2eTest` suite stays filtered out) and they
+need no backend. They host composables directly with `createComposeRule()` and the shared fakes
+(`core:testing`), covering what Robolectric cannot render:
+
+- `ItineraryMapSmokeTest` — the native osmdroid `ItineraryMap` (`LocalInAppMapsEnabled` on): real tile fetch over
+  the network, dashed route and numbered markers, plus the placeholder branch.
+- `CoPilotPanelSmokeTest` — the docked `CoPilotPanel` chrome (header + Close over the shared chat content).
+
+Pass `-Pandroid.testInstrumentationRunnerArguments.e2eScreenshots=true` to save PNGs (same `Screenshots` helper and
+output dir as the e2e suite). Restrict to this set with
+`-Pandroid.testInstrumentationRunnerArguments.package=io.github.rupakc.travelplanner.smoke`.
+
+CI runs them on an emulator in a dedicated workflow, `.github/workflows/emulator-smoke.yml`
+(`reactivecircus/android-emulator-runner`, API 34 google_apis x86_64, KVM-accelerated), on PRs that touch the
+app/feature/core UI and on manual dispatch. It is separate from `android.yml`, which still runs unit tests only.

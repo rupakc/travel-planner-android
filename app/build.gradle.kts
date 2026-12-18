@@ -141,6 +141,10 @@ dependencies {
     testImplementation(projects.core.testing)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.androidx.navigation.testing)
+
+    // Non-@E2eTest on-device smoke tests (app/src/androidTest/.../smoke): host real composables (osmdroid map,
+    // docked co-pilot) with the shared fakes. No backend, so a plain connectedLocalDebugAndroidTest runs them.
+    androidTestImplementation(projects.core.testing)
 }
 
 // Review M8 / R2-M3: fail if R8 removed anything kotlinx.serialization needs from core:model in the prod release:
