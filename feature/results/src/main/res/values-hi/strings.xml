@@ -11,7 +11,6 @@
     <string name="results_tab_discover">खोजें</string>
     <string name="results_tab_itinerary">यात्रा-कार्यक्रम स्टूडियो</string>
     <string name="results_tab_logistics">लॉजिस्टिक्स और वॉलेट</string>
-    <string name="results_tab_deals">डील और बजट</string>
     <string name="results_tabs_label">यात्रा कार्यस्थान</string>
     <string name="results_tab_empty">यहाँ अभी दिखाने के लिए कुछ नहीं है।</string>
 </resources>

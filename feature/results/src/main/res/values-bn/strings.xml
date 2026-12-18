@@ -11,7 +11,6 @@
     <string name="results_tab_discover">আবিষ্কার</string>
     <string name="results_tab_itinerary">ভ্রমণসূচি স্টুডিও</string>
     <string name="results_tab_logistics">লজিস্টিকস ও ওয়ালেট</string>
-    <string name="results_tab_deals">ডিল ও বাজেট</string>
     <string name="results_tabs_label">ভ্রমণ কর্মক্ষেত্র</string>
     <string name="results_tab_empty">এখানে এখনও দেখানোর কিছু নেই।</string>
 </resources>

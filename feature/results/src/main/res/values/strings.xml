@@ -12,7 +12,6 @@
     <string name="results_tab_discover">Discover</string>
     <string name="results_tab_itinerary">Itinerary Studio</string>
     <string name="results_tab_logistics">Logistics &amp; Wallet</string>
-    <string name="results_tab_deals">Deals &amp; Budget</string>
     <string name="results_tabs_label">Trip workspace sections</string>
     <string name="results_tab_empty">Nothing to show here yet.</string>
 </resources>
