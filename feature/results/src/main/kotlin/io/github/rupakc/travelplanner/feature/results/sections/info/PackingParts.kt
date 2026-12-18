@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -117,6 +118,8 @@ internal fun PackingBody(
                 input = inputs[category.name.orEmpty()].orEmpty(),
                 onInput = { inputs[category.name.orEmpty()] = it },
                 onToggle = { item -> update(state.toggle(category.name.orEmpty(), item)) },
+                onRemoveSuggested = { item -> update(state.remove(category.name.orEmpty(), item)) },
+                onRemoveCustom = { item -> update(state.removeCustom(category.name.orEmpty(), item)) },
                 onAdd = {
                     val name = category.name.orEmpty()
                     val next = state.addCustom(name, inputs[name].orEmpty())
@@ -139,11 +142,12 @@ private fun CategoryCard(
     input: String,
     onInput: (String) -> Unit,
     onToggle: (String) -> Unit,
+    onRemoveSuggested: (String) -> Unit,
+    onRemoveCustom: (String) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier,
 ) {
     val name = category.name.orEmpty()
-    val items = category.items + state.custom[name].orEmpty().map { PackingItem(item = it, essential = false) }
     TpCard(modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
             Text(
@@ -152,9 +156,17 @@ private fun CategoryCard(
                 modifier = Modifier.semantics { heading() },
             )
             category.weatherNote?.takeIf { it.isNotBlank() }?.let { Callout(it, tone = Tone.Info) }
-            items.forEach { item ->
+            category.items.filterNot { state.isRemoved(name, it.item.orEmpty()) }.forEach { item ->
                 val label = item.item.orEmpty()
-                PackingRow(item, state.isChecked(name, label)) { onToggle(label) }
+                PackingRow(item, state.isChecked(name, label), onToggle = { onToggle(label) }, onRemove = { onRemoveSuggested(label) })
+            }
+            state.custom[name].orEmpty().forEach { custom ->
+                PackingRow(
+                    PackingItem(item = custom, essential = false),
+                    state.isChecked(name, custom),
+                    onToggle = { onToggle(custom) },
+                    onRemove = { onRemoveCustom(custom) },
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TpOutlinedTextField(
@@ -177,33 +189,44 @@ private fun CategoryCard(
 }
 
 @Composable
-private fun PackingRow(item: PackingItem, checked: Boolean, onToggle: () -> Unit) {
+private fun PackingRow(item: PackingItem, checked: Boolean, onToggle: () -> Unit, onRemove: () -> Unit) {
     val label = item.item.orEmpty()
     val essential = item.essential == true
     val a11y = if (essential) stringResource(R.string.packing_essential_a11y, label) else label
+    val removeA11y = stringResource(R.string.packing_remove_item_a11y, label)
     Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = TravelTheme.spacing.minTouchTarget)
-            .tpToggleable(tid = "results.packing_parts_toggleable", value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
-            .semantics(mergeDescendants = true) { contentDescription = a11y },
+        Modifier.fillMaxWidth().heightIn(min = TravelTheme.spacing.minTouchTarget),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = checked, onCheckedChange = null)
-        Column(Modifier.weight(1f)) {
-            val decoration = if (checked) TextDecoration.LineThrough else TextDecoration.None
-            val color = if (checked) TravelTheme.colors.onSurfaceVariant else TravelTheme.colors.onSurface
-            Row {
-                Text(
-                    label,
-                    style = TravelTheme.typography.bodyMedium,
-                    fontWeight = if (essential) FontWeight.SemiBold else FontWeight.Normal,
-                    textDecoration = decoration,
-                    color = color,
-                )
-                if (essential) Text(" *", style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.error)
+        // The checkbox + label is the toggle target; the remove button is a sibling so it stays
+        // independently focusable for TalkBack (the toggle row merges its descendants).
+        Row(
+            Modifier
+                .weight(1f)
+                .heightIn(min = TravelTheme.spacing.minTouchTarget)
+                .tpToggleable(tid = "results.packing_parts_toggleable", value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
+                .semantics(mergeDescendants = true) { contentDescription = a11y },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked = checked, onCheckedChange = null)
+            Column(Modifier.weight(1f)) {
+                val decoration = if (checked) TextDecoration.LineThrough else TextDecoration.None
+                val color = if (checked) TravelTheme.colors.onSurfaceVariant else TravelTheme.colors.onSurface
+                Row {
+                    Text(
+                        label,
+                        style = TravelTheme.typography.bodyMedium,
+                        fontWeight = if (essential) FontWeight.SemiBold else FontWeight.Normal,
+                        textDecoration = decoration,
+                        color = color,
+                    )
+                    if (essential) Text(" *", style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.error)
+                }
+                item.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
             }
-            item.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
+        }
+        TpIconButton(onClick = onRemove, tid = "results.packing_remove_item") {
+            Icon(Icons.Filled.Close, contentDescription = removeA11y, tint = TravelTheme.colors.onSurfaceVariant)
         }
     }
 }

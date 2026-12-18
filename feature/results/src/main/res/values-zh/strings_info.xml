@@ -58,6 +58,7 @@
     <string name="packing_saved_a11y">已存入计划。从“我的计划”中移除行李清单</string>
     <string name="packing_add_item">添加物品…</string>
     <string name="packing_add_item_a11y">添加物品到%1$s</string>
+    <string name="packing_remove_item_a11y">移除%1$s</string>
     <string name="packing_essential_a11y">%1$s，必备</string>
     <string name="packing_luggage">🧳 %1$s</string>
 </resources>

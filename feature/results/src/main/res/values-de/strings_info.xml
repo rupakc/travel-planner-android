@@ -59,6 +59,7 @@
     <string name="packing_saved_a11y">Im Plan gespeichert. Packliste aus „Mein Plan“ entfernen</string>
     <string name="packing_add_item">Eintrag hinzufügen …</string>
     <string name="packing_add_item_a11y">Eintrag zu %1$s hinzufügen</string>
+    <string name="packing_remove_item_a11y">%1$s entfernen</string>
     <string name="packing_essential_a11y">%1$s, unverzichtbar</string>
     <string name="packing_luggage">🧳 %1$s</string>
 </resources>
