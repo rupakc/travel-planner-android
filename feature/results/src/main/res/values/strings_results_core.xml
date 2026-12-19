@@ -321,4 +321,5 @@
         <item quantity="one">%1$d traveller</item>
         <item quantity="other">%1$d travellers</item>
     </plurals>
+    <string name="results_ready_dismiss">Dismiss</string>
 </resources>

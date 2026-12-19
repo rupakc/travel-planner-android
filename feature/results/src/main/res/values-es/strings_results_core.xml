@@ -331,4 +331,5 @@
         <item quantity="many">%1$d viajeros</item>
         <item quantity="other">%1$d viajeros</item>
     </plurals>
+    <string name="results_ready_dismiss">Descartar</string>
 </resources>

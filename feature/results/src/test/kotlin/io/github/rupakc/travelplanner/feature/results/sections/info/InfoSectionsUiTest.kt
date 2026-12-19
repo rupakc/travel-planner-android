@@ -28,6 +28,7 @@ import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SimData
+import io.github.rupakc.travelplanner.core.model.section.Tip
 import io.github.rupakc.travelplanner.core.model.section.TipsData
 import io.github.rupakc.travelplanner.core.model.section.VisaData
 import io.github.rupakc.travelplanner.core.model.section.WalkingToursData
@@ -182,6 +183,28 @@ class InfoSectionsUiTest {
         compose.onNodeWithText("Info").assertExists()
         show { TipsSectionContent(TipsData(), FakeSectionActions()) }
         compose.onNodeWithText("No travel tips available yet").assertExists()
+    }
+
+    @Test
+    fun `tips split into per-category tabs showing only the active category`() {
+        val data =
+            TipsData(
+                tips =
+                    listOf(
+                        Tip(title = "Carry cash", body = "Cash-only shops are common.", category = "money", severity = "info"),
+                        Tip(title = "Mind your bag", body = "Pickpockets work crowds.", category = "safety", severity = "warning"),
+                    ),
+            )
+        show { TipsSectionContent(data, FakeSectionActions()) }
+        // One chip per category (count in the label); first category is active by default.
+        compose.onNodeWithText("money (1)").assertExists()
+        compose.onNodeWithText("safety (1)").assertExists()
+        compose.onNodeWithText("Carry cash").assertExists()
+        compose.onNodeWithText("Mind your bag").assertDoesNotExist()
+        // Switching tabs swaps which category's tips are shown.
+        compose.onNodeWithText("safety (1)").performClick()
+        compose.onNodeWithText("Mind your bag").assertExists()
+        compose.onNodeWithText("Carry cash").assertDoesNotExist()
     }
 
     @Test

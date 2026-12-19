@@ -17,7 +17,6 @@ import io.github.rupakc.travelplanner.core.datastore.LastLocationStore
 import io.github.rupakc.travelplanner.core.model.alerts.LiveCheckRequest
 import io.github.rupakc.travelplanner.core.model.alerts.LiveCheckResult
 import io.github.rupakc.travelplanner.core.model.health.Health
-import io.github.rupakc.travelplanner.core.model.importlink.BookingPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportRequest
 import io.github.rupakc.travelplanner.core.model.importlink.ResolvePlaceRequest
@@ -76,8 +75,6 @@ class ImportRepositoryImpl
     @Inject
     constructor(private val api: ImportApi) : ImportRepository {
         override suspend fun extract(request: ImportRequest): AppResult<ImportPreview> = apiCall { api.extract(request) }
-
-        override suspend fun extractBooking(request: ImportRequest): AppResult<BookingPreview> = apiCall { api.booking(request) }
 
         override suspend fun resolvePlace(request: ResolvePlaceRequest): AppResult<ResolvedPlace> = apiCall { api.resolvePlace(request) }
     }

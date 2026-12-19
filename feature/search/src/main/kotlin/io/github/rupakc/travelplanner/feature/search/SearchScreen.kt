@@ -47,12 +47,6 @@ import io.github.rupakc.travelplanner.core.model.reference.Airport
 import io.github.rupakc.travelplanner.core.model.reference.Nationality
 import io.github.rupakc.travelplanner.core.model.search.DiscoveredDestination
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
-import io.github.rupakc.travelplanner.feature.search.booking.BookingEffect
-import io.github.rupakc.travelplanner.feature.search.booking.BookingEvent
-import io.github.rupakc.travelplanner.feature.search.booking.BookingPanel
-import io.github.rupakc.travelplanner.feature.search.booking.BookingUiState
-import io.github.rupakc.travelplanner.feature.search.booking.BookingViewModel
-import io.github.rupakc.travelplanner.feature.search.booking.ImportSourceSwitch
 import io.github.rupakc.travelplanner.feature.search.compare.CompareEvent
 import io.github.rupakc.travelplanner.feature.search.compare.CompareForm
 import io.github.rupakc.travelplanner.feature.search.compare.CompareTable
@@ -91,23 +85,17 @@ internal fun SearchFormRoute(
     discoverViewModel: DiscoverViewModel = hiltViewModel(),
     compareViewModel: CompareViewModel = hiltViewModel(),
     importViewModel: ImportViewModel = hiltViewModel(),
-    bookingViewModel: BookingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val discover by discoverViewModel.state.collectAsStateWithLifecycle()
     val compare by compareViewModel.state.collectAsStateWithLifecycle()
     val import by importViewModel.state.collectAsStateWithLifecycle()
-    val booking by bookingViewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(maxItems = ImportLimits.MAX_IMAGES)) {
-            if (bookingViewModel.state.value.active) {
-                bookingViewModel.onEvent(BookingEvent.AddShots(it))
-            } else {
-                importViewModel.onEvent(ImportEvent.AddShots(it))
-            }
+            importViewModel.onEvent(ImportEvent.AddShots(it))
         }
     val pickImages = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     val lookups =
@@ -162,20 +150,6 @@ internal fun SearchFormRoute(
             }
         }
     }
-    LaunchedEffect(bookingViewModel) {
-        bookingViewModel.effect.collect { effect ->
-            when (effect) {
-                BookingEffect.PickImages -> {
-                    pickImages()
-                }
-
-                is BookingEffect.PlanTrip -> {
-                    viewModel.planBooking(effect.trip)
-                    bookingViewModel.onEvent(BookingEvent.StartOver)
-                }
-            }
-        }
-    }
     // Compare and From a link start from the known form (web: seeded once on entering the mode).
     // Preferences arriving late (deep link straight into a mode) still pre-fill untouched Compare / import forms.
     LaunchedEffect(state.preferences) {
@@ -197,13 +171,11 @@ internal fun SearchFormRoute(
         discover = discover,
         compare = compare,
         import = import,
-        booking = booking,
         lookups = lookups,
         onEvent = viewModel::onEvent,
         onDiscoverEvent = discoverViewModel::onEvent,
         onCompareEvent = compareViewModel::onEvent,
         onImportEvent = importViewModel::onEvent,
-        onBookingEvent = bookingViewModel::onEvent,
         onPlanDiscovered = { viewModel.applyDiscovered(discover.form, it) },
         onPlanCompared = { index -> compareViewModel.requestAt(index)?.let(viewModel::planCompared) },
         onPickImages = pickImages,
@@ -234,8 +206,6 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     wide: Boolean = isWide(),
-    booking: BookingUiState = BookingUiState(),
-    onBookingEvent: (BookingEvent) -> Unit = {},
 ) {
     val formWidth = Modifier.widthIn(max = SearchDimens.FormMaxWidth).fillMaxWidth()
     Box(modifier.fillMaxSize()) {
@@ -291,14 +261,7 @@ fun SearchScreen(
                 }
 
                 SearchMode.IMPORT -> {
-                    if (import.preview == null && booking.preview == null) {
-                        item(key = "import_source", contentType = "source") {
-                            ImportSourceSwitch(booking.active, { onBookingEvent(BookingEvent.Activate(it)) }, formWidth)
-                        }
-                    }
-                    if (booking.active) {
-                        item(key = "booking_panel", contentType = "panel") { BookingPanel(booking, onBookingEvent, onPickImages, formWidth) }
-                    } else if (import.preview != null) {
+                    if (import.preview != null) {
                         item(key = "import_review", contentType = "review") { ImportReview(import, lookups, onImportEvent, formWidth) }
                     } else {
                         item(key = "import_panel", contentType = "panel") { ImportPanel(import, onImportEvent, onPickImages, formWidth) }

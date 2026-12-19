@@ -122,4 +122,5 @@
     <plurals name="results_search_hidden">
         <item quantity="other">已隐藏 %1$d 个无匹配的板块</item>
     </plurals>
+    <string name="results_ready_dismiss">关闭</string>
 </resources>

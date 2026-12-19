@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.feature.results.sections.info
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
@@ -15,14 +17,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.rupakc.travelplanner.core.designsystem.component.EmptyState
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
+import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
@@ -132,8 +141,38 @@ internal fun TipsBody(
         EmptyState(stringResource(R.string.tips_empty), modifier)
         return
     }
+    // Tabbed by category (web parity): one chip per category, showing only the active
+    // category's tips. A single category just shows its tips without a tab row.
+    val other = stringResource(R.string.tips_other)
+    val grouped =
+        remember(data.tips, other) {
+            val cats = LinkedHashMap<String, MutableList<Tip>>()
+            data.tips.forEach { tip ->
+                val cat = tip.category?.trim()?.takeUnless { it.isEmpty() } ?: other
+                cats.getOrPut(cat) { mutableListOf() }.add(tip)
+            }
+            cats
+        }
+    val categories = grouped.keys.toList()
+    var active by rememberSaveable { mutableStateOf(categories.first()) }
+    val current = if (active in grouped) active else categories.first()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-        data.tips.forEach { tip ->
+        if (categories.size > 1) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("tips_tabs"),
+                horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+            ) {
+                categories.forEach { cat ->
+                    TpChip(
+                        label = "$cat (${grouped[cat]?.size ?: 0})",
+                        selected = cat == current,
+                        onClick = { active = cat },
+                        tid = "results.tips_tab",
+                    )
+                }
+            }
+        }
+        grouped[current].orEmpty().forEach { tip ->
             val item = PlanItem.TipItem(tip)
             TipRow(tip, isSelected(item), { onToggle(item) }, onOpenLink)
         }
@@ -161,7 +200,6 @@ private fun TipRow(tip: Tip, selected: Boolean, onToggle: () -> Unit, onOpenLink
                 ) {
                     Text(tip.title.orEmpty(), style = TravelTheme.typography.titleSmall)
                     InfoPill(stringResource(severity.label), tone = severity.tone)
-                    tip.category?.takeIf { it.isNotBlank() }?.let { InfoPill(it) }
                     CityChip(cityOf(tip.raw))
                 }
                 tip.body?.let { Text(it, style = TravelTheme.typography.bodyMedium, color = colors.content) }

@@ -63,4 +63,5 @@
     <string name="packing_essential_a11y">%1$s, unverzichtbar</string>
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">„Reise optimieren“ ist für diesen Plan nicht verfügbar – starte die Suche erneut.</string>
+    <string name="tips_other">Sonstige</string>
 </resources>

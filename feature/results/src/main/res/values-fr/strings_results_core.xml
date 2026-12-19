@@ -130,4 +130,5 @@
         <item quantity="many">%1$d sections sans résultat masquées</item>
         <item quantity="other">%1$d sections sans résultat masquées</item>
     </plurals>
+    <string name="results_ready_dismiss">Fermer</string>
 </resources>

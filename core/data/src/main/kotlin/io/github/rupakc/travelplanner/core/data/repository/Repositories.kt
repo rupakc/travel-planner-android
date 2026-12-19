@@ -18,7 +18,6 @@ import io.github.rupakc.travelplanner.core.model.devices.Device
 import io.github.rupakc.travelplanner.core.model.feedback.AnalyticsEvent
 import io.github.rupakc.travelplanner.core.model.feedback.FeedbackRequest
 import io.github.rupakc.travelplanner.core.model.health.Health
-import io.github.rupakc.travelplanner.core.model.importlink.BookingPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportRequest
 import io.github.rupakc.travelplanner.core.model.importlink.ResolvePlaceRequest
@@ -351,9 +350,6 @@ interface DiscoverRepository {
 
 interface ImportRepository {
     suspend fun extract(request: ImportRequest): AppResult<ImportPreview>
-
-    /** `POST /api/import/booking`: reservations (flights, stays, ground) read from a confirmation. */
-    suspend fun extractBooking(request: ImportRequest): AppResult<BookingPreview>
 
     suspend fun resolvePlace(request: ResolvePlaceRequest): AppResult<ResolvedPlace>
 }
