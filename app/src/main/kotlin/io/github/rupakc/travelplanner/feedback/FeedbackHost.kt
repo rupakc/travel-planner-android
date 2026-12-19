@@ -113,7 +113,7 @@ private fun FeedbackSheetContent(page: String, onClose: () -> Unit, viewModel: F
 
         Text(stringResource(R.string.feedback_rate), style = TravelTheme.typography.labelLarge, color = TravelTheme.colors.onSurfaceVariant)
         Row(Modifier.testTag("feedback_stars")) {
-            (1..5).forEach { star ->
+            for (star in 1..5) {
                 val filled = star <= state.rating
                 val starLabel = pluralStringResource(R.plurals.feedback_star, star, star)
                 IconButton(

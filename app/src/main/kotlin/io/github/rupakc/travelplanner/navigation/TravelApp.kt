@@ -346,10 +346,7 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
         showNavigation = gate == AuthGate.READY && topLevel != null,
         tabs = tabs,
         showSettingsAction = !shell.journey,
-        fab = {
-            if (showCoPilotFab) CoPilotLauncherFab(Modifier.align(Alignment.BottomEnd).padding(TravelTheme.spacing.gutter))
-            if (showFeedbackFab) FeedbackLauncherFab(Modifier.align(Alignment.BottomStart).padding(TravelTheme.spacing.gutter))
-        },
+        fab = { FloatingLaunchers(showCoPilotFab, showFeedbackFab) },
         belowBar = {
             VerifyBanner()
             if (topLevel == TopLevelDestination.EXPLORE) {
@@ -735,6 +732,13 @@ private fun showCoPilotLauncher(shell: ShellMode, gate: AuthGate, destination: N
 /** Whether the global feedback launcher FAB should show: on every signed-in screen except the gate / sign-up / share screens. */
 private fun showFeedbackLauncher(gate: AuthGate, destination: NavDestination?): Boolean =
     gate == AuthGate.READY && destination != null && !destination.isGateScreen() && !destination.isSignedOutScreen() && !destination.hasRoute(ShareRoute::class)
+
+/** The shell's floating launchers over the screen: the co-pilot (bottom-end) and feedback (bottom-start). */
+@Composable
+private fun BoxScope.FloatingLaunchers(showCoPilot: Boolean, showFeedback: Boolean) {
+    if (showCoPilot) CoPilotLauncherFab(Modifier.align(Alignment.BottomEnd).padding(TravelTheme.spacing.gutter))
+    if (showFeedback) FeedbackLauncherFab(Modifier.align(Alignment.BottomStart).padding(TravelTheme.spacing.gutter))
+}
 
 /** Alerts' daily-quiz row: switches to the Play tab (it hides itself when the game is off). */
 internal fun NavHostController.openPlay() = navigateToTopLevel(TopLevelDestination.PLAY)
