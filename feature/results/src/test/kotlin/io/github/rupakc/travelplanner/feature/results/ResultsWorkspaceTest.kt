@@ -10,10 +10,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState
+import io.github.rupakc.travelplanner.core.domain.carbon.CarbonDiet
 import io.github.rupakc.travelplanner.core.model.search.StreamPhase
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.ItineraryDay
@@ -66,6 +70,28 @@ class ResultsWorkspaceTest {
         val all = WorkspaceTab.entries.flatMap { it.sections }
         assertEquals(SectionId.entries.toSet(), all.toSet())
         assertEquals(all.size, all.toSet().size)
+    }
+
+    @Test
+    fun `itinerary studio carbon extra is a collapsible card closed by default`() {
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                ResultsScreen(
+                    state.copy(carbon = CarbonCardState.Loading(CarbonDiet.MIXED)),
+                    onEvent = {},
+                    actions = NoOpSectionActions,
+                    onBack = {},
+                    onOpenMyPlan = {},
+                    workspaceV2 = true,
+                )
+            }
+        }
+        tab(WorkspaceTab.ItineraryStudio).performClick()
+        compose.onNodeWithTag("results_list").performScrollToKey("carbon")
+        // The carbon extra renders as a collapsible card titled like the agent sections, closed by default:
+        // the heading shows but the card body (the loading copy) stays hidden until expanded.
+        heading("Trip carbon footprint").assertExists()
+        compose.onNodeWithText("Working out the footprint…").assertDoesNotExist()
     }
 
     @Test

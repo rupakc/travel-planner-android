@@ -40,7 +40,7 @@
     <string name="feature_forex_description">आपकी मंज़िल के लिए विनिमय दरें और पैसों से जुड़े सुझाव।</string>
     <string name="feature_sim_title">सिम कार्ड</string>
     <string name="feature_sim_description">जुड़े रहने के लिए स्थानीय सिम और eSIM विकल्प।</string>
-    <string name="feature_trip_health_check_title">यात्रा जाँच</string>
+    <string name="feature_trip_health_check_title">यात्रा अनुकूलन</string>
     <string name="feature_trip_health_check_description">आपके यात्रा कार्यक्रम की जाँच: रफ़्तार, समय, वीज़ा की समय-सीमाएँ और मौसम से टकराव।</string>
     <string name="feature_itinerary_editor_title">यात्रा कार्यक्रम संपादक</string>
     <string name="feature_itinerary_editor_description">यात्रा कार्यक्रम की गतिविधियों को खिसकाएँ, हटाएँ और उनमें नोट जोड़ें।</string>

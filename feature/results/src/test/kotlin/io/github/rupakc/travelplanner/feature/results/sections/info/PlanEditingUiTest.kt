@@ -53,7 +53,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Itinerary editing, Trip Health Check re-check and packing list persistence through the plan draft. */
+/** Itinerary editing, Trip Optimize re-check and packing list persistence through the plan draft. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class)
 class PlanEditingUiTest {
@@ -289,7 +289,7 @@ class PlanEditingUiTest {
     @Test
     fun `health check fallback for an error result`() {
         show { StressTestSectionContent(StressTestData(error = "timed out"), FakeSectionActions()) }
-        compose.onNodeWithText("Health check unavailable for this plan — try re-running the search.").assertExists()
+        compose.onNodeWithText("Trip Optimize is unavailable for this plan — try re-running the search.").assertExists()
     }
 
     // ---- packing list -----------------------------------------------------------------------

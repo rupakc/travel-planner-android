@@ -215,7 +215,7 @@
     <string name="itin_status_undo">Se deshizo el último cambio</string>
     <string name="itin_status_reset">Itinerario restablecido al orden original</string>
 
-    <string name="health_unavailable">Revisión no disponible para este plan: prueba a repetir la búsqueda.</string>
+    <string name="health_unavailable">Optimizar viaje no está disponible para este plan: vuelve a lanzar la búsqueda.</string>
     <string name="health_green">Pinta bien</string>
     <string name="health_amber">Requiere atención</string>
     <string name="health_red">En riesgo</string>

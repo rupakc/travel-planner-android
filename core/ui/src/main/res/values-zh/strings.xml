@@ -66,4 +66,5 @@
     <plurals name="watch_live_count">
         <item quantity="other">%d 个实时</item>
     </plurals>
+    <string name="section_stress_test">行程优化</string>
 </resources>

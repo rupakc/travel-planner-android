@@ -47,7 +47,6 @@
     <string name="health_rechecking">正在重新检查…</string>
     <string name="health_red">有风险</string>
     <string name="health_stale">自上次体检后行程已变更——请重新检查</string>
-    <string name="health_unavailable">此行程暂无体检结果——请重新搜索。</string>
     <string name="info_family">👨‍👩‍👧 亲子</string>
     <string name="info_found_online">网上已找到</string>
     <string name="info_found_online_a11y">此条目已按名称在网上找到</string>

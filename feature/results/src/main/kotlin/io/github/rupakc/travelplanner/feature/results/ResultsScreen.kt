@@ -56,6 +56,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpTab
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTopBar
 import io.github.rupakc.travelplanner.core.designsystem.component.rememberReduceMotion
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState
 import io.github.rupakc.travelplanner.core.domain.itinerary.ItineraryMapRoute
 import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
@@ -63,6 +64,8 @@ import io.github.rupakc.travelplanner.core.model.section.HotelsData
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
+import io.github.rupakc.travelplanner.core.ui.CollapsibleCard
+import io.github.rupakc.travelplanner.core.ui.R as CoreUiR
 import io.github.rupakc.travelplanner.core.ui.StreamingStatusAnnouncer
 import io.github.rupakc.travelplanner.core.ui.carbon.CarbonFootprintCard
 import io.github.rupakc.travelplanner.core.ui.journey.CompletenessMeter
@@ -354,8 +357,40 @@ private fun LazyListScope.remixItems(state: ResultsUiState, onEvent: (ResultsEve
     item(key = "remix", contentType = "remix") { if (state.isDone) state.request?.let { RemixBar(it, onEvent) } }
 }
 
-private fun LazyListScope.bestValueItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, actions: SectionActions) {
-    item(key = "best_value", contentType = "best_value") { state.bestValue?.let { BestValueCard(it, onEvent, onOpenLink = actions::onOpenLink) } }
+/**
+ * On the Itinerary Studio tab the best-value/budget/carbon extras render inside a [CollapsibleCard] that
+ * matches the agent section cards (closed by default); elsewhere they render inline.
+ */
+@Composable
+private fun ExtraCollapsible(title: String, tid: String, content: @Composable () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    CollapsibleCard(
+        title = title,
+        expanded = expanded,
+        onToggle = { expanded = !expanded },
+        accent = TravelTheme.sectionAccents[SectionId.ITINERARY],
+        tid = tid,
+        content = content,
+    )
+}
+
+private fun LazyListScope.bestValueItem(
+    state: ResultsUiState,
+    onEvent: (ResultsEvent) -> Unit,
+    actions: SectionActions,
+    collapsible: Boolean = false,
+) {
+    item(key = "best_value", contentType = "best_value") {
+        state.bestValue?.let { bv ->
+            if (collapsible) {
+                ExtraCollapsible(stringResource(R.string.results_best_value), "results.best_value_toggle") {
+                    BestValueCard(bv, onEvent, onOpenLink = actions::onOpenLink, embedded = true)
+                }
+            } else {
+                BestValueCard(bv, onEvent, onOpenLink = actions::onOpenLink)
+            }
+        }
+    }
 }
 
 private fun LazyListScope.completenessItem(state: ResultsUiState) {
@@ -365,17 +400,41 @@ private fun LazyListScope.completenessItem(state: ResultsUiState) {
     }
 }
 
-private fun LazyListScope.budgetItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit) {
-    item(key = "budget", contentType = "budget") { state.budget?.let { BudgetPlannerCard(it, onEvent) } }
+private fun LazyListScope.budgetItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, collapsible: Boolean = false) {
+    item(key = "budget", contentType = "budget") {
+        state.budget?.let { budget ->
+            if (collapsible) {
+                ExtraCollapsible(stringResource(R.string.results_budget_planner), "results.budget_planner_toggle") {
+                    BudgetPlannerCard(budget, onEvent, embedded = true)
+                }
+            } else {
+                BudgetPlannerCard(budget, onEvent)
+            }
+        }
+    }
 }
 
-private fun LazyListScope.carbonItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit) {
+private fun LazyListScope.carbonItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, collapsible: Boolean = false) {
     item(key = "carbon", contentType = "carbon") {
-        CarbonFootprintCard(
-            state.carbon,
-            onDiet = { onEvent(ResultsEvent.CarbonDiet(it)) },
-            onRetry = { onEvent(ResultsEvent.CarbonRetry) },
-        )
+        val carbon = state.carbon
+        if (collapsible) {
+            if (carbon !is CarbonCardState.Hidden) {
+                ExtraCollapsible(stringResource(CoreUiR.string.carbon_title), "results.carbon_toggle") {
+                    CarbonFootprintCard(
+                        carbon,
+                        onDiet = { onEvent(ResultsEvent.CarbonDiet(it)) },
+                        onRetry = { onEvent(ResultsEvent.CarbonRetry) },
+                        embedded = true,
+                    )
+                }
+            }
+        } else {
+            CarbonFootprintCard(
+                carbon,
+                onDiet = { onEvent(ResultsEvent.CarbonDiet(it)) },
+                onRetry = { onEvent(ResultsEvent.CarbonRetry) },
+            )
+        }
     }
 }
 
@@ -422,9 +481,9 @@ private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Un
             if (tab == WorkspaceTab.ItineraryStudio) studioMapItem(state)
             tabSections.forEach { section -> sectionItems(section, rows[section.id].orEmpty(), state, onEvent, actions, onOpenFilters) }
             if (tab == WorkspaceTab.ItineraryStudio) {
-                bestValueItem(state, onEvent, actions)
-                budgetItem(state, onEvent)
-                carbonItem(state, onEvent)
+                bestValueItem(state, onEvent, actions, collapsible = true)
+                budgetItem(state, onEvent, collapsible = true)
+                carbonItem(state, onEvent, collapsible = true)
             }
         }
     }

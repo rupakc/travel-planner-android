@@ -78,4 +78,5 @@
         <item quantity="many">%d en direct</item>
         <item quantity="other">%d en direct</item>
     </plurals>
+    <string name="section_stress_test">Optimiser le voyage</string>
 </resources>

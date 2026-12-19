@@ -31,7 +31,6 @@
     "section_packing_list": "sections:packing.title",
     "section_places_to_see": "results:agents.places_to_see.label",
     "section_status_enhancing_hint": "results:status.enhancingTitle",
-    "section_stress_test": "results:agents.stress_test.label",
     "section_tips": "chat:agent.tips",
     "section_walking_tours": "results:agents.walking_tours.label",
     "section_weather": "misc:compare.row.weather",
