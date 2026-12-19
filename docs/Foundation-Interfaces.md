@@ -330,9 +330,6 @@ interface ImportRepository {
     suspend fun extract(request: ImportRequest): AppResult<ImportPreview>
 
     suspend fun resolvePlace(request: ResolvePlaceRequest): AppResult<ResolvedPlace>
-
-    /** `POST /api/import/booking` ("From a booking"): same request as [extract], `BookingPreview` back. */
-    suspend fun extractBooking(request: ImportRequest): AppResult<BookingPreview>
 }
 
 interface FareCalendarRepository {

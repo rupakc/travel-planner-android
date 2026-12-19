@@ -32,7 +32,6 @@ import io.github.rupakc.travelplanner.core.model.devices.Device
 import io.github.rupakc.travelplanner.core.model.feedback.AnalyticsEvent
 import io.github.rupakc.travelplanner.core.model.feedback.FeedbackRequest
 import io.github.rupakc.travelplanner.core.model.health.Health
-import io.github.rupakc.travelplanner.core.model.importlink.BookingPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportRequest
 import io.github.rupakc.travelplanner.core.model.importlink.ResolvePlaceRequest
@@ -287,15 +286,7 @@ class FakeImportRepository : ImportRepository {
     var extractResult: AppResult<ImportPreview> = AppResult.Success(ImportPreview())
     var resolveResult: AppResult<ResolvedPlace> = NotStubbed
 
-    var bookingResult: AppResult<BookingPreview> = AppResult.Success(BookingPreview())
-    val bookingRequests = mutableListOf<ImportRequest>()
-
     override suspend fun extract(request: ImportRequest) = extractResult
-
-    override suspend fun extractBooking(request: ImportRequest): AppResult<BookingPreview> {
-        bookingRequests += request
-        return bookingResult
-    }
 
     override suspend fun resolvePlace(request: ResolvePlaceRequest) = resolveResult
 }
