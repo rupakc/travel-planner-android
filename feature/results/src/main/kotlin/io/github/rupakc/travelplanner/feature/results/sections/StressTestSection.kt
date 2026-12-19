@@ -17,7 +17,7 @@ import io.github.rupakc.travelplanner.feature.results.sections.info.StressRechec
 import io.github.rupakc.travelplanner.feature.results.sections.info.healthView
 
 /**
- * Trip Health Check: score ring, verdict, findings sorted by severity, and — once the itinerary
+ * Trip Optimize: score ring, verdict, findings sorted by severity, and — once the itinerary
  * layout was edited — "Re-check my edited plan" (`POST /api/stress-test` with the edited itinerary,
  * web stressTestPayload) with stale/original notes (web StressTestSection). The re-check lives in
  * [SectionActions.stressRecheck] so it survives scrolling and rotation.
