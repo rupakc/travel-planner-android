@@ -56,6 +56,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpTab
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTopBar
 import io.github.rupakc.travelplanner.core.designsystem.component.rememberReduceMotion
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState
 import io.github.rupakc.travelplanner.core.domain.itinerary.ItineraryMapRoute
 import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
@@ -63,7 +64,6 @@ import io.github.rupakc.travelplanner.core.model.section.HotelsData
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
-import io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState
 import io.github.rupakc.travelplanner.core.ui.CollapsibleCard
 import io.github.rupakc.travelplanner.core.ui.R as CoreUiR
 import io.github.rupakc.travelplanner.core.ui.StreamingStatusAnnouncer
