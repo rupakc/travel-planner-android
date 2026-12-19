@@ -106,6 +106,7 @@
 
     <!-- Tips -->
     <string name="tips_empty">No travel tips available yet</string>
+    <string name="tips_other">Other</string>
     <string name="tips_severity_danger">Danger</string>
     <string name="tips_severity_warning">Warning</string>
     <string name="tips_severity_info">Info</string>

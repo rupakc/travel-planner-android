@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -51,5 +52,17 @@ class ResultsPlaceNamesTest {
         show(ResultsUiState(request = request, phase = StreamPhase.DONE))
         compose.onNodeWithText("LIS").assertExists()
         compose.onNodeWithText("JFK → LIS").assertExists()
+    }
+
+    @Test
+    fun `the ready banner behaves like a toast — shows on completion then auto-hides`() {
+        compose.mainClock.autoAdvance = false
+        show(ResultsUiState(request = request, phase = StreamPhase.DONE))
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Your travel plan is ready", substring = true).assertExists()
+        compose.onNodeWithContentDescription("Dismiss").assertExists()
+        // Past the toast interval it is gone (no longer a permanent banner).
+        compose.mainClock.advanceTimeBy(3_100)
+        compose.onNodeWithText("Your travel plan is ready", substring = true).assertDoesNotExist()
     }
 }

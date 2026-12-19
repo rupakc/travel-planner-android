@@ -126,4 +126,5 @@
         <item quantity="one">%1$d Abschnitt ohne Treffer ausgeblendet</item>
         <item quantity="other">%1$d Abschnitte ohne Treffer ausgeblendet</item>
     </plurals>
+    <string name="results_ready_dismiss">Schließen</string>
 </resources>

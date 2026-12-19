@@ -79,12 +79,14 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.formatDate
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.shortCity
+import kotlinx.coroutines.delay
 
 private val SCORE_RING = 52.dp
 private val SCORE_BORDER = 2.dp
 private const val GREEN_MIN = 71
 private const val AMBER_MIN = 41
 private const val BORDER_ALPHA = 0.4f
+private const val READY_TOAST_MS = 3000L
 
 /** [place]'s display name: the city for an airport code [names] knows ("LIS" → "Lisbon"), else the text itself. */
 fun placeName(place: String, names: Map<String, String> = emptyMap()): String = shortCity(names[place.trim()] ?: place)
@@ -143,6 +145,18 @@ internal fun TripSummary(state: ResultsUiState, modifier: Modifier = Modifier) {
 internal fun StreamBanner(state: ResultsUiState, onRetry: () -> Unit, onRunSaved: () -> Unit, modifier: Modifier = Modifier) {
     val total = SectionId.CORE.size
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+    // The "ready" banner behaves like a toast (web parity): it shows when the stream
+    // completes and auto-hides ~3s later, or when dismissed, instead of staying forever.
+    var readyVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(state.phase) {
+        if (state.phase == StreamPhase.DONE) {
+            readyVisible = true
+            delay(READY_TOAST_MS)
+            readyVisible = false
+        } else {
+            readyVisible = false
+        }
+    }
     when {
         state.canRunSavedSearch -> {
             Banner(stringResource(R.string.results_saved_no_results), PillTone.Info, modifier) {
@@ -168,7 +182,13 @@ internal fun StreamBanner(state: ResultsUiState, onRetry: () -> Unit, onRunSaved
         }
 
         state.phase == StreamPhase.DONE -> {
-            Banner(stringResource(R.string.results_ready), PillTone.Positive, modifier.then(live))
+            if (readyVisible) {
+                Banner(stringResource(R.string.results_ready), PillTone.Positive, modifier.then(live)) {
+                    TpIconButton(onClick = { readyVisible = false }, tid = "results.ready_dismiss") {
+                        Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.results_ready_dismiss))
+                    }
+                }
+            }
         }
 
         state.phase == StreamPhase.INTERRUPTED || state.phase == StreamPhase.CANCELLED -> {

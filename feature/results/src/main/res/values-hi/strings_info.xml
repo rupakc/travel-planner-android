@@ -63,4 +63,5 @@
     <string name="packing_essential_a11y">%1$s, ज़रूरी</string>
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">इस प्लान के लिए यात्रा अनुकूलन उपलब्ध नहीं है — खोज दोबारा चलाकर देखें।</string>
+    <string name="tips_other">अन्य</string>
 </resources>

@@ -126,4 +126,5 @@
         <item quantity="one">কোনো মিল না থাকা %1$dটি সেকশন লুকানো</item>
         <item quantity="other">কোনো মিল না থাকা %1$dটি সেকশন লুকানো</item>
     </plurals>
+    <string name="results_ready_dismiss">বন্ধ করুন</string>
 </resources>
