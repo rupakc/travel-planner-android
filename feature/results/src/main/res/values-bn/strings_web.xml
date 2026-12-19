@@ -47,7 +47,6 @@
     <string name="health_rechecking">আবার যাচাই হচ্ছে…</string>
     <string name="health_red">ঝুঁকিতে আছে</string>
     <string name="health_stale">এই যাচাইয়ের পর আপনার প্ল্যান বদলেছে — আবার যাচাই করুন</string>
-    <string name="health_unavailable">এই প্ল্যানের যাচাই পাওয়া যাচ্ছে না — আবার সার্চ চালিয়ে দেখুন।</string>
     <string name="info_family">👨‍👩‍👧 পরিবার</string>
     <string name="info_found_online">অনলাইনে পাওয়া গেছে</string>
     <string name="info_found_online_a11y">এই তালিকাটি নাম ধরে অনলাইনে পাওয়া গেছে</string>

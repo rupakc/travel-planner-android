@@ -47,7 +47,6 @@
     <string name="health_rechecking">दोबारा जाँच हो रही है…</string>
     <string name="health_red">जोखिम में</string>
     <string name="health_stale">इस जाँच के बाद आपका प्लान बदल गया है — दोबारा जाँचें</string>
-    <string name="health_unavailable">इस प्लान की जाँच उपलब्ध नहीं है — खोज दोबारा चलाकर देखें।</string>
     <string name="info_family">👨‍👩‍👧 परिवार</string>
     <string name="info_found_online">ऑनलाइन मिला</string>
     <string name="info_found_online_a11y">यह लिस्टिंग नाम से ऑनलाइन मिली</string>

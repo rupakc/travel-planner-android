@@ -95,10 +95,19 @@ private const val MID_RANGE_STARS = 3
 
 /** Web "Best-value package" card: real listed items with the reason each was picked; add all with Undo. */
 @Composable
-internal fun BestValueCard(ui: BestValueUi, onEvent: (ResultsEvent) -> Unit, onOpenLink: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun BestValueCard(
+    ui: BestValueUi,
+    onEvent: (ResultsEvent) -> Unit,
+    onOpenLink: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    embedded: Boolean = false,
+) {
     val pkg = ui.pkg
-    TpCard(modifier.fillMaxWidth(), size = TpCardSize.Large) {
-        Text(stringResource(R.string.results_best_value), style = TravelTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+    // Embedded in a CollapsibleCard: the wrapper owns the card chrome and title, so drop ours.
+    val inner: @Composable () -> Unit = {
+        if (!embedded) {
+            Text(stringResource(R.string.results_best_value), style = TravelTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        }
         Text(stringResource(R.string.results_best_value_sub), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
         Column(Modifier.padding(vertical = TravelTheme.spacing.sm)) {
             pkg.items.forEachIndexed { i, entry ->
@@ -146,6 +155,11 @@ internal fun BestValueCard(ui: BestValueUi, onEvent: (ResultsEvent) -> Unit, onO
             color = if (ui.disabled) TravelTheme.extendedColors.warning else TravelTheme.colors.onSurfaceVariant,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
+    }
+    if (embedded) {
+        Column(modifier.fillMaxWidth()) { inner() }
+    } else {
+        TpCard(modifier.fillMaxWidth(), size = TpCardSize.Large) { inner() }
     }
 }
 
@@ -328,27 +342,18 @@ internal fun durationText(minutes: Int): String {
 
 /** Web "Budget planner": split the total into shares, see which loaded options fit. */
 @Composable
-internal fun BudgetPlannerCard(ui: BudgetUi, onEvent: (ResultsEvent) -> Unit, modifier: Modifier = Modifier) {
+internal fun BudgetPlannerCard(
+    ui: BudgetUi,
+    onEvent: (ResultsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    embedded: Boolean = false,
+) {
     var open by rememberSaveable { mutableStateOf(true) }
     val a = ui.allocation
     val total = a.total
-    TpCard(modifier.fillMaxWidth(), size = TpCardSize.Large) {
-        val stateText = stringResource(if (open) R.string.results_state_expanded else R.string.results_state_collapsed)
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TravelTheme.spacing.minTouchTarget)
-                .tpToggleable(tid = "results.plan_tools_toggleable", value = open, role = Role.Button, onValueChange = { open = it })
-                .semantics { stateDescription = stateText },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.results_budget_planner), style = TravelTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                Text(stringResource(R.string.results_budget_planner_sub), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
-            }
-            Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
-        }
-        if (!open) return@TpCard
+    // Embedded in a CollapsibleCard: the wrapper owns collapsing and the title, so the body is
+    // always shown and our own header/toggle is used only in the standalone (non-embedded) card.
+    val body: @Composable () -> Unit = {
         TotalField(total.roundToLong(), onCommit = { onEvent(ResultsEvent.BudgetTotal(it)) }, onReset = { onEvent(ResultsEvent.BudgetReset) })
         StackedBar(ui)
         BudgetCategory.entries.forEach { category ->
@@ -399,6 +404,36 @@ internal fun BudgetPlannerCard(ui: BudgetUi, onEvent: (ResultsEvent) -> Unit, mo
         ) {
             Text(stringResource(R.string.results_show_only_fits), style = TravelTheme.typography.labelLarge, modifier = Modifier.weight(1f))
             Switch(checked = ui.showOnlyFits, onCheckedChange = null)
+        }
+    }
+    if (embedded) {
+        Column(modifier.fillMaxWidth()) { body() }
+    } else {
+        TpCard(modifier.fillMaxWidth(), size = TpCardSize.Large) {
+            val stateText = stringResource(if (open) R.string.results_state_expanded else R.string.results_state_collapsed)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = TravelTheme.spacing.minTouchTarget)
+                    .tpToggleable(tid = "results.plan_tools_toggleable", value = open, role = Role.Button, onValueChange = { open = it })
+                    .semantics { stateDescription = stateText },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.results_budget_planner),
+                        style = TravelTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(R.string.results_budget_planner_sub),
+                        style = TravelTheme.typography.bodySmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
+                }
+                Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
+            }
+            if (open) body()
         }
     }
 }

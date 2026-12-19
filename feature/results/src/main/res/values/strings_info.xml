@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Info sections, itinerary editor, Trip Health Check and packing list (Team E). English copy from the web (inventory §5). -->
+<!-- Info sections, itinerary editor, Trip Optimize and packing list (Team E). English copy from the web (inventory §5). -->
 <resources>
     <!-- Shared -->
     <string name="info_view_details">View details</string>
@@ -223,8 +223,8 @@
     <string name="itin_status_undo">Undid the last change</string>
     <string name="itin_status_reset">Itinerary reset to the original order</string>
 
-    <!-- Trip Health Check -->
-    <string name="health_unavailable">Health check unavailable for this plan — try re-running the search.</string>
+    <!-- Trip Optimize (stress test) -->
+    <string name="health_unavailable">Trip Optimize is unavailable for this plan — try re-running the search.</string>
     <string name="health_green">Looking solid</string>
     <string name="health_amber">Needs attention</string>
     <string name="health_red">At risk</string>

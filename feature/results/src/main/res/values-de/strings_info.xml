@@ -62,4 +62,5 @@
     <string name="packing_remove_item_a11y">%1$s entfernen</string>
     <string name="packing_essential_a11y">%1$s, unverzichtbar</string>
     <string name="packing_luggage">🧳 %1$s</string>
+    <string name="health_unavailable">„Reise optimieren“ ist für diesen Plan nicht verfügbar – starte die Suche erneut.</string>
 </resources>

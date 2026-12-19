@@ -46,7 +46,6 @@
     "health_rechecking": "sections:stress.rechecking",
     "health_red": "sections:stress.overall.red",
     "health_stale": "sections:stress.staleNote",
-    "health_unavailable": "sections:stress.unavailable",
     "info_family": "results:interests.family",
     "info_found_online": "misc:verification.foundOnline",
     "info_found_online_a11y": "misc:verification.foundOnlineTitle",

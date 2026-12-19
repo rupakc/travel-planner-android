@@ -47,7 +47,6 @@
     <string name="health_rechecking">Nouvelle vérification…</string>
     <string name="health_red">À risque</string>
     <string name="health_stale">Votre plan a changé depuis ce bilan — refaites-le</string>
-    <string name="health_unavailable">Le bilan n’est pas disponible pour ce plan — relancez la recherche.</string>
     <string name="info_family">👨‍👩‍👧 Famille</string>
     <string name="info_found_online">Trouvé en ligne</string>
     <string name="info_found_online_a11y">Cette annonce a été trouvée en ligne à partir de son nom</string>

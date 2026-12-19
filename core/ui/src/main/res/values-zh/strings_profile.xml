@@ -40,7 +40,7 @@
     <string name="feature_forex_description">目的地的汇率和用钱贴士。</string>
     <string name="feature_sim_title">SIM 卡</string>
     <string name="feature_sim_description">当地 SIM 卡和 eSIM 方案，保持网络畅通。</string>
-    <string name="feature_trip_health_check_title">行程体检</string>
+    <string name="feature_trip_health_check_title">行程优化</string>
     <string name="feature_trip_health_check_description">对行程的全面检查：节奏、时间安排、签证截止日期和天气冲突。</string>
     <string name="feature_itinerary_editor_title">行程编辑</string>
     <string name="feature_itinerary_editor_description">移动、删除行程中的活动，并添加备注。</string>

@@ -40,7 +40,7 @@
     <string name="feature_forex_description">Taux de change et conseils d’argent pour votre destination.</string>
     <string name="feature_sim_title">Cartes SIM</string>
     <string name="feature_sim_description">Options de SIM et d’eSIM locales pour rester connecté.</string>
-    <string name="feature_trip_health_check_title">Bilan du voyage</string>
+    <string name="feature_trip_health_check_title">Optimiser le voyage</string>
     <string name="feature_trip_health_check_description">Un audit de votre itinéraire : rythme, horaires, délais de visa et conflits météo.</string>
     <string name="feature_itinerary_editor_title">Éditeur d’itinéraire</string>
     <string name="feature_itinerary_editor_description">Déplacez, supprimez et annotez les activités de l’itinéraire.</string>

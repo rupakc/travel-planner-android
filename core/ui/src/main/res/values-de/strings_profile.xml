@@ -40,7 +40,7 @@
     <string name="feature_forex_description">Wechselkurse und Geldtipps für dein Reiseziel.</string>
     <string name="feature_sim_title">SIM-Karten</string>
     <string name="feature_sim_description">Lokale SIM- und eSIM-Optionen, um online zu bleiben.</string>
-    <string name="feature_trip_health_check_title">Reise-Check</string>
+    <string name="feature_trip_health_check_title">Reise optimieren</string>
     <string name="feature_trip_health_check_description">Eine Prüfung deines Reiseverlaufs: Tempo, Zeiten, Visumfristen und Wetterkonflikte.</string>
     <string name="feature_itinerary_editor_title">Reiseverlauf bearbeiten</string>
     <string name="feature_itinerary_editor_description">Verschiebe und entferne Aktivitäten im Reiseverlauf und füge Notizen hinzu.</string>

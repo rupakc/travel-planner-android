@@ -40,7 +40,7 @@
     <string name="feature_forex_description">আপনার গন্তব্যের বিনিময় হার ও অর্থ-সংক্রান্ত টিপস।</string>
     <string name="feature_sim_title">সিম কার্ড</string>
     <string name="feature_sim_description">সংযুক্ত থাকতে স্থানীয় সিম ও eSIM-এর বিকল্প।</string>
-    <string name="feature_trip_health_check_title">ভ্রমণ যাচাই</string>
+    <string name="feature_trip_health_check_title">ট্রিপ অপটিমাইজ</string>
     <string name="feature_trip_health_check_description">আপনার ভ্রমণসূচির যাচাই: গতি, সময়, ভিসার সময়সীমা ও আবহাওয়ার সংঘাত।</string>
     <string name="feature_itinerary_editor_title">ভ্রমণসূচি সম্পাদনা</string>
     <string name="feature_itinerary_editor_description">ভ্রমণসূচির অ্যাক্টিভিটি সরান, মুছুন এবং নোট যোগ করুন।</string>

@@ -62,4 +62,5 @@
     <string name="packing_remove_item_a11y">%1$s সরান</string>
     <string name="packing_essential_a11y">%1$s, অত্যাবশ্যক</string>
     <string name="packing_luggage">🧳 %1$s</string>
+    <string name="health_unavailable">এই প্ল্যানের জন্য ট্রিপ অপটিমাইজ পাওয়া যাচ্ছে না — আবার সার্চ চালিয়ে দেখুন।</string>
 </resources>
