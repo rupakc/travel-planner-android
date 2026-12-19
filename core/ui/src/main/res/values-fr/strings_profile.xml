@@ -46,4 +46,6 @@
     <string name="feature_itinerary_editor_description">Déplacez, supprimez et annotez les activités de l’itinéraire.</string>
     <string name="feature_accessibility_info_title">Infos d’accessibilité</string>
     <string name="feature_accessibility_info_description">Des plans et des conseils qui tiennent compte de vos besoins d’accessibilité.</string>
+    <string name="feature_best_value_title">Forfait meilleur rapport qualité-prix</string>
+    <string name="feature_budget_planner_title">Planificateur de budget</string>
 </resources>

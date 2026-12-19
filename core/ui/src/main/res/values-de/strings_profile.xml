@@ -46,4 +46,6 @@
     <string name="feature_itinerary_editor_description">Verschiebe und entferne Aktivitäten im Reiseverlauf und füge Notizen hinzu.</string>
     <string name="feature_accessibility_info_title">Infos zur Barrierefreiheit</string>
     <string name="feature_accessibility_info_description">Pläne und Tipps, die deine Anforderungen an Barrierefreiheit berücksichtigen.</string>
+    <string name="feature_best_value_title">Bestes Preis-Leistungs-Paket</string>
+    <string name="feature_budget_planner_title">Budgetplaner</string>
 </resources>

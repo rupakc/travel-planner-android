@@ -46,4 +46,6 @@
     <string name="feature_itinerary_editor_description">ভ্রমণসূচির অ্যাক্টিভিটি সরান, মুছুন এবং নোট যোগ করুন।</string>
     <string name="feature_accessibility_info_title">অ্যাক্সেসিবিলিটি তথ্য</string>
     <string name="feature_accessibility_info_description">আপনার অ্যাক্সেসিবিলিটির প্রয়োজন মাথায় রাখা প্ল্যান ও টিপস।</string>
+    <string name="feature_best_value_title">সেরা ভ্যালু প্যাকেজ</string>
+    <string name="feature_budget_planner_title">বাজেট প্ল্যানার</string>
 </resources>

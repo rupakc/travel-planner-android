@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Trip carbon footprint card and the TIM flight chip (web results:carbon.* / emissions.* / official.source|asOf). -->
-    <string name="carbon_title">Trip carbon footprint</string>
+    <string name="carbon_title">Trip Carbon Footprint</string>
     <string name="carbon_loading">Working out the footprint…</string>
     <string name="carbon_error">The footprint isn\'t available right now.</string>
     <string name="carbon_total">≈ %1$s kg CO₂e</string>
