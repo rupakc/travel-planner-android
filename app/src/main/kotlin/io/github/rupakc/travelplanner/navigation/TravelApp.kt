@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -210,7 +211,11 @@ fun TravelApp(
         LocalInAppMapsEnabled provides true,
     ) {
         Box(Modifier.fillMaxSize()) {
-            TravelAppContent(gate, remember { start }, navController, shell)
+            // The trip co-pilot docks over every signed-in destination (web `CoPilotProvider`): the host provides the
+            // openers and the sheet, scoped to this shell's (activity) ViewModel owner so one conversation persists.
+            CoPilotHost(available = shell.coPilot, onOpenFullChat = { navController.navigate(ChatRoute()) }) {
+                TravelAppContent(gate, remember { start }, navController, shell)
+            }
             // Over every destination (Login and Share included), above the system navigation bar.
             ConsentHost(consentPrompt, onConsentChoice, onCloseConsent, Modifier.align(Alignment.BottomCenter))
         }
@@ -321,11 +326,15 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
 
     val topLevel = tabs.firstOrNull { destination.isOn(it) } ?: TopLevelDestination.YOU.takeIf { shell.journey && destination.isOn(PlansRoute::class) }
     val tip = CoachMarks.tipFor(topLevel, coachSeen, shell.journey && gate == AuthGate.READY)
+    // The global co-pilot launcher shows on signed-in screens, but not where it would be redundant or out of place
+    // (Results has its own top-bar launcher; the full chat is the co-pilot writ large; gate / sign-up / share screens).
+    val showCoPilotFab = showCoPilotLauncher(shell, gate, destination)
     TravelAppScaffold(
         currentTopLevel = topLevel,
         showNavigation = gate == AuthGate.READY && topLevel != null,
         tabs = tabs,
         showSettingsAction = !shell.journey,
+        fab = { if (showCoPilotFab) CoPilotLauncherFab(Modifier.align(Alignment.BottomEnd).padding(TravelTheme.spacing.gutter)) },
         belowBar = {
             VerifyBanner()
             if (topLevel == TopLevelDestination.EXPLORE) {
@@ -376,7 +385,6 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
                 onOpenMyPlan = { navController.navigate(MyPlanRoute) },
                 onOpenAlerts = { navController.navigateToTopLevel(TopLevelDestination.ALERTS) },
                 coPilotAvailable = shell.coPilot,
-                onOpenFullChat = { navController.navigate(ChatRoute()) },
             )
             planGraph(
                 onOpenPlan = { navController.navigate(PlanDetailRoute(it)) },
@@ -563,6 +571,8 @@ fun TravelAppScaffold(
     /** Notifications bell (top bar action); empty in previews and tests. */
     bell: @Composable () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    /** A floating overlay over the screen (the global co-pilot launcher); aligns itself within the body Box. */
+    fab: @Composable BoxScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val sink = LocalUiEventSink.current
@@ -585,6 +595,7 @@ fun TravelAppScaffold(
                 if (showNavigation && currentTopLevel != null) belowBar()
                 content()
             }
+            fab()
             SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }
     }
@@ -689,6 +700,22 @@ private fun tripTabContent(
 
 private fun NavDestination.isGateScreen(): Boolean =
     hasRoute(LoginRoute::class) || hasRoute(ChangePasswordRoute::class) || hasRoute(OnboardingRoute::class)
+
+/**
+ * Whether the global co-pilot launcher shows on this destination: everywhere a signed-in user can be, except the
+ * gate / signed-out screens, the public Share page, the full chat (the co-pilot's own home) and Results (its own
+ * top-bar launcher already opens the co-pilot there).
+ */
+private fun NavDestination.allowsCoPilotLauncher(): Boolean =
+    !isGateScreen() &&
+        !isSignedOutScreen() &&
+        !hasRoute(ShareRoute::class) &&
+        !hasRoute(ChatRoute::class) &&
+        !hasRoute(ResultsRoute::class)
+
+/** Whether the global co-pilot launcher FAB should show for the current shell, gate and destination. */
+private fun showCoPilotLauncher(shell: ShellMode, gate: AuthGate, destination: NavDestination?): Boolean =
+    shell.coPilot && gate == AuthGate.READY && destination?.allowsCoPilotLauncher() == true
 
 /** Alerts' daily-quiz row: switches to the Play tab (it hides itself when the game is off). */
 internal fun NavHostController.openPlay() = navigateToTopLevel(TopLevelDestination.PLAY)

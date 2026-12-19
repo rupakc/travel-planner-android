@@ -1,4 +1,4 @@
-package io.github.rupakc.travelplanner.feature.results
+package io.github.rupakc.travelplanner.navigation
 
 import android.app.Application
 import androidx.compose.foundation.layout.Column
@@ -13,8 +13,8 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.itinerary.CoPilotPanel
 import io.github.rupakc.travelplanner.core.ui.itinerary.LocalCoPilotAsker
+import io.github.rupakc.travelplanner.core.ui.itinerary.LocalCoPilotOpen
 import io.github.rupakc.travelplanner.core.ui.itinerary.LocalCoPilotPanel
-import io.github.rupakc.travelplanner.feature.results.navigation.CoPilotSheetHost
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -22,10 +22,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The docked co-pilot: opened from the top-bar action or an itinerary asker, dismissed by the panel; no feature:chat involved. */
+/** The app-wide docked co-pilot: opened by the global launcher or an itinerary asker, dismissed by the panel; no feature:chat involved. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, qualifiers = "w411dp-h891dp")
-class ResultsCoPilotSheetTest {
+class CoPilotHostTest {
     @get:Rule val compose = createComposeRule()
 
     private val seeds = mutableListOf<Pair<String?, Int>>()
@@ -44,10 +44,11 @@ class ResultsCoPilotSheetTest {
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) {
                 CompositionLocalProvider(LocalCoPilotPanel provides fakePanel) {
-                    CoPilotSheetHost(available = available, onOpenFullChat = { fullChat++ }) { open ->
+                    CoPilotHost(available = available, onOpenFullChat = { fullChat++ }) {
+                        val open = LocalCoPilotOpen.current
                         val asker = LocalCoPilotAsker.current
                         Column {
-                            TpButton(text = "OPEN", onClick = open, tid = "test.open")
+                            TpButton(text = "OPEN", onClick = { open?.invoke() }, tid = "test.open")
                             TpButton(text = "ASK", onClick = { asker?.ask("Swap the museum") }, tid = "test.ask")
                         }
                     }
@@ -94,7 +95,7 @@ class ResultsCoPilotSheetTest {
     }
 
     @Test
-    fun `without the flag nothing opens and there is no asker`() {
+    fun `without the flag there is no opener, no asker and nothing opens`() {
         show(available = false)
         compose.onNodeWithText("OPEN").performClick()
         compose.onNodeWithText("PANEL-MARKER").assertDoesNotExist()

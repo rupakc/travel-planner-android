@@ -31,4 +31,5 @@
     <string name="verify_banner_sent">लिंक भेजा गया। अपना इनबॉक्स देखें।</string>
     <string name="verify_banner_dismiss">बंद करें</string>
     <string name="verify_banner_error">लिंक नहीं भेजा जा सका। फिर से कोशिश करें।</string>
+    <string name="copilot_open">यात्रा को-पायलट खोलें</string>
 </resources>
