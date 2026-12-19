@@ -289,7 +289,7 @@ class PlanEditingUiTest {
     @Test
     fun `health check fallback for an error result`() {
         show { StressTestSectionContent(StressTestData(error = "timed out"), FakeSectionActions()) }
-        compose.onNodeWithText("Trip Optimize is unavailable for this plan — try re-running the search.").assertExists()
+        compose.onNodeWithText("Trip Optimization is unavailable for this plan — try re-running the search.").assertExists()
     }
 
     // ---- packing list -----------------------------------------------------------------------
