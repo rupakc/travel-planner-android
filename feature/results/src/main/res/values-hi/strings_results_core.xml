@@ -127,4 +127,7 @@
         <item quantity="other">बिना मिलान वाले %1$d सेक्शन छिपे हैं</item>
     </plurals>
     <string name="results_ready_dismiss">खारिज करें</string>
+    <string name="results_best_value">बेस्ट-वैल्यू पैकेज</string>
+    <string name="results_budget_planner">बजट प्लानर</string>
+    <string name="results_ai_disclaimer">कुछ परिणाम AI द्वारा बनाए गए हैं और उनमें गलतियाँ हो सकती हैं।</string>
 </resources>

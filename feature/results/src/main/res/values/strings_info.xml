@@ -225,7 +225,7 @@
     <string name="itin_status_reset">Itinerary reset to the original order</string>
 
     <!-- Trip Optimize (stress test) -->
-    <string name="health_unavailable">Trip Optimize is unavailable for this plan — try re-running the search.</string>
+    <string name="health_unavailable">Trip Optimization is unavailable for this plan — try re-running the search.</string>
     <string name="health_green">Looking solid</string>
     <string name="health_amber">Needs attention</string>
     <string name="health_red">At risk</string>

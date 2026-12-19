@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.EmptyState
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
@@ -485,7 +486,21 @@ private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Un
                 budgetItem(state, onEvent, collapsible = true)
                 carbonItem(state, onEvent, collapsible = true)
             }
+            aiDisclaimerItem()
         }
+    }
+}
+
+/** A single footer line disclaiming AI results (web parity: the global footer note), shown under every workspace tab. */
+private fun LazyListScope.aiDisclaimerItem() {
+    item(key = "ai_disclaimer", contentType = "ai_disclaimer") {
+        Text(
+            stringResource(R.string.results_ai_disclaimer),
+            style = TravelTheme.typography.labelSmall,
+            color = TravelTheme.colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = TravelTheme.spacing.sm).testTag("results_ai_disclaimer"),
+        )
     }
 }
 

@@ -119,7 +119,6 @@
     <string name="results_advisor_now">Auj.</string>
     <string name="results_advisor_window">Meilleure période : %1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 Famille</string>
-    <string name="results_best_value">Forfait meilleur rapport qualité-prix</string>
     <string name="results_best_value_sub">Notre sélection au meilleur rapport qualité-prix parmi vos résultats</string>
     <string name="results_budget_activities">Activités</string>
     <plurals name="results_budget_activities_fit">
@@ -134,7 +133,6 @@
     <string name="results_budget_other_hint">repas, transport, extras</string>
     <string name="results_budget_over_flight">Au-dessus de votre budget vols</string>
     <string name="results_budget_over_stay">Au-dessus de votre budget hébergement</string>
-    <string name="results_budget_planner">Planificateur de budget</string>
     <string name="results_budget_planner_sub">Répartissez votre budget et voyez ce qui convient</string>
     <string name="results_budget_slider_value">%1$s pour %2$s</string>
     <string name="results_budget_stay">Hébergement</string>

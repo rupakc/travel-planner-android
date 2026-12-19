@@ -127,4 +127,7 @@
         <item quantity="other">কোনো মিল না থাকা %1$dটি সেকশন লুকানো</item>
     </plurals>
     <string name="results_ready_dismiss">বন্ধ করুন</string>
+    <string name="results_best_value">সেরা ভ্যালু প্যাকেজ</string>
+    <string name="results_budget_planner">বাজেট প্ল্যানার</string>
+    <string name="results_ai_disclaimer">কিছু ফলাফল AI দ্বারা তৈরি এবং এতে ভুল থাকতে পারে।</string>
 </resources>

@@ -123,4 +123,7 @@
         <item quantity="other">已隐藏 %1$d 个无匹配的板块</item>
     </plurals>
     <string name="results_ready_dismiss">关闭</string>
+    <string name="results_best_value">超值套餐</string>
+    <string name="results_budget_planner">预算规划</string>
+    <string name="results_ai_disclaimer">部分结果由 AI 生成，可能存在错误。</string>
 </resources>
