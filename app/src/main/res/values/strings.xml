@@ -35,4 +35,5 @@
     <string name="verify_banner_sent">Link sent. Check your inbox.</string>
     <string name="verify_banner_dismiss">Dismiss</string>
     <string name="verify_banner_error">Could not send the link. Please try again.</string>
+    <string name="copilot_open">Open trip co-pilot</string>
 </resources>

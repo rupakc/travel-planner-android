@@ -31,4 +31,5 @@
     <string name="verify_banner_sent">Lien envoyé. Vérifiez votre boîte de réception.</string>
     <string name="verify_banner_dismiss">Fermer</string>
     <string name="verify_banner_error">Impossible d\'envoyer le lien. Réessayez.</string>
+    <string name="copilot_open">Ouvrir le copilote de voyage</string>
 </resources>

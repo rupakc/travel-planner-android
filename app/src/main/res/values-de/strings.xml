@@ -31,4 +31,5 @@
     <string name="verify_banner_sent">Link gesendet. Prüfe dein Postfach.</string>
     <string name="verify_banner_dismiss">Schließen</string>
     <string name="verify_banner_error">Der Link konnte nicht gesendet werden. Bitte versuche es erneut.</string>
+    <string name="copilot_open">Reise-Copilot öffnen</string>
 </resources>

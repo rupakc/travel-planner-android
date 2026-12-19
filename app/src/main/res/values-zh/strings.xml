@@ -31,4 +31,5 @@
     <string name="verify_banner_sent">链接已发送，请查看收件箱。</string>
     <string name="verify_banner_dismiss">关闭</string>
     <string name="verify_banner_error">无法发送链接，请重试。</string>
+    <string name="copilot_open">打开旅行副驾</string>
 </resources>

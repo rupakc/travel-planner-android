@@ -31,4 +31,5 @@
     <string name="verify_banner_sent">লিংক পাঠানো হয়েছে। আপনার ইনবক্স দেখুন।</string>
     <string name="verify_banner_dismiss">বন্ধ করুন</string>
     <string name="verify_banner_error">লিংক পাঠানো যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="copilot_open">ভ্রমণ কো-পাইলট খুলুন</string>
 </resources>
