@@ -118,7 +118,6 @@
     <string name="results_advisor_now">এখন</string>
     <string name="results_advisor_window">সেরা সময়: %1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 পরিবার</string>
-    <string name="results_best_value">সেরা ভ্যালু প্যাকেজ</string>
     <string name="results_best_value_sub">আপনার ফলাফল থেকে দাম ও মানের সেরা ভারসাম্যের বাছাই</string>
     <string name="results_budget_activities">অ্যাক্টিভিটি</string>
     <plurals name="results_budget_activities_fit">
@@ -132,7 +131,6 @@
     <string name="results_budget_other_hint">খাবার, যাতায়াত, অতিরিক্ত</string>
     <string name="results_budget_over_flight">আপনার ফ্লাইট বাজেটের বেশি</string>
     <string name="results_budget_over_stay">আপনার থাকার বাজেটের বেশি</string>
-    <string name="results_budget_planner">বাজেট প্ল্যানার</string>
     <string name="results_budget_planner_sub">বাজেট ভাগ করুন, দেখুন কোন বিকল্প মানানসই</string>
     <string name="results_budget_slider_value">%2$s বাবদ %1$s</string>
     <string name="results_budget_stay">থাকা</string>

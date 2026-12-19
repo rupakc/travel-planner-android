@@ -170,7 +170,9 @@ internal class ResultsStateBuilder {
                     status = if (id in local.loading) SectionStatus.LOADING else results.statuses[id] ?: SectionStatus.WAITING,
                     data = data,
                     relevant = arranged.relevant,
-                    expanded = local.expanded[id] ?: (arranged.relevant || (filtering && count > 0)),
+                    // The itinerary's day cards live in this one section accordion, closed by default (web parity):
+                    // it is not auto-expanded by relevance, only when the user opens it or a text filter matches.
+                    expanded = local.expanded[id] ?: ((id != SectionId.ITINERARY && arranged.relevant) || (filtering && count > 0)),
                     matchCount = if (entry == null && filtering) 0 else count,
                     filterLoading = id in local.loading,
                     notLoaded = stored && entry == null && id !in local.loading,

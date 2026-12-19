@@ -21,9 +21,9 @@
     <!-- Feature catalogue (spec §6.3): title + one-line description -->
     <string name="feature_deal_alerts_title">Deal alerts</string>
     <string name="feature_deal_alerts_description">Watch fares, hotels, activities and trips, and hear when prices drop.</string>
-    <string name="feature_best_value_title">Best-value package</string>
+    <string name="feature_best_value_title">Best Value Package</string>
     <string name="feature_best_value_description">Add the best-value flight, hotel and activities to your plan in one tap.</string>
-    <string name="feature_budget_planner_title">Budget planner</string>
+    <string name="feature_budget_planner_title">Budget Planner</string>
     <string name="feature_budget_planner_description">Split your budget per person and see what fits in your results.</string>
     <string name="feature_compare_title">Compare</string>
     <string name="feature_compare_description">Compare 2–3 destinations side by side: cost, flight, hotel, weather and visa.</string>
@@ -49,7 +49,7 @@
     <string name="feature_forex_description">Exchange rates and money tips for your destination.</string>
     <string name="feature_sim_title">SIM cards</string>
     <string name="feature_sim_description">Local SIM and eSIM options for staying connected.</string>
-    <string name="feature_trip_health_check_title">Trip Optimize</string>
+    <string name="feature_trip_health_check_title">Trip Optimization</string>
     <string name="feature_trip_health_check_description">An audit of your itinerary: pacing, timings, visa deadlines and weather clashes.</string>
     <string name="feature_itinerary_editor_title">Itinerary editor</string>
     <string name="feature_itinerary_editor_description">Move, remove and add notes to itinerary activities.</string>

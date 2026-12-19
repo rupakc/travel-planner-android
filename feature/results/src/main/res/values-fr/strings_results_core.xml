@@ -131,4 +131,7 @@
         <item quantity="other">%1$d sections sans résultat masquées</item>
     </plurals>
     <string name="results_ready_dismiss">Fermer</string>
+    <string name="results_best_value">Forfait meilleur rapport qualité-prix</string>
+    <string name="results_budget_planner">Planificateur de budget</string>
+    <string name="results_ai_disclaimer">Certains résultats sont générés par IA et peuvent contenir des erreurs.</string>
 </resources>

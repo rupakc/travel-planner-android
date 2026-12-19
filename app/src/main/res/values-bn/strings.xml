@@ -32,4 +32,21 @@
     <string name="verify_banner_dismiss">বন্ধ করুন</string>
     <string name="verify_banner_error">লিংক পাঠানো যায়নি। আবার চেষ্টা করুন।</string>
     <string name="copilot_open">ভ্রমণ কো-পাইলট খুলুন</string>
+    <string name="feedback_open">মতামত শেয়ার করুন</string>
+    <string name="feedback_title">মতামত শেয়ার করুন</string>
+    <string name="feedback_rate">আপনার অভিজ্ঞতা কেমন ছিল?</string>
+    <string name="feedback_category">বিভাগ</string>
+    <string name="feedback_cat_bug">বাগ</string>
+    <string name="feedback_cat_feature_request">ফিচার অনুরোধ</string>
+    <string name="feedback_cat_general">সাধারণ</string>
+    <string name="feedback_cat_praise">প্রশংসা</string>
+    <string name="feedback_message_label">বার্তা (ঐচ্ছিক)</string>
+    <string name="feedback_placeholder">আরও বলুন…</string>
+    <string name="feedback_send">পাঠান</string>
+    <string name="feedback_sending">পাঠানো হচ্ছে…</string>
+    <string name="feedback_thanks">আপনার মতামতের জন্য ধন্যবাদ!</string>
+    <plurals name="feedback_star">
+        <item quantity="one">%d তারা</item>
+        <item quantity="other">%d তারা</item>
+    </plurals>
 </resources>

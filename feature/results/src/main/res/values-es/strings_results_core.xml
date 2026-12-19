@@ -332,4 +332,5 @@
         <item quantity="other">%1$d viajeros</item>
     </plurals>
     <string name="results_ready_dismiss">Descartar</string>
+    <string name="results_ai_disclaimer">Algunos resultados se generan con IA y pueden contener errores.</string>
 </resources>

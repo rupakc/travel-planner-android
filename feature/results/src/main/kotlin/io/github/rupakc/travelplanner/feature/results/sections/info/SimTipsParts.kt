@@ -1,7 +1,6 @@
 package io.github.rupakc.travelplanner.feature.results.sections.info
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
@@ -158,9 +156,12 @@ internal fun TipsBody(
     val current = if (active in grouped) active else categories.first()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         if (categories.size > 1) {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("tips_tabs"),
+            // Wrap the category tabs onto as many rows as needed so they fit the width without
+            // a horizontal scroll (web parity): on a phone they stack instead of scrolling off-screen.
+            FlowRow(
+                Modifier.fillMaxWidth().testTag("tips_tabs"),
                 horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
             ) {
                 categories.forEach { cat ->
                     TpChip(

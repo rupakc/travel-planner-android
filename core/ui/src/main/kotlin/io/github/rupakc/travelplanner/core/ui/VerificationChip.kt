@@ -44,7 +44,11 @@ fun verificationLabel(verification: Verification): String {
  */
 @Composable
 fun VerificationChip(verification: Verification, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
-    val level = verification.levelKind
+    // The "AI-generated" (unverified / unknown) tag was removed from section headers in favour of a single
+    // footer disclaimer; the other states (verified / partly verified / conflict) still show.
+    val levelKind = verification.levelKind
+    if (levelKind == null || levelKind == VerificationLevel.UNVERIFIED) return
+    val level = levelKind
     val label = verificationLabel(verification)
     val (icon, tint) =
         when (level) {

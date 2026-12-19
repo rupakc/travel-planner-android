@@ -90,7 +90,7 @@ class ResultsWorkspaceTest {
         compose.onNodeWithTag("results_list").performScrollToKey("carbon")
         // The carbon extra renders as a collapsible card titled like the agent sections, closed by default:
         // the heading shows but the card body (the loading copy) stays hidden until expanded.
-        heading("Trip carbon footprint").assertExists()
+        heading("Trip Carbon Footprint").assertExists()
         compose.onNodeWithText("Working out the footprint…").assertDoesNotExist()
     }
 

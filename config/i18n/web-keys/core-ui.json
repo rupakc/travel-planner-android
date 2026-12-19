@@ -1,7 +1,5 @@
 {
   "strings": {
-    "feature_best_value_title": "plan:best.title",
-    "feature_budget_planner_title": "plan:budget.title",
     "feature_chat_title": "common:nav.chat",
     "feature_near_me_title": "common:nav.nearby",
     "feature_visa_checker_title": "chat:agent.visa",

@@ -46,4 +46,6 @@
     <string name="feature_itinerary_editor_description">移动、删除行程中的活动，并添加备注。</string>
     <string name="feature_accessibility_info_title">无障碍信息</string>
     <string name="feature_accessibility_info_description">考虑你无障碍需求的行程与贴士。</string>
+    <string name="feature_best_value_title">超值套餐</string>
+    <string name="feature_budget_planner_title">预算规划</string>
 </resources>

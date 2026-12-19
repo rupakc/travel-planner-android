@@ -118,7 +118,6 @@
     <string name="results_advisor_now">अभी</string>
     <string name="results_advisor_window">सबसे अच्छा समय: %1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 परिवार</string>
-    <string name="results_best_value">बेस्ट-वैल्यू पैकेज</string>
     <string name="results_best_value_sub">आपके नतीजों में से सबसे अच्छे दाम-गुणवत्ता संतुलन वाले हमारे चुनाव</string>
     <string name="results_budget_activities">गतिविधियाँ</string>
     <plurals name="results_budget_activities_fit">
@@ -132,7 +131,6 @@
     <string name="results_budget_other_hint">खाना, परिवहन, अतिरिक्त</string>
     <string name="results_budget_over_flight">आपके फ़्लाइट बजट से ज़्यादा</string>
     <string name="results_budget_over_stay">आपके ठहरने के बजट से ज़्यादा</string>
-    <string name="results_budget_planner">बजट प्लानर</string>
     <string name="results_budget_planner_sub">अपना बजट बाँटें और देखें कौन से विकल्प फिट बैठते हैं</string>
     <string name="results_budget_slider_value">%2$s के लिए %1$s</string>
     <string name="results_budget_stay">ठहरना</string>

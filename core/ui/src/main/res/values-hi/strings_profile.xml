@@ -46,4 +46,6 @@
     <string name="feature_itinerary_editor_description">यात्रा कार्यक्रम की गतिविधियों को खिसकाएँ, हटाएँ और उनमें नोट जोड़ें।</string>
     <string name="feature_accessibility_info_title">एक्सेसिबिलिटी जानकारी</string>
     <string name="feature_accessibility_info_description">आपकी एक्सेसिबिलिटी ज़रूरतों को ध्यान में रखने वाले प्लान और सुझाव।</string>
+    <string name="feature_best_value_title">बेस्ट-वैल्यू पैकेज</string>
+    <string name="feature_budget_planner_title">बजट प्लানर</string>
 </resources>

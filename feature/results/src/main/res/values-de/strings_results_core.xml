@@ -127,4 +127,7 @@
         <item quantity="other">%1$d Abschnitte ohne Treffer ausgeblendet</item>
     </plurals>
     <string name="results_ready_dismiss">Schließen</string>
+    <string name="results_best_value">Bestes Preis-Leistungs-Paket</string>
+    <string name="results_budget_planner">Budgetplaner</string>
+    <string name="results_ai_disclaimer">Einige Ergebnisse werden per KI erstellt und können Fehler enthalten.</string>
 </resources>

@@ -118,7 +118,6 @@
     <string name="results_advisor_now">Jetzt</string>
     <string name="results_advisor_window">Bester Zeitraum: %1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 Familie</string>
-    <string name="results_best_value">Bestes Preis-Leistungs-Paket</string>
     <string name="results_best_value_sub">Unsere Auswahl mit dem besten Preis-Leistungs-Verhältnis aus deinen Ergebnissen</string>
     <string name="results_budget_activities">Aktivitäten</string>
     <plurals name="results_budget_activities_fit">
@@ -132,7 +131,6 @@
     <string name="results_budget_other_hint">Essen, Transport, Extras</string>
     <string name="results_budget_over_flight">Über deinem Flugbudget</string>
     <string name="results_budget_over_stay">Über deinem Unterkunftsbudget</string>
-    <string name="results_budget_planner">Budgetplaner</string>
     <string name="results_budget_planner_sub">Teile dein Budget auf und sieh, was passt</string>
     <string name="results_budget_slider_value">%1$s für %2$s</string>
     <string name="results_budget_stay">Unterkunft</string>

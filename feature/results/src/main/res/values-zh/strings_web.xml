@@ -117,7 +117,6 @@
     <string name="results_advisor_now">现在</string>
     <string name="results_advisor_window">最佳时段：%1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 亲子</string>
-    <string name="results_best_value">超值套餐</string>
     <string name="results_best_value_sub">从你的结果中挑选的性价比最佳组合</string>
     <string name="results_budget_activities">活动</string>
     <plurals name="results_budget_activities_fit">
@@ -130,7 +129,6 @@
     <string name="results_budget_other_hint">餐饮、交通、其他</string>
     <string name="results_budget_over_flight">超出机票预算</string>
     <string name="results_budget_over_stay">超出住宿预算</string>
-    <string name="results_budget_planner">预算规划</string>
     <string name="results_budget_planner_sub">分配预算，看看哪些选项合适</string>
     <string name="results_budget_slider_value">%2$s：%1$s</string>
     <string name="results_budget_stay">住宿</string>

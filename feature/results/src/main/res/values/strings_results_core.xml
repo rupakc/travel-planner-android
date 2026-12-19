@@ -18,7 +18,7 @@
     <string name="results_badge_family">👨‍👩‍👧 Family</string>
     <string name="results_badge_good_weather">☀️ Good weather</string>
     <string name="results_badge_hidden_gem">💎 Hidden gem</string>
-    <string name="results_best_value">Best-value package</string>
+    <string name="results_best_value">Best Value Package</string>
     <string name="results_best_value_sub">Our picks for the best price-to-quality balance from your results</string>
     <string name="results_book_a11y">View and book %1$s</string>
     <string name="results_budget_activities">Activities</string>
@@ -29,7 +29,7 @@
     <string name="results_budget_other_hint">food, transport, extras</string>
     <string name="results_budget_over_flight">Over your flight budget</string>
     <string name="results_budget_over_stay">Over your stay budget</string>
-    <string name="results_budget_planner">Budget planner</string>
+    <string name="results_budget_planner">Budget Planner</string>
     <string name="results_budget_planner_sub">Split your budget and see which options fit</string>
     <string name="results_budget_slider_value">%1$s for %2$s</string>
     <string name="results_budget_stay">Stay</string>
@@ -322,4 +322,5 @@
         <item quantity="other">%1$d travellers</item>
     </plurals>
     <string name="results_ready_dismiss">Dismiss</string>
+    <string name="results_ai_disclaimer">Some results are AI generated and may contain mistakes.</string>
 </resources>

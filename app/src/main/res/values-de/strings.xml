@@ -32,4 +32,21 @@
     <string name="verify_banner_dismiss">Schließen</string>
     <string name="verify_banner_error">Der Link konnte nicht gesendet werden. Bitte versuche es erneut.</string>
     <string name="copilot_open">Reise-Copilot öffnen</string>
+    <string name="feedback_open">Feedback geben</string>
+    <string name="feedback_title">Feedback geben</string>
+    <string name="feedback_rate">Wie war deine Erfahrung?</string>
+    <string name="feedback_category">Kategorie</string>
+    <string name="feedback_cat_bug">Fehler</string>
+    <string name="feedback_cat_feature_request">Funktionswunsch</string>
+    <string name="feedback_cat_general">Allgemein</string>
+    <string name="feedback_cat_praise">Lob</string>
+    <string name="feedback_message_label">Nachricht (optional)</string>
+    <string name="feedback_placeholder">Erzähl uns mehr…</string>
+    <string name="feedback_send">Senden</string>
+    <string name="feedback_sending">Senden…</string>
+    <string name="feedback_thanks">Danke für dein Feedback!</string>
+    <plurals name="feedback_star">
+        <item quantity="one">%d Stern</item>
+        <item quantity="other">%d Sterne</item>
+    </plurals>
 </resources>
