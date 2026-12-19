@@ -47,6 +47,7 @@
     <string name="feedback_thanks">Merci pour votre avis !</string>
     <plurals name="feedback_star">
         <item quantity="one">%d étoile</item>
+        <item quantity="many">%d étoiles</item>
         <item quantity="other">%d étoiles</item>
     </plurals>
 </resources>

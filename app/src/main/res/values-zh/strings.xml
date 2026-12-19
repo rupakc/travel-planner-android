@@ -46,7 +46,6 @@
     <string name="feedback_sending">发送中…</string>
     <string name="feedback_thanks">感谢您的反馈！</string>
     <plurals name="feedback_star">
-        <item quantity="one">%d 颗星</item>
         <item quantity="other">%d 颗星</item>
     </plurals>
 </resources>
