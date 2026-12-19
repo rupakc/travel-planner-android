@@ -13,3 +13,9 @@ fun interface CoPilotAsker {
 
 /** The asker of the current screen, or null: itinerary slots then show no "Swap" / "Why here?" actions. */
 val LocalCoPilotAsker = staticCompositionLocalOf<CoPilotAsker?> { null }
+
+/**
+ * Opens the trip co-pilot with no seeded question (the app shell's global launcher and any screen's "open co-pilot"
+ * button), or null when the co-pilot is unavailable so launchers can hide themselves. Web `CoPilotContext.ask('')`.
+ */
+val LocalCoPilotOpen = staticCompositionLocalOf<(() -> Unit)?> { null }
