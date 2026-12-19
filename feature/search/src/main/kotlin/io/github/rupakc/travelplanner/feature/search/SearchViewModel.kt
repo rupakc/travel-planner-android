@@ -19,7 +19,6 @@ import io.github.rupakc.travelplanner.core.data.repository.RecentSearchesReposit
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncher
 import io.github.rupakc.travelplanner.core.domain.profile.quizPace
-import io.github.rupakc.travelplanner.core.domain.search.BookingTrip
 import io.github.rupakc.travelplanner.core.domain.search.ExtraStop
 import io.github.rupakc.travelplanner.core.domain.search.MAX_EXTRA_STOPS
 import io.github.rupakc.travelplanner.core.domain.search.RecentSearchSummary
@@ -353,17 +352,6 @@ class SearchViewModel
                 )
             _state.update { it.copy(form = form, stops = emptyList(), mode = SearchMode.KNOWN, issues = emptyList()) }
             startSearch(buildSearchRequest(form, emptyList(), locale), form)
-        }
-
-        /**
-         * "From a booking" plan (web `handleBookingPlanTrip`): the booking's origin, destination and dates over the known
-         * form, then a normal search; when the form still lacks something the known form opens with its issues instead.
-         */
-        fun planBooking(trip: BookingTrip) {
-            val form = trip.applyTo(_state.value.form)
-            val issues = validateSearchForm(form, emptyList(), today(), locale)
-            _state.update { it.copy(form = form, stops = emptyList(), mode = SearchMode.KNOWN, issues = issues) }
-            if (issues.isEmpty()) startSearch(buildSearchRequest(form, emptyList(), locale), form)
         }
 
         /** "From a link" plan: the import's form and stops run as a normal search; preferences keep the known form's interests. */
