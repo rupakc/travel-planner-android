@@ -350,5 +350,4 @@ class SearchViewModelTest {
         assertNull(request.destinations)
         assertFalse(vm.state.value.issues.isNotEmpty())
     }
-
 }
