@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
+import io.github.rupakc.travelplanner.core.designsystem.theme.SectionAccent
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.section.SectionId
@@ -135,6 +136,61 @@ fun SectionScaffold(
             ) {
                 headerActions()
                 badge?.invoke()
+            }
+            AnimatedVisibility(visible = expanded) {
+                Box(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg)) { content() }
+            }
+        }
+    }
+}
+
+/**
+ * A collapsible card that matches [SectionScaffold] for non-section content (the best-value,
+ * budget and carbon extras on the Itinerary Studio tab): the same accent bar and title that
+ * toggles collapse, with [content] shown only when [expanded]. No status indicator; the title
+ * comes from the caller rather than a [SectionId].
+ */
+@Composable
+fun CollapsibleCard(
+    title: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    accent: SectionAccent,
+    modifier: Modifier = Modifier,
+    tid: String = "ui.collapsible_card_clickable",
+    content: @Composable () -> Unit,
+) {
+    val stateText = stringResource(if (expanded) R.string.section_collapse else R.string.section_expand, title)
+    val barWidth = TravelTheme.spacing.accentBar
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(TravelShape.ItemCard)
+            .background(TravelTheme.colors.surface)
+            .drawBehind { drawRect(accent.bar, size = Size(barWidth.toPx(), size.height)) }
+            .padding(start = barWidth),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = TravelTheme.spacing.minTouchTarget)
+                    .background(accent.tint)
+                    .tpClickable(tid = tid, role = Role.Button, onClickLabel = stateText, onClick = onToggle)
+                    .padding(horizontal = TravelTheme.spacing.md, vertical = TravelTheme.spacing.sm)
+                    .semantics { stateDescription = stateText },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    title,
+                    style = TravelTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                Spacer(Modifier.width(TravelTheme.spacing.sm))
+                Icon(
+                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                )
             }
             AnimatedVisibility(visible = expanded) {
                 Box(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg)) { content() }

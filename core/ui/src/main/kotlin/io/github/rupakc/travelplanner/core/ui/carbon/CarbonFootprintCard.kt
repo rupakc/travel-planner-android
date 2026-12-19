@@ -79,16 +79,23 @@ fun CarbonFootprintCard(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    embedded: Boolean = false,
 ) {
     if (state is CarbonCardState.Hidden) return
     var open by rememberSaveable { mutableStateOf(false) }
-    TpCard(modifier.fillMaxWidth().testTag("carbon_footprint")) {
+    // When embedded in a CollapsibleCard the accent card and the title come from the
+    // wrapper, so drop our own card chrome and heading (keep the "How we calculate" toggle).
+    val inner: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.carbon_title),
-                style = if (compact) TravelTheme.typography.titleSmall else TravelTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
+            if (embedded) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                Text(
+                    stringResource(R.string.carbon_title),
+                    style = if (compact) TravelTheme.typography.titleSmall else TravelTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+            }
             if (state is CarbonCardState.Ready) {
                 val stateText = stringResource(if (open) R.string.watch_expanded else R.string.watch_collapsed)
                 TpTextButton(onClick = { open = !open }, tid = "carbon.how", modifier = Modifier.semantics { stateDescription = stateText }) {
@@ -131,6 +138,11 @@ fun CarbonFootprintCard(
                 Unit
             }
         }
+    }
+    if (embedded) {
+        Column(modifier.fillMaxWidth().testTag("carbon_footprint")) { inner() }
+    } else {
+        TpCard(modifier.fillMaxWidth().testTag("carbon_footprint")) { inner() }
     }
 }
 
