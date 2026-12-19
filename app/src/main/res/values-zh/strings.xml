@@ -32,4 +32,21 @@
     <string name="verify_banner_dismiss">关闭</string>
     <string name="verify_banner_error">无法发送链接，请重试。</string>
     <string name="copilot_open">打开旅行副驾</string>
+    <string name="feedback_open">分享反馈</string>
+    <string name="feedback_title">分享反馈</string>
+    <string name="feedback_rate">您的体验如何？</string>
+    <string name="feedback_category">类别</string>
+    <string name="feedback_cat_bug">错误</string>
+    <string name="feedback_cat_feature_request">功能建议</string>
+    <string name="feedback_cat_general">一般</string>
+    <string name="feedback_cat_praise">表扬</string>
+    <string name="feedback_message_label">留言（可选）</string>
+    <string name="feedback_placeholder">告诉我们更多…</string>
+    <string name="feedback_send">发送</string>
+    <string name="feedback_sending">发送中…</string>
+    <string name="feedback_thanks">感谢您的反馈！</string>
+    <plurals name="feedback_star">
+        <item quantity="one">%d 颗星</item>
+        <item quantity="other">%d 颗星</item>
+    </plurals>
 </resources>

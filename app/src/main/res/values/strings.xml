@@ -36,4 +36,21 @@
     <string name="verify_banner_dismiss">Dismiss</string>
     <string name="verify_banner_error">Could not send the link. Please try again.</string>
     <string name="copilot_open">Open trip co-pilot</string>
+    <string name="feedback_open">Share feedback</string>
+    <string name="feedback_title">Share feedback</string>
+    <string name="feedback_rate">How was your experience?</string>
+    <string name="feedback_category">Category</string>
+    <string name="feedback_cat_bug">Bug</string>
+    <string name="feedback_cat_feature_request">Feature request</string>
+    <string name="feedback_cat_general">General</string>
+    <string name="feedback_cat_praise">Praise</string>
+    <string name="feedback_message_label">Message (optional)</string>
+    <string name="feedback_placeholder">Tell us more…</string>
+    <string name="feedback_send">Send</string>
+    <string name="feedback_sending">Sending…</string>
+    <string name="feedback_thanks">Thanks for your feedback!</string>
+    <plurals name="feedback_star">
+        <item quantity="one">%d star</item>
+        <item quantity="other">%d stars</item>
+    </plurals>
 </resources>

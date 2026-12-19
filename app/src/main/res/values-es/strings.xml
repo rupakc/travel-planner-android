@@ -35,4 +35,21 @@
     <string name="verify_banner_dismiss">Cerrar</string>
     <string name="verify_banner_error">No se pudo enviar el enlace. Inténtalo de nuevo.</string>
     <string name="copilot_open">Abrir copiloto de viaje</string>
+    <string name="feedback_open">Compartir comentarios</string>
+    <string name="feedback_title">Compartir comentarios</string>
+    <string name="feedback_rate">¿Qué te pareció tu experiencia?</string>
+    <string name="feedback_category">Categoría</string>
+    <string name="feedback_cat_bug">Error</string>
+    <string name="feedback_cat_feature_request">Sugerencia</string>
+    <string name="feedback_cat_general">General</string>
+    <string name="feedback_cat_praise">Elogio</string>
+    <string name="feedback_message_label">Mensaje (opcional)</string>
+    <string name="feedback_placeholder">Cuéntanos más…</string>
+    <string name="feedback_send">Enviar</string>
+    <string name="feedback_sending">Enviando…</string>
+    <string name="feedback_thanks">¡Gracias por tus comentarios!</string>
+    <plurals name="feedback_star">
+        <item quantity="one">%d estrella</item>
+        <item quantity="other">%d estrellas</item>
+    </plurals>
 </resources>

@@ -32,4 +32,21 @@
     <string name="verify_banner_dismiss">Fermer</string>
     <string name="verify_banner_error">Impossible d\'envoyer le lien. Réessayez.</string>
     <string name="copilot_open">Ouvrir le copilote de voyage</string>
+    <string name="feedback_open">Donner un avis</string>
+    <string name="feedback_title">Donner un avis</string>
+    <string name="feedback_rate">Comment s’est passée votre expérience ?</string>
+    <string name="feedback_category">Catégorie</string>
+    <string name="feedback_cat_bug">Bug</string>
+    <string name="feedback_cat_feature_request">Suggestion</string>
+    <string name="feedback_cat_general">Général</string>
+    <string name="feedback_cat_praise">Compliment</string>
+    <string name="feedback_message_label">Message (facultatif)</string>
+    <string name="feedback_placeholder">Dites-nous en plus…</string>
+    <string name="feedback_send">Envoyer</string>
+    <string name="feedback_sending">Envoi…</string>
+    <string name="feedback_thanks">Merci pour votre avis !</string>
+    <plurals name="feedback_star">
+        <item quantity="one">%d étoile</item>
+        <item quantity="other">%d étoiles</item>
+    </plurals>
 </resources>

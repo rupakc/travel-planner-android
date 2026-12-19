@@ -146,6 +146,8 @@ import io.github.rupakc.travelplanner.feature.trips.recap.recapTabContent
 import io.github.rupakc.travelplanner.feature.trips.today.todayTabContent
 import io.github.rupakc.travelplanner.feature.trips.trip.TripTab
 import io.github.rupakc.travelplanner.feature.trips.trip.TripTabContent
+import io.github.rupakc.travelplanner.feedback.FeedbackHost
+import io.github.rupakc.travelplanner.feedback.FeedbackLauncherFab
 import kotlinx.coroutines.delay
 
 /**
@@ -211,10 +213,19 @@ fun TravelApp(
         LocalInAppMapsEnabled provides true,
     ) {
         Box(Modifier.fillMaxSize()) {
+            val feedbackBackStack by navController.currentBackStackEntryAsState()
+            val feedbackPage =
+                remember(feedbackBackStack) {
+                    feedbackBackStack?.destination?.route?.substringAfterLast('.')?.substringBefore('/')?.substringBefore('?')
+                        ?.lowercase() ?: "app"
+                }
             // The trip co-pilot docks over every signed-in destination (web `CoPilotProvider`): the host provides the
             // openers and the sheet, scoped to this shell's (activity) ViewModel owner so one conversation persists.
+            // The feedback sheet (web `FeedbackWidget`) is hosted the same way, reachable from every signed-in screen.
             CoPilotHost(available = shell.coPilot, onOpenFullChat = { navController.navigate(ChatRoute()) }) {
-                TravelAppContent(gate, remember { start }, navController, shell)
+                FeedbackHost(page = feedbackPage) {
+                    TravelAppContent(gate, remember { start }, navController, shell)
+                }
             }
             // Over every destination (Login and Share included), above the system navigation bar.
             ConsentHost(consentPrompt, onConsentChoice, onCloseConsent, Modifier.align(Alignment.BottomCenter))
@@ -329,12 +340,16 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
     // The global co-pilot launcher shows on signed-in screens, but not where it would be redundant or out of place
     // (Results has its own top-bar launcher; the full chat is the co-pilot writ large; gate / sign-up / share screens).
     val showCoPilotFab = showCoPilotLauncher(shell, gate, destination)
+    val showFeedbackFab = showFeedbackLauncher(gate, destination)
     TravelAppScaffold(
         currentTopLevel = topLevel,
         showNavigation = gate == AuthGate.READY && topLevel != null,
         tabs = tabs,
         showSettingsAction = !shell.journey,
-        fab = { if (showCoPilotFab) CoPilotLauncherFab(Modifier.align(Alignment.BottomEnd).padding(TravelTheme.spacing.gutter)) },
+        fab = {
+            if (showCoPilotFab) CoPilotLauncherFab(Modifier.align(Alignment.BottomEnd).padding(TravelTheme.spacing.gutter))
+            if (showFeedbackFab) FeedbackLauncherFab(Modifier.align(Alignment.BottomStart).padding(TravelTheme.spacing.gutter))
+        },
         belowBar = {
             VerifyBanner()
             if (topLevel == TopLevelDestination.EXPLORE) {
@@ -716,6 +731,10 @@ private fun NavDestination.allowsCoPilotLauncher(): Boolean =
 /** Whether the global co-pilot launcher FAB should show for the current shell, gate and destination. */
 private fun showCoPilotLauncher(shell: ShellMode, gate: AuthGate, destination: NavDestination?): Boolean =
     shell.coPilot && gate == AuthGate.READY && destination?.allowsCoPilotLauncher() == true
+
+/** Whether the global feedback launcher FAB should show: on every signed-in screen except the gate / sign-up / share screens. */
+private fun showFeedbackLauncher(gate: AuthGate, destination: NavDestination?): Boolean =
+    gate == AuthGate.READY && destination != null && !destination.isGateScreen() && !destination.isSignedOutScreen() && !destination.hasRoute(ShareRoute::class)
 
 /** Alerts' daily-quiz row: switches to the Play tab (it hides itself when the game is off). */
 internal fun NavHostController.openPlay() = navigateToTopLevel(TopLevelDestination.PLAY)

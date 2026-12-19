@@ -32,4 +32,21 @@
     <string name="verify_banner_dismiss">बंद करें</string>
     <string name="verify_banner_error">लिंक नहीं भेजा जा सका। फिर से कोशिश करें।</string>
     <string name="copilot_open">यात्रा को-पायलट खोलें</string>
+    <string name="feedback_open">फ़ीडबैक साझा करें</string>
+    <string name="feedback_title">फ़ीडबैक साझा करें</string>
+    <string name="feedback_rate">आपका अनुभव कैसा रहा?</string>
+    <string name="feedback_category">श्रेणी</string>
+    <string name="feedback_cat_bug">बग</string>
+    <string name="feedback_cat_feature_request">फ़ीचर अनुरोध</string>
+    <string name="feedback_cat_general">सामान्य</string>
+    <string name="feedback_cat_praise">प्रशंसा</string>
+    <string name="feedback_message_label">संदेश (वैकल्पिक)</string>
+    <string name="feedback_placeholder">हमें और बताएं…</string>
+    <string name="feedback_send">भेजें</string>
+    <string name="feedback_sending">भेजा जा रहा है…</string>
+    <string name="feedback_thanks">आपके फ़ीडबैक के लिए धन्यवाद!</string>
+    <plurals name="feedback_star">
+        <item quantity="one">%d स्टार</item>
+        <item quantity="other">%d स्टार</item>
+    </plurals>
 </resources>
