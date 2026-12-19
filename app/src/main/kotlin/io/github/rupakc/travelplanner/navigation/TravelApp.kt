@@ -328,7 +328,7 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
     val tip = CoachMarks.tipFor(topLevel, coachSeen, shell.journey && gate == AuthGate.READY)
     // The global co-pilot launcher shows on signed-in screens, but not where it would be redundant or out of place
     // (Results has its own top-bar launcher; the full chat is the co-pilot writ large; gate / sign-up / share screens).
-    val showCoPilotFab = shell.coPilot && gate == AuthGate.READY && destination?.allowsCoPilotLauncher() == true
+    val showCoPilotFab = showCoPilotLauncher(shell, gate, destination)
     TravelAppScaffold(
         currentTopLevel = topLevel,
         showNavigation = gate == AuthGate.READY && topLevel != null,
@@ -712,6 +712,10 @@ private fun NavDestination.allowsCoPilotLauncher(): Boolean =
         !hasRoute(ShareRoute::class) &&
         !hasRoute(ChatRoute::class) &&
         !hasRoute(ResultsRoute::class)
+
+/** Whether the global co-pilot launcher FAB should show for the current shell, gate and destination. */
+private fun showCoPilotLauncher(shell: ShellMode, gate: AuthGate, destination: NavDestination?): Boolean =
+    shell.coPilot && gate == AuthGate.READY && destination?.allowsCoPilotLauncher() == true
 
 /** Alerts' daily-quiz row: switches to the Play tab (it hides itself when the game is off). */
 internal fun NavHostController.openPlay() = navigateToTopLevel(TopLevelDestination.PLAY)

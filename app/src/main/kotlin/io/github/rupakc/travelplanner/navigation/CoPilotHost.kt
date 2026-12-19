@@ -73,7 +73,8 @@ internal fun CoPilotHost(
     }
     val owner = LocalViewModelStoreOwner.current
     val panel = LocalCoPilotPanel.current
-    if (available && sheetOpen && owner != null && panel != null) {
+    val showSheet = available && sheetOpen
+    if (showSheet && owner != null && panel != null) {
         ModalBottomSheet(onDismissRequest = { sheetOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             // The sheet renders in its own window, whose default owner is not the shell entry: re-provide ours so the
             // panel's CoPilotViewModel is the app-scoped instance (one persistent conversation).
