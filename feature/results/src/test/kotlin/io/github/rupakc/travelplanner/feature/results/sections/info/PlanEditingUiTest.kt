@@ -94,12 +94,18 @@ class PlanEditingUiTest {
         assertTrue(bounds.width > 0f && bounds.height > 0f)
     }
 
+    /** Day cards are a collapsed accordion by default; reveal every day's slots before asserting on them. */
+    private fun expandDays() {
+        compose.onNodeWithText("Expand all").performScrollTo().performClick()
+    }
+
     // ---- itinerary --------------------------------------------------------------------------
 
     @Test
     fun `fast typing keeps every character even when the plan flow lags`() {
         val actions = FakeSectionActions(laggingFlow = true)
         show { ItinerarySectionContent(itinerary, actions) }
+        expandDays()
         compose.onNodeWithContentDescription("Edit Tram").performScrollTo().performClick()
         "Graça".forEach { compose.onNodeWithText("Location").performTextInput(it.toString()) }
         compose.onNodeWithText("Graça").assertExists()
@@ -112,6 +118,7 @@ class PlanEditingUiTest {
     fun `successive edits build on the latest layout, not a stale one`() {
         val actions = FakeSectionActions(laggingFlow = true)
         show { ItinerarySectionContent(itinerary, actions) }
+        expandDays()
         compose.onNodeWithContentDescription("Move Castle").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Move to Day 1 · Evening (swap with Fado)").performClick()
         // the screen still shows the old layout (flow lags) — the next action must not undo the first
@@ -125,6 +132,7 @@ class PlanEditingUiTest {
     fun `a layout changed outside the editor clears undo`() {
         val actions = FakeSectionActions()
         show { ItinerarySectionContent(itinerary, actions) }
+        expandDays()
         compose.onNodeWithContentDescription("Move Castle").performScrollTo().performClick()
         compose.onNodeWithText("Remove from day").performClick()
         compose.onNodeWithText("Undo").assertExists()
@@ -136,6 +144,7 @@ class PlanEditingUiTest {
     @Test
     fun `move menu reports expanded state and lists remove last`() {
         show { ItinerarySectionContent(itinerary, FakeSectionActions()) }
+        expandDays()
         val move = compose.onNodeWithContentDescription("Move Castle")
         move.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
         move.performScrollTo().performClick()
@@ -146,6 +155,7 @@ class PlanEditingUiTest {
     @Test
     fun `itinerary renders derived times and the fixture`() {
         show { ItinerarySectionContent(fixture(SectionId.ITINERARY), FakeSectionActions()) }
+        expandDays()
         compose.onNodeWithText("Senso-ji").assertExists()
         compose.onNodeWithText("09:00–11:00").assertExists()
         compose.onNodeWithText("Est. itinerary cost: $560").assertExists()
@@ -156,6 +166,7 @@ class PlanEditingUiTest {
     fun `move with swap, undo and reset write the web layout`() {
         val actions = FakeSectionActions()
         show { ItinerarySectionContent(itinerary, actions) }
+        expandDays()
         compose.onNodeWithContentDescription("Move Castle").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Move to Day 1 · Evening (swap with Fado)").performClick()
         val layout = actions.value.itineraryLayout
@@ -185,6 +196,7 @@ class PlanEditingUiTest {
     fun `plan picks a slot with its times, edit and note write selections`() {
         val actions = FakeSectionActions()
         show(dark = true) { ItinerarySectionContent(itinerary, actions) }
+        expandDays()
         compose.onNodeWithContentDescription("Add Castle to plan").performScrollTo().performClick()
         val picked = actions.value.itinerarySlots.single()
         assertEquals("1-morning", picked.key)
@@ -206,6 +218,7 @@ class PlanEditingUiTest {
     fun `a saved plan locks moving but keeps the itinerary readable`() {
         show { ItinerarySectionContent(itinerary, FakeSectionActions(itineraryEditingLocked = true)) }
         compose.onNodeWithText("Editing is off while a saved plan is open", substring = true).assertExists()
+        expandDays()
         compose.onNodeWithContentDescription("Move Castle").assertDoesNotExist()
         compose.onNodeWithText("Castle").assertExists()
     }
@@ -214,6 +227,31 @@ class PlanEditingUiTest {
     fun `itinerary empty copy`() {
         show { ItinerarySectionContent(ItineraryData(), FakeSectionActions()) }
         compose.onNodeWithText("No itinerary available").assertExists()
+    }
+
+    @Test
+    fun `day cards are a collapsed accordion with expand and collapse all`() {
+        show { ItinerarySectionContent(itinerary, FakeSectionActions()) }
+        // closed by default — the day header reports collapsed and the slots are hidden
+        compose.onNodeWithText("Castle").assertDoesNotExist()
+        compose.onNodeWithText("Day 1 · Lisbon").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
+
+        compose.onNodeWithText("Expand all").performScrollTo().performClick()
+        compose.onNodeWithText("Day 1 · Lisbon").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Expanded"))
+        compose.onNodeWithText("Castle").assertExists()
+
+        compose.onNodeWithText("Collapse all").performScrollTo().performClick()
+        compose.onNodeWithText("Castle").assertDoesNotExist()
+    }
+
+    @Test
+    fun `tapping a day header toggles just that day`() {
+        show { ItinerarySectionContent(itinerary, FakeSectionActions()) }
+        compose.onNodeWithText("Castle").assertDoesNotExist()
+        compose.onNodeWithText("Day 1 · Lisbon").performScrollTo().performClick()
+        compose.onNodeWithText("Castle").assertExists()
+        compose.onNodeWithText("Day 1 · Lisbon").performScrollTo().performClick()
+        compose.onNodeWithText("Castle").assertDoesNotExist()
     }
 
     // ---- trip health check ------------------------------------------------------------------
@@ -349,6 +387,7 @@ class PlanEditingUiTest {
     fun `undo is disabled before any change`() {
         val actions = FakeSectionActions()
         show { ItinerarySectionContent(itinerary, actions) }
+        expandDays()
         compose.onNodeWithText("Undo").assertDoesNotExist()
         compose.onNodeWithContentDescription("Move Castle").performScrollTo().performClick()
         compose.onNodeWithText("Remove from day").performClick()

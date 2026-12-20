@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -69,7 +68,9 @@ fun ChatScreen(
 ) {
     var showThreads by rememberSaveable { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<ChatThread?>(null) }
-    Box(modifier.fillMaxSize().imePadding()) {
+    // The composer carries the keyboard + navigation-bar inset itself (bottomInputBarInsets), so the whole screen
+    // need not lift for the keyboard; the message list shrinks as the padded composer grows.
+    Box(modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val expanded = maxWidth >= ChatDimens.ExpandedWidth
             val threads: @Composable (Modifier, () -> Unit) -> Unit = { m, opened ->

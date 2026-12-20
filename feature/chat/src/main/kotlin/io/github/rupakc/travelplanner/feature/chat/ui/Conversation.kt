@@ -60,6 +60,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpFilledIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
 import io.github.rupakc.travelplanner.core.designsystem.component.TpSmallFloatingActionButton
+import io.github.rupakc.travelplanner.core.designsystem.component.bottomInputBarInsets
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchSpecs
@@ -282,6 +283,8 @@ internal fun Composer(isStreaming: Boolean, onSend: (String) -> Unit, onStop: ()
         modifier
             .fillMaxWidth()
             .background(TravelTheme.colors.surface)
+            // Full-bleed surface colour behind the system nav bar; content lifted above the keyboard and the nav bar.
+            .bottomInputBarInsets()
             .padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

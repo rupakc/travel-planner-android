@@ -47,6 +47,8 @@
     <string name="itin_move_to_swap_a11y">দিন %1$d · %2$s-এ সরান (%3$s-এর সঙ্গে অদলবদল)</string>
     <string name="itin_menu_expanded">প্রসারিত</string>
     <string name="itin_menu_collapsed">সংকুচিত</string>
+    <string name="itin_expand_all">সব খুলুন</string>
+    <string name="itin_collapse_all">সব গুটিয়ে নিন</string>
     <string name="itin_status_moved">%1$s দিন %2$d · %3$s-এ সরানো হয়েছে</string>
     <string name="itin_status_moved_swap">%1$s দিন %2$d · %3$s-এ সরানো হয়েছে (%4$s-এর সঙ্গে অদলবদল)</string>
     <string name="health_score_a11y">প্ল্যান যাচাইয়ের স্কোর: %1$d/100, %2$s</string>

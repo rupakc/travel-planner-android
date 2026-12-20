@@ -244,7 +244,7 @@ private fun IntercityRow(itinerary: ChatItinerary) {
 
 @Composable
 private fun DayCards(days: List<ChatItineraryDay>, tripMap: ChatTripMap) {
-    var allOpen by rememberSaveable { mutableStateOf(true) }
+    var allOpen by rememberSaveable { mutableStateOf(false) }
     val overrides = remember(allOpen) { mutableStateMapOf<Int, Boolean>() }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(

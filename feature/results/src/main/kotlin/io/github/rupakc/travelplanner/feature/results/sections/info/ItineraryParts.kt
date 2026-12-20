@@ -1,5 +1,7 @@
 package io.github.rupakc.travelplanner.feature.results.sections.info
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -14,26 +17,31 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -47,6 +55,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.designsystem.component.TpDropdownMenuItem
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
+import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.itinerary.ArrangedItinerary
@@ -112,6 +121,10 @@ internal fun ItineraryBody(data: ItineraryData, host: ItineraryHost, modifier: M
     var status by rememberSaveable(itineraryKey) { mutableStateOf("") }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var noteOpen by rememberSaveable { mutableStateOf<String?>(null) }
+    // Day cards are a collapsible accordion, closed by default (web parity with the chat day cards): a single
+    // `allDaysOpen` seed (false) survives config change, with per-day overrides that reset when it is toggled.
+    var allDaysOpen by rememberSaveable(itineraryKey) { mutableStateOf(false) }
+    val dayOverrides = remember(allDaysOpen) { mutableStateMapOf<Int, Boolean>() }
     val layoutText = ItineraryEdits.encodeLayout(layout)
     LaunchedEffect(layoutText) {
         if (layoutText == lastSeen) return@LaunchedEffect
@@ -179,50 +192,62 @@ internal fun ItineraryBody(data: ItineraryData, host: ItineraryHost, modifier: M
             )
         }
 
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TpButton(
+                text = stringResource(if (allDaysOpen) R.string.itin_collapse_all else R.string.itin_expand_all),
+                onClick = { allDaysOpen = !allDaysOpen },
+                variant = TpButtonVariant.Text,
+                tid = "results.itin_expand_all",
+            )
+        }
+
         scheduled.forEachIndexed { index, day ->
             val original: ItineraryDay? = data.days.getOrNull(index)
             val rows = remember(day, original, targets, editable) { dayRows(day, original, { k -> targets[k].orEmpty().isNotEmpty() }, editable) }
-            ItineraryDayCard(
-                day = day,
-                rows = rows,
-                edits = edits,
-                notes = host.selections.itineraryNotes,
-                showTransit = ItinerarySchedule.listedInScheduleOrder(day.day),
-                slotRow = { slot ->
-                    val key = slot.key.orEmpty()
-                    EditableSlot(
-                        slot = slot,
-                        dayNumber = day.day.dayNumber,
-                        edit = edits[key] ?: SlotEdit.NONE,
-                        note = host.selections.itineraryNotes[key].orEmpty(),
-                        targets = targets[key].orEmpty(),
-                        editable = editable,
-                        editing = editing == key,
-                        noteOpen = noteOpen == key,
-                        host = host,
-                        cityOfDay = { n -> arranged.days.firstOrNull { it.dayNumber == n }?.city },
-                        nameOf = nameOf,
-                        onEditingChange = { open ->
-                            editing = if (open) key else null
-                            noteOpen = null
-                        },
-                        onNoteToggle = {
-                            noteOpen = if (noteOpen == key) null else key
-                            editing = null
-                        },
-                        onMove = { target ->
-                            val name = nameOf(key, slot.slot.activity)
-                            if (commit { ItineraryLayouts.moveSlot(data, it, key, target.dayNumber, target.timeOfDay) }) {
-                                status = texts.moved(name, target, target.swapWith?.let { nameOf(it.key, it.activity) })
-                            }
-                        },
-                        onRemove = {
-                            val name = nameOf(key, slot.slot.activity)
-                            if (commit { ItineraryLayouts.removeSlot(data, it, key) }) status = texts.removed(name, day.day.dayNumber)
-                        },
-                    )
-                },
-            )
+            val dayOpen = dayOverrides[index] ?: allDaysOpen
+            DayAccordionItem(day = day.day, open = dayOpen, onToggle = { dayOverrides[index] = !dayOpen }) {
+                ItineraryDayCard(
+                    day = day,
+                    rows = rows,
+                    edits = edits,
+                    notes = host.selections.itineraryNotes,
+                    showTransit = ItinerarySchedule.listedInScheduleOrder(day.day),
+                    slotRow = { slot ->
+                        val key = slot.key.orEmpty()
+                        EditableSlot(
+                            slot = slot,
+                            dayNumber = day.day.dayNumber,
+                            edit = edits[key] ?: SlotEdit.NONE,
+                            note = host.selections.itineraryNotes[key].orEmpty(),
+                            targets = targets[key].orEmpty(),
+                            editable = editable,
+                            editing = editing == key,
+                            noteOpen = noteOpen == key,
+                            host = host,
+                            cityOfDay = { n -> arranged.days.firstOrNull { it.dayNumber == n }?.city },
+                            nameOf = nameOf,
+                            onEditingChange = { open ->
+                                editing = if (open) key else null
+                                noteOpen = null
+                            },
+                            onNoteToggle = {
+                                noteOpen = if (noteOpen == key) null else key
+                                editing = null
+                            },
+                            onMove = { target ->
+                                val name = nameOf(key, slot.slot.activity)
+                                if (commit { ItineraryLayouts.moveSlot(data, it, key, target.dayNumber, target.timeOfDay) }) {
+                                    status = texts.moved(name, target, target.swapWith?.let { nameOf(it.key, it.activity) })
+                                }
+                            },
+                            onRemove = {
+                                val name = nameOf(key, slot.slot.activity)
+                                if (commit { ItineraryLayouts.removeSlot(data, it, key) }) status = texts.removed(name, day.day.dayNumber)
+                            },
+                        )
+                    },
+                )
+            }
         }
 
         if (arranged.removed.isNotEmpty()) {
@@ -242,6 +267,45 @@ internal fun ItineraryBody(data: ItineraryData, host: ItineraryHost, modifier: M
 /** Move targets of every slot of the arranged itinerary, by slot key (one source for the menu and placeholders). */
 private fun moveTargetsByKey(data: ItineraryData, layout: ItineraryLayout?, arranged: ArrangedItinerary): Map<String, List<MoveTarget>> =
     arranged.days.flatMap { it.slots }.mapNotNull { s -> s.key?.let { it to ItineraryLayouts.moveTargets(data, layout, it) } }.toMap()
+
+/**
+ * One collapsible day: a 48 dp tappable header (day label · date, a rotating chevron) that announces its
+ * expanded/collapsed state, with [content] (the full [ItineraryDayCard]) shown only when [open].
+ */
+@Composable
+private fun DayAccordionItem(day: ItineraryDay, open: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
+    val city = day.city?.substringBefore(',')?.trim()?.takeIf { it.isNotBlank() }
+    val dayLabel =
+        if (city != null) {
+            stringResource(R.string.itin_menu_day_city, day.dayNumber ?: 0, city)
+        } else {
+            stringResource(R.string.itin_menu_day, day.dayNumber ?: 0)
+        }
+    val label = listOfNotNull(dayLabel, day.date?.takeIf { it.isNotBlank() }).joinToString(" · ")
+    val state = stringResource(if (open) R.string.results_state_expanded else R.string.results_state_collapsed)
+    val rotation by animateFloatAsState(if (open) HALF_TURN else 0f, label = "itinChevron")
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = TravelTheme.spacing.minTouchTarget)
+                .tpClickable(tid = "results.itin_day_accordion", role = Role.Button, onClick = onToggle)
+                .semantics(mergeDescendants = true) {
+                    heading()
+                    stateDescription = state
+                }
+                .padding(horizontal = TravelTheme.spacing.md, vertical = TravelTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        ) {
+            Text(label, style = TravelTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(rotation))
+        }
+        AnimatedVisibility(visible = open) { content() }
+    }
+}
+
+private const val HALF_TURN = 180f
 
 @Composable
 private fun ItineraryHeader(locked: Boolean, total: Double?, template: Boolean, timed: Boolean) {

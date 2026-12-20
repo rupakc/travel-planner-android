@@ -91,7 +91,7 @@ data class SearchUiState(
     /** Shown after a submit attempt (the web relies on the browser's required/min messages). */
     val issues: List<SearchFormIssue> = emptyList(),
     val recent: List<RecentSearchCard> = emptyList(),
-    val recentExpanded: Boolean = true,
+    val recentExpanded: Boolean = false,
     val notice: RecentNotice? = null,
     /** Saved preferences, once loaded (null = not loaded or failed: the form keeps its defaults). */
     val preferences: Preferences? = null,

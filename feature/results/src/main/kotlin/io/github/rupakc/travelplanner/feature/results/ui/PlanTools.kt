@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
@@ -56,6 +55,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpCardSize
 import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
 import io.github.rupakc.travelplanner.core.designsystem.component.TpSlider
+import io.github.rupakc.travelplanner.core.designsystem.component.bottomBarInsets
 import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
 import io.github.rupakc.travelplanner.core.designsystem.component.tpToggleable
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
@@ -707,7 +707,7 @@ internal fun PlanBar(plan: PlanSummary, onOpen: () -> Unit, modifier: Modifier =
         Row(
             // Edge-to-edge: keep the inverseSurface colour behind the system nav bar, but lift the
             // bar's content above it so the count/total/button are never hidden behind the nav buttons.
-            Modifier.navigationBarsPadding().padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
+            Modifier.bottomBarInsets().padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
