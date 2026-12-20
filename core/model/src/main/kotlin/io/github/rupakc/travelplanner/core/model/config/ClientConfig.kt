@@ -13,6 +13,32 @@ data class ClientConfigDto(
     val features: FeaturesDto? = null,
     /** Accounts block (Phase 1); absent on older backends. */
     val auth: AuthConfigDto? = null,
+    /**
+     * Price alerts 2.0 discovery block (additive; docs/Alerts-API.md). Self-contained so the full Alerts UI can render for
+     * all four watch kinds whether or not live prices are configured. Absent on older backends, which keep the legacy
+     * [FeaturesDto.alertsApi] / [FeaturesDto.priceAlertsV2] / [FeaturesDto.livePrices] scalars above.
+     */
+    val alerts: AlertsConfigDto? = null,
+)
+
+/**
+ * `alerts` of `GET /api/config` (docs/Alerts-API.md, frozen/additive). Mirrors the legacy `features.*` scalars and adds
+ * the watch [kinds] and [createRequiresLivePrices]. Absent on older backends; when absent, read the `features.*` scalars.
+ */
+@Serializable
+data class AlertsConfigDto(
+    /** Alerts API version (2 = the v2 routes exist); null or 0 on older backends. */
+    val api: LenientInt = null,
+    @SerialName("price_alerts_v2") val priceAlertsV2: Boolean = false,
+    /** A SerpAPI key is configured server-side: watches can be created and the one-tap button / suggestions can work. */
+    @SerialName("live_prices") val livePrices: Boolean = false,
+    /** Every watch kind the backend can track (`flight`, `hotel`, `activity`, `trip`); clients show all of them. */
+    val kinds: List<String> = emptyList(),
+    /**
+     * When true, creating a watch (and the one-tap button / suggestions) needs live prices, while listing and the read
+     * models work without a key. Defaults true so an unexpected block shape never offers creation without live prices.
+     */
+    @SerialName("create_requires_live_prices") val createRequiresLivePrices: Boolean = true,
 )
 
 /** `features` of `GET /api/config`; unknown flags are ignored, absent ones are false. */

@@ -13,7 +13,7 @@ import io.github.rupakc.travelplanner.core.model.alerts.SuggestionsResponse
 
 /**
  * Alerts API 2.0 (price story, savings, one-tap watch, suggestions, preferences). Callers must have checked
- * `AlertsFlags.v2Available` (and `oneTapAvailable` for [quickWatch] and [suggestions]). Failures carry the server's
+ * `AlertsFlags.v2Available` (and `canCreate` for [quickWatch] and [suggestions]). Failures carry the server's
  * `error_code`; read it with `AppError.alertsErrorCode()`.
  */
 interface AlertsV2Repository {

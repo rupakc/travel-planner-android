@@ -98,10 +98,34 @@ data class PackingBaggage(
     val checked: String? = null,
     val notes: List<String> = emptyList(),
     val airlines: List<String> = emptyList(),
+    /**
+     * Verified, real baggage-policy links the backend attached deterministically (null/empty on
+     * old backends). Never model-invented: render only what the API provides, each via a Custom Tab.
+     */
+    val sources: List<BaggageSource> = emptyList(),
 ) {
     /** True when at least one field is present (nothing to render otherwise). */
     val hasContent: Boolean
-        get() = !carryOn.isNullOrBlank() || !checked.isNullOrBlank() || notes.any { it.isNotBlank() } || airlines.any { it.isNotBlank() }
+        get() =
+            !carryOn.isNullOrBlank() || !checked.isNullOrBlank() ||
+                notes.any { it.isNotBlank() } || airlines.any { it.isNotBlank() } || validSources.isNotEmpty()
+
+    /** Sources with a usable http/https URL — the only ones that may be shown as links. */
+    val validSources: List<BaggageSource>
+        get() = sources.filter { it.isLinkable }
+}
+
+/** One verified baggage-policy source: a tappable [label] opening [url], tagged airline vs authority. */
+@Serializable
+data class BaggageSource(
+    val label: String? = null,
+    val url: String? = null,
+    /** airline | authority */
+    val kind: String? = null,
+) {
+    /** True when the URL is a real http/https link safe to open in a Custom Tab. */
+    val isLinkable: Boolean
+        get() = !label.isNullOrBlank() && url?.let { it.startsWith("http://") || it.startsWith("https://") } == true
 }
 
 @Serializable
