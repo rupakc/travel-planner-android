@@ -77,4 +77,8 @@
     <string name="packing_baggage_note">• %1$s</string>
     <string name="packing_baggage_airlines">航空公司：</string>
     <string name="packing_baggage_disclaimer">一般性指南——出行前请向航空公司确认具体行李额度。</string>
+    <string name="packing_baggage_sources_title">来源</string>
+    <string name="packing_baggage_source_airline">航空公司</string>
+    <string name="packing_baggage_source_authority">官方</string>
+    <string name="packing_baggage_source_open_a11y">打开 %1$s — %2$s（在浏览器中打开）</string>
 </resources>

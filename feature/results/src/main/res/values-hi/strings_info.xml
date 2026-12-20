@@ -78,4 +78,8 @@
     <string name="packing_baggage_note">• %1$s</string>
     <string name="packing_baggage_airlines">एयरलाइंस:</string>
     <string name="packing_baggage_disclaimer">सामान्य मार्गदर्शन — उड़ान से पहले अपनी एयरलाइन से सटीक सामान सीमा की पुष्टि करें।</string>
+    <string name="packing_baggage_sources_title">स्रोत</string>
+    <string name="packing_baggage_source_airline">एयरलाइन</string>
+    <string name="packing_baggage_source_authority">आधिकारिक</string>
+    <string name="packing_baggage_source_open_a11y">%1$s खोलें — %2$s (ब्राउज़र में खुलता है)</string>
 </resources>

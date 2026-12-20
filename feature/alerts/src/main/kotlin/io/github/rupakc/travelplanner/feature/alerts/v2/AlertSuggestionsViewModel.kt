@@ -82,7 +82,7 @@ class AlertSuggestionsViewModel
         init {
             viewModelScope.launch {
                 val f = flags.flags().alerts
-                mutable.update { it.copy(prefsAvailable = f.v2Available, suggestionsAvailable = f.oneTapAvailable) }
+                mutable.update { it.copy(prefsAvailable = f.v2Available, suggestionsAvailable = f.canCreate) }
             }
         }
 

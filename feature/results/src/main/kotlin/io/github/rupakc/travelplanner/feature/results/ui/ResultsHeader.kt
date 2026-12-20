@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,8 +52,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
@@ -65,6 +70,9 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.search.StreamPhase
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.section.ConfidenceData
+import io.github.rupakc.travelplanner.core.model.section.ConfidenceDestination
+import io.github.rupakc.travelplanner.core.model.section.ConfidenceMethodology
+import io.github.rupakc.travelplanner.core.model.section.ConfidenceSubScore
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SectionStatus
 import io.github.rupakc.travelplanner.core.ui.SectionStatusIndicator
@@ -79,14 +87,19 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.formatDate
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.shortCity
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 private val SCORE_RING = 52.dp
+private val SCORE_RING_SM = 40.dp
 private val SCORE_BORDER = 2.dp
 private const val GREEN_MIN = 71
 private const val AMBER_MIN = 41
 private const val BORDER_ALPHA = 0.4f
+private const val TINT_ALPHA = 0.12f
+private const val PERCENT = 100
 private const val READY_TOAST_MS = 3000L
+private val GRADE_ORDER = listOf("green", "amber", "red")
 
 /** [place]'s display name: the city for an airport code [names] knows ("LIS" → "Lisbon"), else the text itself. */
 fun placeName(place: String, names: Map<String, String> = emptyMap()): String = shortCity(names[place.trim()] ?: place)
@@ -229,26 +242,163 @@ private fun Banner(title: String, tone: PillTone, modifier: Modifier = Modifier,
     }
 }
 
-/** Travel Ease score (Phase-0 `confidence`): ring, sub-score pills, expandable notes. */
+/** Resolves the grade (green | amber | red), falling back to the Travel-Ease thresholds when the backend omits it. */
+private fun gradeOf(total: Int, grade: String?): String =
+    grade ?: if (total >= GREEN_MIN) {
+        "green"
+    } else if (total >= AMBER_MIN) {
+        "amber"
+    } else {
+        "red"
+    }
+
+@Composable
+private fun confidenceTone(grade: String): Color =
+    when (grade) {
+        "green" -> TravelTheme.extendedColors.success
+        "red" -> TravelTheme.colors.error
+        else -> TravelTheme.extendedColors.warning
+    }
+
+/** Human grade label ("Easy" / "Moderate" / "Challenging"), matching the web copy. */
+@Composable
+private fun gradeLabel(grade: String): String =
+    stringResource(
+        when (grade) {
+            "green" -> R.string.results_ease_grade_green
+            "red" -> R.string.results_ease_grade_red
+            else -> R.string.results_ease_grade_amber
+        },
+    )
+
+/** The score ring: the number inside a tinted circle. Decorative for TalkBack — the score is read from the a11y line. */
+@Composable
+private fun ScoreRing(total: Int, tone: Color, size: Dp = SCORE_RING, textStyle: TextStyle = TravelTheme.typography.titleLarge) {
+    Box(Modifier.size(size).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        Surface(Modifier.size(size), shape = CircleShape, border = BorderStroke(SCORE_BORDER, tone), color = TravelTheme.colors.surface) {}
+        Text("$total", style = textStyle, fontWeight = FontWeight.Bold, color = tone)
+    }
+}
+
+/** Grade badge next to the title (web uppercase pill). */
+@Composable
+private fun GradeBadge(grade: String) {
+    val tone = if (grade == "green") PillTone.Positive else PillTone.Warning
+    Pill(gradeLabel(grade), tone = tone)
+}
+
+/** Expanded factor row: label + weight share, a score bar, the personalised note, the "why" rationale and an actionable tip. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FactorDetail(sub: ConfidenceSubScore, tone: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(sub.label.orEmpty(), style = TravelTheme.typography.labelMedium)
+            sub.weight?.let { Pill(stringResource(R.string.results_ease_weight_pct, (it * PERCENT).roundToInt()), tone = PillTone.Neutral) }
+            Text(
+                stringResource(R.string.results_ease_sub_score, sub.score ?: 0, sub.max ?: 0),
+                style = TravelTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = tone,
+            )
+        }
+        val max = (sub.max ?: 0).coerceAtLeast(1)
+        LinearProgressIndicator(progress = { (sub.score ?: 0).toFloat() / max }, modifier = Modifier.fillMaxWidth(), color = tone)
+        sub.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
+        sub.why?.takeIf { it.isNotBlank() }?.let {
+            Text(it, style = TravelTheme.typography.labelSmall, fontStyle = FontStyle.Italic, color = TravelTheme.colors.onSurfaceVariant)
+        }
+        sub.tip?.takeIf { it.isNotBlank() }?.let { tip ->
+            Surface(shape = TravelShape.Input, color = TravelTheme.extendedColors.infoContainer, contentColor = TravelTheme.extendedColors.info) {
+                Text(
+                    stringResource(R.string.results_ease_tip, tip),
+                    style = TravelTheme.typography.labelSmall,
+                    modifier = Modifier.padding(TravelTheme.spacing.sm),
+                )
+            }
+        }
+    }
+}
+
+/** "How this score works" — summary, formula and grade thresholds (feature-detected; omitted when absent). */
+@Composable
+private fun MethodologyBlock(methodology: ConfidenceMethodology) {
+    Surface(Modifier.fillMaxWidth(), shape = TravelShape.ItemCard, color = TravelTheme.colors.surfaceVariant) {
+        Column(Modifier.padding(TravelTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+            Text(stringResource(R.string.results_ease_methodology), style = TravelTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
+            methodology.summary?.takeIf {
+                it.isNotBlank()
+            }?.let { Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
+            methodology.formula?.takeIf { it.isNotBlank() }?.let {
+                Text(stringResource(R.string.results_ease_formula, it), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
+            }
+            val grades = GRADE_ORDER.filter { !methodology.grades[it].isNullOrBlank() }
+            if (grades.isNotEmpty()) {
+                Text(stringResource(R.string.results_ease_thresholds), style = TravelTheme.typography.labelMedium)
+                grades.forEach { g ->
+                    Text(
+                        stringResource(R.string.results_ease_threshold_line, gradeLabel(g), methodology.grades[g].orEmpty()),
+                        style = TravelTheme.typography.labelSmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** One destination's own score + factor breakdown inside the multi-destination view. */
+@Composable
+private fun PerDestinationCard(dest: ConfidenceDestination) {
+    val total = dest.total ?: return
+    val grade = gradeOf(total, dest.grade)
+    val tone = confidenceTone(grade)
+    Surface(
+        Modifier.fillMaxWidth(),
+        shape = TravelShape.ItemCard,
+        border = BorderStroke(1.dp, tone.copy(alpha = BORDER_ALPHA)),
+        color = tone.copy(alpha = TINT_ALPHA),
+    ) {
+        Column(Modifier.padding(TravelTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+                ScoreRing(total, tone, SCORE_RING_SM, TravelTheme.typography.titleSmall)
+                Column(Modifier.weight(1f)) {
+                    dest.destination?.let { Text(it, style = TravelTheme.typography.titleSmall, modifier = Modifier.semantics { heading() }) }
+                    Text(
+                        stringResource(R.string.results_ease_score_a11y, total),
+                        style = TravelTheme.typography.labelSmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
+                }
+                GradeBadge(grade)
+            }
+            dest.subScores.values.forEach { FactorDetail(it, tone) }
+        }
+    }
+}
+
+/**
+ * Travel Ease score (Phase-0 `confidence`): ring, grade, sub-score pills and expandable detail.
+ * A single destination shows the single view; a multi-city trip (destinations > 1 with [overall])
+ * shows the cumulative overall plus a per-destination breakdown. Every field beyond the original
+ * total/grade/destination/sub_scores is feature-detected, so an older backend keeps the single view.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifier) {
-    if (data.error != null || data.total == null) return
+    val total = data.total
+    if (data.error != null || total == null) return
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val grade =
-        data.grade ?: if (data.total!! >= GREEN_MIN) {
-            "green"
-        } else if (data.total!! >= AMBER_MIN) {
-            "amber"
-        } else {
-            "red"
-        }
-    val tone: Color =
-        when (grade) {
-            "green" -> TravelTheme.extendedColors.success
-            "red" -> TravelTheme.colors.error
-            else -> TravelTheme.extendedColors.warning
-        }
+    val grade = gradeOf(total, data.grade)
+    val tone = confidenceTone(grade)
     val subScores = data.subScores.values.toList()
+    val isMulti = data.destinations.size > 1 && data.overall?.total != null
+    val unknown = data.unknownDestinations.filter { it.isNotBlank() }
     Surface(
         modifier.fillMaxWidth(),
         shape = TravelShape.ItemCard,
@@ -257,19 +407,18 @@ internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifie
     ) {
         Column(Modifier.padding(TravelTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
-                Box(
-                    Modifier.size(SCORE_RING).clearAndSetSemantics { },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Surface(Modifier.size(SCORE_RING), shape = CircleShape, border = BorderStroke(SCORE_BORDER, tone), color = TravelTheme.colors.surface) {}
-                    Text("${data.total}", style = TravelTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tone)
-                }
-                Column(
-                    Modifier.weight(1f).semantics(mergeDescendants = true) {},
-                ) {
-                    Text(stringResource(R.string.results_ease_title), style = TravelTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                ScoreRing(total, tone)
+                Column(Modifier.weight(1f)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs), itemVerticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(if (isMulti) R.string.results_ease_overall else R.string.results_ease_title),
+                            style = TravelTheme.typography.titleSmall,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        GradeBadge(grade)
+                    }
                     Text(
-                        stringResource(R.string.results_ease_score_a11y, data.total!!),
+                        stringResource(R.string.results_ease_score_a11y, total),
                         style = TravelTheme.typography.labelSmall,
                         color = TravelTheme.colors.onSurfaceVariant,
                     )
@@ -286,13 +435,29 @@ internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifie
                 subScores.forEach { s -> Pill(stringResource(R.string.results_ease_sub, s.label.orEmpty(), s.score ?: 0, s.max ?: 0)) }
             }
             if (expanded) {
-                subScores.forEach { s ->
-                    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
-                        Text(s.label.orEmpty(), style = TravelTheme.typography.labelMedium)
-                        val max = (s.max ?: 0).coerceAtLeast(1)
-                        LinearProgressIndicator(progress = { (s.score ?: 0).toFloat() / max }, modifier = Modifier.fillMaxWidth(), color = tone)
-                        s.note?.let { Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
-                    }
+                data.methodology?.let { MethodologyBlock(it) }
+                if (isMulti) {
+                    Text(stringResource(R.string.results_ease_overall), style = TravelTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
+                    subScores.forEach { FactorDetail(it, tone) }
+                    Text(
+                        stringResource(R.string.results_ease_per_destination),
+                        style = TravelTheme.typography.labelLarge,
+                        modifier =
+                            Modifier.semantics {
+                                heading()
+                            },
+                    )
+                    data.destinations.forEach { PerDestinationCard(it) }
+                } else {
+                    subScores.forEach { FactorDetail(it, tone) }
+                }
+                if (unknown.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.results_ease_unknown, unknown.joinToString(", ")),
+                        style = TravelTheme.typography.labelSmall,
+                        fontStyle = FontStyle.Italic,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
                 }
             }
         }

@@ -52,12 +52,16 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedText
 import io.github.rupakc.travelplanner.core.designsystem.component.tpToggleable
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.section.BaggageSource
 import io.github.rupakc.travelplanner.core.model.section.PackingBaggage
 import io.github.rupakc.travelplanner.core.model.section.PackingCategory
 import io.github.rupakc.travelplanner.core.model.section.PackingItem
 import io.github.rupakc.travelplanner.core.model.section.PackingListData
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
+import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.feature.results.R
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
@@ -164,6 +168,31 @@ private fun BaggageBlock(baggage: PackingBaggage) {
                 style = TravelTheme.typography.labelSmall,
                 fontStyle = FontStyle.Italic,
                 color = TravelTheme.colors.onSurfaceVariant,
+            )
+            baggage.validSources.takeIf { it.isNotEmpty() }?.let { BaggageSources(it) }
+        }
+    }
+}
+
+/**
+ * Verified, real baggage-policy links (feature-detected: older backends omit them). Each opens in a
+ * Custom Tab via [BookingLinkButton]; a text label — never colour alone — marks it airline vs authority.
+ */
+@Composable
+private fun BaggageSources(sources: List<BaggageSource>) {
+    SubHeading(stringResource(R.string.packing_baggage_sources_title))
+    sources.forEach { source ->
+        val url = source.url ?: return@forEach
+        val label = source.label.orEmpty()
+        val isAuthority = source.kind.equals("authority", ignoreCase = true)
+        val kindLabel = stringResource(if (isAuthority) R.string.packing_baggage_source_authority else R.string.packing_baggage_source_airline)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+            Pill(kindLabel, tone = if (isAuthority) PillTone.Info else PillTone.Accent)
+            BookingLinkButton(
+                url = url,
+                providerName = label,
+                variant = TpButtonVariant.Text,
+                accessibilityLabel = stringResource(R.string.packing_baggage_source_open_a11y, label, kindLabel),
             )
         }
     }
@@ -285,6 +314,11 @@ private val previewPacking =
                 checked = "1 checked bag up to 23 kg on most economy fares.",
                 notes = listOf("Liquids in cabin limited to 100 ml containers."),
                 airlines = listOf("TAP Air Portugal", "Ryanair"),
+                sources =
+                    listOf(
+                        BaggageSource("TAP Air Portugal baggage policy", "https://www.flytap.com", "airline"),
+                        BaggageSource("IATA baggage guidance", "https://www.iata.org", "authority"),
+                    ),
             ),
     )
 

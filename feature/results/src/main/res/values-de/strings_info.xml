@@ -78,4 +78,8 @@
     <string name="packing_baggage_note">• %1$s</string>
     <string name="packing_baggage_airlines">Fluggesellschaften:</string>
     <string name="packing_baggage_disclaimer">Allgemeiner Hinweis – bestätige die genaue Freimenge vor dem Flug bei deiner Fluggesellschaft.</string>
+    <string name="packing_baggage_sources_title">Quellen</string>
+    <string name="packing_baggage_source_airline">Fluggesellschaft</string>
+    <string name="packing_baggage_source_authority">Behörde</string>
+    <string name="packing_baggage_source_open_a11y">%1$s öffnen — %2$s (wird im Browser geöffnet)</string>
 </resources>
