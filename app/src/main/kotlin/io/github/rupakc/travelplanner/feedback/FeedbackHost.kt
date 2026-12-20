@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -40,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import io.github.rupakc.travelplanner.R
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
+import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
 import io.github.rupakc.travelplanner.core.designsystem.component.TpSmallFloatingActionButton
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -116,8 +116,9 @@ private fun FeedbackSheetContent(page: String, onClose: () -> Unit, viewModel: F
             for (star in 1..5) {
                 val filled = star <= state.rating
                 val starLabel = pluralStringResource(R.plurals.feedback_star, star, star)
-                IconButton(
+                TpIconButton(
                     onClick = { viewModel.setRating(star) },
+                    tid = "feedback.rate_star",
                     modifier = Modifier.size(TravelTheme.spacing.minTouchTarget).semantics { contentDescription = starLabel },
                 ) {
                     Icon(
