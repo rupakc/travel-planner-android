@@ -116,6 +116,11 @@ fun ItineraryDayCard(
     }
 }
 
+/**
+ * Soft, theme-led header: a teal section tint, the day number in a rounded primary-container pill, the
+ * day theme picked out in the section accent, and a neat surface chip for the daily estimate. All tokens,
+ * so contrast holds in light and dark (guarded by ContrastTest).
+ */
 @Composable
 private fun DayHeader(day: ItineraryDay) {
     val accent = TravelTheme.sectionAccents[SectionId.ITINERARY]
@@ -127,12 +132,13 @@ private fun DayHeader(day: ItineraryDay) {
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
     ) {
-        Text(
-            day.dayNumber?.let { stringResource(R.string.itinerary_day, it) } ?: stringResource(R.string.itinerary_day_unknown),
-            style = TravelTheme.typography.headlineSmall,
-            color = accent.text,
-            modifier = Modifier.semantics { heading() },
-        )
+        Surface(shape = TravelShape.Pill, color = TravelTheme.colors.primaryContainer, contentColor = TravelTheme.colors.onPrimaryContainer) {
+            Text(
+                day.dayNumber?.let { stringResource(R.string.itinerary_day, it) } ?: stringResource(R.string.itinerary_day_unknown),
+                style = TravelTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = TravelTheme.spacing.md, vertical = TravelTheme.spacing.xs).semantics { heading() },
+            )
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
                 day.date?.let { Text(it, style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant) }
@@ -140,15 +146,16 @@ private fun DayHeader(day: ItineraryDay) {
                     Text(it.substringBefore(',').trim(), style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant)
                 }
             }
-            day.theme?.takeIf { it.isNotBlank() }?.let { Text(it, style = TravelTheme.typography.titleSmall) }
+            day.theme?.takeIf { it.isNotBlank() }?.let { Text(it, style = TravelTheme.typography.titleSmall, color = accent.text) }
         }
         day.dailyEstimatedCostUsd?.takeIf { it > 0 }?.let { cost ->
-            val formatted = localPrice(cost)
-            Text(
-                stringResource(R.string.itinerary_day_cost, formatted),
-                style = TravelTheme.typography.labelMedium,
-                color = TravelTheme.colors.onSurfaceVariant,
-            )
+            Surface(shape = TravelShape.Input, color = TravelTheme.colors.surface, contentColor = TravelTheme.colors.onSurfaceVariant) {
+                Text(
+                    stringResource(R.string.itinerary_day_cost, localPrice(cost)),
+                    style = TravelTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xxs),
+                )
+            }
         }
     }
 }

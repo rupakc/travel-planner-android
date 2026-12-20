@@ -81,9 +81,28 @@ data class PackingListData(
     val categories: List<PackingCategory> = emptyList(),
     @SerialName("luggage_note") val luggageNote: LenientString = null,
     @SerialName("total_items") val totalItems: LenientInt = null,
+    /** Baggage check-in / carry-on guidance for the destinations and airlines (null on old backends). */
+    val baggage: PackingBaggage? = null,
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
+
+/**
+ * General baggage guidance shown above the packing list: typical [carryOn] and [checked] allowances,
+ * free-text [notes], and the [airlines] the guidance is based on. Always presented as guidance to
+ * confirm with the airline — never as a verified allowance.
+ */
+@Serializable
+data class PackingBaggage(
+    @SerialName("carry_on") val carryOn: String? = null,
+    val checked: String? = null,
+    val notes: List<String> = emptyList(),
+    val airlines: List<String> = emptyList(),
+) {
+    /** True when at least one field is present (nothing to render otherwise). */
+    val hasContent: Boolean
+        get() = !carryOn.isNullOrBlank() || !checked.isNullOrBlank() || notes.any { it.isNotBlank() } || airlines.any { it.isNotBlank() }
+}
 
 @Serializable
 data class PackingCategory(
