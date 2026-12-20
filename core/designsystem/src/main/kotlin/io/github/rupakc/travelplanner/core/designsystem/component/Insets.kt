@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
  * bottom bar is shown all consume that inset, leaving this to add nothing. It therefore never double-pads, which makes
  * it the single modifier every new bottom-anchored control can apply unconditionally.
  */
+@Composable
 fun Modifier.bottomBarInsets(): Modifier = windowInsetsPadding(WindowInsets.navigationBars)
 
 /**
@@ -29,4 +31,5 @@ fun Modifier.bottomBarInsets(): Modifier = windowInsetsPadding(WindowInsets.navi
  * never stack into a gap. Like [bottomBarInsets] it respects already-consumed insets, so it stays correct inside a
  * `ModalBottomSheet` (which consumes the navigation-bar inset but not the IME inset) and in a full-screen route alike.
  */
+@Composable
 fun Modifier.bottomInputBarInsets(): Modifier = windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
