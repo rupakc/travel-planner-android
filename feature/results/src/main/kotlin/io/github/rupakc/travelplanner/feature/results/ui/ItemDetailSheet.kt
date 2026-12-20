@@ -178,9 +178,10 @@ private fun ChipsRow(title: String?, items: List<String>) {
                     Text(
                         chip,
                         style = TravelTheme.typography.labelMedium,
-                        modifier = Modifier
-                            .padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xxs)
-                            .readsWithoutEmoji(chip),
+                        modifier =
+                            Modifier
+                                .padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xxs)
+                                .readsWithoutEmoji(chip),
                     )
                 }
             }
@@ -203,9 +204,10 @@ private fun DetailFooter(
     onAddToPlan: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val bookable = content.bookingUrl?.trim()?.takeIf {
-        it.startsWith("http://", ignoreCase = true) || it.startsWith("https://", ignoreCase = true)
-    }
+    val bookable =
+        content.bookingUrl?.trim()?.takeIf {
+            it.startsWith("http://", ignoreCase = true) || it.startsWith("https://", ignoreCase = true)
+        }
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
