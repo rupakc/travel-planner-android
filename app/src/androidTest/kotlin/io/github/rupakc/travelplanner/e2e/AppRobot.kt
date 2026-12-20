@@ -167,6 +167,16 @@ class AppRobot(val rule: AppRule) {
         rule.waitForIdle()
     }
 
+    /**
+     * Chat is no longer a top-level tab — the full chat is reached by opening the co-pilot
+     * (its FAB is on every signed-in screen) and tapping "Open in full chat".
+     */
+    fun openChat() {
+        tapDescription(str(io.github.rupakc.travelplanner.R.string.copilot_open))
+        tap(str(ChatR.string.copilot_open_full))
+        rule.waitForIdle()
+    }
+
     // ---- flows ---------------------------------------------------------------------------------------------
 
     /** Points the app at the E2E backend through the Login screen's Server sheet. */

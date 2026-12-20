@@ -22,12 +22,13 @@ class ShellTabsTest {
     private val on = JourneyFlags(trips = true, journey = true)
 
     @Test
-    fun `journey on gives Trips Explore Alerts Play You, off gives the classic five`() {
+    fun `journey on gives Trips Explore Alerts Near Me Play You, off gives the classic four (no Chat tab)`() {
         assertEquals(
             listOf(
                 TopLevelDestination.TRIPS,
                 TopLevelDestination.EXPLORE,
                 TopLevelDestination.ALERTS,
+                TopLevelDestination.NEARBY,
                 TopLevelDestination.PLAY,
                 TopLevelDestination.YOU,
             ),
@@ -37,7 +38,6 @@ class ShellTabsTest {
             listOf(
                 TopLevelDestination.HOME,
                 TopLevelDestination.SEARCH,
-                TopLevelDestination.CHAT,
                 TopLevelDestination.PLANS,
                 TopLevelDestination.ALERTS,
             ),

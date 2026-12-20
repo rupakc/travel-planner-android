@@ -25,7 +25,7 @@ class AppShellTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun `shell shows the five destinations and a settings action`() {
+    fun `shell shows the classic destinations and a settings action`() {
         var navigated: TopLevelDestination? = null
         var settings = false
         compose.setContent {
@@ -38,7 +38,7 @@ class AppShellTest {
                 ) { Text("body") }
             }
         }
-        listOf("Home", "Chat", "My trips", "Alerts").forEach { compose.onNodeWithText(it).assertExists() }
+        listOf("Home", "My trips", "Alerts").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onNodeWithText("body").assertExists()
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Alerts").performClick()

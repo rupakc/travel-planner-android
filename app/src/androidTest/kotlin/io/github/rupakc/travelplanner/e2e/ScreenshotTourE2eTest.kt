@@ -132,7 +132,7 @@ class ScreenshotTourE2eTest {
         shot("trip-detail")
         robot.back()
 
-        robot.openTab(AppR.string.nav_chat)
+        robot.openChat()
         robot.waitForText(robot.str(ChatR.string.chat_title, robot.brand))
         robot.chatSend("What should I eat in Lisbon? Three dishes, one line each.")
         shot("chat")
@@ -166,7 +166,7 @@ class ScreenshotTourE2eTest {
         awaitStreamEnd()
         shot("results-dark")
         robot.back()
-        robot.openTab(AppR.string.nav_chat)
+        robot.openChat()
         shot("chat-dark")
         robot.openTab(AppR.string.nav_plans)
         robot.tap(tripName)

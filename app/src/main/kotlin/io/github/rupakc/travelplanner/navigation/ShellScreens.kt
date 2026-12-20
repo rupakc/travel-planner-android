@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -75,34 +73,23 @@ private fun YouRow(icon: ImageVector, label: Int, onClick: () -> Unit) {
     )
 }
 
-/** Explore is Search with Chat and Near me one tap away (R4). */
+/**
+ * Explore quick entries: the social ideas feed, one tap away. Chat is reached from the trip co-pilot launcher (no longer a
+ * chip), and Near me is now a top-level tab, so the row renders only when the ideas feed is available (`features.social`).
+ */
 @Composable
-fun ExploreEntries(onOpenChat: () -> Unit, onOpenNearby: () -> Unit, modifier: Modifier = Modifier, onOpenIdeas: (() -> Unit)? = null) {
+fun ExploreEntries(modifier: Modifier = Modifier, onOpenIdeas: (() -> Unit)? = null) {
+    if (onOpenIdeas == null) return
     Row(
         modifier.fillMaxWidth().padding(horizontal = TravelTheme.spacing.md, vertical = TravelTheme.spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
     ) {
         TpAssistChip(
-            onClick = onOpenChat,
-            label = { Text(stringResource(R.string.explore_chat)) },
-            leadingIcon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
-            tid = "app.explore_chat",
+            onClick = onOpenIdeas,
+            label = { Text(stringResource(R.string.explore_ideas)) },
+            leadingIcon = { Icon(Icons.Filled.Favorite, contentDescription = null) },
+            tid = "app.explore_ideas",
         )
-        TpAssistChip(
-            onClick = onOpenNearby,
-            label = { Text(stringResource(R.string.explore_near_me)) },
-            leadingIcon = { Icon(Icons.Filled.LocationOn, contentDescription = null) },
-            tid = "app.explore_near_me",
-        )
-        // Social ideas feed (features.social).
-        if (onOpenIdeas != null) {
-            TpAssistChip(
-                onClick = onOpenIdeas,
-                label = { Text(stringResource(R.string.explore_ideas)) },
-                leadingIcon = { Icon(Icons.Filled.Favorite, contentDescription = null) },
-                tid = "app.explore_ideas",
-            )
-        }
     }
 }
 

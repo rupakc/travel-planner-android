@@ -65,7 +65,7 @@ class SignOutE2eTest {
         robot.signInToHome()
         robot.openTab(AppR.string.nav_plans)
         robot.waitForText(adminPlan, timeoutMs = AppRobot.LONG_TIMEOUT)
-        robot.openTab(AppR.string.nav_chat)
+        robot.openChat()
         robot.chatSend(question)
         openChatMyPlan()
         robot.type(robot.str(PlanR.string.plan_name_label), adminDraft)
@@ -94,7 +94,7 @@ class SignOutE2eTest {
         Thread.sleep(SYNC_GRACE_MS)
         assertFalse("admin's plan visible to the second user", robot.exists(hasText(adminPlan)))
 
-        robot.openTab(AppR.string.nav_chat)
+        robot.openChat()
         robot.waitForText(robot.str(ChatR.string.chat_title, robot.brand))
         assertFalse("admin's chat visible", robot.exists(hasText(question, substring = true)))
         openChatMyPlan()

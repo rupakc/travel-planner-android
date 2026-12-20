@@ -223,8 +223,11 @@ fun TravelApp(
                 }
             // The trip co-pilot docks over every signed-in destination (web `CoPilotProvider`): the host provides the
             // openers and the sheet, scoped to this shell's (activity) ViewModel owner so one conversation persists.
-            // The feedback sheet (web `FeedbackWidget`) is hosted the same way, reachable from every signed-in screen.
-            CoPilotHost(available = shell.coPilot, onOpenFullChat = { navController.navigate(ChatRoute()) }) {
+            // It is always available because the co-pilot is now the single conversational + planning surface (Chat is
+            // no longer a tab); "Open in full chat" expands it to feature:chat's screen. `features.workspace_v2`
+            // (shell.coPilot) still gates only Results' own top-bar launcher. The feedback sheet (web `FeedbackWidget`)
+            // is hosted the same way, reachable from every signed-in screen.
+            CoPilotHost(available = true, onOpenFullChat = { navController.navigate(ChatRoute()) }) {
                 FeedbackHost(page = feedbackPage) {
                     TravelAppContent(gate, remember { start }, navController, shell)
                 }
@@ -344,22 +347,21 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
     val tip = CoachMarks.tipFor(topLevel, coachSeen, shell.journey && gate == AuthGate.READY)
     // The global co-pilot launcher shows on signed-in screens, but not where it would be redundant or out of place
     // (Results has its own top-bar launcher; the full chat is the co-pilot writ large; gate / sign-up / share screens).
-    val showCoPilotFab = showCoPilotLauncher(shell, gate, destination)
+    val showCoPilotFab = showCoPilotLauncher(gate, destination)
     val showFeedbackFab = showFeedbackLauncher(gate, destination)
+    // Near me brings its own top bar (title, back, refresh), so the shell suppresses its bar on that tab to avoid two.
+    val showShellTopBar = topLevel != TopLevelDestination.NEARBY
     TravelAppScaffold(
         currentTopLevel = topLevel,
         showNavigation = gate == AuthGate.READY && topLevel != null,
+        showTopBar = showShellTopBar,
         tabs = tabs,
         showSettingsAction = !shell.journey,
         fab = { FloatingLaunchers(showCoPilotFab, showFeedbackFab) },
         belowBar = {
             VerifyBanner()
             if (topLevel == TopLevelDestination.EXPLORE) {
-                ExploreEntries(
-                    onOpenChat = { navController.navigate(ChatRoute()) },
-                    onOpenNearby = { navController.navigate(NearbyRoute) },
-                    onOpenIdeas = navController.feedEntry(shell.social),
-                )
+                ExploreEntries(onOpenIdeas = navController.feedEntry(shell.social))
             }
             tip?.let {
                 CoachMarkCard(it, onGotIt = { services.markCoachSeen(setOf(it.id)) }, onSkipAll = { services.markCoachSeen(CoachMarks.ALL_IDS) })
@@ -579,6 +581,8 @@ fun TravelAppScaffold(
     onNavigate: (TopLevelDestination) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSearch: () -> Unit = {},
+    /** The shell's top app bar + [belowBar]; false for a tab (e.g. Near me) whose own screen brings its top bar. */
+    showTopBar: Boolean = true,
     /** The tabs of the bar / rail (journey on or off). */
     tabs: List<TopLevelDestination> = TopLevelDestination.forJourney(false),
     /** Classic shell: Settings sits in the top bar. Journey: it is reached from You. */
@@ -596,7 +600,7 @@ fun TravelAppScaffold(
     val body: @Composable (Boolean) -> Unit = { liftedByBottomBar ->
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
-                if (showNavigation && currentTopLevel != null) {
+                if (showNavigation && currentTopLevel != null && showTopBar) {
                     TopAppBar(
                         title = { Text(stringResource(currentTopLevel.labelRes), modifier = Modifier.semantics { heading() }) },
                         actions = {
@@ -609,7 +613,7 @@ fun TravelAppScaffold(
                         modifier = Modifier.zIndex(1f),
                     )
                 }
-                if (showNavigation && currentTopLevel != null) belowBar()
+                if (showNavigation && currentTopLevel != null && showTopBar) belowBar()
                 content()
             }
             // The launchers add navigation-bar inset padding so they clear the system nav buttons (the app is
@@ -754,9 +758,13 @@ private fun NavDestination.allowsCoPilotLauncher(): Boolean =
         !hasRoute(ChatRoute::class) &&
         !hasRoute(ResultsRoute::class)
 
-/** Whether the global co-pilot launcher FAB should show for the current shell, gate and destination. */
-private fun showCoPilotLauncher(shell: ShellMode, gate: AuthGate, destination: NavDestination?): Boolean =
-    shell.coPilot && gate == AuthGate.READY && destination?.allowsCoPilotLauncher() == true
+/**
+ * Whether the global co-pilot launcher FAB should show for the gate and destination. The co-pilot is always available (it
+ * is now the single conversational + planning surface that replaces the Chat tab), so only the gate and the destination
+ * decide — the `features.workspace_v2` flag no longer gates reachability of chat.
+ */
+private fun showCoPilotLauncher(gate: AuthGate, destination: NavDestination?): Boolean =
+    gate == AuthGate.READY && destination?.allowsCoPilotLauncher() == true
 
 /** Whether the global feedback launcher FAB should show: on every signed-in screen except the gate / sign-up / share screens. */
 private fun showFeedbackLauncher(gate: AuthGate, destination: NavDestination?): Boolean =

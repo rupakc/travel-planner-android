@@ -17,8 +17,7 @@
     <string name="you_saved_plans">Planes guardados</string>
     <string name="you_my_shares">Mis enlaces</string>
     <string name="you_profile">Perfil</string>
-    <string name="explore_chat">Chat</string>
-    <string name="explore_near_me">Cerca de mí</string>
+    <string name="nav_nearby">Cerca de mí</string>
     <string name="coach_trips_title">Tus viajes viven aquí</string>
     <string name="coach_trips_body">Planifica, prepara y viaja: cada viaje reúne su lista, su dinero y su diario.</string>
     <string name="coach_explore_title">Encuentra tu próximo viaje</string>
