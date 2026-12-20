@@ -90,11 +90,11 @@ class PlaceFactsBodyTest {
     }
 
     @Test
-    fun `AI facts carry the label and note but no source`() {
+    fun `AI facts show the note but no per-fact label or source`() {
         show()
         compose.onNodeWithText("Fun (1)").performClick()
         compose.onNodeWithText("Berlin has more bridges than Venice.").assertIsDisplayed()
-        compose.onNodeWithText("AI-suggested, not verified").assertIsDisplayed()
+        compose.onNodeWithTag("fact_ai_label").assertDoesNotExist()
         compose.onNodeWithText("AI-suggested facts come from the model's general knowledge", substring = true).assertIsDisplayed()
         compose.onAllNodesWithTag("fact_source_line").assertCountEquals(0)
     }
@@ -137,7 +137,7 @@ class PlaceFactsBodyTest {
     }
 
     @Test
-    fun `a selected fact shows its source line or the AI label`() {
+    fun `a selected fact shows its source line and no AI label`() {
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) {
                 Column {
@@ -161,6 +161,6 @@ class PlaceFactsBodyTest {
         compose.onNodeWithText("Source: Wikidata").assertIsDisplayed()
         compose.onNodeWithText("CC0").assertIsDisplayed()
         compose.onNodeWithText("Berlin: AI fact").assertIsDisplayed()
-        compose.onAllNodesWithTag("fact_ai_label").assertCountEquals(1)
+        compose.onAllNodesWithTag("fact_ai_label").assertCountEquals(0)
     }
 }
