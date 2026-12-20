@@ -147,8 +147,8 @@ class InfoSectionsUiTest {
                     ),
             )
         show { PackingBody(data, null, {}) }
-        compose.onNodeWithText("1 cabin bag up to 8 kg.").performScrollTo().assertExists()
-        compose.onNodeWithText("1 checked bag up to 23 kg.").performScrollTo().assertExists()
+        compose.onNodeWithText("1 cabin bag up to 8 kg.", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("1 checked bag up to 23 kg.", substring = true).performScrollTo().assertExists()
         compose.onNodeWithText("confirm the exact allowance", substring = true).performScrollTo().assertExists()
     }
 

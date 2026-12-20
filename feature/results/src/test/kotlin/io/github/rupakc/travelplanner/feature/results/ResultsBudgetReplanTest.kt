@@ -40,7 +40,14 @@ class ResultsBudgetReplanTest {
     @get:Rule val main = MainDispatcherRule(UnconfinedTestDispatcher())
 
     private val request =
-        TravelSearchRequest(origin = "NYC", destination = "Tokyo", departureDate = "2026-12-01", returnDate = "2026-12-08", nationality = "American")
+        TravelSearchRequest(
+            origin = "NYC",
+            destination = "Tokyo",
+            departureDate = "2026-12-01",
+            returnDate = "2026-12-08",
+            nationality = "American",
+            budgetUsd = 6000.0,
+        )
 
     private val clock =
         object : AppClock {
