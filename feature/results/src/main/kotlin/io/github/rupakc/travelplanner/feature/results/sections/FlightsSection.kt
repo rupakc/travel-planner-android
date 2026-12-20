@@ -8,8 +8,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,6 +50,8 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PriceInsightsChip
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PricingAdvisorBanner
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.shortCity
+import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
@@ -136,6 +141,8 @@ internal fun FlightCard(
     val accent = TravelTheme.sectionAccents[SectionId.FLIGHTS].bar
     val oneWay = flight.tripType == "one_way" || flight.returnLeg == null
     val name = listOfNotNull(flight.airlineName, flight.flightNo).joinToString(" ").ifBlank { stringResource(R.string.results_flight_fallback_name) }
+    var detail by remember { mutableStateOf<DetailContent?>(null) }
+    val detailContent = flightDetail(flight, name, oneWay)
     TpCard(modifier, selected = selected, accent = accent, onClick = onToggle) {
         if (over) Pill(stringResource(R.string.results_budget_over_flight), tone = PillTone.Warning)
         Column(Modifier.alpha(if (over && !selected) DIM_ALPHA else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
@@ -167,11 +174,48 @@ internal fun FlightCard(
             val emissions = remember(flight) { flight.timEmissions() }
             EmissionsChip(emissions)
             ChipRow {
+                ViewDetailsButton(itemName = name, tag = "flight_details", onClick = { detail = detailContent })
                 BookingLinkButton(flight.bookingUrl, accessibilityLabel = stringResource(R.string.results_book_a11y, name))
                 AddToPlanButton(selected = selected, itemName = name, onToggle = onToggle)
             }
         }
     }
+    detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = onToggle, onDismiss = { detail = null }) }
+}
+
+/** Builds the [DetailContent] for a flight's detail sheet (fields are feature-detected; blanks dropped). */
+@Composable
+private fun flightDetail(flight: Flight, name: String, oneWay: Boolean): DetailContent {
+    val leg = flight.outbound ?: flatLeg(flight)
+    val price = localPrice(flight.priceUsd).ifEmpty { null }
+    val duration = leg.durationMinutes?.let { stringResource(R.string.results_duration_hm, it / MINUTES_PER_HOUR, it % MINUTES_PER_HOUR) }
+    val stops =
+        leg.stops?.let {
+            if (it == 0) stringResource(R.string.results_flight_direct) else pluralStringResource(R.plurals.results_flight_stops, it, it)
+        }
+    val times = leg.departureTime?.let { dep -> leg.arrivalTime?.let { arr -> "$dep – $arr" } }
+    val layovers = leg.layovers.mapNotNull { it.city ?: it.airport }.joinToString(", ").ifBlank { null }
+    val tripType = stringResource(if (oneWay) R.string.results_flight_one_way else R.string.results_flight_round_trip)
+    return DetailContent(
+        title = name,
+        subtitle = listOfNotNull(price, tripType, duration).joinToString(" · ").ifBlank { null },
+        accent = TravelTheme.sectionAccents[SectionId.FLIGHTS].bar,
+        rows =
+            listOf(
+                detailFacts(
+                    listOf(
+                        stringResource(R.string.detail_f_airline) to (leg.airline ?: flight.airlineName),
+                        stringResource(R.string.detail_f_price) to price,
+                        stringResource(R.string.detail_f_duration) to duration,
+                        stringResource(R.string.detail_f_stops) to stops,
+                        stringResource(R.string.detail_f_times) to times,
+                        stringResource(R.string.detail_f_layovers) to layovers,
+                    ),
+                ),
+            ),
+        bookingUrl = flight.bookingUrl,
+        bookingLabel = stringResource(R.string.detail_book),
+    )
 }
 
 /** Legacy flat flights carry the leg fields at the top level (web table fallback). */

@@ -31,6 +31,11 @@ import io.github.rupakc.travelplanner.core.model.section.WalkingToursData
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.feature.results.R
+import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
+import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
+import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
+import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
@@ -80,6 +85,8 @@ internal fun WalkingToursBody(
 @Composable
 private fun TourCard(tour: WalkingTour, selected: Boolean, onToggle: () -> Unit, showCity: Boolean, onOpenLink: (String) -> Unit, modifier: Modifier) {
     val accent = TravelTheme.sectionAccents[SectionId.WALKING_TOURS]
+    var detail by remember { mutableStateOf<DetailContent?>(null) }
+    val detailContent = tourDetail(tour)
     TpCard(modifier.fillMaxWidth(), selected = selected, accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             TourImage(tour.imageUrl)
@@ -97,12 +104,40 @@ private fun TourCard(tour: WalkingTour, selected: Boolean, onToggle: () -> Unit,
                 Text(it, style = TravelTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = TravelTheme.colors.onSurfaceVariant)
             }
             if (showCity) CityChip(cityName(tour.city).ifEmpty { null })
+            ViewDetailsButton(tour.name.orEmpty(), "walking_tour_details", onClick = { detail = detailContent })
             LinkAndAddRow(
                 link = { LinkButton(stringResource(R.string.tours_view_on, tour.provider.orEmpty()), tour.url, onOpenLink) },
                 add = { AddToPlanButton(selected, tour.name.orEmpty(), onToggle) },
             )
         }
     }
+    detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = onToggle, onDismiss = { detail = null }) }
+}
+
+/** Builds the [DetailContent] for a walking tour's detail sheet (fields are feature-detected; blanks dropped). */
+@Composable
+private fun tourDetail(tour: WalkingTour): DetailContent {
+    val rating = tour.rating?.let { stringResource(R.string.info_rating, it.plain()) }
+    return DetailContent(
+        title = tour.name.orEmpty(),
+        subtitle = listOfNotNull(tour.provider, rating, tour.duration?.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { null },
+        accent = TravelTheme.sectionAccents[SectionId.WALKING_TOURS].bar,
+        rows =
+            listOf(
+                detailFacts(
+                    listOf(
+                        stringResource(R.string.detail_f_duration) to tour.duration,
+                        stringResource(R.string.detail_f_meeting_point) to tour.meetingPoint,
+                        stringResource(R.string.detail_f_price) to tour.priceNote,
+                    ),
+                ),
+                DetailRow.Chips(stringResource(R.string.detail_t_languages), tour.languages),
+                DetailRow.Bullets(stringResource(R.string.detail_t_highlights), tour.highlights),
+                DetailRow.Paragraph(null, tour.reason.orEmpty()),
+            ),
+        bookingUrl = tour.url,
+        bookingLabel = stringResource(R.string.detail_book),
+    )
 }
 
 @Composable

@@ -1,5 +1,7 @@
 package io.github.rupakc.travelplanner.feature.results.sections
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
@@ -8,6 +10,12 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
+import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.domain.results.flightKey
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
@@ -22,9 +30,11 @@ import io.github.rupakc.travelplanner.core.model.section.HotelsData
 import io.github.rupakc.travelplanner.core.model.section.SectionData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.feature.results.BudgetUi
+import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.HiddenByBudgetRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
+import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
 
 /**
  * The plan selections as snapshot state: cards derive their own "selected" from it, so
@@ -188,3 +198,26 @@ internal fun CommerceRowContent(row: CommerceRow, actions: SectionActions, modif
         }
     }
 }
+
+/**
+ * Card-level "View details" affordance shared by every result section. Opens the item's
+ * [io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet]; [tag] is the kind's test tag
+ * (e.g. `activity_details`) and [itemName] names the item for TalkBack so a list of cards does not
+ * read the same label over and over.
+ */
+@Composable
+internal fun ViewDetailsButton(itemName: String, tag: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val a11y = stringResource(R.string.detail_view_a11y, itemName)
+    TpButton(
+        text = stringResource(R.string.detail_view),
+        onClick = onClick,
+        modifier = modifier.testTag(tag).semantics { contentDescription = a11y },
+        variant = TpButtonVariant.Text,
+        leadingIcon = Icons.Filled.Info,
+        tid = "results.view_details",
+    )
+}
+
+/** A detail-sheet Facts row, dropping any pair whose value is null or blank. */
+internal fun detailFacts(items: List<Pair<String, String?>>): DetailRow.Facts =
+    DetailRow.Facts(items.mapNotNull { (label, value) -> value?.trim()?.takeIf(String::isNotEmpty)?.let { label to it } })

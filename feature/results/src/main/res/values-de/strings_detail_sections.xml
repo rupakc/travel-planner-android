@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item detail sheet: section-specific fact labels and row titles (hand-maintained, all 7 locales). -->
+<resources>
+    <string name="detail_view_a11y">Details zu %1$s anzeigen</string>
+    <!-- Fact labels -->
+    <string name="detail_f_airline">Fluggesellschaft</string>
+    <string name="detail_f_price">Preis</string>
+    <string name="detail_f_duration">Dauer</string>
+    <string name="detail_f_stops">Stopps</string>
+    <string name="detail_f_times">Zeiten</string>
+    <string name="detail_f_layovers">Zwischenstopps</string>
+    <string name="detail_f_rating">Bewertung</string>
+    <string name="detail_f_neighbourhood">Viertel</string>
+    <string name="detail_f_category">Kategorie</string>
+    <string name="detail_f_best_time">Beste Zeit</string>
+    <string name="detail_f_venue">Veranstaltungsort</string>
+    <string name="detail_f_dates">Termine</string>
+    <string name="detail_f_meeting_point">Treffpunkt</string>
+    <string name="detail_f_visit_duration">Besuchsdauer</string>
+    <!-- Row titles -->
+    <string name="detail_t_amenities">Ausstattung</string>
+    <string name="detail_t_languages">Sprachen</string>
+    <string name="detail_t_highlights">Highlights</string>
+    <string name="detail_t_included">Inklusivleistungen</string>
+    <string name="detail_t_why_pick">Warum wir es gewählt haben</string>
+    <string name="detail_t_why_visit">Warum besuchen</string>
+</resources>
