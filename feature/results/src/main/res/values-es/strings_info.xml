@@ -250,4 +250,14 @@
     <string name="packing_essential_footnote">* = artículos imprescindibles</string>
     <string name="packing_essential_a11y">%1$s, imprescindible</string>
     <string name="packing_luggage">🧳 %1$s</string>
+    <string name="weather_advice_title">Consejos de temporada</string>
+    <string name="weather_advice_seasonal">En esta época del año</string>
+    <string name="weather_advice_adjacent">Meses cercanos a tu viaje</string>
+    <string name="weather_advice_best_time">Mejor época para visitar</string>
+    <string name="packing_baggage_title">🧳 Guía de equipaje</string>
+    <string name="packing_baggage_carry_on">Equipaje de mano:</string>
+    <string name="packing_baggage_checked">Equipaje facturado:</string>
+    <string name="packing_baggage_note">• %1$s</string>
+    <string name="packing_baggage_airlines">Aerolíneas:</string>
+    <string name="packing_baggage_disclaimer">Orientación general: confirma la franquicia exacta con tu aerolínea antes de volar.</string>
 </resources>

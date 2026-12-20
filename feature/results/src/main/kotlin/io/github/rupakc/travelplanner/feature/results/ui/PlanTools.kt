@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
@@ -405,6 +406,20 @@ internal fun BudgetPlannerCard(
             Text(stringResource(R.string.results_show_only_fits), style = TravelTheme.typography.labelLarge, modifier = Modifier.weight(1f))
             Switch(checked = ui.showOnlyFits, onCheckedChange = null)
         }
+        Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+            TpButton(
+                text = stringResource(R.string.results_budget_replan),
+                onClick = { onEvent(ResultsEvent.ReplanBudget) },
+                variant = TpButtonVariant.Primary,
+                modifier = Modifier.fillMaxWidth(),
+                tid = "results.budget_replan",
+            )
+            Text(
+                stringResource(R.string.results_budget_replan_hint),
+                style = TravelTheme.typography.labelSmall,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+        }
     }
     if (embedded) {
         Column(modifier.fillMaxWidth()) { body() }
@@ -650,7 +665,9 @@ internal fun PlanBar(plan: PlanSummary, onOpen: () -> Unit, modifier: Modifier =
     val colors = TravelTheme.colors
     Surface(modifier.fillMaxWidth(), color = colors.inverseSurface, contentColor = colors.inverseOnSurface, tonalElevation = TravelTheme.spacing.xs) {
         Row(
-            Modifier.padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
+            // Edge-to-edge: keep the inverseSurface colour behind the system nav bar, but lift the
+            // bar's content above it so the count/total/button are never hidden behind the nav buttons.
+            Modifier.navigationBarsPadding().padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {

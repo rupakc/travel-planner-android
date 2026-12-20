@@ -65,4 +65,14 @@
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">« Optimiser le voyage » n’est pas disponible pour ce plan — relancez la recherche.</string>
     <string name="tips_other">Autres</string>
+    <string name="weather_advice_title">Conseils saisonniers</string>
+    <string name="weather_advice_seasonal">À cette période de l\'année</string>
+    <string name="weather_advice_adjacent">Mois autour de votre voyage</string>
+    <string name="weather_advice_best_time">Meilleure période pour visiter</string>
+    <string name="packing_baggage_title">🧳 Conseils bagages</string>
+    <string name="packing_baggage_carry_on">Bagage à main :</string>
+    <string name="packing_baggage_checked">Bagage en soute :</string>
+    <string name="packing_baggage_note">• %1$s</string>
+    <string name="packing_baggage_airlines">Compagnies aériennes :</string>
+    <string name="packing_baggage_disclaimer">Information générale — confirmez la franchise exacte auprès de votre compagnie avant de voler.</string>
 </resources>

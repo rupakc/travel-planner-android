@@ -5,8 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -281,6 +283,9 @@ internal fun ConsentHost(
 }
 
 private val CONSENT_MAX_WIDTH = 560.dp
+
+/** The medium-width breakpoint: at or above it NavigationSuiteScaffold uses a side rail, below it a bottom bar. */
+private val NAV_RAIL_MIN_WIDTH = 600.dp
 
 @Composable
 private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navController: NavHostController, shell: ShellMode) {
@@ -588,7 +593,7 @@ fun TravelAppScaffold(
     content: @Composable () -> Unit,
 ) {
     val sink = LocalUiEventSink.current
-    val body: @Composable () -> Unit = {
+    val body: @Composable (Boolean) -> Unit = { liftedByBottomBar ->
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 if (showNavigation && currentTopLevel != null) {
@@ -607,14 +612,38 @@ fun TravelAppScaffold(
                 if (showNavigation && currentTopLevel != null) belowBar()
                 content()
             }
-            fab()
+            // The launchers add navigation-bar inset padding so they clear the system nav buttons (the app is
+            // edge-to-edge, so nothing else consumes that inset). When a bottom navigation bar already lifts the
+            // body above those buttons, consume the inset here so the FABs are not padded twice.
+            val fabInsets = if (liftedByBottomBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier
+            Box(Modifier.fillMaxSize().then(fabInsets)) {
+                fab()
+            }
             SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }
     }
-    if (!showNavigation) {
-        body()
-        return
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // NavigationSuiteScaffold shows a bottom navigation bar below the medium breakpoint and a side rail at or
+        // above it; only the bottom bar lifts the body above the system navigation bar.
+        val liftedByBottomBar = showNavigation && maxWidth < NAV_RAIL_MIN_WIDTH
+        if (!showNavigation) {
+            body(false)
+        } else {
+            ShellNavigationSuite(tabs, currentTopLevel, onNavigate, sink) { body(liftedByBottomBar) }
+        }
     }
+}
+
+/** The adaptive navigation suite (bottom bar below the medium breakpoint, side rail at or above it) around [content]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShellNavigationSuite(
+    tabs: List<TopLevelDestination>,
+    currentTopLevel: TopLevelDestination?,
+    onNavigate: (TopLevelDestination) -> Unit,
+    sink: UiEventSink,
+    content: @Composable () -> Unit,
+) {
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             tabs.forEach { dest ->
@@ -629,7 +658,7 @@ fun TravelAppScaffold(
                 )
             }
         },
-    ) { body() }
+    ) { content() }
 }
 
 /**
@@ -733,11 +762,23 @@ private fun showCoPilotLauncher(shell: ShellMode, gate: AuthGate, destination: N
 private fun showFeedbackLauncher(gate: AuthGate, destination: NavDestination?): Boolean =
     gate == AuthGate.READY && destination != null && !destination.isGateScreen() && !destination.isSignedOutScreen() && !destination.hasRoute(ShareRoute::class)
 
-/** The shell's floating launchers over the screen: the co-pilot (bottom-end) and feedback (bottom-start). */
+/**
+ * The shell's floating launchers over the screen: the co-pilot (bottom-end) and feedback (bottom-start), on the same
+ * level. Both clear the system navigation bar via [WindowInsets.navigationBars]; where a bottom navigation bar already
+ * lifts them clear of it the scaffold consumes that inset, so this never double-pads.
+ */
 @Composable
 private fun BoxScope.FloatingLaunchers(showCoPilot: Boolean, showFeedback: Boolean) {
-    if (showCoPilot) CoPilotLauncherFab(Modifier.align(Alignment.BottomEnd).padding(TravelTheme.spacing.gutter))
-    if (showFeedback) FeedbackLauncherFab(Modifier.align(Alignment.BottomStart).padding(TravelTheme.spacing.gutter))
+    if (showCoPilot) {
+        CoPilotLauncherFab(
+            Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.navigationBars).padding(TravelTheme.spacing.gutter),
+        )
+    }
+    if (showFeedback) {
+        FeedbackLauncherFab(
+            Modifier.align(Alignment.BottomStart).windowInsetsPadding(WindowInsets.navigationBars).padding(TravelTheme.spacing.gutter),
+        )
+    }
 }
 
 /** Alerts' daily-quiz row: switches to the Play tab (it hides itself when the game is off). */

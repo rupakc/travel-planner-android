@@ -392,6 +392,10 @@ class ResultsViewModel
                     findCheaperHotels()
                 }
 
+                ResultsEvent.ReplanBudget -> {
+                    replanBudget()
+                }
+
                 is ResultsEvent.Remix -> {
                     remix(event.preset)
                 }
@@ -488,6 +492,13 @@ class ResultsViewModel
         private fun updateBudget(change: (BudgetAllocation) -> BudgetAllocation) {
             val current = state.value.budget?.allocation ?: return
             local.update { it.copy(allocation = change(current), budgetTouched = true) }
+        }
+
+        /** Re-run the search with the budget total the user set in the planner, starting a new plan. */
+        private fun replanBudget() {
+            val req = request ?: return
+            val total = state.value.budget?.allocation?.total?.takeIf { it.isFinite() && it > 0 } ?: return
+            rerun(req.copy(budgetUsd = total))
         }
 
         /** Web: "Find cheaper hotels" = the hotel filter with the planner's max nightly. */

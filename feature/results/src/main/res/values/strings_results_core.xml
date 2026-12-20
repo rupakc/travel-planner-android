@@ -31,6 +31,8 @@
     <string name="results_budget_over_stay">Over your stay budget</string>
     <string name="results_budget_planner">Budget Planner</string>
     <string name="results_budget_planner_sub">Split your budget and see which options fit</string>
+    <string name="results_budget_replan">Re-plan trip</string>
+    <string name="results_budget_replan_hint">Runs a new search using your adjusted budget.</string>
     <string name="results_budget_slider_value">%1$s for %2$s</string>
     <string name="results_budget_stay">Stay</string>
     <string name="results_budget_total">Total budget</string>

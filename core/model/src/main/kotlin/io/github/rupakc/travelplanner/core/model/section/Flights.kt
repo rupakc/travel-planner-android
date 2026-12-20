@@ -102,6 +102,10 @@ data class WeatherData(
     @SerialName("poor_weather_day_count") val poorWeatherDayCount: LenientInt = null,
     /** open-meteo | llm-estimate */
     val source: String? = null,
+    /** Seasonal "when to go" advice for a single destination (null on old backends). */
+    val advice: WeatherAdvice? = null,
+    /** Multi-city advice, keyed by full destination name ("Paris, France"); empty for single-city/old backends. */
+    @SerialName("advice_by_city") val adviceByCity: Map<String, WeatherAdvice> = emptyMap(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
@@ -118,3 +122,19 @@ data class WeatherDay(
     @SerialName("wind_kmh") val windKmh: LenientDouble = null,
     @SerialName("is_poor") val isPoor: LenientBoolean = null,
 )
+
+/**
+ * Seasonal "when to go" guidance. [seasonal] covers the trip's time of year, [adjacent] the
+ * preceding/succeeding months, [bestTime] the best time of year to visit. For multi-city trips the
+ * advice lives in [WeatherData.adviceByCity], keyed by destination name, not inside this object.
+ */
+@Serializable
+data class WeatherAdvice(
+    val seasonal: String? = null,
+    val adjacent: String? = null,
+    @SerialName("best_time") val bestTime: String? = null,
+) {
+    /** True when at least one advice string is present (nothing to render otherwise). */
+    val hasContent: Boolean
+        get() = !seasonal.isNullOrBlank() || !adjacent.isNullOrBlank() || !bestTime.isNullOrBlank()
+}

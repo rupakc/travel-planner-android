@@ -178,13 +178,19 @@ private fun NativeMap(stops: List<MapStop>, height: Dp, description: String) {
             }
             if (fittedFor != fitKey) {
                 fittedFor = fitKey
-                if (points.distinct().size >= 2) {
-                    // Never animated: the fit is instant, so reduced motion is respected too.
-                    map.post { map.zoomToBoundingBox(BoundingBox.fromGeoPoints(points), false, FIT_PADDING_PX) }
-                } else {
-                    map.controller.setZoom(SINGLE_STOP_ZOOM)
-                    map.controller.setCenter(points.first())
+                // Default viewport: frame every stop (all destinations/stopovers). A box needs ≥ 2 distinct
+                // points; one (or coincident) stops centre at a sensible zoom. Never animated, so reduced motion holds.
+                val fit = {
+                    if (points.distinct().size >= 2) {
+                        map.zoomToBoundingBox(BoundingBox.fromGeoPoints(points), false, FIT_PADDING_PX)
+                    } else {
+                        map.controller.setZoom(SINGLE_STOP_ZOOM)
+                        map.controller.setCenter(points.first())
+                    }
                 }
+                // zoomToBoundingBox needs a laid-out map (non-zero size); before first layout it silently no-ops and
+                // the map would open on the whole world. Fit once the map has bounds, never again (manual pan/zoom is kept).
+                if (map.width > 0 && map.height > 0) map.post { fit() } else map.addOnFirstLayoutListener { _, _, _, _, _ -> fit() }
             }
             map.invalidate()
         },

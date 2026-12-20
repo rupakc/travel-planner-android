@@ -25,6 +25,10 @@ import io.github.rupakc.travelplanner.core.model.section.EmergencyCardData
 import io.github.rupakc.travelplanner.core.model.section.EventsData
 import io.github.rupakc.travelplanner.core.model.section.ForexData
 import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
+import io.github.rupakc.travelplanner.core.model.section.PackingBaggage
+import io.github.rupakc.travelplanner.core.model.section.PackingCategory
+import io.github.rupakc.travelplanner.core.model.section.PackingItem
+import io.github.rupakc.travelplanner.core.model.section.PackingListData
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SimData
@@ -32,6 +36,7 @@ import io.github.rupakc.travelplanner.core.model.section.Tip
 import io.github.rupakc.travelplanner.core.model.section.TipsData
 import io.github.rupakc.travelplanner.core.model.section.VisaData
 import io.github.rupakc.travelplanner.core.model.section.WalkingToursData
+import io.github.rupakc.travelplanner.core.model.section.WeatherAdvice
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
 import io.github.rupakc.travelplanner.core.model.section.WeatherDay
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -94,6 +99,57 @@ class InfoSectionsUiTest {
         compose.onNodeWithText("Historical climate estimate — actual conditions may vary").assertExists()
         compose.onNodeWithText("1 day with poor weather — outdoor activities may be affected").assertExists()
         compose.onNodeWithContentDescription("Poor weather", substring = true).assertExists()
+    }
+
+    @Test
+    fun `weather shows seasonal advice per destination from advice_by_city`() {
+        val data =
+            WeatherData(
+                days =
+                    listOf(
+                        WeatherDay("2027-05-01", "Lisbon, Portugal", "Sunny", 0, 24.0, 15.0, 0.0),
+                        WeatherDay("2027-05-03", "Porto, Portugal", "Cloudy", 3, 18.0, 12.0, 0.0),
+                    ),
+                adviceByCity =
+                    mapOf(
+                        "Lisbon, Portugal" to WeatherAdvice("May is mild and dry.", "April is cooler.", "April to June."),
+                        "Porto, Portugal" to WeatherAdvice("Showers linger.", "March is wetter.", "Late spring onward."),
+                    ),
+            )
+        show { WeatherSectionContent(data, FakeSectionActions()) }
+        compose.onNodeWithText("May is mild and dry.").performScrollTo().assertExists()
+        compose.onNodeWithText("Late spring onward.").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `weather shows single-destination advice with a heading`() {
+        val data =
+            WeatherData(
+                days = listOf(WeatherDay("2027-05-01", "Lisbon", "Sunny", 0, 24.0, 15.0, 0.0)),
+                advice = WeatherAdvice("May is mild and dry.", "April is cooler.", "April to June."),
+            )
+        show { WeatherSectionContent(data, FakeSectionActions()) }
+        compose.onNodeWithText("Seasonal advice").performScrollTo().assertExists()
+        compose.onNodeWithText("May is mild and dry.").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `packing shows baggage guidance above the list with the airline reminder`() {
+        val data =
+            PackingListData(
+                categories = listOf(PackingCategory("Documents", "📄", items = listOf(PackingItem("Passport", true)))),
+                baggage =
+                    PackingBaggage(
+                        carryOn = "1 cabin bag up to 8 kg.",
+                        checked = "1 checked bag up to 23 kg.",
+                        notes = listOf("Liquids limited to 100 ml."),
+                        airlines = listOf("TAP Air Portugal"),
+                    ),
+            )
+        show { PackingBody(data, null, {}) }
+        compose.onNodeWithText("1 cabin bag up to 8 kg.", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("1 checked bag up to 23 kg.", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("confirm the exact allowance", substring = true).performScrollTo().assertExists()
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -17,6 +18,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
@@ -47,7 +50,9 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
 import io.github.rupakc.travelplanner.core.designsystem.component.tpToggleable
+import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.section.PackingBaggage
 import io.github.rupakc.travelplanner.core.model.section.PackingCategory
 import io.github.rupakc.travelplanner.core.model.section.PackingItem
 import io.github.rupakc.travelplanner.core.model.section.PackingListData
@@ -85,6 +90,7 @@ internal fun PackingBody(
     val inputs = remember { mutableStateMapOf<String, String>() }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+        data.baggage?.let { BaggageBlock(it) }
         data.luggageNote?.takeIf { it.isNotBlank() }?.let { Callout(stringResource(R.string.packing_luggage, it), tone = Tone.Neutral) }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -132,6 +138,34 @@ internal fun PackingBody(
             )
         }
         Text(stringResource(R.string.packing_essential_footnote), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
+    }
+}
+
+/**
+ * Baggage check-in / carry-on guidance, shown above the packing list. Presented as general guidance
+ * for the destinations and selected airlines, always closing with a reminder to confirm with the airline.
+ */
+@Composable
+private fun BaggageBlock(baggage: PackingBaggage) {
+    if (!baggage.hasContent) return
+    Surface(Modifier.fillMaxWidth(), shape = TravelShape.ItemCard, color = TravelTheme.colors.surfaceContainerHigh) {
+        Column(Modifier.padding(TravelTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+            SubHeading(stringResource(R.string.packing_baggage_title))
+            LabeledLine(stringResource(R.string.packing_baggage_carry_on), baggage.carryOn?.takeIf { it.isNotBlank() })
+            LabeledLine(stringResource(R.string.packing_baggage_checked), baggage.checked?.takeIf { it.isNotBlank() })
+            baggage.notes.filter { it.isNotBlank() }.forEach { note ->
+                Text(stringResource(R.string.packing_baggage_note, note), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+            }
+            baggage.airlines.filter { it.isNotBlank() }.takeIf { it.isNotEmpty() }?.let {
+                LabeledLine(stringResource(R.string.packing_baggage_airlines), it.joinToString(", "))
+            }
+            Text(
+                stringResource(R.string.packing_baggage_disclaimer),
+                style = TravelTheme.typography.labelSmall,
+                fontStyle = FontStyle.Italic,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -245,6 +279,13 @@ private val previewPacking =
             ),
         luggageNote = "A carry-on is enough for a week.",
         totalItems = 4,
+        baggage =
+            PackingBaggage(
+                carryOn = "1 cabin bag up to 8 kg, 55×40×20 cm.",
+                checked = "1 checked bag up to 23 kg on most economy fares.",
+                notes = listOf("Liquids in cabin limited to 100 ml containers."),
+                airlines = listOf("TAP Air Portugal", "Ryanair"),
+            ),
     )
 
 @Preview(name = "Packing list – light")

@@ -126,4 +126,6 @@
     <string name="results_best_value">超值套餐</string>
     <string name="results_budget_planner">预算规划</string>
     <string name="results_ai_disclaimer">部分结果由 AI 生成，可能存在错误。</string>
+    <string name="results_budget_replan">重新规划行程</string>
+    <string name="results_budget_replan_hint">使用调整后的预算重新搜索。</string>
 </resources>

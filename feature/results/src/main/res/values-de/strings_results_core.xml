@@ -130,4 +130,6 @@
     <string name="results_best_value">Bestes Preis-Leistungs-Paket</string>
     <string name="results_budget_planner">Budgetplaner</string>
     <string name="results_ai_disclaimer">Einige Ergebnisse werden per KI erstellt und können Fehler enthalten.</string>
+    <string name="results_budget_replan">Reise neu planen</string>
+    <string name="results_budget_replan_hint">Startet eine neue Suche mit deinem angepassten Budget.</string>
 </resources>

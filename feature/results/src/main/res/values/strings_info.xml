@@ -31,6 +31,10 @@
     <string name="weather_high_low">%1$d°/%2$d°C</string>
     <string name="weather_rain">💧%1$s mm</string>
     <string name="weather_poor_marker">Poor weather</string>
+    <string name="weather_advice_title">Seasonal advice</string>
+    <string name="weather_advice_seasonal">This time of year</string>
+    <string name="weather_advice_adjacent">Months around your trip</string>
+    <string name="weather_advice_best_time">Best time to visit</string>
 
     <!-- Places to See -->
     <string name="places_empty">No places found</string>
@@ -259,4 +263,10 @@
     <string name="packing_essential_footnote">* = essential items</string>
     <string name="packing_essential_a11y">%1$s, essential</string>
     <string name="packing_luggage">🧳 %1$s</string>
+    <string name="packing_baggage_title">🧳 Baggage guidance</string>
+    <string name="packing_baggage_carry_on">Carry-on:</string>
+    <string name="packing_baggage_checked">Checked baggage:</string>
+    <string name="packing_baggage_note">• %1$s</string>
+    <string name="packing_baggage_airlines">Airlines:</string>
+    <string name="packing_baggage_disclaimer">General guidance — confirm the exact allowance with your airline before you fly.</string>
 </resources>
