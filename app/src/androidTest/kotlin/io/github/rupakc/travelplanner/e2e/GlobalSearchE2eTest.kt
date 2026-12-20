@@ -46,7 +46,7 @@ class GlobalSearchE2eTest {
         robot.openTab(AppR.string.nav_plans)
         robot.waitForText(tripName, timeoutMs = AppRobot.LONG_TIMEOUT)
 
-        robot.openTab(AppR.string.nav_chat)
+        robot.openChat()
         robot.waitForText(robot.str(ChatR.string.chat_title, robot.brand))
         robot.chatSend("Which currency do they use in Portugal?")
 
