@@ -154,7 +154,13 @@ class SearchScreenTest {
     fun `a recent search saved with airport codes shows the cities and its traveller count on one line`() {
         val entry = RecentSearch("r2", RecentSearchIn("JFK", "LIS", "2026-12-01", interests = listOf("food", "history", "culture"), adults = 2))
         val names = mapOf("JFK" to "New York", "LIS" to "Lisbon")
-        show(SearchUiState(today = TestToday, recentExpanded = true, recent = listOf(RecentSearchCard(entry, describeRecentSearch(entry.search, names = names), false))))
+        show(
+            SearchUiState(
+                today = TestToday,
+                recentExpanded = true,
+                recent = listOf(RecentSearchCard(entry, describeRecentSearch(entry.search, names = names), false)),
+            ),
+        )
         compose.onNodeWithText("New York → Lisbon").assertIsDisplayed()
         compose.onNodeWithText("2 travelers").assertIsDisplayed()
         val travellers = compose.onNodeWithText("2 travelers").fetchSemanticsNode().boundsInRoot
