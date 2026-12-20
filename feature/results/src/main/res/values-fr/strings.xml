@@ -14,4 +14,11 @@
     <string name="results_tab_logistics">Logistique et portefeuille</string>
     <string name="results_tabs_label">Espace de voyage</string>
     <string name="results_tab_empty">Rien à afficher ici pour le moment.</string>
+    <!-- Item detail sheet (hand-maintained; shared generic labels). -->
+    <string name="detail_view">Voir les détails</string>
+    <string name="detail_add_to_plan">Ajouter au plan</string>
+    <string name="detail_added">Ajouté</string>
+    <string name="detail_book">Réserver</string>
+    <string name="detail_visit">Visiter le site</string>
+    <string name="detail_close">Fermer</string>
 </resources>

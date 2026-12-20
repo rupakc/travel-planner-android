@@ -10,7 +10,11 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -38,6 +42,9 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.FoundOnl
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
+import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
+import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import io.github.rupakc.travelplanner.feature.results.watch.WatchPriceAction
 
 private const val AMENITIES_SHOWN = 4
@@ -68,6 +75,8 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
     val ctx = LocalCommerceContext.current
     val name = hotel.name.orEmpty()
     val toggle = { actions.onToggle(PlanItem.HotelItem(hotel)) }
+    var detail by remember { mutableStateOf<DetailContent?>(null) }
+    val detailContent = hotelDetail(hotel)
     TpCard(modifier, selected = selected, accent = TravelTheme.sectionAccents[SectionId.HOTELS].bar, onClick = toggle) {
         if (over) Pill(stringResource(R.string.results_budget_over_stay), tone = PillTone.Warning)
         Column(Modifier.alpha(if (over && !selected) DIM else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
@@ -109,6 +118,7 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
                 FoundOnlineBadge(hotel.linkVerified)
             }
             ChipRow {
+                ViewDetailsButton(itemName = name, tag = "hotel_details", onClick = { detail = detailContent })
                 BookingLinkButton(hotel.bookingUrl, accessibilityLabel = stringResource(R.string.results_book_a11y, name))
                 WatchPriceAction(
                     available = ctx.watches.priceAvailable && ctx.request?.returnDate != null,
@@ -120,6 +130,34 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
             }
         }
     }
+    detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = toggle, onDismiss = { detail = null }) }
+}
+
+/** Builds the [DetailContent] for a hotel's detail sheet (fields are feature-detected; blanks dropped). */
+@Composable
+private fun hotelDetail(hotel: Hotel): DetailContent {
+    val price = hotel.pricePerNightUsd?.let { stringResource(R.string.results_hotel_per_night, localPrice(it)) }
+    val rating = hotel.reviewScore?.let { stringResource(R.string.results_hotel_review, formatScore(it)) }
+    val neighbourhood = hotel.neighborhood?.takeIf { it.isNotBlank() } ?: hotel.location
+    return DetailContent(
+        title = hotel.name.orEmpty(),
+        subtitle = listOfNotNull(price, rating, neighbourhood).joinToString(" · ").ifBlank { null },
+        accent = TravelTheme.sectionAccents[SectionId.HOTELS].bar,
+        rows =
+            listOf(
+                detailFacts(
+                    listOf(
+                        stringResource(R.string.detail_f_price) to price,
+                        stringResource(R.string.detail_f_rating) to rating,
+                        stringResource(R.string.detail_f_neighbourhood) to neighbourhood,
+                    ),
+                ),
+                DetailRow.Chips(stringResource(R.string.detail_t_amenities), hotel.amenities),
+                DetailRow.Paragraph(stringResource(R.string.detail_t_why_pick), hotel.whyPick.orEmpty()),
+            ),
+        bookingUrl = hotel.bookingUrl,
+        bookingLabel = stringResource(R.string.detail_book),
+    )
 }
 
 /** Star icons + "{score}/10"; announced as one phrase. */

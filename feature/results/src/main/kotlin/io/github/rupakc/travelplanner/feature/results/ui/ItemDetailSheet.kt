@@ -1,0 +1,239 @@
+package io.github.rupakc.travelplanner.feature.results.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
+import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
+import io.github.rupakc.travelplanner.core.designsystem.component.readsWithoutEmoji
+import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
+import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
+import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
+import io.github.rupakc.travelplanner.feature.results.R
+
+/** One block of a detail sheet body. The wiring agent builds these from a section item. */
+sealed interface DetailRow {
+    /** Label/value pairs (e.g. "Duration" → "3 hours"). */
+    data class Facts(val items: List<Pair<String, String>>) : DetailRow
+
+    /** Free text with an optional bold heading (e.g. a description). */
+    data class Paragraph(val title: String?, val text: String) : DetailRow
+
+    /** A titled bullet list (e.g. highlights, what's included). */
+    data class Bullets(val title: String?, val items: List<String>) : DetailRow
+
+    /** A titled flow of pill chips (e.g. amenities, languages). */
+    data class Chips(val title: String?, val items: List<String>) : DetailRow
+}
+
+/**
+ * Everything [ItemDetailSheet] renders for one line item. [accent] tints the header
+ * marker so each section keeps its colour. [bookingUrl] is a raw URL from the API; the
+ * sheet shows the Book control only when it is a non-blank http(s) link. [bookingLabel]
+ * is the caller-supplied, already-localized label for that control ("Book" / "Visit site").
+ */
+data class DetailContent(
+    val title: String,
+    val subtitle: String? = null,
+    val accent: Color,
+    val rows: List<DetailRow>,
+    val bookingUrl: String? = null,
+    val bookingLabel: String,
+)
+
+/**
+ * Material3 bottom sheet that shows an item's full details. Header shows [DetailContent.title],
+ * an optional muted subtitle and an accent marker; the scrollable body renders
+ * [DetailContent.rows] in order; the footer offers Add to plan, Book/Visit and Close.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ItemDetailSheet(
+    content: DetailContent,
+    isSelected: Boolean,
+    onAddToPlan: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = TravelTheme.spacing.gutter)
+                .padding(bottom = TravelTheme.spacing.xl)
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
+        ) {
+            DetailHeader(content.title, content.subtitle, content.accent)
+            content.rows.forEach { DetailRowView(it) }
+            DetailFooter(content, isSelected, onAddToPlan, onDismiss)
+        }
+    }
+}
+
+@Composable
+private fun DetailHeader(title: String, subtitle: String?, accent: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        Surface(
+            shape = TravelShape.Pill,
+            color = accent,
+            modifier = Modifier.size(width = TravelTheme.spacing.xl, height = TravelTheme.spacing.accentBar),
+        ) {}
+        Text(
+            title,
+            style = TravelTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() }.readsWithoutEmoji(title),
+        )
+        subtitle?.takeIf(String::isNotBlank)?.let {
+            Text(it, style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun DetailRowView(row: DetailRow) {
+    when (row) {
+        is DetailRow.Facts -> FactsRow(row.items)
+        is DetailRow.Paragraph -> ParagraphRow(row.title, row.text)
+        is DetailRow.Bullets -> BulletsRow(row.title, row.items)
+        is DetailRow.Chips -> ChipsRow(row.title, row.items)
+    }
+}
+
+@Composable
+private fun FactsRow(items: List<Pair<String, String>>) {
+    if (items.isEmpty()) return
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        items.forEach { (label, value) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+                Text(
+                    label,
+                    style = TravelTheme.typography.labelMedium,
+                    color = TravelTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(value, style = TravelTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ParagraphRow(title: String?, text: String) {
+    if (text.isBlank()) return
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        RowTitle(title)
+        Text(text, style = TravelTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun BulletsRow(title: String?, items: List<String>) {
+    val shown = items.filter(String::isNotBlank)
+    if (shown.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        RowTitle(title)
+        shown.forEach { Text("• $it", style = TravelTheme.typography.bodyMedium) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChipsRow(title: String?, items: List<String>) {
+    val shown = items.filter(String::isNotBlank)
+    if (shown.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        RowTitle(title)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+        ) {
+            shown.forEach { chip ->
+                Surface(
+                    shape = TravelShape.Pill,
+                    color = TravelTheme.colors.surfaceVariant,
+                    contentColor = TravelTheme.colors.onSurfaceVariant,
+                ) {
+                    Text(
+                        chip,
+                        style = TravelTheme.typography.labelMedium,
+                        modifier =
+                            Modifier
+                                .padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xxs)
+                                .readsWithoutEmoji(chip),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowTitle(title: String?) {
+    title?.takeIf(String::isNotBlank)?.let {
+        Text(it, style = TravelTheme.typography.titleSmall, modifier = Modifier.readsWithoutEmoji(it))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DetailFooter(
+    content: DetailContent,
+    isSelected: Boolean,
+    onAddToPlan: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val bookable =
+        content.bookingUrl?.trim()?.takeIf {
+            it.startsWith("http://", ignoreCase = true) || it.startsWith("https://", ignoreCase = true)
+        }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        AddToPlanButton(
+            selected = isSelected,
+            itemName = content.title,
+            onToggle = onAddToPlan,
+            tid = "results.detail_add_to_plan",
+        )
+        if (bookable != null) {
+            val open = rememberLinkOpener()
+            TpButton(
+                text = content.bookingLabel,
+                onClick = { open(bookable) },
+                variant = TpButtonVariant.Primary,
+                tid = "results.detail_book",
+            )
+        }
+        TpButton(
+            text = stringResource(R.string.detail_close),
+            onClick = onDismiss,
+            variant = TpButtonVariant.Text,
+            tid = "results.detail_close",
+        )
+    }
+}

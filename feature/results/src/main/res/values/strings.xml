@@ -14,4 +14,11 @@
     <string name="results_tab_logistics">Logistics &amp; Wallet</string>
     <string name="results_tabs_label">Trip workspace sections</string>
     <string name="results_tab_empty">Nothing to show here yet.</string>
+    <!-- Item detail sheet (hand-maintained; shared generic labels). -->
+    <string name="detail_view">View details</string>
+    <string name="detail_add_to_plan">Add to plan</string>
+    <string name="detail_added">Added</string>
+    <string name="detail_book">Book</string>
+    <string name="detail_visit">Visit site</string>
+    <string name="detail_close">Close</string>
 </resources>

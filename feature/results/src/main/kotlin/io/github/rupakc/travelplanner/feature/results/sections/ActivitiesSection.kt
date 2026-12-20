@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,6 +31,9 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.FoundOnl
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
+import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
+import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import io.github.rupakc.travelplanner.feature.results.watch.WatchPriceAction
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonPrimitive
@@ -71,6 +78,8 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
     val outdoor = OUTDOOR.any { activity.category.orEmpty().lowercase().contains(it) }
     val poorDays = ctx.weather?.poorWeatherDayCount ?: 0
     val weatherLoaded = ctx.weather?.days?.isNotEmpty() == true
+    var detail by remember { mutableStateOf<DetailContent?>(null) }
+    val detailContent = activityDetail(activity)
     TpCard(modifier, selected = selected, accent = TravelTheme.sectionAccents[SectionId.ACTIVITIES].bar, onClick = toggle) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,6 +136,7 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
                 if (outdoor && poorDays == 0 && weatherLoaded) Pill(stringResource(R.string.results_badge_good_weather), tone = PillTone.Positive)
             }
             ChipRow {
+                ViewDetailsButton(itemName = name, tag = "activity_details", onClick = { detail = detailContent })
                 BookingLinkButton(activity.bookingUrl, accessibilityLabel = stringResource(R.string.results_book_a11y, name))
                 WatchPriceAction(
                     available = ctx.watches.priceAvailable,
@@ -138,4 +148,36 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
             }
         }
     }
+    detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = toggle, onDismiss = { detail = null }) }
+}
+
+/** Builds the [DetailContent] for an activity's detail sheet (fields are feature-detected; blanks dropped). */
+@Composable
+private fun activityDetail(activity: Activity): DetailContent {
+    val name = activity.name.orEmpty()
+    val price = activity.priceUsd?.let { if (it == 0.0) stringResource(R.string.results_free) else localPrice(it) }
+    val duration =
+        activity.duration?.takeIf { it.isNotBlank() }
+            ?: activity.durationHours?.let { stringResource(R.string.results_hours, formatHours(it)) }
+    return DetailContent(
+        title = name,
+        subtitle = listOfNotNull(activity.category, price, duration).joinToString(" · ").ifBlank { null },
+        accent = TravelTheme.sectionAccents[SectionId.ACTIVITIES].bar,
+        rows =
+            listOf(
+                detailFacts(
+                    listOf(
+                        stringResource(R.string.detail_f_price) to price,
+                        stringResource(R.string.detail_f_duration) to duration,
+                        stringResource(R.string.detail_f_best_time) to activity.bestTime,
+                        stringResource(R.string.detail_f_category) to activity.category,
+                    ),
+                ),
+                DetailRow.Bullets(stringResource(R.string.detail_t_highlights), activity.highlights),
+                DetailRow.Bullets(stringResource(R.string.detail_t_included), activity.whatsIncluded),
+                DetailRow.Paragraph(null, activity.description.orEmpty()),
+            ),
+        bookingUrl = activity.bookingUrl,
+        bookingLabel = stringResource(R.string.detail_book),
+    )
 }

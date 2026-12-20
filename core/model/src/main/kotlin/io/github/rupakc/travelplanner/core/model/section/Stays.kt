@@ -29,6 +29,8 @@ data class Hotel(
     @SerialName("total_price_usd") val totalPriceUsd: LenientDouble = null,
     val location: String? = null,
     val amenities: LenientStringList = emptyList(),
+    @SerialName("why_pick") val whyPick: String? = null,
+    val neighborhood: String? = null,
     @SerialName("booking_url") val bookingUrl: String? = null,
     @SerialName("review_score") val reviewScore: LenientDouble = null,
     val source: String? = null,
@@ -70,6 +72,11 @@ data class Activity(
     @SerialName("hidden_gem") val hiddenGem: LenientBoolean = null,
     @SerialName("booking_url") val bookingUrl: String? = null,
     val city: String? = null,
+    /** Detail-sheet extras (additive; old backends omit them). */
+    val highlights: LenientStringList = emptyList(),
+    val duration: String? = null,
+    @SerialName("best_time") val bestTime: String? = null,
+    @SerialName("whats_included") val whatsIncluded: LenientStringList = emptyList(),
     /** Link-import extra (shape UNVERIFIED beyond truthiness). */
     @SerialName("from_link") val fromLink: LenientBoolean = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
@@ -101,6 +108,9 @@ data class PlaceToSee(
     /** 0 = free, null = unknown. */
     @SerialName("admission_fee_usd") val admissionFeeUsd: LenientDouble = null,
     val highlights: LenientStringList = emptyList(),
+    @SerialName("why_visit") val whyVisit: String? = null,
+    @SerialName("visit_duration") val visitDuration: String? = null,
+    @SerialName("best_time") val bestTime: String? = null,
     @SerialName("info_url") val infoUrl: String? = null,
     val source: String? = null,
     @SerialName("accessibility_features") val accessibilityFeatures: LenientStringList = emptyList(),
@@ -139,6 +149,9 @@ data class WalkingTour(
     @SerialName("price_note") val priceNote: LenientString = null,
     val city: String? = null,
     val reason: String? = null,
+    val highlights: LenientStringList = emptyList(),
+    @SerialName("meeting_point") val meetingPoint: String? = null,
+    val languages: LenientStringList = emptyList(),
     @SerialName("top_pick") val topPick: LenientBoolean = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<WalkingTour> {
@@ -166,6 +179,8 @@ data class TravelEvent(
     /** confirmed_annual | typical_season */
     @SerialName("date_certainty") val dateCertainty: String? = null,
     val location: String? = null,
+    val venue: String? = null,
+    val url: String? = null,
     /** "Free" | "$30-80" | "Varies" — free text, never parsed into a number. */
     val price: LenientString = null,
     /** highlight | consider */

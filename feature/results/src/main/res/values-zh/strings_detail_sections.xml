@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item detail sheet: section-specific fact labels and row titles (hand-maintained, all 7 locales). -->
+<resources>
+    <string name="detail_view_a11y">查看%1$s的详情</string>
+    <!-- Fact labels -->
+    <string name="detail_f_airline">航空公司</string>
+    <string name="detail_f_price">价格</string>
+    <string name="detail_f_duration">时长</string>
+    <string name="detail_f_stops">经停</string>
+    <string name="detail_f_times">时间</string>
+    <string name="detail_f_layovers">中转</string>
+    <string name="detail_f_rating">评分</string>
+    <string name="detail_f_neighbourhood">街区</string>
+    <string name="detail_f_category">类别</string>
+    <string name="detail_f_best_time">最佳时间</string>
+    <string name="detail_f_venue">地点</string>
+    <string name="detail_f_dates">日期</string>
+    <string name="detail_f_meeting_point">集合地点</string>
+    <string name="detail_f_visit_duration">游览时长</string>
+    <!-- Row titles -->
+    <string name="detail_t_amenities">设施</string>
+    <string name="detail_t_languages">语言</string>
+    <string name="detail_t_highlights">亮点</string>
+    <string name="detail_t_included">包含内容</string>
+    <string name="detail_t_why_pick">我们推荐的理由</string>
+    <string name="detail_t_why_visit">值得一去的理由</string>
+</resources>

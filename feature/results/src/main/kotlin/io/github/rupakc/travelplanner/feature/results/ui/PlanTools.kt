@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,8 +73,10 @@ import io.github.rupakc.travelplanner.core.domain.results.RemixPreset
 import io.github.rupakc.travelplanner.core.domain.results.airlineName
 import io.github.rupakc.travelplanner.core.domain.results.flightNo
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
+import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.section.SectionId
+import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.BestValueUi
@@ -82,9 +85,12 @@ import io.github.rupakc.travelplanner.feature.results.PlanSummary
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.RemixUi
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
+import io.github.rupakc.travelplanner.feature.results.sections.LocalSelections
+import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
+import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -113,7 +119,7 @@ internal fun BestValueCard(
         Column(Modifier.padding(vertical = TravelTheme.spacing.sm)) {
             pkg.items.forEachIndexed { i, entry ->
                 if (i > 0) HorizontalDivider(color = TravelTheme.colors.outlineVariant)
-                PackageRow(entry, onOpenLink)
+                PackageRow(entry, onOpenLink, onEvent)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
@@ -180,37 +186,71 @@ private fun conflictLabels(conflicts: List<PackageConflict>): String {
 }
 
 @Composable
-private fun PackageRow(entry: PackageItem, onOpenLink: (String) -> Unit) {
+private fun PackageRow(entry: PackageItem, onOpenLink: (String) -> Unit, onEvent: (ResultsEvent) -> Unit) {
     val (name, href, price) = describe(entry)
     val safe = href?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
     val openLabel = stringResource(R.string.results_open_link)
     val accent = TravelTheme.sectionAccents[entry.sectionId()].bar
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = TravelTheme.spacing.minTouchTarget)
-            .then(
-                if (safe !=
-                    null
-                ) {
-                    Modifier.tpClickable(tid = "results.plan_tools_clickable", role = Role.Button, onClickLabel = openLabel) { onOpenLink(safe) }
-                } else {
-                    Modifier
-                },
-            )
-            .padding(vertical = TravelTheme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(TravelTheme.spacing.accentBar, TravelTheme.spacing.xl).background(accent, TravelShape.Pill))
-        Column(Modifier.weight(1f).padding(start = TravelTheme.spacing.md)) {
-            ChipRow {
-                Text(name, style = TravelTheme.typography.titleSmall, color = if (safe != null) TravelTheme.colors.primary else TravelTheme.colors.onSurface)
-                entry.city?.let { Pill(it) }
-                price?.let { Text(it, style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.primary) }
+    var detail by remember { mutableStateOf<DetailContent?>(null) }
+    val detailContent = packageDetail(entry)
+    val selected = LocalSelections.current?.value?.let { PlanSelectionRules.isSelected(it, entry.item) } ?: false
+    Column(Modifier.fillMaxWidth().padding(vertical = TravelTheme.spacing.sm)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = TravelTheme.spacing.minTouchTarget)
+                .then(
+                    if (safe != null) {
+                        Modifier.tpClickable(tid = "results.plan_tools_clickable", role = Role.Button, onClickLabel = openLabel) { onOpenLink(safe) }
+                    } else {
+                        Modifier
+                    },
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(TravelTheme.spacing.accentBar, TravelTheme.spacing.xl).background(accent, TravelShape.Pill))
+            val nameColor = if (safe != null) TravelTheme.colors.primary else TravelTheme.colors.onSurface
+            Column(Modifier.weight(1f).padding(start = TravelTheme.spacing.md)) {
+                ChipRow {
+                    Text(name, style = TravelTheme.typography.titleSmall, color = nameColor)
+                    entry.city?.let { Pill(it) }
+                    price?.let { Text(it, style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.primary) }
+                }
+                Text(reasonText(entry.reason), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
             }
-            Text(reasonText(entry.reason), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+        }
+        ChipRow(Modifier.padding(start = TravelTheme.spacing.md)) {
+            ViewDetailsButton(name, "package_details", onClick = { detail = detailContent })
+            BookingLinkButton(href, accessibilityLabel = stringResource(R.string.results_book_a11y, name))
         }
     }
+    detail?.let {
+        ItemDetailSheet(
+            content = it,
+            isSelected = selected,
+            onAddToPlan = { onEvent(ResultsEvent.Toggle(entry.item)) },
+            onDismiss = { detail = null },
+        )
+    }
+}
+
+/** Builds a compact [DetailContent] for a best-value package row (name, price and the reason it was picked). */
+@Composable
+private fun packageDetail(entry: PackageItem): DetailContent {
+    val (name, href, price) = describe(entry)
+    val visit = entry.item is PlanItem.PlaceItem
+    return DetailContent(
+        title = name,
+        subtitle = price,
+        accent = TravelTheme.sectionAccents[entry.sectionId()].bar,
+        rows =
+            listOf(
+                detailFacts(listOf(stringResource(R.string.detail_f_price) to price)),
+                DetailRow.Paragraph(null, reasonText(entry.reason)),
+            ),
+        bookingUrl = href,
+        bookingLabel = stringResource(if (visit) R.string.detail_visit else R.string.detail_book),
+    )
 }
 
 private fun PackageItem.sectionId(): SectionId =

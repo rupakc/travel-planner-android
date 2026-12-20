@@ -13,4 +13,11 @@
     <string name="results_tab_logistics">Logistik &amp; Brieftasche</string>
     <string name="results_tabs_label">Reise-Arbeitsbereich</string>
     <string name="results_tab_empty">Hier gibt es noch nichts anzuzeigen.</string>
+    <!-- Item detail sheet (hand-maintained; shared generic labels). -->
+    <string name="detail_view">Details anzeigen</string>
+    <string name="detail_add_to_plan">Zum Plan hinzufügen</string>
+    <string name="detail_added">Hinzugefügt</string>
+    <string name="detail_book">Buchen</string>
+    <string name="detail_visit">Website besuchen</string>
+    <string name="detail_close">Schließen</string>
 </resources>

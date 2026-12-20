@@ -13,4 +13,11 @@
     <string name="results_tab_logistics">লজিস্টিকস ও ওয়ালেট</string>
     <string name="results_tabs_label">ভ্রমণ কর্মক্ষেত্র</string>
     <string name="results_tab_empty">এখানে এখনও দেখানোর কিছু নেই।</string>
+    <!-- Item detail sheet (hand-maintained; shared generic labels). -->
+    <string name="detail_view">বিস্তারিত দেখুন</string>
+    <string name="detail_add_to_plan">পরিকল্পনায় যোগ করুন</string>
+    <string name="detail_added">যোগ করা হয়েছে</string>
+    <string name="detail_book">বুক করুন</string>
+    <string name="detail_visit">সাইট দেখুন</string>
+    <string name="detail_close">বন্ধ করুন</string>
 </resources>

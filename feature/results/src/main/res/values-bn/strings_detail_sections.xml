@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item detail sheet: section-specific fact labels and row titles (hand-maintained, all 7 locales). -->
+<resources>
+    <string name="detail_view_a11y">%1$s-এর বিস্তারিত দেখুন</string>
+    <!-- Fact labels -->
+    <string name="detail_f_airline">এয়ারলাইন</string>
+    <string name="detail_f_price">মূল্য</string>
+    <string name="detail_f_duration">সময়কাল</string>
+    <string name="detail_f_stops">স্টপ</string>
+    <string name="detail_f_times">সময়</string>
+    <string name="detail_f_layovers">লেওভার</string>
+    <string name="detail_f_rating">রেটিং</string>
+    <string name="detail_f_neighbourhood">এলাকা</string>
+    <string name="detail_f_category">বিভাগ</string>
+    <string name="detail_f_best_time">সেরা সময়</string>
+    <string name="detail_f_venue">স্থান</string>
+    <string name="detail_f_dates">তারিখ</string>
+    <string name="detail_f_meeting_point">মিলনস্থল</string>
+    <string name="detail_f_visit_duration">ভ্রমণের সময়কাল</string>
+    <!-- Row titles -->
+    <string name="detail_t_amenities">সুবিধা</string>
+    <string name="detail_t_languages">ভাষা</string>
+    <string name="detail_t_highlights">মূল আকর্ষণ</string>
+    <string name="detail_t_included">যা অন্তর্ভুক্ত</string>
+    <string name="detail_t_why_pick">কেন আমরা বেছে নিয়েছি</string>
+    <string name="detail_t_why_visit">কেন যাবেন</string>
+</resources>

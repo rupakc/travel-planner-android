@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,6 +33,11 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.R
+import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
+import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
+import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
+import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import java.text.NumberFormat
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -83,6 +92,8 @@ private fun PlaceCard(
     modifier: Modifier,
 ) {
     val accent = TravelTheme.sectionAccents[SectionId.PLACES_TO_SEE]
+    var detail by remember { mutableStateOf<DetailContent?>(null) }
+    val detailContent = placeDetail(place)
     TpCard(modifier.fillMaxWidth(), selected = selected, accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
@@ -126,12 +137,50 @@ private fun PlaceCard(
                     null -> Unit
                 }
             }
+            ViewDetailsButton(place.name.orEmpty(), "place_details", onClick = { detail = detailContent })
             LinkAndAddRow(
-                link = { LinkButton(stringResource(R.string.info_view_details), place.infoUrl, onOpenLink) },
+                link = { LinkButton(stringResource(R.string.detail_visit), place.infoUrl, onOpenLink) },
                 add = { AddToPlanButton(selected, place.name.orEmpty(), onToggle) },
             )
         }
     }
+    detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = onToggle, onDismiss = { detail = null }) }
+}
+
+/** Builds the [DetailContent] for a place's detail sheet (fields are feature-detected; blanks dropped). */
+@Composable
+private fun placeDetail(place: PlaceToSee): DetailContent {
+    val duration =
+        place.visitDuration?.takeIf { it.isNotBlank() }
+            ?: place.visitDurationHours?.takeIf { it > 0 }?.let { stringResource(R.string.places_duration, it.plain()) }
+    val bestTime = place.bestTime?.takeIf { it.isNotBlank() } ?: place.bestTimeToVisit?.takeIf { it.isNotBlank() }
+    val admission =
+        when {
+            place.admissionFeeUsd == 0.0 -> stringResource(R.string.places_free_entry)
+            (place.admissionFeeUsd ?: 0.0) > 0.0 -> stringResource(R.string.places_fee, localPrice(place.admissionFeeUsd))
+            else -> null
+        }
+    val rating = place.rating?.let { stringResource(R.string.info_rating, it.plain()) }
+    return DetailContent(
+        title = place.name.orEmpty(),
+        subtitle = listOfNotNull(place.category, rating, admission).joinToString(" · ").ifBlank { null },
+        accent = TravelTheme.sectionAccents[SectionId.PLACES_TO_SEE].bar,
+        rows =
+            listOf(
+                detailFacts(
+                    listOf(
+                        stringResource(R.string.detail_f_category) to place.category,
+                        stringResource(R.string.detail_f_visit_duration) to duration,
+                        stringResource(R.string.detail_f_best_time) to bestTime,
+                        stringResource(R.string.detail_f_price) to admission,
+                    ),
+                ),
+                DetailRow.Paragraph(stringResource(R.string.detail_t_why_visit), place.whyVisit ?: place.description.orEmpty()),
+                DetailRow.Bullets(stringResource(R.string.detail_t_highlights), place.highlights),
+            ),
+        bookingUrl = place.infoUrl,
+        bookingLabel = stringResource(R.string.detail_visit),
+    )
 }
 
 @Composable

@@ -15,6 +15,10 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,8 +36,14 @@ import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.TravelEvent
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
+import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.R
+import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
+import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
+import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
+import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 
 /** Web EVENT_CATEGORY_STYLE emoji (unknown → "other" ✨). */
 internal fun eventEmoji(category: String?): String =
@@ -108,6 +118,8 @@ internal fun EventsBody(
 @Composable
 private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Unit, modifier: Modifier) {
     val accent = TravelTheme.sectionAccents[SectionId.EVENTS]
+    var detail by remember { mutableStateOf<DetailContent?>(null) }
+    val detailContent = eventDetail(event)
     TpCard(modifier.fillMaxWidth(), selected = selected, accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), itemVerticalAlignment = Alignment.CenterVertically) {
@@ -128,9 +140,40 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
                     InfoPill(interestLabel(id)?.let { stringResource(it) } ?: id, tone = Tone.Accent, section = SectionId.ITINERARY)
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { AddToPlanButton(selected, event.name.orEmpty(), onToggle) }
+            ViewDetailsButton(event.name.orEmpty(), "event_details", onClick = { detail = detailContent })
+            LinkAndAddRow(
+                link = { BookingLinkButton(event.url, accessibilityLabel = stringResource(R.string.results_book_a11y, event.name.orEmpty())) },
+                add = { AddToPlanButton(selected, event.name.orEmpty(), onToggle) },
+            )
         }
     }
+    detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = onToggle, onDismiss = { detail = null }) }
+}
+
+/** Builds the [DetailContent] for an event's detail sheet (fields are feature-detected; blanks dropped). */
+@Composable
+private fun eventDetail(event: TravelEvent): DetailContent {
+    val dates = eventDates(event.startDate, event.endDate)
+    val venue = event.venue?.takeIf { it.isNotBlank() } ?: event.location
+    return DetailContent(
+        title = event.name.orEmpty(),
+        subtitle = listOfNotNull(dates, venue).joinToString(" · ").ifBlank { null },
+        accent = TravelTheme.sectionAccents[SectionId.EVENTS].bar,
+        rows =
+            listOf(
+                detailFacts(
+                    listOf(
+                        stringResource(R.string.detail_f_dates) to dates,
+                        stringResource(R.string.detail_f_venue) to venue,
+                        stringResource(R.string.detail_f_category) to event.category,
+                        stringResource(R.string.detail_f_price) to event.price,
+                    ),
+                ),
+                DetailRow.Paragraph(null, event.description.orEmpty()),
+            ),
+        bookingUrl = event.url,
+        bookingLabel = stringResource(R.string.detail_book),
+    )
 }
 
 /** Dates with the "~" typical-season marker; TalkBack reads the explanation instead of "~". */
