@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -52,6 +51,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTopBar
+import io.github.rupakc.travelplanner.core.designsystem.component.bottomInputBarInsets
 import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -395,9 +395,10 @@ private fun IdeaMenu(idea: Idea, onEvent: (IdeaDetailEvent) -> Unit) {
 
 @Composable
 private fun CommentBox(state: IdeaDetailUiState, onEvent: (IdeaDetailEvent) -> Unit) {
-    Surface(tonalElevation = TravelTheme.spacing.xs, modifier = Modifier.imePadding()) {
+    Surface(tonalElevation = TravelTheme.spacing.xs) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
+            // Full-bleed surface behind the system nav bar; the input row clears the keyboard and the nav bar.
+            Modifier.fillMaxWidth().bottomInputBarInsets().padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
         ) {

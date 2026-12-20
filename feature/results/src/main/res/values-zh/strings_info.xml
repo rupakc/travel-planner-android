@@ -47,6 +47,8 @@
     <string name="itin_move_to_swap_a11y">移至第 %1$d 天 · %2$s（与 %3$s 互换）</string>
     <string name="itin_menu_expanded">已展开</string>
     <string name="itin_menu_collapsed">已收起</string>
+    <string name="itin_expand_all">全部展开</string>
+    <string name="itin_collapse_all">全部收起</string>
     <string name="itin_status_moved">已将 %1$s 移至第 %2$d 天 · %3$s</string>
     <string name="itin_status_moved_swap">已将 %1$s 移至第 %2$d 天 · %3$s（与 %4$s 互换）</string>
     <string name="health_score_a11y">行程健康度：%1$d/100，%2$s</string>

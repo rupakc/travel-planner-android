@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -108,6 +109,25 @@ fun ItineraryMap(stops: List<MapStop>, modifier: Modifier = Modifier, height: Dp
     }
 }
 
+/** What the route overlay is drawn from. Equal keys ⇒ the drawn overlays are already correct, so [NativeMap] skips the rebuild. */
+private data class RouteRenderKey(
+    val coords: List<Pair<Double, Double>>,
+    val links: List<Boolean>,
+    val accent: Int,
+    val onAccent: Int,
+    val ring: Int,
+)
+
+/**
+ * View-side (non-Compose) memo of what has already been drawn onto the [MapView]. Deliberately NOT snapshot state:
+ * `AndroidView.update` must read no Compose state, so that it re-runs only on recomposition (never via the snapshot
+ * observer) and each run is a cheap guarded no-op.
+ */
+private class MapRenderState {
+    var renderKey: RouteRenderKey? = null
+    var fittedFor: List<Pair<Double, Double>>? = null
+}
+
 @SuppressLint("ClickableViewAccessibility")
 @Composable
 private fun NativeMap(stops: List<MapStop>, height: Dp, description: String) {
@@ -116,10 +136,19 @@ private fun NativeMap(stops: List<MapStop>, height: Dp, description: String) {
     val onAccent = TravelTheme.colors.onPrimary.toArgb()
     val ring = TravelTheme.extendedColors.warning.toArgb()
     val dark = isSystemInDarkTheme()
+    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var mapView by remember { mutableStateOf<MapView?>(null) }
     val fitKey = remember(stops) { stops.map { it.lat to it.lng } }
-    var fittedFor by remember { mutableStateOf<List<Pair<Double, Double>>?>(null) }
+    // Numbered marker bitmaps are expensive (one Bitmap + Canvas each): build them once per data/colour change and
+    // reuse across every recomposition, instead of reallocating N bitmaps inside `update` on every frame.
+    val markerIcons =
+        remember(stops, accent, onAccent, ring) {
+            stops.mapIndexed { index, stop -> numberedIcon(context, index + 1, accent, onAccent, if (stop.fromLink) ring else null) }
+        }
+    // The single source of truth for "what should be drawn"; recomputed only when the inputs actually change.
+    val renderKey = remember(fitKey, stops, accent, onAccent, ring) { RouteRenderKey(fitKey, stops.map { it.fromLink }, accent, onAccent, ring) }
+    val renderState = remember { MapRenderState() }
     DisposableEffect(lifecycleOwner, mapView) {
         val view = mapView
         val observer =
@@ -154,45 +183,51 @@ private fun NativeMap(stops: List<MapStop>, height: Dp, description: String) {
                 mapView = this
             }
         },
+        // Runs on every recomposition of the host (My Plan selections, tab/animation state, …). It MUST be idempotent
+        // and cheap: rebuild the overlays only when [renderKey] changed, so an unchanged map does O(1) work and
+        // allocates nothing — the GC thrash from rebuilding N markers/bitmaps per frame was the Studio ANR/hang.
         update = { map ->
-            val points = stops.map { GeoPoint(it.lat, it.lng) }
-            map.overlays.clear()
-            map.overlays.add(
-                Polyline(map).apply {
-                    setPoints(points)
-                    outlinePaint.color = accent
-                    outlinePaint.strokeWidth = LINE_WIDTH_PX
-                    outlinePaint.pathEffect = DashPathEffect(floatArrayOf(DASH_ON, DASH_OFF), 0f)
-                },
-            )
-            stops.forEachIndexed { index, stop ->
+            if (renderState.renderKey != renderKey) {
+                renderState.renderKey = renderKey
+                val points = stops.map { GeoPoint(it.lat, it.lng) }
+                map.overlays.clear()
                 map.overlays.add(
-                    Marker(map).apply {
-                        position = points[index]
-                        title = map.context.getString(R.string.core_ui_map_marker_a11y, index + 1, stop.activity ?: stop.location.orEmpty())
-                        snippet = stop.location
-                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        icon = numberedIcon(map.context, index + 1, accent, onAccent, if (stop.fromLink) ring else null)
+                    Polyline(map).apply {
+                        setPoints(points)
+                        outlinePaint.color = accent
+                        outlinePaint.strokeWidth = LINE_WIDTH_PX
+                        outlinePaint.pathEffect = DashPathEffect(floatArrayOf(DASH_ON, DASH_OFF), 0f)
                     },
                 )
-            }
-            if (fittedFor != fitKey) {
-                fittedFor = fitKey
-                // Default viewport: frame every stop (all destinations/stopovers). A box needs ≥ 2 distinct
-                // points; one (or coincident) stops centre at a sensible zoom. Never animated, so reduced motion holds.
-                val fit = {
-                    if (points.distinct().size >= 2) {
-                        map.zoomToBoundingBox(BoundingBox.fromGeoPoints(points), false, FIT_PADDING_PX)
-                    } else {
-                        map.controller.setZoom(SINGLE_STOP_ZOOM)
-                        map.controller.setCenter(points.first())
-                    }
+                stops.forEachIndexed { index, stop ->
+                    map.overlays.add(
+                        Marker(map).apply {
+                            position = points[index]
+                            title = map.context.getString(R.string.core_ui_map_marker_a11y, index + 1, stop.activity ?: stop.location.orEmpty())
+                            snippet = stop.location
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                            icon = markerIcons[index]
+                        },
+                    )
                 }
-                // zoomToBoundingBox needs a laid-out map (non-zero size); before first layout it silently no-ops and
-                // the map would open on the whole world. Fit once the map has bounds, never again (manual pan/zoom is kept).
-                if (map.width > 0 && map.height > 0) map.post { fit() } else map.addOnFirstLayoutListener { _, _, _, _, _ -> fit() }
+                if (renderState.fittedFor != fitKey) {
+                    renderState.fittedFor = fitKey
+                    // Default viewport: frame every stop (all destinations/stopovers). A box needs ≥ 2 distinct
+                    // points; one (or coincident) stops centre at a sensible zoom. Never animated, so reduced motion holds.
+                    val fit = {
+                        if (points.distinct().size >= 2) {
+                            map.zoomToBoundingBox(BoundingBox.fromGeoPoints(points), false, FIT_PADDING_PX)
+                        } else {
+                            map.controller.setZoom(SINGLE_STOP_ZOOM)
+                            map.controller.setCenter(points.first())
+                        }
+                    }
+                    // zoomToBoundingBox needs a laid-out map (non-zero size); before first layout it silently no-ops and
+                    // the map would open on the whole world. Fit once the map has bounds, never again (manual pan/zoom is kept).
+                    if (map.width > 0 && map.height > 0) map.post { fit() } else map.addOnFirstLayoutListener { _, _, _, _, _ -> fit() }
+                }
+                map.invalidate()
             }
-            map.invalidate()
         },
         onRelease = { it.onDetach() },
         modifier =

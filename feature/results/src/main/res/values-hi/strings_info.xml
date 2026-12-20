@@ -47,6 +47,8 @@
     <string name="itin_move_to_swap_a11y">दिन %1$d · %2$s पर ले जाएँ (%3$s से अदला-बदली)</string>
     <string name="itin_menu_expanded">विस्तृत</string>
     <string name="itin_menu_collapsed">संक्षिप्त</string>
+    <string name="itin_expand_all">सब खोलें</string>
+    <string name="itin_collapse_all">सब समेटें</string>
     <string name="itin_status_moved">%1$s को दिन %2$d · %3$s पर ले जाया गया</string>
     <string name="itin_status_moved_swap">%1$s को दिन %2$d · %3$s पर ले जाया गया (%4$s से अदला-बदली)</string>
     <string name="health_score_a11y">प्लान जाँच स्कोर: %1$d/100, %2$s</string>

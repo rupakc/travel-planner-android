@@ -67,6 +67,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.LocalUiEventSi
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.UiEventKind
 import io.github.rupakc.travelplanner.core.designsystem.component.UiEventSink
+import io.github.rupakc.travelplanner.core.designsystem.component.bottomBarInsets
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.game.GameDelta
 import io.github.rupakc.travelplanner.core.model.navigation.AccountChangePasswordRoute
@@ -598,8 +599,14 @@ fun TravelAppScaffold(
 ) {
     val sink = LocalUiEventSink.current
     val body: @Composable (Boolean) -> Unit = { liftedByBottomBar ->
+        // Edge-to-edge: the system navigation bar sits behind the content. Where a bottom navigation bar already
+        // lifts the body above those buttons, consume the navigation-bar inset for the whole body, so a bottom-anchored
+        // control inside a screen (via Modifier.bottomBarInsets()) or its own Scaffold bottomBar adds nothing and is
+        // never padded twice; where there is no bottom bar (rail at expanded widths, or a full-screen route) the inset
+        // survives and those controls clear the bar. This is what makes bottomBarInsets() safe to apply unconditionally.
+        val consumeBottomInset = if (liftedByBottomBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier
         Box(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().then(consumeBottomInset)) {
                 if (showNavigation && currentTopLevel != null && showTopBar) {
                     TopAppBar(
                         title = { Text(stringResource(currentTopLevel.labelRes), modifier = Modifier.semantics { heading() }) },
@@ -616,11 +623,9 @@ fun TravelAppScaffold(
                 if (showNavigation && currentTopLevel != null && showTopBar) belowBar()
                 content()
             }
-            // The launchers add navigation-bar inset padding so they clear the system nav buttons (the app is
-            // edge-to-edge, so nothing else consumes that inset). When a bottom navigation bar already lifts the
-            // body above those buttons, consume the inset here so the FABs are not padded twice.
-            val fabInsets = if (liftedByBottomBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier
-            Box(Modifier.fillMaxSize().then(fabInsets)) {
+            // The launchers add navigation-bar inset padding (via bottomBarInsets) so they clear the system nav
+            // buttons; the same consume as the body keeps them from being padded twice when a bottom bar lifts them.
+            Box(Modifier.fillMaxSize().then(consumeBottomInset)) {
                 fab()
             }
             SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
@@ -772,19 +777,19 @@ private fun showFeedbackLauncher(gate: AuthGate, destination: NavDestination?): 
 
 /**
  * The shell's floating launchers over the screen: the co-pilot (bottom-end) and feedback (bottom-start), on the same
- * level. Both clear the system navigation bar via [WindowInsets.navigationBars]; where a bottom navigation bar already
- * lifts them clear of it the scaffold consumes that inset, so this never double-pads.
+ * level. Both clear the system navigation bar via `Modifier.bottomBarInsets()`; where a bottom navigation bar already
+ * lifts them clear of it the body consumes that inset, so this never double-pads.
  */
 @Composable
 private fun BoxScope.FloatingLaunchers(showCoPilot: Boolean, showFeedback: Boolean) {
     if (showCoPilot) {
         CoPilotLauncherFab(
-            Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.navigationBars).padding(TravelTheme.spacing.gutter),
+            Modifier.align(Alignment.BottomEnd).bottomBarInsets().padding(TravelTheme.spacing.gutter),
         )
     }
     if (showFeedback) {
         FeedbackLauncherFab(
-            Modifier.align(Alignment.BottomStart).windowInsetsPadding(WindowInsets.navigationBars).padding(TravelTheme.spacing.gutter),
+            Modifier.align(Alignment.BottomStart).bottomBarInsets().padding(TravelTheme.spacing.gutter),
         )
     }
 }

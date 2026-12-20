@@ -207,6 +207,8 @@
     <string name="itin_move_to_swap_a11y">Mover al día %1$d · %2$s (intercambiar con %3$s)</string>
     <string name="itin_menu_expanded">Expandido</string>
     <string name="itin_menu_collapsed">Contraído</string>
+    <string name="itin_expand_all">Expandir todo</string>
+    <string name="itin_collapse_all">Contraer todo</string>
     <string name="itin_removed">Quitadas</string>
     <string name="itin_restore">Restaurar</string>
     <string name="itin_restore_a11y">Restaurar %1$s</string>

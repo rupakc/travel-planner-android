@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -53,6 +52,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpFilledIconBu
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTopBar
+import io.github.rupakc.travelplanner.core.designsystem.component.bottomInputBarInsets
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.feature.chat.CoPilotEvent
@@ -106,7 +106,9 @@ internal fun CoPilotContent(
     onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxSize().imePadding()) {
+    // The composer carries the keyboard + navigation-bar inset itself (bottomInputBarInsets), so this content need
+    // not lift wholesale; inside the docked ModalBottomSheet the nav-bar inset is already consumed, leaving just IME.
+    Column(modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.isEmpty) {
                 CoPilotIntro(enabled = !state.isStreaming, onQuickAction = { onEvent(CoPilotEvent.QuickAction(it)) })
@@ -229,7 +231,7 @@ private fun CoPilotComposer(streaming: Boolean, onSend: (String) -> Unit, onStop
         }
     }
     Row(
-        modifier.fillMaxWidth().padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
+        modifier.fillMaxWidth().bottomInputBarInsets().padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
     ) {

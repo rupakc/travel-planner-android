@@ -47,6 +47,8 @@
     <string name="itin_move_to_swap_a11y">Déplacer au jour %1$d · %2$s (échanger avec %3$s)</string>
     <string name="itin_menu_expanded">Développé</string>
     <string name="itin_menu_collapsed">Réduit</string>
+    <string name="itin_expand_all">Tout développer</string>
+    <string name="itin_collapse_all">Tout réduire</string>
     <string name="itin_status_moved">%1$s déplacé au jour %2$d · %3$s</string>
     <string name="itin_status_moved_swap">%1$s déplacé au jour %2$d · %3$s (échangé avec %4$s)</string>
     <string name="health_score_a11y">Score du bilan : %1$d/100, %2$s</string>
