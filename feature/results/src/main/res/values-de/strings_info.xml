@@ -64,6 +64,8 @@
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">„Reise optimieren“ ist für diesen Plan nicht verfügbar – starte die Suche erneut.</string>
     <string name="tips_other">Sonstige</string>
+    <string name="tips_filter_label">Nach Kategorie filtern</string>
+    <string name="tips_filter_all">Alle</string>
     <string name="weather_advice_title">Saisonale Hinweise</string>
     <string name="weather_advice_seasonal">Zu dieser Jahreszeit</string>
     <string name="weather_advice_adjacent">Monate rund um deine Reise</string>

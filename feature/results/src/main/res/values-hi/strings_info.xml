@@ -64,6 +64,8 @@
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">इस प्लान के लिए यात्रा अनुकूलन उपलब्ध नहीं है — खोज दोबारा चलाकर देखें।</string>
     <string name="tips_other">अन्य</string>
+    <string name="tips_filter_label">श्रेणी के अनुसार फ़िल्टर करें</string>
+    <string name="tips_filter_all">सभी</string>
     <string name="weather_advice_title">मौसमी सलाह</string>
     <string name="weather_advice_seasonal">साल के इस समय</string>
     <string name="weather_advice_adjacent">आपकी यात्रा के आसपास के महीने</string>

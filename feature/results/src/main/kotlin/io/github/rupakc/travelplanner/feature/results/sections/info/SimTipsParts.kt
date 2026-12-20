@@ -139,8 +139,9 @@ internal fun TipsBody(
         EmptyState(stringResource(R.string.tips_empty), modifier)
         return
     }
-    // Tabbed by category (web parity): one chip per category, showing only the active
-    // category's tips. A single category just shows its tips without a tab row.
+    // Multi-select category filter (web/Flights/Hotels parity): the user may pick any number of
+    // categories; any selected category's tips show, and none selected shows all. Tips are already
+    // loaded, so the filtering is client-side. A single category shows its tips without a filter row.
     val other = stringResource(R.string.tips_other)
     val grouped =
         remember(data.tips, other) {
@@ -152,30 +153,63 @@ internal fun TipsBody(
             cats
         }
     val categories = grouped.keys.toList()
-    var active by rememberSaveable { mutableStateOf(categories.first()) }
-    val current = if (active in grouped) active else categories.first()
+    var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val active = selected.filter { it in grouped }
+    val shown =
+        remember(grouped, active) {
+            if (active.isEmpty()) grouped.values.flatten() else categories.filter { it in active }.flatMap { grouped[it].orEmpty() }
+        }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         if (categories.size > 1) {
-            // Wrap the category tabs onto as many rows as needed so they fit the width without
-            // a horizontal scroll (web parity): on a phone they stack instead of scrolling off-screen.
-            FlowRow(
-                Modifier.fillMaxWidth().testTag("tips_tabs"),
-                horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
-                verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
-            ) {
-                categories.forEach { cat ->
-                    TpChip(
-                        label = "$cat (${grouped[cat]?.size ?: 0})",
-                        selected = cat == current,
-                        onClick = { active = cat },
-                        tid = "results.tips_tab",
-                    )
-                }
-            }
+            TipCategoryFilter(
+                categories = categories,
+                counts = grouped,
+                active = active,
+                onToggle = { cat -> selected = if (cat in active) active - cat else active + cat },
+                onClear = { selected = emptyList() },
+            )
         }
-        grouped[current].orEmpty().forEach { tip ->
+        shown.forEach { tip ->
             val item = PlanItem.TipItem(tip)
             TipRow(tip, isSelected(item), { onToggle(item) }, onOpenLink)
+        }
+    }
+}
+
+/**
+ * Multi-select category chips (web/Flights/Hotels filter parity). The "All" chip is selected when
+ * nothing is picked and clears the selection; each category chip toggles its own membership and
+ * shows its tip count. Chips wrap onto as many rows as needed so they never scroll off-screen.
+ */
+@Composable
+private fun TipCategoryFilter(
+    categories: List<String>,
+    counts: Map<String, List<Tip>>,
+    active: List<String>,
+    onToggle: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        Text(stringResource(R.string.tips_filter_label), style = TravelTheme.typography.titleSmall)
+        FlowRow(
+            Modifier.fillMaxWidth().testTag("tips_category_filter"),
+            horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+        ) {
+            TpChip(
+                label = stringResource(R.string.tips_filter_all),
+                selected = active.isEmpty(),
+                onClick = onClear,
+                tid = "results.tips_filter_all",
+            )
+            categories.forEach { cat ->
+                TpChip(
+                    label = "$cat (${counts[cat]?.size ?: 0})",
+                    selected = cat in active,
+                    onClick = { onToggle(cat) },
+                    tid = "results.tips_filter_category",
+                )
+            }
         }
     }
 }

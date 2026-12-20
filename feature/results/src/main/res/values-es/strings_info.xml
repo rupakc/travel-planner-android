@@ -102,6 +102,8 @@
 
     <string name="tips_empty">Aún no hay consejos de viaje</string>
     <string name="tips_other">Otros</string>
+    <string name="tips_filter_label">Filtrar por categoría</string>
+    <string name="tips_filter_all">Todas</string>
     <string name="tips_severity_danger">Peligro</string>
     <string name="tips_severity_warning">Aviso</string>
     <string name="tips_severity_info">Info</string>
