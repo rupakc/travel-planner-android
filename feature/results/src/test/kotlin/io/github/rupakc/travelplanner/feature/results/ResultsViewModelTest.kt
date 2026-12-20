@@ -679,6 +679,21 @@ class ResultsViewModelTest {
         }
 
     @Test
+    fun `re-plan trip reruns the search with the adjusted budget`() =
+        runTest {
+            val vm = vm()
+            vm.state.test {
+                search.start(request)
+                vm.onEvent(ResultsEvent.BudgetTotal(4000.0))
+                assertEquals(4000.0, expectMostRecentItem().budget!!.allocation.total, 0.0)
+                vm.onEvent(ResultsEvent.ReplanBudget)
+                assertEquals(4000.0, search.started.last().budgetUsd!!, 0.0)
+                assertEquals("Tokyo", search.started.last().destination)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `text filter narrows sections and hides the ones without matches`() =
         runTest {
             val vm = vm()

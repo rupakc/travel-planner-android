@@ -227,6 +227,9 @@ sealed interface ResultsEvent {
 
     data object FindCheaperHotels : ResultsEvent
 
+    /** Re-run the search with the budget adjusted in the planner (new total → a fresh search). */
+    data object ReplanBudget : ResultsEvent
+
     data class Remix(val preset: RemixPreset) : ResultsEvent
 
     data object DismissRemix : ResultsEvent

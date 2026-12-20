@@ -64,4 +64,14 @@
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">„Reise optimieren“ ist für diesen Plan nicht verfügbar – starte die Suche erneut.</string>
     <string name="tips_other">Sonstige</string>
+    <string name="weather_advice_title">Saisonale Hinweise</string>
+    <string name="weather_advice_seasonal">Zu dieser Jahreszeit</string>
+    <string name="weather_advice_adjacent">Monate rund um deine Reise</string>
+    <string name="weather_advice_best_time">Beste Reisezeit</string>
+    <string name="packing_baggage_title">🧳 Gepäck-Hinweise</string>
+    <string name="packing_baggage_carry_on">Handgepäck:</string>
+    <string name="packing_baggage_checked">Aufgegebenes Gepäck:</string>
+    <string name="packing_baggage_note">• %1$s</string>
+    <string name="packing_baggage_airlines">Fluggesellschaften:</string>
+    <string name="packing_baggage_disclaimer">Allgemeiner Hinweis – bestätige die genaue Freimenge vor dem Flug bei deiner Fluggesellschaft.</string>
 </resources>

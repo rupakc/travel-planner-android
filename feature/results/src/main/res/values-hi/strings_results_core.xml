@@ -130,4 +130,6 @@
     <string name="results_best_value">बेस्ट-वैल्यू पैकेज</string>
     <string name="results_budget_planner">बजट प्लानर</string>
     <string name="results_ai_disclaimer">कुछ परिणाम AI द्वारा बनाए गए हैं और उनमें गलतियाँ हो सकती हैं।</string>
+    <string name="results_budget_replan">यात्रा फिर से प्लान करें</string>
+    <string name="results_budget_replan_hint">आपके समायोजित बजट से नई खोज चलाता है।</string>
 </resources>

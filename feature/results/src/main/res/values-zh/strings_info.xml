@@ -63,4 +63,14 @@
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">此行程暂无行程优化结果——请重新搜索。</string>
     <string name="tips_other">其他</string>
+    <string name="weather_advice_title">季节建议</string>
+    <string name="weather_advice_seasonal">一年中的这个时节</string>
+    <string name="weather_advice_adjacent">行程前后的月份</string>
+    <string name="weather_advice_best_time">最佳出行时间</string>
+    <string name="packing_baggage_title">🧳 行李指南</string>
+    <string name="packing_baggage_carry_on">随身行李：</string>
+    <string name="packing_baggage_checked">托运行李：</string>
+    <string name="packing_baggage_note">• %1$s</string>
+    <string name="packing_baggage_airlines">航空公司：</string>
+    <string name="packing_baggage_disclaimer">一般性指南——出行前请向航空公司确认具体行李额度。</string>
 </resources>

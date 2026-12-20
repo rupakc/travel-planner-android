@@ -17,15 +17,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.section.WeatherAdvice
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
 import io.github.rupakc.travelplanner.core.model.section.WeatherDay
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -90,13 +93,51 @@ internal fun WeatherBody(data: WeatherData, modifier: Modifier = Modifier) {
                         )
                     }
                     WeatherStrip(group.days, keyPrefix = "$gi-${group.city}")
+                    adviceForCity(data.adviceByCity, group.city)?.let { WeatherAdviceCard(it, header = null) }
                 }
             }
         } else {
             WeatherStrip(data.days, keyPrefix = "all")
+            data.advice?.takeIf { it.hasContent }?.let { WeatherAdviceCard(it, header = stringResource(R.string.weather_advice_title)) }
         }
         if (poor > 0) Callout(pluralStringResource(R.plurals.weather_poor_days, poor, poor), tone = Tone.Warning, icon = Icons.Filled.Warning)
         Text(stringResource(R.string.weather_attribution), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
+    }
+}
+
+/**
+ * Looks up a weather group's seasonal advice in [byCity] (keyed by full destination name, e.g. "Paris, France").
+ * Matches on the first name segment, case-insensitively, so a "Paris" group finds "Paris, France".
+ */
+internal fun adviceForCity(byCity: Map<String, WeatherAdvice>, city: String): WeatherAdvice? {
+    if (byCity.isEmpty() || city.isBlank()) return null
+    val target = cityName(city).lowercase()
+    return byCity.entries.firstOrNull { cityName(it.key).lowercase() == target }?.value?.takeIf { it.hasContent }
+}
+
+/**
+ * Seasonal "when to go" card. [header] labels single-destination advice ("Seasonal advice"); for a
+ * multi-city group it is null because the group's city pill already names the destination.
+ */
+@Composable
+private fun WeatherAdviceCard(advice: WeatherAdvice, header: String?) {
+    val tone = toneColors(Tone.Info)
+    Surface(modifier = Modifier.fillMaxWidth(), shape = TravelShape.ItemCard, color = tone.container) {
+        Column(Modifier.padding(TravelTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+            header?.let { SubHeading(it, color = tone.content) }
+            AdviceLine(stringResource(R.string.weather_advice_seasonal), advice.seasonal, tone.content)
+            AdviceLine(stringResource(R.string.weather_advice_adjacent), advice.adjacent, tone.content)
+            AdviceLine(stringResource(R.string.weather_advice_best_time), advice.bestTime, tone.content)
+        }
+    }
+}
+
+@Composable
+private fun AdviceLine(label: String, value: String?, content: Color) {
+    if (value.isNullOrBlank()) return
+    Column {
+        Text(label, style = TravelTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = content)
+        Text(value, style = TravelTheme.typography.bodySmall, color = content)
     }
 }
 
@@ -154,6 +195,11 @@ private val previewWeather =
             ),
         poorWeatherDayCount = 1,
         source = "llm-estimate",
+        adviceByCity =
+            mapOf(
+                "Lisbon, Portugal" to WeatherAdvice("May is mild and dry.", "April is cooler; June warms up.", "April–June and September–October."),
+                "Porto, Portugal" to WeatherAdvice("Showers linger into spring.", "March is wetter; July is driest.", "Late spring to early autumn."),
+            ),
     )
 
 @Preview(name = "Weather – light")
