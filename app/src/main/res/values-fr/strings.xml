@@ -14,8 +14,7 @@
     <string name="you_saved_plans">Plans enregistrés</string>
     <string name="you_my_shares">Mes liens</string>
     <string name="you_profile">Profil</string>
-    <string name="explore_chat">Chat</string>
-    <string name="explore_near_me">Près de moi</string>
+    <string name="nav_nearby">Près de moi</string>
     <string name="coach_trips_title">Vos voyages sont ici</string>
     <string name="coach_trips_body">Planifiez, préparez et voyagez : chaque voyage réunit sa liste, son budget et son journal.</string>
     <string name="coach_explore_title">Trouvez votre prochain voyage</string>

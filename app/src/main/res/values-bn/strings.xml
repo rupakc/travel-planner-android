@@ -14,8 +14,7 @@
     <string name="you_saved_plans">সংরক্ষিত পরিকল্পনা</string>
     <string name="you_my_shares">আমার শেয়ার</string>
     <string name="you_profile">প্রোফাইল</string>
-    <string name="explore_chat">চ্যাট</string>
-    <string name="explore_near_me">কাছাকাছি</string>
+    <string name="nav_nearby">কাছাকাছি</string>
     <string name="coach_trips_title">আপনার ভ্রমণগুলো এখানে</string>
     <string name="coach_trips_body">পরিকল্পনা করুন, প্রস্তুতি নিন ও ভ্রমণ করুন: প্রতিটি ভ্রমণে তার চেকলিস্ট, খরচ ও ডায়েরি একসঙ্গে থাকে।</string>
     <string name="coach_explore_title">আপনার পরবর্তী ভ্রমণ খুঁজুন</string>
