@@ -63,6 +63,8 @@
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">此行程暂无行程优化结果——请重新搜索。</string>
     <string name="tips_other">其他</string>
+    <string name="tips_filter_label">按类别筛选</string>
+    <string name="tips_filter_all">全部</string>
     <string name="weather_advice_title">季节建议</string>
     <string name="weather_advice_seasonal">一年中的这个时节</string>
     <string name="weather_advice_adjacent">行程前后的月份</string>

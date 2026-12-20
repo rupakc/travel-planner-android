@@ -64,6 +64,8 @@
     <string name="packing_luggage">🧳 %1$s</string>
     <string name="health_unavailable">এই প্ল্যানের জন্য ট্রিপ অপটিমাইজ পাওয়া যাচ্ছে না — আবার সার্চ চালিয়ে দেখুন।</string>
     <string name="tips_other">অন্যান্য</string>
+    <string name="tips_filter_label">বিভাগ অনুসারে ফিল্টার করুন</string>
+    <string name="tips_filter_all">সব</string>
     <string name="weather_advice_title">মৌসুমি পরামর্শ</string>
     <string name="weather_advice_seasonal">বছরের এই সময়ে</string>
     <string name="weather_advice_adjacent">আপনার ভ্রমণের আশেপাশের মাস</string>

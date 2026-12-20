@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
-import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.facts.PlaceFactsView
 import io.github.rupakc.travelplanner.core.model.plan.PlaceFactPick
@@ -113,24 +110,8 @@ fun FactSourceLine(source: FactSource?, onOpenLink: (String) -> Unit, modifier: 
     }
 }
 
-/** The "AI-suggested, not verified" pill on every AI fact (text, never colour alone). */
-@Composable
-fun AiFactLabel(modifier: Modifier = Modifier) {
-    val x = TravelTheme.extendedColors
-    Surface(shape = TravelShape.Pill, color = x.warningContainer, contentColor = x.onWarningContainer, modifier = modifier.testTag("fact_ai_label")) {
-        Row(
-            Modifier.padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xxs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
-        ) {
-            Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(ICON))
-            Text(stringResource(R.string.facts_ai_label), style = TravelTheme.typography.labelSmall)
-        }
-    }
-}
-
 /**
- * One fact kept in My Plan (web `SelectedFact`): "Place: text", then the crawler fact's source line, or the AI label.
+ * One fact kept in My Plan (web `SelectedFact`): "Place: text", then the crawler fact's source line.
  * A fact saved with the old `quote` flag shows as plain text with its attribution.
  */
 @Composable
@@ -149,16 +130,14 @@ fun SelectedPlaceFact(fact: PlaceFactPick, onOpenLink: (String) -> Unit, modifie
         val c = fact.citation
         if (fact.isCrawler && c != null) {
             FactSourceLine(FactSource(c.name, c.url, c.asOf, c.attribution, c.licenceUrl), onOpenLink)
-        } else if (!fact.isCrawler) {
-            AiFactLabel()
         }
     }
 }
 
 /**
  * The Place facts card body (web `PlaceFactsSection`): place chips (several places), group chips with counts, the
- * facts of the chosen group (crawler facts with their source line, AI facts with their label, each with Add to plan)
- * and the AI note. Renders nothing when [data] has no fact.
+ * facts of the chosen group (crawler facts with their source line, each with Add to plan) and the AI note.
+ * Renders nothing when [data] has no fact.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -227,8 +206,6 @@ private fun FactCard(fact: PlaceFact, selected: Boolean, onToggle: () -> Unit, o
                 val c = fact.citation
                 FactSourceLine(c?.let { FactSource(it.name ?: it.sourceId, it.url, it.asOf, it.attribution, it.licenceUrl, it.conflict == true) }, onOpenLink)
                 if (fact.machineTranslated == true) Small(stringResource(R.string.facts_machine_translated))
-            } else {
-                AiFactLabel()
             }
             AddToPlanButton(selected, text, onToggle, tid = "results.fact.add")
         }

@@ -242,7 +242,7 @@ class InfoSectionsUiTest {
     }
 
     @Test
-    fun `tips split into per-category tabs showing only the active category`() {
+    fun `tips category filter is multi-select and defaults to showing all`() {
         val data =
             TipsData(
                 tips =
@@ -252,15 +252,24 @@ class InfoSectionsUiTest {
                     ),
             )
         show { TipsSectionContent(data, FakeSectionActions()) }
-        // One chip per category (count in the label); first category is active by default.
+        // One chip per category (count in the label) plus an "All" chip; nothing selected shows all tips.
+        compose.onNodeWithText("All").assertExists()
         compose.onNodeWithText("money (1)").assertExists()
         compose.onNodeWithText("safety (1)").assertExists()
         compose.onNodeWithText("Carry cash").assertExists()
-        compose.onNodeWithText("Mind your bag").assertDoesNotExist()
-        // Switching tabs swaps which category's tips are shown.
+        compose.onNodeWithText("Mind your bag").assertExists()
+        // Selecting one category narrows to just that category's tips.
         compose.onNodeWithText("safety (1)").performClick()
         compose.onNodeWithText("Mind your bag").assertExists()
         compose.onNodeWithText("Carry cash").assertDoesNotExist()
+        // Adding a second category shows the union (multi-select).
+        compose.onNodeWithText("money (1)").performClick()
+        compose.onNodeWithText("Mind your bag").assertExists()
+        compose.onNodeWithText("Carry cash").assertExists()
+        // The "All" chip clears the selection back to showing everything.
+        compose.onNodeWithText("All").performClick()
+        compose.onNodeWithText("Carry cash").assertExists()
+        compose.onNodeWithText("Mind your bag").assertExists()
     }
 
     @Test
