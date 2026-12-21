@@ -52,7 +52,8 @@ class ItemVerificationModelTest {
                 """{"results":[
                    {"name":"A","verification":"yes"},
                    {"name":"B","verification":[1,2]},
-                   {"name":"C","verification":{"status":"partial","passed":"1","total":"2 checks","verifiers":["x",{"status":"pass"},{"ok":false,"source":"Gov"}]}}]}""",
+                   {"name":"C","verification":{"status":"partial","passed":"1","total":"2 checks",
+                     "verifiers":["x",{"status":"pass"},{"ok":false,"source":"Gov"}]}}]}""",
             ) as ActivitiesData
         assertEquals(listOf("A", "B", "C"), data.results.map { it.name })
         assertNull(data.results[0].verification)

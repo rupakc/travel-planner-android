@@ -160,6 +160,7 @@ sealed interface SearchEffect {
 @HiltViewModel
 class SearchViewModel
     @Inject
+    @Suppress("LongParameterList") // Hilt-injected collaborators, one per concern (as ResultsViewModel)
     constructor(
         private val savedStateHandle: SavedStateHandle,
         private val searchRepository: SearchRepository,
