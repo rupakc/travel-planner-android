@@ -247,6 +247,8 @@ class SearchScreenTest {
         compose.onNodeWithTag("search_trip_ends_help").assertDoesNotExist()
         compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_carbon_slider"))
         compose.onNodeWithTag("search_carbon_slider").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Low-carbon"))
+        // The explainer sits below the slider, so bring it on-screen before asserting it shows.
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_carbon_explainer"))
         compose.onNodeWithTag("search_carbon_explainer").assertIsDisplayed()
     }
 }
