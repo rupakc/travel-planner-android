@@ -50,6 +50,7 @@ import io.github.rupakc.travelplanner.feature.search.SearchFormEvent
 import io.github.rupakc.travelplanner.feature.search.SearchUiState
 import io.github.rupakc.travelplanner.feature.search.components.AirportField
 import io.github.rupakc.travelplanner.feature.search.components.BudgetField
+import io.github.rupakc.travelplanner.feature.search.components.CarbonAppetiteDial
 import io.github.rupakc.travelplanner.feature.search.components.InterestChips
 import io.github.rupakc.travelplanner.feature.search.components.IssueText
 import io.github.rupakc.travelplanner.feature.search.components.NationalityField
@@ -60,6 +61,7 @@ import io.github.rupakc.travelplanner.feature.search.components.SerendipityDial
 import io.github.rupakc.travelplanner.feature.search.components.TagInputField
 import io.github.rupakc.travelplanner.feature.search.components.TravellersField
 import io.github.rupakc.travelplanner.feature.search.components.TripDatesField
+import io.github.rupakc.travelplanner.feature.search.components.TripTypeSelector
 import io.github.rupakc.travelplanner.feature.search.components.issueMessage
 import io.github.rupakc.travelplanner.feature.search.components.messageRes
 
@@ -71,6 +73,7 @@ internal fun KnownSearchForm(state: SearchUiState, lookups: SearchLookups, onEve
     TpCard(modifier = modifier.fillMaxWidth(), size = TpCardSize.Large) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.lg)) {
             RouteSpine(state, lookups, onEvent)
+            if (state.tripTypeEnabled) TripTypeSelector(form.tripType, { update(form.copy(tripType = it)) })
             TripDatesField(
                 departure = form.departureDate,
                 returnDate = form.returnDate,
@@ -82,7 +85,11 @@ internal fun KnownSearchForm(state: SearchUiState, lookups: SearchLookups, onEve
                         SearchFormIssue.DEPARTURE_REQUIRED,
                         SearchFormIssue.DEPARTURE_IN_PAST,
                         SearchFormIssue.RETURN_BEFORE_DEPARTURE,
+                        SearchFormIssue.RETURN_REQUIRED,
                     ),
+                // Only treat it as one way (the "Trip ends" label, optional return) when the picker
+                // is shown; on an older backend the field stays the legacy optional "Return".
+                oneWay = state.tripTypeEnabled && form.isOneWay,
             )
             NationalityField(
                 value = form.nationality,
@@ -117,6 +124,7 @@ internal fun KnownSearchForm(state: SearchUiState, lookups: SearchLookups, onEve
             )
             InterestChips(stringResource(R.string.search_interests), form.interests, { update(form.copy(interests = it)) })
             SerendipityDial(form.serendipity, { update(form.copy(serendipity = it)) })
+            if (state.carbonDialEnabled) CarbonAppetiteDial(form.carbonAppetite, { update(form.copy(carbonAppetite = it)) })
             PaceSelector(form.pace, { update(form.copy(pace = it)) })
             if (state.issues.isNotEmpty()) {
                 Column(

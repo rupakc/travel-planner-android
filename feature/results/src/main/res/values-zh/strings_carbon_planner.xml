@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Carbon planner (web results carbonPlanner.*, #8): sliders, current vs target, Re-plan trip. -->
+    <string name="results_carbon_planner_title">碳排放规划</string>
+    <string name="results_carbon_planner_sub">为行程的每个部分设定目标，然后重新规划。范围基于与碳足迹相同的公开排放因子。</string>
+    <string name="results_carbon_planner_current">当前</string>
+    <string name="results_carbon_planner_target">目标</string>
+    <string name="results_carbon_planner_kg">~%1$s kg CO₂e</string>
+    <string name="results_carbon_planner_delta">−%1$s kg（−%2$s%%）</string>
+    <string name="results_carbon_planner_delta_none">尚无变化</string>
+    <string name="results_carbon_planner_total">整个行程</string>
+    <string name="results_carbon_planner_slider_value">%1$s：目标 %2$s kg CO₂e</string>
+    <string name="results_carbon_planner_of">%1$s / %2$s kg</string>
+    <string name="results_carbon_planner_range">合理范围 %1$s–%2$s kg</string>
+    <string name="results_carbon_planner_range_rough">粗略范围 %1$s–%2$s kg（当前的 30–100%%）</string>
+    <string name="results_carbon_planner_fixed">这一部分没有我们可以计算的低碳选项。</string>
+    <string name="results_carbon_planner_hotel_average">酒店排放因子为国家平均值，因此换一家酒店不会改变此估算。</string>
+    <string name="results_carbon_planner_replan">重新规划行程</string>
+    <string name="results_carbon_planner_reset">重置</string>
+    <string name="results_carbon_planner_replan_hint">按这些目标重新搜索，优先选择低碳的航班、住宿、交通和活动。所有数字均为估算。</string>
+    <string name="results_carbon_planner_no_cut">将任一滑块调到当前数值以下即可重新规划。</string>
+</resources>

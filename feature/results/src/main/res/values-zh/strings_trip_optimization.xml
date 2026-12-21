@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tripopt_group_unresolved">仍需你留意</string>
+    <string name="tripopt_group_medium">中风险建议</string>
+    <string name="tripopt_group_low">低风险建议</string>
+    <string name="tripopt_unresolved">无法自动修复</string>
+    <string name="tripopt_hint">选择你认可的建议，然后重新规划：我们会重新搜索，并据此重建你的行程。</string>
+    <string name="tripopt_select_all">全选</string>
+    <string name="tripopt_select_none">清除选择</string>
+    <string name="tripopt_expanded">已展开</string>
+    <string name="tripopt_collapsed">已收起</string>
+    <string name="tripopt_resolved_caption">我们已在你的行程中修复的高风险问题，以及具体改动。</string>
+    <plurals name="tripopt_iterations">
+        <item quantity="other">✨ 你的行程已修订并审核 %1$d 次</item>
+    </plurals>
+    <plurals name="tripopt_replan">
+        <item quantity="other">按所选 %1$d 项重新规划</item>
+    </plurals>
+    <plurals name="tripopt_selected_count">
+        <item quantity="other">已选择 %1$d 条建议</item>
+    </plurals>
+    <plurals name="tripopt_resolved">
+        <item quantity="other">已自动解决（%1$d）</item>
+    </plurals>
+</resources>

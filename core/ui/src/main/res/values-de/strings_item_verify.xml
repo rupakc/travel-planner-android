@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
+    <string name="item_verify_verified">Verifiziert</string>
+    <string name="item_verify_partial">Teilweise verifiziert</string>
+    <string name="item_verify_unverified">Nicht verifiziert</string>
+    <string name="item_verify_conflict">Details prüfen</string>
+    <string name="item_verify_checking">Wird geprüft…</string>
+    <string name="item_verify_count" tools:ignore="PluralsCandidate">%1$d von %2$d Prüfungen bestanden</string>
+    <string name="item_verify_show_how">zeigen, wie wir das geprüft haben</string>
+    <string name="item_verify_title">So haben wir das geprüft</string>
+    <string name="item_verify_flight_note">Diese Prüfungen bestätigen, dass Strecke und Airline existieren. Der Preis ist eine Schätzung, bis du eine Buchungsseite öffnest.</string>
+    <string name="item_verify_flight_note_live">Diese Prüfungen bestätigen, dass Strecke und Airline existieren. Der Preis ist ein Live-Tarif von Google Flights.</string>
+    <string name="item_verify_number_note">Mit offiziellen und staatlichen Quellen abgeglichen.</string>
+    <string name="item_verify_unverified_note">Wir konnten das noch nicht unabhängig bestätigen – bitte vor dem Buchen oder Hingehen prüfen.</string>
+    <string name="item_verify_conflict_note">Die Quellen widersprechen sich – prüfe die Details, bevor du dich darauf verlässt.</string>
+    <string name="item_verify_independent_note">Jede Prüfung lief unabhängig; eine KI-Prüfung allein markiert nie etwas als verifiziert.</string>
+    <string name="item_verify_v_link">Eigene Website</string>
+    <string name="item_verify_v_web_search">Unabhängige Websuche</string>
+    <string name="item_verify_v_ai_crosscheck">KI-Gegenprüfung</string>
+    <string name="item_verify_v_reference">Referenztabelle</string>
+    <string name="item_verify_v_official_source">Offizielle Quelle</string>
+    <string name="item_verify_v_other">Prüfung</string>
+    <string name="item_verify_check_pass">Bestanden</string>
+    <string name="item_verify_check_fail">Fehlgeschlagen</string>
+    <string name="item_verify_check_note">Hinweis</string>
+    <string name="item_verify_source">Quelle</string>
+    <string name="item_verify_close">Schließen</string>
+</resources>

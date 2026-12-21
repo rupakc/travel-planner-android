@@ -25,6 +25,13 @@ data class Preferences(
     val infants: Int = 0,
     @SerialName("accessibility_needs") val accessibilityNeeds: List<String> = emptyList(),
     @SerialName("updated_at") val updatedAt: String? = null,
+    /**
+     * Search-form default `round_trip` | `one_way`. Null = unknown (an older backend): omitted on PUT, so the
+     * server keeps its stored value.
+     */
+    @SerialName("trip_type") val tripType: String? = null,
+    /** Search-form "Carbon footprint" dial 0..1. Null = unknown (older backend), omitted on PUT. */
+    @SerialName("carbon_appetite") val carbonAppetite: Double? = null,
 )
 
 /** `GET /api/taste-profile`. */
@@ -73,6 +80,13 @@ data class RecentSearchIn(
     val seniors: Int = 0,
     val infants: Int = 0,
     val serendipity: Double = 0.5,
+    /**
+     * `round_trip` | `one_way`. Null = saved before the trip type existed: a blank return then meant one way
+     * (web `tripTypeForSearch`).
+     */
+    @SerialName("trip_type") val tripType: String? = null,
+    /** "Carbon footprint" dial 0..1; null = saved before it existed (reads as balanced, 0.5). */
+    @SerialName("carbon_appetite") val carbonAppetite: Double? = null,
 )
 
 @Serializable

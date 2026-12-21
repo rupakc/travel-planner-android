@@ -25,6 +25,8 @@ class CarbonRepositoryImpl
     ) : CarbonRepository {
         override suspend fun available(): Boolean = flags.flags().carbon
 
+        override suspend fun replanAvailable(): Boolean = flags.flags().let { it.carbon && it.carbonReplan }
+
         override val diet: Flow<CarbonDiet> = prefs.diet.map(CarbonDiet::fromWire).distinctUntilChanged()
 
         override suspend fun setDiet(diet: CarbonDiet) = prefs.setDiet(diet.wire)

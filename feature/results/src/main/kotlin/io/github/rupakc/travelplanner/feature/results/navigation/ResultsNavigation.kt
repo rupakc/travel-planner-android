@@ -34,6 +34,7 @@ import io.github.rupakc.travelplanner.core.ui.watch.FareWatchSheet
 import io.github.rupakc.travelplanner.core.ui.watch.PriceWatchSheet
 import io.github.rupakc.travelplanner.feature.results.QuickBlock
 import io.github.rupakc.travelplanner.feature.results.R
+import io.github.rupakc.travelplanner.feature.results.ReplanPatch
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
 import io.github.rupakc.travelplanner.feature.results.ResultsMessage
 import io.github.rupakc.travelplanner.feature.results.ResultsScreen
@@ -57,6 +58,7 @@ fun NavGraphBuilder.resultsGraph(
     onOpenMyPlan: () -> Unit = {},
     onOpenAlerts: () -> Unit = {},
     coPilotAvailable: Boolean = false,
+    optimizationReplan: Boolean = false,
 ) {
     composable<ResultsRoute> {
         ResultsRoute(
@@ -64,6 +66,7 @@ fun NavGraphBuilder.resultsGraph(
             onOpenMyPlan = onOpenMyPlan,
             onOpenAlerts = onOpenAlerts,
             coPilotAvailable = coPilotAvailable,
+            optimizationReplan = optimizationReplan,
         )
     }
 }
@@ -75,13 +78,14 @@ internal fun ResultsRoute(
     onOpenMyPlan: () -> Unit,
     onOpenAlerts: () -> Unit,
     coPilotAvailable: Boolean = false,
+    optimizationReplan: Boolean = false,
     viewModel: ResultsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val open = rememberLinkOpener()
     val snackbar = remember { SnackbarHostState() }
     val latest by rememberUpdatedState(state)
-    val actions = remember(viewModel, open) { ResultsSectionActions(viewModel, open) { latest } }
+    val actions = remember(viewModel, open, optimizationReplan) { ResultsSectionActions(viewModel, open, optimizationReplan) { latest } }
     val context = LocalContext.current
     val seeAlerts = stringResource(R.string.results_see_alerts)
     val undo = stringResource(R.string.results_undo)
@@ -164,6 +168,8 @@ internal fun ResultsRoute(
 internal class ResultsSectionActions(
     private val viewModel: ResultsViewModel,
     private val openLink: (String) -> Unit,
+    /** `features.optimization_replan` (Trip Optimization "Re-plan with N selected"). */
+    override val optimizationReplanEnabled: Boolean = false,
     private val state: () -> ResultsUiState,
 ) : SectionActions, SelectionsSource {
     private val onEvent: (ResultsEvent) -> Unit = viewModel::onEvent
@@ -199,6 +205,8 @@ internal class ResultsSectionActions(
     override fun onWatchActivity(activity: Activity) = onEvent(ResultsEvent.WatchActivity(activity))
 
     override fun onRetry(section: ResultsSection) = onEvent(ResultsEvent.RetrySection(section.id))
+
+    override fun onReplan(patch: ReplanPatch) = onEvent(ResultsEvent.Replan(patch))
 }
 
 /** Snackbar copy (web watch dialog / results messages). */

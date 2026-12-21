@@ -3,7 +3,6 @@ package io.github.rupakc.travelplanner.feature.results.sections.info
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,13 +30,19 @@ import io.github.rupakc.travelplanner.core.model.section.WeatherData
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
+import io.github.rupakc.travelplanner.core.ui.items.ItemHero
+import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
 import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailHero
 import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
 import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
+import io.github.rupakc.travelplanner.feature.results.ui.aboutText
 import java.text.NumberFormat
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -93,12 +98,25 @@ private fun PlaceCard(
 ) {
     val accent = TravelTheme.sectionAccents[SectionId.PLACES_TO_SEE]
     var detail by remember { mutableStateOf<DetailContent?>(null) }
-    val detailContent = placeDetail(place)
+    val destination = cityOf(place.raw) ?: LocalCommerceContext.current.request?.destination
+    val detailContent = placeDetail(place, destination)
     TpCard(modifier.fillMaxWidth(), selected = selected, accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+            ItemHero(
+                image = place.image,
+                category = ItemHeroCategory.Place,
+                title = place.name.orEmpty(),
+                destination = destination,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 InfoPill(place.category ?: stringResource(R.string.places_default_category), tone = Tone.Accent, section = SectionId.PLACES_TO_SEE)
                 place.rating?.let { RatingText(it, place.reviewCount) }
+                ItemVerificationBadge(place.verification, subject = place.name)
             }
             Text(place.name.orEmpty(), style = TravelTheme.typography.titleMedium)
             (place.neighbourhood ?: place.address)?.takeIf { it.isNotBlank() }?.let {
@@ -149,7 +167,7 @@ private fun PlaceCard(
 
 /** Builds the [DetailContent] for a place's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun placeDetail(place: PlaceToSee): DetailContent {
+private fun placeDetail(place: PlaceToSee, destination: String?): DetailContent {
     val duration =
         place.visitDuration?.takeIf { it.isNotBlank() }
             ?: place.visitDurationHours?.takeIf { it > 0 }?.let { stringResource(R.string.places_duration, it.plain()) }
@@ -176,10 +194,17 @@ private fun placeDetail(place: PlaceToSee): DetailContent {
                     ),
                 ),
                 DetailRow.Paragraph(stringResource(R.string.detail_t_why_visit), place.whyVisit ?: place.description.orEmpty()),
+                // With a separate "why visit", the full description reads as About (never clamped, unlike the card).
+                DetailRow.About(
+                    stringResource(R.string.detail_about),
+                    place.description.takeIf { !place.whyVisit.isNullOrBlank() && it?.trim() != place.whyVisit?.trim() }?.let { aboutText(it) }.orEmpty(),
+                ),
                 DetailRow.Bullets(stringResource(R.string.detail_t_highlights), place.highlights),
             ),
         bookingUrl = place.infoUrl,
         bookingLabel = stringResource(R.string.detail_visit),
+        hero = DetailHero(place.image, ItemHeroCategory.Place, destination),
+        verification = place.verification,
     )
 }
 

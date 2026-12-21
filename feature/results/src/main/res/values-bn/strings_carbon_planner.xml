@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Carbon planner (web results carbonPlanner.*, #8): sliders, current vs target, Re-plan trip. -->
+    <string name="results_carbon_planner_title">কার্বন প্ল্যানার</string>
+    <string name="results_carbon_planner_sub">ভ্রমণের প্রতিটি অংশের জন্য লক্ষ্য ঠিক করুন, তারপর আবার পরিকল্পনা করুন। পরিসরগুলি ফুটপ্রিন্টের একই প্রকাশিত ফ্যাক্টর থেকে আসে।</string>
+    <string name="results_carbon_planner_current">এখন</string>
+    <string name="results_carbon_planner_target">লক্ষ্য</string>
+    <string name="results_carbon_planner_kg">~%1$s kg CO₂e</string>
+    <string name="results_carbon_planner_delta">−%1$s kg (−%2$s%%)</string>
+    <string name="results_carbon_planner_delta_none">এখনও কোনো পরিবর্তন নেই</string>
+    <string name="results_carbon_planner_total">পুরো ভ্রমণ</string>
+    <string name="results_carbon_planner_slider_value">%1$s: লক্ষ্য %2$s kg CO₂e</string>
+    <string name="results_carbon_planner_of">%1$s / %2$s kg</string>
+    <string name="results_carbon_planner_range">বাস্তবসম্মত পরিসর %1$s–%2$s kg</string>
+    <string name="results_carbon_planner_range_rough">আনুমানিক পরিসর %1$s–%2$s kg (আজকের 30–100%%)</string>
+    <string name="results_carbon_planner_fixed">এই অংশের জন্য এমন কোনো কম-কার্বন বিকল্প নেই যা আমরা গুনতে পারি।</string>
+    <string name="results_carbon_planner_hotel_average">হোটেলের ফ্যাক্টর দেশের গড়, তাই অন্য হোটেল এই অনুমান বদলাবে না।</string>
+    <string name="results_carbon_planner_replan">আবার ভ্রমণ পরিকল্পনা করুন</string>
+    <string name="results_carbon_planner_reset">রিসেট</string>
+    <string name="results_carbon_planner_replan_hint">এই লক্ষ্যগুলি নিয়ে আবার খোঁজ চালায় এবং কম-কার্বন ফ্লাইট, থাকা, যাতায়াত ও কার্যকলাপকে অগ্রাধিকার দেয়। সব সংখ্যাই অনুমান।</string>
+    <string name="results_carbon_planner_no_cut">আবার পরিকল্পনা করতে কোনো স্লাইডার আজকের সংখ্যার নিচে নামান।</string>
+</resources>

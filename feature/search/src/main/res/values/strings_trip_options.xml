@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Search form trip options: trip type (round trip / one way) and the Carbon footprint dial (web search:tripOptions) -->
+    <string name="search_trip_type_label">Trip type</string>
+    <string name="search_trip_round">Round trip</string>
+    <string name="search_trip_one_way">One way</string>
+    <string name="search_trip_ends">Trip ends</string>
+    <string name="search_trip_ends_help">No return flight is searched. Optional: the last day of your stay, used for hotels and the itinerary.</string>
+    <string name="search_trip_ends_open">Open-ended</string>
+    <string name="search_return_pick">Select date</string>
+    <string name="search_issue_return_required">Pick a return date, or switch to One way.</string>
+    <string name="search_carbon_label">🌱 Carbon footprint</string>
+    <string name="search_carbon_low">🌱 Low-carbon</string>
+    <string name="search_carbon_balanced">⚖️ Balanced</string>
+    <string name="search_carbon_flexible">✈️ Flexible</string>
+    <string name="search_carbon_start">Lowest emissions</string>
+    <string name="search_carbon_end">Most flexible</string>
+    <string name="search_carbon_aria">Carbon footprint dial: low-carbon to flexible</string>
+    <string name="search_carbon_explainer_low">Favours trains and direct flights, lower-carbon stays, walking and transit, and a lighter itinerary.</string>
+    <string name="search_carbon_explainer_balanced">Weighs emissions alongside price and time for flights, stays, getting around and the itinerary.</string>
+    <string name="search_carbon_explainer_flexible">Puts convenience first for flights, stays, getting around and the itinerary; emissions are still shown.</string>
+</resources>

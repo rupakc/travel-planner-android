@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
+    <string name="item_verify_verified">Verified</string>
+    <string name="item_verify_partial">Partly verified</string>
+    <string name="item_verify_unverified">Unverified</string>
+    <string name="item_verify_conflict">Check details</string>
+    <string name="item_verify_checking">Checking…</string>
+    <string name="item_verify_count" tools:ignore="PluralsCandidate">%1$d of %2$d checks passed</string>
+    <string name="item_verify_show_how">show how this was checked</string>
+    <string name="item_verify_title">How we checked this</string>
+    <string name="item_verify_flight_note">These checks confirm the route and airline exist. The price is an estimate until you open a booking site.</string>
+    <string name="item_verify_flight_note_live">These checks confirm the route and airline exist. The price is a live fare from Google Flights.</string>
+    <string name="item_verify_number_note">Checked against official and government sources.</string>
+    <string name="item_verify_unverified_note">We couldn’t independently confirm this yet — double-check before you book or go.</string>
+    <string name="item_verify_conflict_note">Sources disagree about this — check the details before relying on it.</string>
+    <string name="item_verify_independent_note">Each check ran independently; an AI check alone never marks an item verified.</string>
+    <string name="item_verify_v_link">Its own website</string>
+    <string name="item_verify_v_web_search">Independent web search</string>
+    <string name="item_verify_v_ai_crosscheck">AI cross-check</string>
+    <string name="item_verify_v_reference">Reference table</string>
+    <string name="item_verify_v_official_source">Official source</string>
+    <string name="item_verify_v_other">Check</string>
+    <string name="item_verify_check_pass">Passed</string>
+    <string name="item_verify_check_fail">Failed</string>
+    <string name="item_verify_check_note">Note</string>
+    <string name="item_verify_source">Source</string>
+    <string name="item_verify_close">Close</string>
+</resources>

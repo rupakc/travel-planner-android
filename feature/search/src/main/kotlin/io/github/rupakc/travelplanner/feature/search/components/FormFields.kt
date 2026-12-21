@@ -161,6 +161,7 @@ internal fun SearchFormIssue.messageRes(): Int =
         SearchFormIssue.DEPARTURE_REQUIRED -> R.string.search_issue_departure_required
         SearchFormIssue.DEPARTURE_IN_PAST -> R.string.search_issue_departure_past
         SearchFormIssue.RETURN_BEFORE_DEPARTURE -> R.string.search_issue_return_before
+        SearchFormIssue.RETURN_REQUIRED -> R.string.search_issue_return_required
     }
 
 /** The message of [issue] when it's in [issues], else null. */
@@ -187,7 +188,9 @@ private class FromToday(today: LocalDate) : SelectableDates {
 
 /**
  * Departure + return as two tappable boxes opening a Material 3 date range picker (min today,
- * return ≥ departure by construction; no end date = one-way).
+ * return ≥ departure by construction). [oneWay] null (Surprise me, Compare): no end date = one-way.
+ * With the known form's trip type: true relabels the second date "Trip ends" (the stay end, no return
+ * flight; blank = open-ended), false keeps "Return" and asks for a date when blank.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -198,19 +201,24 @@ internal fun TripDatesField(
     onChange: (departure: String, returnDate: String) -> Unit,
     modifier: Modifier = Modifier,
     errorText: String? = null,
+    oneWay: Boolean? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
+    val endLabel = stringResource(if (oneWay == true) R.string.search_trip_ends else R.string.search_return)
+    val endEmpty =
+        stringResource(
+            when (oneWay) {
+                null -> R.string.search_one_way
+                true -> R.string.search_trip_ends_open
+                false -> R.string.search_return_pick
+            },
+        )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
         Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
             DateBox(stringResource(R.string.search_departure), formatDisplayDate(departure), { open = true }, Modifier.weight(1f), errorText != null)
-            DateBox(
-                stringResource(R.string.search_return),
-                formatDisplayDate(returnDate).ifEmpty { stringResource(R.string.search_one_way) },
-                { open = true },
-                Modifier.weight(1f),
-                errorText != null,
-            )
+            DateBox(endLabel, formatDisplayDate(returnDate).ifEmpty { endEmpty }, { open = true }, Modifier.weight(1f), errorText != null)
         }
+        if (oneWay == true) OneWayTripEndHelp()
         errorText?.let { IssueText(it) }
     }
     if (open) {

@@ -72,6 +72,8 @@ data class ResultsUiState(
     /** Trip carbon footprint card; hidden unless `features.carbon` is on and the stream is done. */
     val carbon: io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState =
         io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState.Hidden(),
+    /** `features.carbon_replan`: the Carbon planner's sliders and "Re-plan trip" show under a ready footprint card. */
+    val carbonReplan: Boolean = false,
 ) {
     val isDone: Boolean get() = phase == StreamPhase.DONE
     val isStreaming: Boolean get() = phase == StreamPhase.STREAMING
@@ -229,6 +231,12 @@ sealed interface ResultsEvent {
 
     /** Re-run the search with the budget adjusted in the planner (new total → a fresh search). */
     data object ReplanBudget : ResultsEvent
+
+    /**
+     * Re-run the search with [patch] applied (Carbon planner targets, Trip Optimization selections), starting a new
+     * plan like [ReplanBudget]; see [Replans.apply].
+     */
+    data class Replan(val patch: ReplanPatch) : ResultsEvent
 
     data class Remix(val preset: RemixPreset) : ResultsEvent
 

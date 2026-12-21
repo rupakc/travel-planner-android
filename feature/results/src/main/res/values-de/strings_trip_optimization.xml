@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tripopt_group_unresolved">Braucht noch deine Aufmerksamkeit</string>
+    <string name="tripopt_group_medium">Vorschläge mit mittlerem Risiko</string>
+    <string name="tripopt_group_low">Vorschläge mit geringem Risiko</string>
+    <string name="tripopt_unresolved">Nicht automatisch behebbar</string>
+    <string name="tripopt_hint">Wähle die Vorschläge aus, die dir gefallen, und plane neu: Wir starten die Suche erneut und bauen deinen Reiseplan darum herum neu auf.</string>
+    <string name="tripopt_select_all">Alle auswählen</string>
+    <string name="tripopt_select_none">Auswahl aufheben</string>
+    <string name="tripopt_expanded">Ausgeklappt</string>
+    <string name="tripopt_collapsed">Eingeklappt</string>
+    <string name="tripopt_resolved_caption">Probleme mit hohem Risiko, die wir in deinem Reiseplan bereits behoben haben, und was sich geändert hat.</string>
+    <plurals name="tripopt_iterations">
+        <item quantity="one">✨ Dein Reiseplan wurde %1$d-mal geprüft</item>
+        <item quantity="other">✨ Dein Reiseplan wurde überarbeitet und %1$d-mal geprüft</item>
+    </plurals>
+    <plurals name="tripopt_replan">
+        <item quantity="one">Mit %1$d Auswahl neu planen</item>
+        <item quantity="other">Mit %1$d Auswahlen neu planen</item>
+    </plurals>
+    <plurals name="tripopt_selected_count">
+        <item quantity="one">%1$d Vorschlag ausgewählt</item>
+        <item quantity="other">%1$d Vorschläge ausgewählt</item>
+    </plurals>
+    <plurals name="tripopt_resolved">
+        <item quantity="one">Automatisch behoben (%1$d)</item>
+        <item quantity="other">Automatisch behoben (%1$d)</item>
+    </plurals>
+</resources>

@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.core.model.config
 
+import io.github.rupakc.travelplanner.core.model.json.LenientBoolean
 import io.github.rupakc.travelplanner.core.model.json.LenientInt
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -19,6 +20,12 @@ data class ClientConfigDto(
      * [FeaturesDto.alertsApi] / [FeaturesDto.priceAlertsV2] / [FeaturesDto.livePrices] scalars above.
      */
     val alerts: AlertsConfigDto? = null,
+    /**
+     * Map tile provider for the Itinerary Studio map (English labels, Google-Maps-like look). Absent on older backends, and
+     * a malformed block decodes to null instead of failing the whole config: the map then keeps OpenStreetMap tiles.
+     */
+    @Serializable(with = MapTilesConfigSerializer::class)
+    val map: MapTilesConfig? = null,
 )
 
 /**
@@ -75,6 +82,14 @@ data class FeaturesDto(
     @SerialName("place_facts") val placeFacts: LenientInt = null,
     /** Workspace v2 (the trip co-pilot); absent or false on older backends. */
     @SerialName("workspace_v2") val workspaceV2: Boolean = false,
+    /** The backend reads `trip_type` (round trip / one way) on search requests; absent (false) on older backends. */
+    @SerialName("trip_type") val tripType: LenientBoolean = false,
+    /** The backend reads the `carbon_appetite` dial on search requests; absent (false) on older backends. */
+    @SerialName("carbon_appetite") val carbonAppetite: LenientBoolean = false,
+    /** Carbon planner "Re-plan trip" (`carbon_target_kg` / `carbon_targets`) is supported; show the button only when true. */
+    @SerialName("carbon_replan") val carbonReplan: LenientBoolean = false,
+    /** Trip Optimization "Re-plan with N selected" (`optimizations`) is supported; show the button only when true. */
+    @SerialName("optimization_replan") val optimizationReplan: LenientBoolean = false,
 )
 
 /** `auth` of `GET /api/config`. [signupMode] is `open` | `invite`. */

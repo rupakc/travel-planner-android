@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weather forecast rows and flight booking deep links (batch 3: #1, #3). -->
+<resources>
+    <string name="weather_row_col_day">Día</string>
+    <string name="weather_row_col_conditions">Condiciones</string>
+    <string name="weather_row_col_temp">Mín. – Máx. °C</string>
+    <string name="weather_row_col_rain">Lluvia</string>
+    <string name="weather_row_col_wind">Viento</string>
+    <string name="weather_row_rain_mm">%1$s mm</string>
+    <string name="weather_row_rain_chance">%1$d %%</string>
+    <string name="weather_row_wind_kmh">%1$d km/h</string>
+    <string name="weather_row_a11y_high">máxima %1$d °C</string>
+    <string name="weather_row_a11y_low">mínima %1$d °C</string>
+    <string name="weather_row_a11y_rain">lluvia %1$s</string>
+    <string name="weather_row_a11y_chance">%1$d %% de probabilidad de lluvia</string>
+    <string name="weather_row_a11y_wind">viento %1$s</string>
+    <string name="results_flight_book_via">vía %1$s</string>
+    <string name="results_flight_compare_on">Comparar en</string>
+    <string name="results_flight_compare_a11y">Comparar %1$s en %2$s</string>
+    <string name="results_flight_airline_site">Web de la aerolínea</string>
+    <string name="results_flight_airline_site_a11y">Abrir la web de la aerolínea de %1$s</string>
+</resources>

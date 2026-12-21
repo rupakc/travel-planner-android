@@ -40,6 +40,10 @@ data class CarbonFootprint(
     val attribution: LenientStringList = emptyList(),
     @SerialName("factors_version") val factorsVersion: LenientString = null,
     @SerialName("crawler_sources") @Serializable(with = CarbonSourceList::class) val crawlerSources: List<CarbonSource> = emptyList(),
+    /** Carbon planner slider ranges (additive; absent on an older backend → the planner falls back to 30–100 %). */
+    @SerialName("targets_hint") @Serializable(with = CarbonTargetsHintOrNull::class) val targetsHint: CarbonTargetsHint? = null,
+    /** The `carbon_appetite` a re-plan to the request's `target_kg` should use (0–1); only when `target_kg` was sent. */
+    @SerialName("suggested_appetite") val suggestedAppetite: LenientDouble = null,
 )
 
 /** One of `flights`, `stays`, `ground`, `food`, `activities` (always in that order); [share] is 0–1. */

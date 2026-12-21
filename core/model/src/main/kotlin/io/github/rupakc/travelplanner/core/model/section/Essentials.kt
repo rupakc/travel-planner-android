@@ -11,6 +11,7 @@ import io.github.rupakc.travelplanner.core.model.json.RawBackedListSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 /** §3.4.8 visa. The static Phase-0 version only has [requirement]. */
@@ -127,10 +128,20 @@ data class EmergencyCardData(
     @SerialName("local_phrases") val localPhrases: List<LocalPhrase> = emptyList(),
     @SerialName("local_laws") val localLaws: List<LocalLaw> = emptyList(),
     @SerialName("home_country_note") val homeCountryNote: LenientString = null,
+    /**
+     * Per-number checks (C3 #13), a sibling of [emergencyNumbers] (that is where the backend
+     * puts it — see `emergency_verification.py`), keyed by number name (`police`, `ambulance`,
+     * `fire`, `tourist_police`, `general`, `embassy`); each value a list of checks or
+     * `{status, verifiers|checks}`. Kept raw: read with [numberVerification].
+     */
+    @SerialName("verified_by") val verifiedBy: JsonElement? = null,
     val cities: List<EmergencyCity> = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
-) : SectionData
+) : SectionData {
+    /** The checks for one number key as an [ItemVerification], or null when absent/unusable. */
+    fun numberVerification(key: String): ItemVerification? = numberVerificationOf((verifiedBy as? JsonObject)?.get(key))
+}
 
 @Serializable
 data class EmergencyCity(
@@ -141,7 +152,12 @@ data class EmergencyCity(
     @SerialName("local_phrases") val localPhrases: List<LocalPhrase> = emptyList(),
     @SerialName("local_laws") val localLaws: List<LocalLaw> = emptyList(),
     @SerialName("home_country_note") val homeCountryNote: LenientString = null,
-)
+    /** Per-number checks for this city, a sibling of [emergencyNumbers] (see [EmergencyCardData.verifiedBy]). */
+    @SerialName("verified_by") val verifiedBy: JsonElement? = null,
+) {
+    /** The checks for one number key as an [ItemVerification], or null when absent/unusable. */
+    fun numberVerification(key: String): ItemVerification? = numberVerificationOf((verifiedBy as? JsonObject)?.get(key))
+}
 
 @Serializable
 data class EmergencyNumbers(

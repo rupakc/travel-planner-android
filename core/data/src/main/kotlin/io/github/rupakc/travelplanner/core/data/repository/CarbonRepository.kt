@@ -20,6 +20,12 @@ interface CarbonRepository {
 
     suspend fun setDiet(diet: CarbonDiet)
 
+    /**
+     * `features.carbon_replan` in `/api/config`: the Carbon planner's "Re-plan trip" is supported. Defaults to false
+     * so implementations that predate the planner keep it hidden.
+     */
+    suspend fun replanAvailable(): Boolean = false
+
     /** One calculation; a 404 is [io.github.rupakc.travelplanner.core.common.AppError.NotFound] (endpoint gone or off). */
     suspend fun footprint(body: JsonObject): AppResult<CarbonFootprint>
 }

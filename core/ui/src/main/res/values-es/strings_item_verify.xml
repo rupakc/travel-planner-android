@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
+    <string name="item_verify_verified">Verificado</string>
+    <string name="item_verify_partial">Verificado en parte</string>
+    <string name="item_verify_unverified">Sin verificar</string>
+    <string name="item_verify_conflict">Revisa los detalles</string>
+    <string name="item_verify_checking">Comprobando…</string>
+    <string name="item_verify_count" tools:ignore="PluralsCandidate">%1$d de %2$d comprobaciones superadas</string>
+    <string name="item_verify_show_how">ver cómo lo comprobamos</string>
+    <string name="item_verify_title">Cómo lo comprobamos</string>
+    <string name="item_verify_flight_note">Estas comprobaciones confirman que la ruta y la aerolínea existen. El precio es una estimación hasta que abras un sitio de reservas.</string>
+    <string name="item_verify_flight_note_live">Estas comprobaciones confirman que la ruta y la aerolínea existen. El precio es una tarifa en vivo de Google Flights.</string>
+    <string name="item_verify_number_note">Comprobado con fuentes oficiales y gubernamentales.</string>
+    <string name="item_verify_unverified_note">Aún no hemos podido confirmarlo de forma independiente: compruébalo antes de reservar o ir.</string>
+    <string name="item_verify_conflict_note">Las fuentes no coinciden: revisa los detalles antes de fiarte.</string>
+    <string name="item_verify_independent_note">Cada comprobación se hizo de forma independiente; una comprobación de IA por sí sola nunca marca algo como verificado.</string>
+    <string name="item_verify_v_link">Su propio sitio web</string>
+    <string name="item_verify_v_web_search">Búsqueda web independiente</string>
+    <string name="item_verify_v_ai_crosscheck">Contraste con IA</string>
+    <string name="item_verify_v_reference">Tabla de referencia</string>
+    <string name="item_verify_v_official_source">Fuente oficial</string>
+    <string name="item_verify_v_other">Comprobación</string>
+    <string name="item_verify_check_pass">Superado</string>
+    <string name="item_verify_check_fail">No superado</string>
+    <string name="item_verify_check_note">Nota</string>
+    <string name="item_verify_source">Fuente</string>
+    <string name="item_verify_close">Cerrar</string>
+</resources>

@@ -1,0 +1,340 @@
+package io.github.rupakc.travelplanner.feature.results.sections.info
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
+import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
+import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
+import io.github.rupakc.travelplanner.core.designsystem.component.TpCardSize
+import io.github.rupakc.travelplanner.core.designsystem.component.TpCheckbox
+import io.github.rupakc.travelplanner.core.designsystem.component.readsWithoutEmoji
+import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
+import io.github.rupakc.travelplanner.core.designsystem.component.tpToggleable
+import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.search.SelectedOptimization
+import io.github.rupakc.travelplanner.core.model.section.MitigatedFinding
+import io.github.rupakc.travelplanner.core.model.section.StressFinding
+import io.github.rupakc.travelplanner.core.model.section.StressTestData
+import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
+import io.github.rupakc.travelplanner.feature.results.R
+
+/** At most this many suggestions go into one re-plan (backend `MAX_OPTIMIZATIONS`). */
+internal const val MAX_REPLAN_OPTIMIZATIONS = 12
+
+/** Trip Optimization groups, in screen order (web TripOptimization). Unknown severities read as low. */
+internal enum class OptimizationGroup(val heading: Int) {
+    /** A high finding the itinerary loop could not fix (`unresolved: true`); any high left over lands here too. */
+    UNRESOLVED(R.string.tripopt_group_unresolved),
+    MEDIUM(R.string.tripopt_group_medium),
+    LOW(R.string.tripopt_group_low),
+}
+
+/** One selectable suggestion; [key] is the finding's stable `id` (or a positional key on a malformed payload). */
+internal data class OptimizationItem(val key: String, val finding: StressFinding, val group: OptimizationGroup) {
+    /** The headline: the new backend's `title`, else the explanation. */
+    val title: String? get() = listOf(finding.title, finding.issue, finding.detail, finding.suggestion).firstOrNull { !it.isNullOrBlank() }?.trim()
+
+    /** The explanation under the headline, unless it only repeats it. */
+    val detail: String? get() = (finding.detail ?: finding.issue)?.trim()?.takeIf { it.isNotEmpty() && it != title }
+
+    /** What the re-plan sends for this suggestion: `{id, title, detail: suggestion ?: detail, category: category ?: severity}`. */
+    fun toSelected(): SelectedOptimization? {
+        val headline = title ?: return null
+        return SelectedOptimization(
+            id = finding.id?.takeIf { it.isNotBlank() } ?: key,
+            title = headline,
+            detail = finding.suggestion?.takeIf { it.isNotBlank() } ?: finding.detail?.takeIf { it.isNotBlank() } ?: finding.issue?.takeIf { it.isNotBlank() },
+            category = finding.category?.takeIf { it.isNotBlank() } ?: finding.severity?.takeIf { it.isNotBlank() },
+        )
+    }
+}
+
+/**
+ * The findings the new backend streams (medium/low, plus unresolved highs) as selectable items, grouped
+ * UNRESOLVED → MEDIUM → LOW, stable within a group. Keys are unique even when ids repeat or are missing.
+ */
+internal fun optimizationItems(findings: List<StressFinding>): List<OptimizationItem> {
+    val seen = HashSet<String>()
+    return findings
+        .mapIndexed { index, f ->
+            val id = f.id?.trim()?.takeIf { it.isNotEmpty() } ?: "finding-${index + 1}"
+            val key = if (seen.add(id)) id else "$id#${index + 1}".also { seen.add(it) }
+            val group =
+                when {
+                    f.severity == "high" || f.unresolved == true -> OptimizationGroup.UNRESOLVED
+                    f.severity == "medium" -> OptimizationGroup.MEDIUM
+                    else -> OptimizationGroup.LOW
+                }
+            OptimizationItem(key, f, group)
+        }.sortedBy { it.group.ordinal }
+}
+
+/** The selected suggestions in screen order, capped at [MAX_REPLAN_OPTIMIZATIONS]; items without any text are skipped. */
+internal fun selectedOptimizations(items: List<OptimizationItem>, selected: Set<String>): List<SelectedOptimization> =
+    items.filter { it.key in selected }.mapNotNull { it.toSelected() }.take(MAX_REPLAN_OPTIMIZATIONS)
+
+/** "Select all": every item that can be sent, up to the cap. */
+internal fun selectAllKeys(items: List<OptimizationItem>): Set<String> =
+    items.filter { it.title != null }.take(MAX_REPLAN_OPTIMIZATIONS).mapTo(LinkedHashSet()) { it.key }
+
+private val SelectionSaver = Saver<Set<String>, ArrayList<String>>(save = { ArrayList(it) }, restore = { it.toSet() })
+
+/**
+ * Trip Optimization on a backend with the adversarial itinerary loop (`stress_test.mitigated` present): only the
+ * medium/low findings (+ unresolved highs, flagged), grouped by severity; while [replanEnabled]
+ * (`features.optimization_replan`) each is selectable and "Re-plan with N selected" calls [onReplan] with the chosen
+ * suggestions. The high-risk items the loop already fixed sit in a collapsed "Resolved automatically (N)" list.
+ * The selection survives recomposition, scrolling away and rotation, and resets when the findings change.
+ */
+@Composable
+internal fun TripOptimizationBody(
+    data: StressTestData,
+    replanEnabled: Boolean,
+    onReplan: (List<SelectedOptimization>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val items = remember(data.findings) { optimizationItems(data.findings) }
+    val scope = remember(items) { items.joinToString("|") { it.key } }
+    var selected by rememberSaveable(scope, stateSaver = SelectionSaver) { mutableStateOf(emptySet<String>()) }
+    // Only keys of the findings on screen count (a stale key can never be sent).
+    val live = remember(items, selected) { selected.filterTo(LinkedHashSet()) { key -> items.any { it.key == key } } }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+        data.iterations?.takeIf { it >= 2 }?.let {
+            MetaText(pluralStringResource(R.plurals.tripopt_iterations, it, it), color = TravelTheme.colors.primary)
+        }
+        if (items.isEmpty()) {
+            Text(stringResource(R.string.health_no_issues), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
+        } else {
+            if (replanEnabled) SelectionHeader(items, live) { selected = it }
+            OptimizationGroups(items, live, replanEnabled) { key, on -> selected = if (on) live + key else live - key }
+            if (replanEnabled) {
+                val count = live.size
+                TpButton(
+                    pluralStringResource(R.plurals.tripopt_replan, count, count),
+                    onClick = { selectedOptimizations(items, live).takeIf { it.isNotEmpty() }?.let(onReplan) },
+                    enabled = count > 0,
+                    leadingIcon = Icons.Filled.Refresh,
+                    tid = "results.tripopt_replan",
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        data.mitigated?.takeIf { it.isNotEmpty() }?.let { ResolvedList(it, scope) }
+    }
+}
+
+@Composable
+private fun SelectionHeader(items: List<OptimizationItem>, selected: Set<String>, onSelect: (Set<String>) -> Unit) {
+    Text(stringResource(R.string.tripopt_hint), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        Text(
+            pluralStringResource(R.plurals.tripopt_selected_count, selected.size, selected.size),
+            style = TravelTheme.typography.labelLarge,
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        val all = selectAllKeys(items)
+        val allOn = selected.isNotEmpty() && selected.containsAll(all)
+        TpButton(
+            stringResource(if (allOn) R.string.tripopt_select_none else R.string.tripopt_select_all),
+            onClick = { onSelect(if (allOn) emptySet() else all) },
+            variant = TpButtonVariant.Text,
+            tid = if (allOn) "results.tripopt_select_none" else "results.tripopt_select_all",
+        )
+    }
+}
+
+@Composable
+private fun OptimizationGroups(items: List<OptimizationItem>, selected: Set<String>, selectable: Boolean, onToggle: (String, Boolean) -> Unit) {
+    val full = selected.size >= MAX_REPLAN_OPTIMIZATIONS
+    items.groupBy { it.group }.forEach { (group, inGroup) ->
+        Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+            Text(
+                stringResource(group.heading),
+                style = TravelTheme.typography.titleSmall,
+                color = if (group == OptimizationGroup.UNRESOLVED) TravelTheme.colors.error else TravelTheme.colors.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+            inGroup.forEach { item ->
+                val checked = item.key in selected
+                OptimizationCard(
+                    item = item,
+                    selectable = selectable && item.title != null,
+                    checked = checked,
+                    enabled = checked || !full,
+                    onToggle = { onToggle(item.key, it) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptimizationCard(item: OptimizationItem, selectable: Boolean, checked: Boolean, enabled: Boolean, onToggle: (Boolean) -> Unit) {
+    val f = item.finding
+    val toggle =
+        if (selectable) {
+            Modifier.tpToggleable(tid = "results.tripopt_select", value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onToggle)
+        } else {
+            Modifier
+        }
+    TpCard(Modifier.fillMaxWidth(), size = TpCardSize.Item, selected = selectable && checked) {
+        Row(
+            toggle.fillMaxWidth().defaultMinSize(minHeight = TravelTheme.spacing.minTouchTarget).padding(TravelTheme.spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+            verticalAlignment = Alignment.Top,
+        ) {
+            if (selectable) {
+                // The whole row is the checkbox for TalkBack (role + title); the box itself stays tappable.
+                TpCheckbox(
+                    checked = checked,
+                    onCheckedChange = onToggle,
+                    enabled = enabled,
+                    tid = "results.tripopt_select",
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
+            Column(
+                Modifier.weight(1f).padding(vertical = TravelTheme.spacing.xs).padding(start = if (selectable) 0.dp else TravelTheme.spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+            ) {
+                FindingMeta(item)
+                item.title?.let { Text(it, style = TravelTheme.typography.titleSmall) }
+                item.detail?.let { Text(it, style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant) }
+                f.suggestion?.takeIf { it.isNotBlank() && it.trim() != item.title }?.let {
+                    Text(stringResource(R.string.health_suggestion, it.trim()), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.primary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FindingMeta(item: OptimizationItem) {
+    val f = item.finding
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), itemVerticalAlignment = Alignment.CenterVertically) {
+        when (item.group) {
+            OptimizationGroup.UNRESOLVED -> {
+                InfoPill(stringResource(R.string.health_high), tone = Tone.Danger)
+                InfoPill(stringResource(R.string.tripopt_unresolved), tone = Tone.Danger)
+            }
+
+            OptimizationGroup.MEDIUM -> {
+                InfoPill(stringResource(R.string.health_medium), tone = Tone.Warning)
+            }
+
+            OptimizationGroup.LOW -> {
+                InfoPill(stringResource(R.string.health_low), tone = Tone.Info)
+            }
+        }
+        f.category?.takeIf { it.isNotBlank() }?.let { MetaText("${healthCategoryEmoji(it)} $it") }
+        f.dayNumber?.let { InfoPill(stringResource(R.string.health_day, it)) }
+    }
+}
+
+/** "Resolved automatically (N)": collapsed by default; each high-risk item the loop fixed, with what changed. */
+@Composable
+private fun ResolvedList(mitigated: List<MitigatedFinding>, scope: String) {
+    var open by rememberSaveable(scope) { mutableStateOf(false) }
+    val state = stringResource(if (open) R.string.tripopt_expanded else R.string.tripopt_collapsed)
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = TravelTheme.spacing.minTouchTarget)
+                .tpClickable(tid = "results.tripopt_resolved", role = Role.Button) { open = !open }
+                .semantics {
+                    heading()
+                    stateDescription = state
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        ) {
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = TravelTheme.extendedColors.success)
+            Text(
+                pluralStringResource(R.plurals.tripopt_resolved, mitigated.size, mitigated.size),
+                style = TravelTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
+        }
+        if (open) {
+            MetaText(stringResource(R.string.tripopt_resolved_caption))
+            mitigated.forEach { m ->
+                Column(
+                    Modifier.fillMaxWidth().padding(start = TravelTheme.spacing.xl, top = TravelTheme.spacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs),
+                ) {
+                    (m.title ?: m.id)?.takeIf { it.isNotBlank() }?.let {
+                        val label = "✅ $it"
+                        Text(label, style = TravelTheme.typography.bodyMedium, modifier = Modifier.readsWithoutEmoji(label))
+                    }
+                    m.resolution?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val previewOptimization =
+    StressTestData(
+        overall = "amber",
+        summary = "Two small frictions left after fixing a late-arrival clash.",
+        score = 78,
+        findings =
+            listOf(
+                StressFinding(
+                    severity = "medium",
+                    category = "pacing",
+                    dayNumber = 2,
+                    id = "pacing-museums-day-2",
+                    title = "Three museums back to back",
+                    detail = "Day 2 stacks three museums with no break.",
+                    suggestion = "Move the Gulbenkian to Day 3 morning.",
+                ),
+                StressFinding(severity = "low", category = "budget", id = "budget-fado", title = "Fado dinner above the daily average"),
+            ),
+        mitigated = listOf(MitigatedFinding("timing-late-arrival-day-1", "Late arrival clashes with a 09:00 tour", "high", "Tour moved to Day 2")),
+        iterations = 2,
+    )
+
+@Preview(name = "Trip Optimization – selectable")
+@Composable
+private fun TripOptimizationPreview() = PreviewSurface(ThemeMode.LIGHT) { TripOptimizationBody(previewOptimization, replanEnabled = true, onReplan = {}) }
+
+@Preview(name = "Trip Optimization – dark, read-only")
+@Composable
+private fun TripOptimizationDarkPreview() = PreviewSurface(ThemeMode.DARK) { TripOptimizationBody(previewOptimization, replanEnabled = false, onReplan = {}) }

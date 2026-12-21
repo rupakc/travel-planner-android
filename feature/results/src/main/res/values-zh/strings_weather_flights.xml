@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weather forecast rows and flight booking deep links (batch 3: #1, #3). -->
+<resources>
+    <string name="weather_row_col_day">日期</string>
+    <string name="weather_row_col_conditions">天气</string>
+    <string name="weather_row_col_temp">最低 – 最高 °C</string>
+    <string name="weather_row_col_rain">降水</string>
+    <string name="weather_row_col_wind">风</string>
+    <string name="weather_row_rain_mm">%1$s 毫米</string>
+    <string name="weather_row_rain_chance">%1$d%%</string>
+    <string name="weather_row_wind_kmh">%1$d 公里/小时</string>
+    <string name="weather_row_a11y_high">最高 %1$d°C</string>
+    <string name="weather_row_a11y_low">最低 %1$d°C</string>
+    <string name="weather_row_a11y_rain">降水 %1$s</string>
+    <string name="weather_row_a11y_chance">降水概率 %1$d%%</string>
+    <string name="weather_row_a11y_wind">风速 %1$s</string>
+    <string name="results_flight_book_via">通过 %1$s</string>
+    <string name="results_flight_compare_on">比价：</string>
+    <string name="results_flight_compare_a11y">在 %2$s 上比较 %1$s</string>
+    <string name="results_flight_airline_site">航空公司官网</string>
+    <string name="results_flight_airline_site_a11y">打开 %1$s 的航空公司官网</string>
+</resources>

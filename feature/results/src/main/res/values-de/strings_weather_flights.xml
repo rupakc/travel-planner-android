@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weather forecast rows and flight booking deep links (batch 3: #1, #3). -->
+<resources>
+    <string name="weather_row_col_day">Tag</string>
+    <string name="weather_row_col_conditions">Wetter</string>
+    <string name="weather_row_col_temp">Tief – Hoch °C</string>
+    <string name="weather_row_col_rain">Regen</string>
+    <string name="weather_row_col_wind">Wind</string>
+    <string name="weather_row_rain_mm">%1$s mm</string>
+    <string name="weather_row_rain_chance">%1$d %%</string>
+    <string name="weather_row_wind_kmh">%1$d km/h</string>
+    <string name="weather_row_a11y_high">Höchstwert %1$d °C</string>
+    <string name="weather_row_a11y_low">Tiefstwert %1$d °C</string>
+    <string name="weather_row_a11y_rain">Regen %1$s</string>
+    <string name="weather_row_a11y_chance">%1$d %% Regenwahrscheinlichkeit</string>
+    <string name="weather_row_a11y_wind">Wind %1$s</string>
+    <string name="results_flight_book_via">über %1$s</string>
+    <string name="results_flight_compare_on">Vergleichen auf</string>
+    <string name="results_flight_compare_a11y">%1$s auf %2$s vergleichen</string>
+    <string name="results_flight_airline_site">Website der Airline</string>
+    <string name="results_flight_airline_site_a11y">Website der Airline für %1$s öffnen</string>
+</resources>

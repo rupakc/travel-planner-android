@@ -4,9 +4,13 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -28,6 +32,7 @@ import io.github.rupakc.travelplanner.core.model.preferences.RecentSearchIn
 import io.github.rupakc.travelplanner.core.model.reference.Airport
 import io.github.rupakc.travelplanner.core.model.reference.Nationality
 import io.github.rupakc.travelplanner.core.model.search.CompareSummary
+import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.feature.search.compare.CompareColumn
 import io.github.rupakc.travelplanner.feature.search.compare.CompareEvent
 import io.github.rupakc.travelplanner.feature.search.compare.CompareIssue
@@ -211,5 +216,39 @@ class SearchScreenTest {
         show(SearchUiState(today = TestToday, mode = SearchMode.IMPORT))
         compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("import_submit"))
         compose.onNodeWithTag("import_submit").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `one way relabels the second date as the trip end and the radios emit the trip type`() {
+        val form = SearchForm.initial(TestToday).copy(tripType = TravelSearchRequest.TRIP_ONE_WAY)
+        show(SearchUiState(today = TestToday, form = form, tripTypeEnabled = true, carbonDialEnabled = true))
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_trip_ends_help"))
+        compose.onNodeWithTag("search_trip_ends_help").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Trip ends", substring = true).assertExists()
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_trip_type_round_trip"))
+        compose.onNodeWithTag("search_trip_type_one_way").assertIsSelected()
+        compose.onNodeWithTag("search_trip_type_round_trip").performClick()
+        val update = events.last() as SearchFormEvent.UpdateForm
+        assertEquals(TravelSearchRequest.TRIP_ROUND, update.form.tripType)
+        // The stay end is kept when switching trip type.
+        assertEquals(form.returnDate, update.form.returnDate)
+    }
+
+    @Test
+    fun `round trip shows no trip-end help and the carbon dial reads its band`() {
+        show(
+            SearchUiState(
+                today = TestToday,
+                form = SearchForm.initial(TestToday).copy(carbonAppetite = 0.1),
+                tripTypeEnabled = true,
+                carbonDialEnabled = true,
+            ),
+        )
+        compose.onNodeWithTag("search_trip_ends_help").assertDoesNotExist()
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_carbon_slider"))
+        compose.onNodeWithTag("search_carbon_slider").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Low-carbon"))
+        // The explainer sits below the slider, so bring it on-screen before asserting it shows.
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_carbon_explainer"))
+        compose.onNodeWithTag("search_carbon_explainer").assertIsDisplayed()
     }
 }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tripopt_group_unresolved">Aún requiere tu atención</string>
+    <string name="tripopt_group_medium">Sugerencias de riesgo medio</string>
+    <string name="tripopt_group_low">Sugerencias de riesgo bajo</string>
+    <string name="tripopt_unresolved">No se pudo corregir automáticamente</string>
+    <string name="tripopt_hint">Elige las sugerencias que te gusten y vuelve a planificar: repetiremos la búsqueda y reconstruiremos tu itinerario con ellas.</string>
+    <string name="tripopt_select_all">Seleccionar todo</string>
+    <string name="tripopt_select_none">Borrar selección</string>
+    <string name="tripopt_expanded">Desplegado</string>
+    <string name="tripopt_collapsed">Contraído</string>
+    <string name="tripopt_resolved_caption">Problemas de alto riesgo que ya corregimos en tu itinerario y qué cambió.</string>
+    <plurals name="tripopt_iterations">
+        <item quantity="one">✨ Tu itinerario se revisó %1$d vez</item>
+        <item quantity="many">✨ Tu itinerario se ajustó y revisó %1$d veces</item>
+        <item quantity="other">✨ Tu itinerario se ajustó y revisó %1$d veces</item>
+    </plurals>
+    <plurals name="tripopt_replan">
+        <item quantity="one">Replanificar con %1$d seleccionada</item>
+        <item quantity="many">Replanificar con %1$d seleccionadas</item>
+        <item quantity="other">Replanificar con %1$d seleccionadas</item>
+    </plurals>
+    <plurals name="tripopt_selected_count">
+        <item quantity="one">%1$d sugerencia seleccionada</item>
+        <item quantity="many">%1$d sugerencias seleccionadas</item>
+        <item quantity="other">%1$d sugerencias seleccionadas</item>
+    </plurals>
+    <plurals name="tripopt_resolved">
+        <item quantity="one">Resuelto automáticamente (%1$d)</item>
+        <item quantity="many">Resueltos automáticamente (%1$d)</item>
+        <item quantity="other">Resueltos automáticamente (%1$d)</item>
+    </plurals>
+</resources>

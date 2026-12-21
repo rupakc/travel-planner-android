@@ -3,6 +3,7 @@ package io.github.rupakc.travelplanner.core.domain.server
 import io.github.rupakc.travelplanner.core.domain.alerts.AlertsFlags
 import io.github.rupakc.travelplanner.core.domain.notifications.NotificationsFlags
 import io.github.rupakc.travelplanner.core.model.config.ClientConfigDto
+import io.github.rupakc.travelplanner.core.model.config.MapTilesConfig
 
 /**
  * Feature gates of Phase 1/2, derived from `GET /api/config`. Pure; every flag is false when the
@@ -36,6 +37,23 @@ data class JourneyFlags(
     val carbon: Boolean = false,
     /** Trip co-pilot on Results (`features.workspace_v2`); off hides the entry point. */
     val workspaceV2: Boolean = false,
+    /**
+     * The `map` block (tile provider with English labels, Google-Maps-like look); null against an older backend, where the maps
+     * keep OpenStreetMap. Not a gate and not persisted by the shell cache: it arrives with every fresh config answer.
+     */
+    val mapTiles: MapTilesConfig? = null,
+    /** Trip Optimization "Re-plan with N selected" (`features.optimization_replan`); off hides the checkboxes and button. */
+    val optimizationReplan: Boolean = false,
+    /** Carbon planner sliders and "Re-plan trip" (`features.carbon_replan`); off shows the footprint card alone. */
+    val carbonReplan: Boolean = false,
+    /**
+     * Round trip / One way picker on the search form (`features.trip_type`); off keeps the legacy
+     * "blank return date = one way" form, so we never promise "no return flight" to a backend that
+     * would still price a round trip.
+     */
+    val tripType: Boolean = false,
+    /** Carbon footprint dial on the search form (`features.carbon_appetite`); off hides the dial. */
+    val carbonAppetite: Boolean = false,
 ) {
     companion object {
         /** Everything off (config not loaded, or an older backend). */
@@ -60,6 +78,11 @@ data class JourneyFlags(
                 play = (f.play ?: 0) >= 1,
                 carbon = (f.carbon ?: 0) >= 1,
                 workspaceV2 = f.workspaceV2,
+                mapTiles = config.map,
+                optimizationReplan = f.optimizationReplan == true,
+                carbonReplan = f.carbonReplan == true,
+                tripType = f.tripType == true,
+                carbonAppetite = f.carbonAppetite == true,
             )
         }
     }

@@ -3,6 +3,8 @@ package io.github.rupakc.travelplanner.feature.search
 import io.github.rupakc.travelplanner.core.domain.search.ExtraStop
 import io.github.rupakc.travelplanner.core.domain.search.SearchForm
 import io.github.rupakc.travelplanner.core.domain.search.TravellerCounts
+import io.github.rupakc.travelplanner.core.domain.search.normalizeCarbonAppetite
+import io.github.rupakc.travelplanner.core.domain.search.tripTypeForSaved
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.search.ImportSource
 import io.github.rupakc.travelplanner.core.model.search.MustIncludePlace
@@ -36,6 +38,10 @@ internal data class SavedSearchForm(
     val stopCities: List<String> = emptyList(),
     val stopNights: List<String> = emptyList(),
     val modeName: String = SearchMode.KNOWN.name,
+    // Null (not round trip) when a draft from an older app build omitted it, so a blank-return
+    // draft restores as one way instead of a round trip with an empty, now-required return.
+    val tripType: String? = null,
+    val carbonAppetite: Double = TravelSearchRequest.CARBON_APPETITE_DEFAULT,
 ) {
     val form: SearchForm
         get() =
@@ -55,6 +61,8 @@ internal data class SavedSearchForm(
                 pace = pace,
                 mustInclude = mustInclude,
                 importSource = importSource,
+                tripType = tripTypeForSaved(tripType, returnDate),
+                carbonAppetite = normalizeCarbonAppetite(carbonAppetite),
             )
     val stops: List<ExtraStop> get() = stopCities.mapIndexed { i, city -> ExtraStop(city, stopNights.getOrElse(i) { "" }) }
     val mode: SearchMode get() = SearchMode.entries.firstOrNull { it.name == modeName } ?: SearchMode.KNOWN
@@ -85,6 +93,8 @@ internal data class SavedSearchForm(
                 stopCities = stops.map { it.city },
                 stopNights = stops.map { it.nights },
                 modeName = mode.name,
+                tripType = form.tripType,
+                carbonAppetite = form.carbonAppetite,
             )
 
         fun decode(json: String): SavedSearchForm? = runCatching { TravelJson.decodeFromString(serializer(), json) }.getOrNull()

@@ -27,7 +27,6 @@
     </plurals>
     <string name="weather_en_route">En ruta</string>
     <string name="weather_city">📍 %1$s</string>
-    <string name="weather_high_low">%1$d°/%2$d°C</string>
     <string name="weather_rain">💧%1$s mm</string>
     <string name="weather_poor_marker">Mal tiempo</string>
 

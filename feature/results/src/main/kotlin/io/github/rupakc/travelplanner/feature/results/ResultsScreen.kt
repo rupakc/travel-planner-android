@@ -71,6 +71,7 @@ import io.github.rupakc.travelplanner.core.ui.StreamingStatusAnnouncer
 import io.github.rupakc.travelplanner.core.ui.carbon.CarbonFootprintCard
 import io.github.rupakc.travelplanner.core.ui.journey.CompletenessMeter
 import io.github.rupakc.travelplanner.core.ui.map.ItineraryMap
+import io.github.rupakc.travelplanner.feature.results.replan.CarbonPlannerCard
 import io.github.rupakc.travelplanner.feature.results.sections.CommerceRow
 import io.github.rupakc.travelplanner.feature.results.sections.CommerceRowContent
 import io.github.rupakc.travelplanner.feature.results.sections.LocalSelections
@@ -421,22 +422,42 @@ private fun LazyListScope.carbonItem(state: ResultsUiState, onEvent: (ResultsEve
         if (collapsible) {
             if (carbon !is CarbonCardState.Hidden) {
                 ExtraCollapsible(stringResource(CoreUiR.string.carbon_title), "results.carbon_toggle") {
-                    CarbonFootprintCard(
-                        carbon,
-                        onDiet = { onEvent(ResultsEvent.CarbonDiet(it)) },
-                        onRetry = { onEvent(ResultsEvent.CarbonRetry) },
-                        embedded = true,
-                    )
+                    Column {
+                        CarbonFootprintCard(
+                            carbon,
+                            onDiet = { onEvent(ResultsEvent.CarbonDiet(it)) },
+                            onRetry = { onEvent(ResultsEvent.CarbonRetry) },
+                            embedded = true,
+                        )
+                        CarbonPlannerFor(state, onEvent, embedded = true)
+                    }
                 }
             }
         } else {
-            CarbonFootprintCard(
-                carbon,
-                onDiet = { onEvent(ResultsEvent.CarbonDiet(it)) },
-                onRetry = { onEvent(ResultsEvent.CarbonRetry) },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+                CarbonFootprintCard(
+                    carbon,
+                    onDiet = { onEvent(ResultsEvent.CarbonDiet(it)) },
+                    onRetry = { onEvent(ResultsEvent.CarbonRetry) },
+                )
+                CarbonPlannerFor(state, onEvent)
+            }
         }
     }
+}
+
+/** The Carbon planner under a ready footprint card, only with `features.carbon_replan` (web #8). */
+@Composable
+private fun CarbonPlannerFor(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, embedded: Boolean = false) {
+    val ready = state.carbon as? CarbonCardState.Ready ?: return
+    if (!state.carbonReplan || ready.refreshing) return
+    CarbonPlannerCard(
+        footprint = ready.footprint,
+        requestAppetite = state.request?.carbonAppetite,
+        onReplan = { onEvent(ResultsEvent.Replan(it)) },
+        modifier = if (embedded) Modifier.padding(top = TravelTheme.spacing.md) else Modifier,
+        embedded = embedded,
+    )
 }
 
 private fun LazyListScope.easeItem(state: ResultsUiState) {

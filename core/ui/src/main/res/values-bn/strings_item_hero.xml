@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ItemHero (batch-3 C5): real photo or a generated, clearly labelled illustration. Copy mirrors the web itemHero.* keys. -->
+    <string name="core_ui_item_hero_illustration">চিত্রণ</string>
+    <string name="core_ui_item_hero_illustration_a11y">চিত্রণ — কোনো ছবি নেই</string>
+    <string name="core_ui_item_hero_credit">ছবি: %1$s</string>
+    <string name="core_ui_item_hero_photo_alt">ছবি</string>
+</resources>

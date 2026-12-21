@@ -13,6 +13,7 @@ import io.github.rupakc.travelplanner.core.data.di.ApplicationScope
 import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.data.plan.CurrentPlanStore
 import io.github.rupakc.travelplanner.core.data.profile.FeatureVisibility
+import io.github.rupakc.travelplanner.core.data.repository.JourneyFlagsRepository
 import io.github.rupakc.travelplanner.core.data.repository.PreferencesRepository
 import io.github.rupakc.travelplanner.core.data.repository.ProfileRepository
 import io.github.rupakc.travelplanner.core.data.repository.RecentSearchesRepository
@@ -97,6 +98,10 @@ data class SearchUiState(
     val preferences: Preferences? = null,
     /** Set while asking "Start a new plan?" because the current draft has unsaved picks. */
     val confirmNewPlan: Boolean = false,
+    /** `features.trip_type`: show the Round trip / One way picker (else the legacy blank-return = one way form). */
+    val tripTypeEnabled: Boolean = false,
+    /** `features.carbon_appetite`: show the carbon footprint dial. */
+    val carbonDialEnabled: Boolean = false,
 ) {
     val canAddStop: Boolean get() = stops.size < MAX_EXTRA_STOPS
 }
@@ -155,6 +160,7 @@ sealed interface SearchEffect {
 @HiltViewModel
 class SearchViewModel
     @Inject
+    @Suppress("LongParameterList") // Hilt-injected collaborators, one per concern (as ResultsViewModel)
     constructor(
         private val savedStateHandle: SavedStateHandle,
         private val searchRepository: SearchRepository,
@@ -162,6 +168,7 @@ class SearchViewModel
         private val currentPlan: CurrentPlanStore,
         private val preferencesRepository: PreferencesRepository,
         private val recentSearchesRepository: RecentSearchesRepository,
+        private val journeyFlags: JourneyFlagsRepository,
         private val profileRepository: ProfileRepository,
         private val clock: AppClock,
         featureVisibility: FeatureVisibility,
@@ -216,6 +223,14 @@ class SearchViewModel
                 .onEach { cards -> _state.update { s -> s.copy(recent = cards) } }
                 .launchIn(viewModelScope)
             viewModelScope.launch { recentSearchesRepository.refresh() }
+            viewModelScope.launch {
+                // Feature-detect the Batch-3 trip-type picker and carbon dial; against an older
+                // backend both flags are false, so the form keeps the legacy behaviour.
+                val f = runCatching { journeyFlags.flags() }.getOrNull()
+                if (f != null) {
+                    _state.update { it.copy(tripTypeEnabled = f.tripType, carbonDialEnabled = f.carbonAppetite) }
+                }
+            }
             _state
                 .map { SavedSearchForm(it.form, it.stops, it.mode) }
                 .distinctUntilChanged()
@@ -335,7 +350,7 @@ class SearchViewModel
 
         /**
          * Compare "Plan this trip": only the fields Compare shows come from the compared request; the rest
-         * (permits, visas, accessibility, serendipity) stay as in the known form (web `handlePlanCompared`).
+         * (permits, visas, accessibility, serendipity, trip type, carbon dial) stay as in the known form (web `handlePlanCompared`).
          */
         fun planCompared(request: TravelSearchRequest) {
             val known = _state.value.form
@@ -349,6 +364,8 @@ class SearchViewModel
                     interests = request.interests,
                     budgetUsd = request.budgetUsd?.let(::budgetText).orEmpty(),
                     travellers = TravellerCounts.of(request.adults, request.children, request.seniors, request.infants) ?: known.travellers,
+                    // Compare has no trip type: no return date there means one way.
+                    tripType = if (request.returnDate.isNullOrBlank()) TravelSearchRequest.TRIP_ONE_WAY else known.tripType,
                 )
             _state.update { it.copy(form = form, stops = emptyList(), mode = SearchMode.KNOWN, issues = emptyList()) }
             startSearch(buildSearchRequest(form, emptyList(), locale), form)
@@ -360,7 +377,7 @@ class SearchViewModel
         }
 
         private fun SearchUiState.revalidated(form: SearchForm, stops: List<ExtraStop>): List<SearchFormIssue> =
-            if (issues.isEmpty()) emptyList() else validateSearchForm(form, stops, clock.today(), locale)
+            if (issues.isEmpty()) emptyList() else validateSearchForm(form, stops, clock.today(), locale, tripTypeEnabled)
 
         private fun updateStops(transform: (List<ExtraStop>) -> List<ExtraStop>) =
             _state.update { s ->
@@ -374,7 +391,7 @@ class SearchViewModel
         private fun submitKnown() {
             val today = today()
             val s = _state.value
-            val issues = validateSearchForm(s.form, s.stops, today, locale)
+            val issues = validateSearchForm(s.form, s.stops, today, locale, s.tripTypeEnabled)
             _state.update { it.copy(issues = issues) }
             if (issues.isEmpty()) startSearch(buildSearchRequest(s.form, s.stops, locale), s.form)
         }

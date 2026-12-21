@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Carbon planner (web results carbonPlanner.*, #8): sliders, current vs target, Re-plan trip. -->
+    <string name="results_carbon_planner_title">CO₂-Planer</string>
+    <string name="results_carbon_planner_sub">Lege für jeden Teil der Reise ein Ziel fest und plane dann neu. Die Spannen beruhen auf denselben veröffentlichten Faktoren wie der Fußabdruck.</string>
+    <string name="results_carbon_planner_current">Jetzt</string>
+    <string name="results_carbon_planner_target">Ziel</string>
+    <string name="results_carbon_planner_kg">ca. %1$s kg CO₂e</string>
+    <string name="results_carbon_planner_delta">−%1$s kg (−%2$s %%)</string>
+    <string name="results_carbon_planner_delta_none">Noch keine Änderung</string>
+    <string name="results_carbon_planner_total">Ganze Reise</string>
+    <string name="results_carbon_planner_slider_value">%1$s: Ziel %2$s kg CO₂e</string>
+    <string name="results_carbon_planner_of">%1$s / %2$s kg</string>
+    <string name="results_carbon_planner_range">Realistische Spanne %1$s–%2$s kg</string>
+    <string name="results_carbon_planner_range_rough">Grobe Spanne %1$s–%2$s kg (30–100 %% von heute)</string>
+    <string name="results_carbon_planner_fixed">Für diesen Teil gibt es keine CO₂-ärmere Option, die wir berechnen können.</string>
+    <string name="results_carbon_planner_hotel_average">Hotelfaktoren sind Landesdurchschnitte, ein anderes Hotel würde diese Schätzung also nicht ändern.</string>
+    <string name="results_carbon_planner_replan">Reise neu planen</string>
+    <string name="results_carbon_planner_reset">Zurücksetzen</string>
+    <string name="results_carbon_planner_replan_hint">Startet die Suche mit diesen Zielen neu und bevorzugt CO₂-ärmere Flüge, Unterkünfte, Verkehrsmittel und Aktivitäten. Alle Werte sind Schätzungen.</string>
+    <string name="results_carbon_planner_no_cut">Schiebe einen Regler unter den heutigen Wert, um neu zu planen.</string>
+</resources>

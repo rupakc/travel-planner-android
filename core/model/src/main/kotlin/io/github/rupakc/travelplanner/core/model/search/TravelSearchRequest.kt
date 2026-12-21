@@ -33,6 +33,19 @@ data class TravelSearchRequest(
     val serendipity: Double = 0.5,
     @SerialName("must_include") val mustInclude: List<MustIncludePlace>? = null,
     @SerialName("import_source") val importSource: ImportSource? = null,
+    /**
+     * [TRIP_ROUND] (default) | [TRIP_ONE_WAY]. One way = no return flight is searched, priced or booked;
+     * [returnDate], when set, is still the trip end used for stays, the itinerary and packing.
+     */
+    @SerialName("trip_type") val tripType: String = TRIP_ROUND,
+    /** "Carbon footprint" dial, 0.0 (minimise emissions) .. 1.0 (flexible); bands < 0.34 low, < 0.67 balanced. */
+    @SerialName("carbon_appetite") val carbonAppetite: Double = CARBON_APPETITE_DEFAULT,
+    /** Whole-trip CO2e target in kg from the Carbon planner re-plan; null = none (omitted on the wire). */
+    @SerialName("carbon_target_kg") val carbonTargetKg: Double? = null,
+    /** Per-category kg targets (keys any of flights, stays, transport, activities, food); null = none. */
+    @SerialName("carbon_targets") val carbonTargets: Map<String, Double>? = null,
+    /** Trip Optimization suggestions selected for a re-plan (backend keeps at most 12); null = none. */
+    val optimizations: List<SelectedOptimization>? = null,
 ) {
     val isMultiCity: Boolean get() = (destinations?.size ?: 0) > 1
 
@@ -40,8 +53,22 @@ data class TravelSearchRequest(
         const val PACE_RELAXED = "relaxed"
         const val PACE_BALANCED = "balanced"
         const val PACE_PACKED = "packed"
+
+        const val TRIP_ROUND = "round_trip"
+        const val TRIP_ONE_WAY = "one_way"
+
+        const val CARBON_APPETITE_DEFAULT = 0.5
     }
 }
+
+/** A Trip Optimization suggestion the traveller selected for a re-plan (`optimizations` element). */
+@Serializable
+data class SelectedOptimization(
+    val id: String,
+    val title: String,
+    val detail: String? = null,
+    val category: String? = null,
+)
 
 @Serializable
 data class MustIncludePlace(

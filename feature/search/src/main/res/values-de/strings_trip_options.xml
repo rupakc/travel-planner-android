@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Search form trip options: trip type (round trip / one way) and the Carbon footprint dial (web search:tripOptions) -->
+    <string name="search_trip_type_label">Reiseart</string>
+    <string name="search_trip_round">Hin- und Rückflug</string>
+    <string name="search_trip_one_way">Nur Hinflug</string>
+    <string name="search_trip_ends">Reiseende</string>
+    <string name="search_trip_ends_help">Es wird kein Rückflug gesucht. Optional: der letzte Tag deines Aufenthalts, für Hotels und den Reiseplan.</string>
+    <string name="search_trip_ends_open">Offenes Ende</string>
+    <string name="search_return_pick">Datum wählen</string>
+    <string name="search_issue_return_required">Wähle ein Rückflugdatum oder wechsle zu „Nur Hinflug“.</string>
+    <string name="search_carbon_label">🌱 CO₂-Fußabdruck</string>
+    <string name="search_carbon_low">🌱 CO₂-arm</string>
+    <string name="search_carbon_balanced">⚖️ Ausgewogen</string>
+    <string name="search_carbon_flexible">✈️ Flexibel</string>
+    <string name="search_carbon_start">Geringste Emissionen</string>
+    <string name="search_carbon_end">Am flexibelsten</string>
+    <string name="search_carbon_aria">CO₂-Regler: von CO₂-arm bis flexibel</string>
+    <string name="search_carbon_explainer_low">Bevorzugt Züge und Direktflüge, emissionsärmere Unterkünfte, Fußwege und ÖPNV sowie einen entspannteren Reiseplan.</string>
+    <string name="search_carbon_explainer_balanced">Wägt Emissionen gegen Preis und Zeit ab – bei Flügen, Unterkünften, Fortbewegung und dem Reiseplan.</string>
+    <string name="search_carbon_explainer_flexible">Stellt Komfort bei Flügen, Unterkünften, Fortbewegung und dem Reiseplan an erste Stelle; Emissionen werden weiterhin angezeigt.</string>
+</resources>

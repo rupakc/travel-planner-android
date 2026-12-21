@@ -37,13 +37,19 @@ import io.github.rupakc.travelplanner.core.model.section.TravelEvent
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
+import io.github.rupakc.travelplanner.core.ui.items.ItemHero
+import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
 import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailHero
 import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
 import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
+import io.github.rupakc.travelplanner.feature.results.ui.aboutText
 
 /** Web EVENT_CATEGORY_STYLE emoji (unknown → "other" ✨). */
 internal fun eventEmoji(category: String?): String =
@@ -119,12 +125,25 @@ internal fun EventsBody(
 private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Unit, modifier: Modifier) {
     val accent = TravelTheme.sectionAccents[SectionId.EVENTS]
     var detail by remember { mutableStateOf<DetailContent?>(null) }
-    val detailContent = eventDetail(event)
+    val destination = cityOf(event.raw) ?: LocalCommerceContext.current.request?.destination
+    val detailContent = eventDetail(event, destination)
     TpCard(modifier.fillMaxWidth(), selected = selected, accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), itemVerticalAlignment = Alignment.CenterVertically) {
+            ItemHero(
+                image = event.image,
+                category = ItemHeroCategory.Event,
+                title = event.name.orEmpty(),
+                destination = destination,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 InfoPill("${eventEmoji(event.category)} ${event.category.orEmpty()}".trim(), tone = Tone.Accent, section = SectionId.EVENTS)
                 EventDates(event, accent.text)
+                ItemVerificationBadge(event.verification, subject = event.name)
             }
             Text(event.name.orEmpty(), style = TravelTheme.typography.titleMedium)
             event.description?.let { Text(it, style = TravelTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis) }
@@ -152,7 +171,7 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
 
 /** Builds the [DetailContent] for an event's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun eventDetail(event: TravelEvent): DetailContent {
+private fun eventDetail(event: TravelEvent, destination: String?): DetailContent {
     val dates = eventDates(event.startDate, event.endDate)
     val venue = event.venue?.takeIf { it.isNotBlank() } ?: event.location
     return DetailContent(
@@ -169,10 +188,13 @@ private fun eventDetail(event: TravelEvent): DetailContent {
                         stringResource(R.string.detail_f_price) to event.price,
                     ),
                 ),
-                DetailRow.Paragraph(null, event.description.orEmpty()),
+                // C4: the richer `about` (3–6 sentences) when sent, else the card's description; always complete.
+                DetailRow.About(stringResource(R.string.detail_about), aboutText(event.about, event.description).orEmpty()),
             ),
         bookingUrl = event.url,
         bookingLabel = stringResource(R.string.detail_book),
+        hero = DetailHero(event.image, ItemHeroCategory.Event, destination),
+        verification = event.verification,
     )
 }
 

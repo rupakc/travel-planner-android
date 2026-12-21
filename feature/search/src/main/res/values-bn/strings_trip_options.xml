@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Search form trip options: trip type (round trip / one way) and the Carbon footprint dial (web search:tripOptions) -->
+    <string name="search_trip_type_label">ভ্রমণের ধরন</string>
+    <string name="search_trip_round">যাওয়া-আসা</string>
+    <string name="search_trip_one_way">একমুখী</string>
+    <string name="search_trip_ends">ভ্রমণ শেষ</string>
+    <string name="search_trip_ends_help">ফেরার ফ্লাইট খোঁজা হয় না। ঐচ্ছিক: আপনার থাকার শেষ দিন, হোটেল ও ভ্রমণসূচির জন্য।</string>
+    <string name="search_trip_ends_open">শেষ তারিখ নেই</string>
+    <string name="search_return_pick">তারিখ বাছুন</string>
+    <string name="search_issue_return_required">ফেরার তারিখ বাছুন, অথবা ওয়ান-ওয়েতে যান।</string>
+    <string name="search_carbon_label">🌱 কার্বন ফুটপ্রিন্ট</string>
+    <string name="search_carbon_low">🌱 কম-কার্বন</string>
+    <string name="search_carbon_balanced">⚖️ ভারসাম্যপূর্ণ</string>
+    <string name="search_carbon_flexible">✈️ নমনীয়</string>
+    <string name="search_carbon_start">সবচেয়ে কম নির্গমন</string>
+    <string name="search_carbon_end">সবচেয়ে নমনীয়</string>
+    <string name="search_carbon_aria">কার্বন ফুটপ্রিন্ট ডায়াল: কম-কার্বন থেকে নমনীয়</string>
+    <string name="search_carbon_explainer_low">ট্রেন ও সরাসরি ফ্লাইট, কম নির্গমনের থাকার জায়গা, হাঁটা ও গণপরিবহন এবং হালকা ভ্রমণসূচিকে অগ্রাধিকার দেয়।</string>
+    <string name="search_carbon_explainer_balanced">ফ্লাইট, থাকা, চলাচল ও ভ্রমণসূচিতে নির্গমনকে দাম ও সময়ের সঙ্গে বিবেচনা করে।</string>
+    <string name="search_carbon_explainer_flexible">ফ্লাইট, থাকা, চলাচল ও ভ্রমণসূচিতে সুবিধাকে আগে রাখে; নির্গমন তবুও দেখানো হয়।</string>
+</resources>

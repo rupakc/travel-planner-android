@@ -47,7 +47,6 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Layout constants of the info sections (defined once, spec §5: no ad-hoc dp in feature code). */
 internal object InfoDimens {
-    val WeatherCardWidth = 120.dp
     val TwoColumnMinWidth = 600.dp
     val TypeTagMinWidth = 52.dp
     val TourImageHeight = 140.dp

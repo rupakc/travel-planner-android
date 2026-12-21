@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Carbon planner (web results carbonPlanner.*, #8): sliders, current vs target, Re-plan trip. -->
+    <string name="results_carbon_planner_title">Planificador de carbono</string>
+    <string name="results_carbon_planner_sub">Fija un objetivo para cada parte del viaje y vuelve a planificar. Los rangos usan los mismos factores publicados que la huella.</string>
+    <string name="results_carbon_planner_current">Ahora</string>
+    <string name="results_carbon_planner_target">Objetivo</string>
+    <string name="results_carbon_planner_kg">~%1$s kg CO₂e</string>
+    <string name="results_carbon_planner_delta">−%1$s kg (−%2$s%%)</string>
+    <string name="results_carbon_planner_delta_none">Sin cambios todavía</string>
+    <string name="results_carbon_planner_total">Viaje completo</string>
+    <string name="results_carbon_planner_slider_value">%1$s: objetivo %2$s kg CO₂e</string>
+    <string name="results_carbon_planner_of">%1$s / %2$s kg</string>
+    <string name="results_carbon_planner_range">Rango realista %1$s–%2$s kg</string>
+    <string name="results_carbon_planner_range_rough">Rango aproximado %1$s–%2$s kg (30–100%% del actual)</string>
+    <string name="results_carbon_planner_fixed">No hay una opción con menos carbono que podamos contar para esta parte.</string>
+    <string name="results_carbon_planner_hotel_average">Los factores de hotel son promedios del país, así que otro hotel no cambiaría esta estimación.</string>
+    <string name="results_carbon_planner_replan">Replanificar viaje</string>
+    <string name="results_carbon_planner_reset">Restablecer</string>
+    <string name="results_carbon_planner_replan_hint">Repite la búsqueda con estos objetivos y prioriza vuelos, alojamiento, transporte y actividades con menos carbono. Todas las cifras son estimaciones.</string>
+    <string name="results_carbon_planner_no_cut">Mueve un control por debajo de la cifra actual para replanificar.</string>
+</resources>

@@ -15,6 +15,7 @@ import io.github.rupakc.travelplanner.core.domain.feature.FeatureId
 import io.github.rupakc.travelplanner.core.domain.search.ExtraStop
 import io.github.rupakc.travelplanner.core.domain.search.SearchFormIssue
 import io.github.rupakc.travelplanner.core.domain.search.TravellerCounts
+import io.github.rupakc.travelplanner.core.domain.server.JourneyFlags
 import io.github.rupakc.travelplanner.core.model.navigation.SearchModes
 import io.github.rupakc.travelplanner.core.model.navigation.SearchRoute
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
@@ -29,6 +30,7 @@ import io.github.rupakc.travelplanner.core.model.settings.TravellerProfile
 import io.github.rupakc.travelplanner.core.testing.MainDispatcherRule
 import io.github.rupakc.travelplanner.core.testing.fake.FakeCurrentPlanStore
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFeatureVisibility
+import io.github.rupakc.travelplanner.core.testing.fake.FakeJourneyFlagsRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakePreferencesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeProfileRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeRecentSearchesRepository
@@ -71,11 +73,16 @@ class SearchViewModelTest {
     private val visibility = FakeFeatureVisibility()
     private val profile = FakeProfileRepository()
 
+    // The trip-type picker and carbon dial are feature-gated; enable them so the form behaves as on
+    // the current backend (an older backend without the flags is covered by `the trip controls hide…`).
+    private val journeyFlags =
+        FakeJourneyFlagsRepository(JourneyFlags(trips = true, tripType = true, carbonAppetite = true))
+
     /** Stands in for the app scope: work launched on it outlives the ViewModel. */
     private val appScope = CoroutineScope(main.testDispatcher)
 
     private fun vm(route: SearchRoute = SearchRoute(), handle: SavedStateHandle = SavedStateHandle(route)) =
-        SearchViewModel(handle, search, launcher, plan, prefs, recent, profile, FixedClock, visibility, appScope, PlaceNameLookup(search))
+        SearchViewModel(handle, search, launcher, plan, prefs, recent, journeyFlags, profile, FixedClock, visibility, appScope, PlaceNameLookup(search))
 
     @Test
     fun `recent search cards name the cities of airport codes`() =
@@ -349,5 +356,116 @@ class SearchViewModelTest {
         assertNull(request.returnDate)
         assertNull(request.destinations)
         assertFalse(vm.state.value.issues.isNotEmpty())
+    }
+
+    // Trip options (#2 trip type, #14 carbon footprint dial)
+
+    @Test
+    fun `the form defaults to a round trip with a balanced carbon dial and sends both`() {
+        val vm = vm()
+        assertEquals(TravelSearchRequest.TRIP_ROUND, vm.state.value.form.tripType)
+        assertEquals(0.5, vm.state.value.form.carbonAppetite, 0.0)
+        vm.onEvent(SearchFormEvent.UpdateForm(vm.state.value.form.copy(origin = "JFK", destination = "HND")))
+        vm.onEvent(SearchFormEvent.Submit)
+        val request = search.started.single()
+        assertEquals("round_trip", request.tripType)
+        assertEquals(0.5, request.carbonAppetite, 0.0)
+        assertEquals("2026-11-19", request.returnDate)
+    }
+
+    @Test
+    fun `one way keeps the second date as the trip end and sends trip_type one_way`() {
+        val vm = vm()
+        vm.onEvent(SearchFormEvent.UpdateForm(vm.state.value.form.copy(origin = "JFK", destination = "HND", tripType = TravelSearchRequest.TRIP_ONE_WAY)))
+        assertTrue(vm.state.value.form.isOneWay)
+        vm.onEvent(SearchFormEvent.Submit)
+        val request = search.started.single()
+        assertEquals("one_way", request.tripType)
+        // The stay end still goes out: hotels, itinerary and packing use it; no return flight is searched.
+        assertEquals("2026-11-19", request.returnDate)
+        assertEquals("one_way", runBlocking { recent.recent.first() }.single().search.tripType)
+    }
+
+    @Test
+    fun `a round trip needs a return date, and one way does not`() {
+        val vm = vm()
+        vm.onEvent(SearchFormEvent.UpdateForm(vm.state.value.form.copy(origin = "JFK", destination = "HND", returnDate = "")))
+        vm.onEvent(SearchFormEvent.Submit)
+        assertEquals(listOf(SearchFormIssue.RETURN_REQUIRED), vm.state.value.issues)
+        assertTrue(search.started.isEmpty())
+        // Switching to one way re-validates live and the search can start with an open-ended trip.
+        vm.onEvent(SearchFormEvent.UpdateForm(vm.state.value.form.copy(tripType = TravelSearchRequest.TRIP_ONE_WAY)))
+        assertTrue(vm.state.value.issues.isEmpty())
+        vm.onEvent(SearchFormEvent.Submit)
+        val request = search.started.single()
+        assertEquals("one_way", request.tripType)
+        assertNull(request.returnDate)
+    }
+
+    @Test
+    fun `the carbon dial value goes into the request and the recent search`() {
+        val vm = vm()
+        vm.onEvent(SearchFormEvent.UpdateForm(vm.state.value.form.copy(origin = "JFK", destination = "HND", carbonAppetite = 0.15)))
+        vm.onEvent(SearchFormEvent.Submit)
+        assertEquals(0.15, search.started.single().carbonAppetite, 0.0)
+        assertEquals(0.15, runBlocking { recent.recent.first() }.single().search.carbonAppetite!!, 0.0)
+    }
+
+    @Test
+    fun `trip options pre-fill from preferences and are written back when changed`() =
+        runTest {
+            prefs.current.value = prefs.current.value.copy(tripType = "one_way", carbonAppetite = 0.8)
+            val vm = vm()
+            assertEquals(TravelSearchRequest.TRIP_ONE_WAY, vm.state.value.form.tripType)
+            assertEquals(0.8, vm.state.value.form.carbonAppetite, 0.0)
+            vm.effect.test {
+                vm.onEvent(
+                    SearchFormEvent.UpdateForm(
+                        vm.state.value.form.copy(origin = "JFK", destination = "HND", tripType = TravelSearchRequest.TRIP_ROUND, carbonAppetite = 0.2),
+                    ),
+                )
+                vm.onEvent(SearchFormEvent.Submit)
+                assertEquals(SearchEffect.SearchStarted, awaitItem())
+            }
+            assertEquals("round_trip", prefs.current.value.tripType)
+            assertEquals(0.2, prefs.current.value.carbonAppetite!!, 0.0)
+        }
+
+    @Test
+    fun `an older backend without trip options in preferences gets no extra write`() {
+        // The fixture's preferences have no trip_type / carbon_appetite (null): defaults must not trigger a PUT.
+        val vm = vm()
+        val before = prefs.current.value
+        vm.onEvent(SearchFormEvent.UpdateForm(vm.state.value.form.copy(origin = "JFK", destination = "HND")))
+        vm.onEvent(SearchFormEvent.Submit)
+        assertTrue(before === prefs.current.value)
+    }
+
+    @Test
+    fun `re-running a recent search keeps its trip options, and a legacy one without a return reopens one way`() {
+        runBlocking {
+            recent.add(RecentSearchIn("A", "B", "2026-12-01", "2026-12-08", nationality = "American", tripType = "one_way", carbonAppetite = 0.1))
+        }
+        val vm = vm()
+        vm.onEvent(SearchFormEvent.RerunRecent(vm.state.value.recent.first().id))
+        val request = search.started.single()
+        assertEquals("one_way", request.tripType)
+        assertEquals("2026-12-08", request.returnDate)
+        assertEquals(0.1, request.carbonAppetite, 0.0)
+
+        runBlocking { recent.add(RecentSearchIn("C", "D", "2026-12-01", nationality = "American")) }
+        vm.onEvent(SearchFormEvent.LoadRecent(vm.state.value.recent.first { it.entry.search.origin == "C" }.id))
+        assertEquals(TravelSearchRequest.TRIP_ONE_WAY, vm.state.value.form.tripType)
+        assertEquals(0.5, vm.state.value.form.carbonAppetite, 0.0)
+    }
+
+    @Test
+    fun `trip options survive process death`() {
+        val handle = SavedStateHandle(SearchRoute())
+        val first = vm(handle = handle)
+        first.onEvent(SearchFormEvent.UpdateForm(first.state.value.form.copy(tripType = TravelSearchRequest.TRIP_ONE_WAY, carbonAppetite = 0.9)))
+        val restored = vm(handle = handle).state.value.form
+        assertEquals(TravelSearchRequest.TRIP_ONE_WAY, restored.tripType)
+        assertEquals(0.9, restored.carbonAppetite, 0.0)
     }
 }
