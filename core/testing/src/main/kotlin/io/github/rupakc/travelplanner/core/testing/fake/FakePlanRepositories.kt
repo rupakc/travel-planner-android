@@ -4,20 +4,24 @@ import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.common.map
 import io.github.rupakc.travelplanner.core.data.plan.CurrentPlanStore
+import io.github.rupakc.travelplanner.core.data.repository.PlanNameRepository
 import io.github.rupakc.travelplanner.core.data.repository.PlansRepository
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncher
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncherImpl
+import io.github.rupakc.travelplanner.core.domain.plan.generatePlanName
 import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
+import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.search.searchKey
+import kotlin.random.Random
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -207,5 +211,24 @@ class FakeSearchLauncher(
     override fun startNewSearch(request: TravelSearchRequest, preloadSelections: PlanSelections?) {
         launched += request to preloadSelections
         real.startNewSearch(request, preloadSelections)
+    }
+}
+
+/**
+ * In-memory [PlanNameRepository] (batch-4 #7). By default it mirrors the production
+ * local fallback — a catchy, city-based name from [generatePlanName] — so tests see
+ * the same auto name whether or not `features.plan_namer` is on. Set [override] to
+ * force a specific name (the LLM path), and read [requests] for what was asked.
+ */
+class FakePlanNameRepository(
+    var override: String? = null,
+) : PlanNameRepository {
+    val requests = mutableListOf<PlanNameRequest>()
+
+    override suspend fun autoName(request: PlanNameRequest, fallbackRandom: Random): String {
+        requests += request
+        override?.let { return it }
+        val city = request.destination?.takeIf(String::isNotBlank) ?: request.destinations?.lastOrNull { it.isNotBlank() }
+        return generatePlanName(city, request.interests, request.departureDate, fallbackRandom)
     }
 }

@@ -9,6 +9,8 @@
     <string name="section_status_waiting">অপেক্ষায়</string>
     <string name="section_expand">%1$s প্রসারিত করুন</string>
     <string name="section_collapse">%1$s সংকুচিত করুন</string>
+    <string name="section_footer_collapse">বিভাগ সংকুচিত করুন</string>
+    <string name="section_footer_top">উপরে ফিরুন</string>
     <string name="section_ready_announcement">%1$s প্রস্তুত</string>
     <string name="verification_pending">লিংক যাচাই হচ্ছে…</string>
     <string name="price_unknown">দাম পাওয়া যায়নি</string>

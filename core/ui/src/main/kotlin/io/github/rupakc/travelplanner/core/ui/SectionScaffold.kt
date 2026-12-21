@@ -2,6 +2,7 @@ package io.github.rupakc.travelplanner.core.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.rememberBringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -24,6 +27,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +47,7 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SectionStatus
+import kotlinx.coroutines.launch
 
 /** Web section labels as string resources. */
 @StringRes
@@ -71,7 +76,12 @@ fun SectionId.titleRes(): Int =
  * A results section card: accent bar (spec §5 map), icon, title (semantic heading,
  * toggles collapse; expanded/collapsed exposed as state), optional [headerActions]
  * and [badge] (e.g. VerificationChip), status indicator, and [content] when expanded.
+ *
+ * With [showSectionFooter] (batch-4 #5), a Collapse / Back-to-top row is drawn at the end of the expanded
+ * body; Back to top scrolls the section header into view through a [bringIntoViewRequester] on the header,
+ * so it works in any scrolling container without the caller wiring a scroll position.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SectionScaffold(
     section: SectionId,
@@ -81,6 +91,13 @@ fun SectionScaffold(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     badge: (@Composable () -> Unit)? = null,
+    showSectionFooter: Boolean = false,
+    /**
+     * A modifier applied to the section header (batch-4 #5). Pass [SectionScrollAnchors.headerModifier] when the
+     * Collapse / Back-to-top footer is emitted as a separate item outside the scaffold (the results lists emit
+     * section cards as separate lazy items), so [SectionScrollAnchors.scrollTo] can bring the header into view.
+     */
+    headerModifier: Modifier = Modifier,
     headerActions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
@@ -88,6 +105,8 @@ fun SectionScaffold(
     val title = stringResource(section.titleRes())
     val stateText = stringResource(if (expanded) R.string.section_collapse else R.string.section_expand, title)
     val barWidth = TravelTheme.spacing.accentBar
+    val requester = rememberBringIntoViewRequester()
+    val scope = rememberCoroutineScope()
     // The accent bar is drawn, not measured: an IntrinsicSize.Min row would ask the expanded content for
     // intrinsic heights, which lazy lists / BoxWithConstraints inside a section cannot answer (crash).
     Box(
@@ -102,6 +121,8 @@ fun SectionScaffold(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .bringIntoViewRequester(requester)
+                    .then(headerModifier)
                     .heightIn(min = TravelTheme.spacing.minTouchTarget)
                     .background(accent.tint)
                     .tpClickable(tid = "ui.section_scaffold_clickable", role = Role.Button, onClickLabel = stateText, onClick = onToggle)
@@ -138,7 +159,16 @@ fun SectionScaffold(
                 badge?.invoke()
             }
             AnimatedVisibility(visible = expanded) {
-                Box(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg)) { content() }
+                Column(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg)) {
+                    content()
+                    if (showSectionFooter) {
+                        SectionFooterRow(
+                            onCollapse = onToggle,
+                            onBackToTop = { scope.launch { requester.bringIntoView() } },
+                            tidPrefix = "section.${section.name.lowercase()}",
+                        )
+                    }
+                }
             }
         }
     }
@@ -150,6 +180,7 @@ fun SectionScaffold(
  * toggles collapse, with [content] shown only when [expanded]. No status indicator; the title
  * comes from the caller rather than a [SectionId].
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CollapsibleCard(
     title: String,
@@ -158,10 +189,13 @@ fun CollapsibleCard(
     accent: SectionAccent,
     modifier: Modifier = Modifier,
     tid: String = "ui.collapsible_card_clickable",
+    showSectionFooter: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val stateText = stringResource(if (expanded) R.string.section_collapse else R.string.section_expand, title)
     val barWidth = TravelTheme.spacing.accentBar
+    val requester = rememberBringIntoViewRequester()
+    val scope = rememberCoroutineScope()
     Box(
         modifier
             .fillMaxWidth()
@@ -174,6 +208,7 @@ fun CollapsibleCard(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .bringIntoViewRequester(requester)
                     .heightIn(min = TravelTheme.spacing.minTouchTarget)
                     .background(accent.tint)
                     .tpClickable(tid = tid, role = Role.Button, onClickLabel = stateText, onClick = onToggle)
@@ -193,7 +228,16 @@ fun CollapsibleCard(
                 )
             }
             AnimatedVisibility(visible = expanded) {
-                Box(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg)) { content() }
+                Column(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg)) {
+                    content()
+                    if (showSectionFooter) {
+                        SectionFooterRow(
+                            onCollapse = onToggle,
+                            onBackToTop = { scope.launch { requester.bringIntoView() } },
+                            tidPrefix = "section.extra",
+                        )
+                    }
+                }
             }
         }
     }

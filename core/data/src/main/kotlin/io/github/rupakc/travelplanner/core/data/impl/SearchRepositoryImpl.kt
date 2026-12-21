@@ -8,6 +8,7 @@ import io.github.rupakc.travelplanner.core.data.di.ApplicationScope
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.reference.Airport
+import io.github.rupakc.travelplanner.core.model.reference.AirportResolveEntry
 import io.github.rupakc.travelplanner.core.model.reference.Nationality
 import io.github.rupakc.travelplanner.core.model.search.ActivityFilters
 import io.github.rupakc.travelplanner.core.model.search.FlightFilters
@@ -204,6 +205,12 @@ class SearchRepositoryImpl
         override suspend fun searchSync(request: TravelSearchRequest): AppResult<JsonObject> = apiCall { searchApi.searchSync(request) }
 
         override suspend fun airports(query: String, limit: Int): AppResult<List<Airport>> = apiCall { referenceApi.airports(query, limit) }
+
+        override suspend fun resolveAirports(codes: List<String>): AppResult<Map<String, AirportResolveEntry>> {
+            val cleaned = codes.mapNotNull { it.trim().takeIf(String::isNotEmpty) }.distinct()
+            if (cleaned.isEmpty()) return AppResult.Success(emptyMap())
+            return apiCall { referenceApi.resolveAirports(cleaned.joinToString(",")) }
+        }
 
         override suspend fun nationalities(query: String, limit: Int): AppResult<List<Nationality>> =
             apiCall { referenceApi.nationalities(query, limit) }

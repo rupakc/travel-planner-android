@@ -47,6 +47,8 @@ import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.CreatePlanRequest
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
+import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
+import io.github.rupakc.travelplanner.core.model.plan.PlanNameResponse
 import io.github.rupakc.travelplanner.core.model.plan.ShareTokenResponse
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.plan.SuccessResponse
@@ -57,6 +59,7 @@ import io.github.rupakc.travelplanner.core.model.preferences.RecentSearchIn
 import io.github.rupakc.travelplanner.core.model.preferences.TasteProfile
 import io.github.rupakc.travelplanner.core.model.preferences.TasteResetResponse
 import io.github.rupakc.travelplanner.core.model.reference.Airport
+import io.github.rupakc.travelplanner.core.model.reference.AirportResolveEntry
 import io.github.rupakc.travelplanner.core.model.reference.Nationality
 import io.github.rupakc.travelplanner.core.model.search.CompareSummary
 import io.github.rupakc.travelplanner.core.model.search.DiscoveryRequest
@@ -215,6 +218,16 @@ interface ReferenceApi {
         @Query("limit") limit: Int = 10,
     ): List<Airport>
 
+    /**
+     * Batch airport-code → city/country resolver (batch-4 #6), e.g. `codes=NYC,TYO`. Public, cached. Unknown codes
+     * are omitted from the response map. Older backends have no such route (404); clients then fall back to
+     * `/api/airports/search` per code.
+     */
+    @GET("api/airports/resolve")
+    suspend fun resolveAirports(
+        @Query("codes") codes: String,
+    ): Map<String, AirportResolveEntry>
+
     @GET("api/nationalities/search")
     suspend fun nationalities(
         @Query("q") query: String,
@@ -283,6 +296,14 @@ interface PlansApi {
     suspend fun shared(
         @Path("token") token: String,
     ): SharedPlan
+}
+
+/** Catchy auto plan name (batch-4 #7, light_ai). Older backends have no route (404); clients fall back locally. */
+interface PlanNameApi {
+    @POST("api/plan-name")
+    suspend fun planName(
+        @Body body: PlanNameRequest,
+    ): PlanNameResponse
 }
 
 /** §2.6 */

@@ -37,4 +37,22 @@ class VerificationLabelTest {
         compose.setContent { TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "partial", label = "Partly verified")) } }
         compose.onNodeWithText("Verificado en parte", substring = true, useUnmergedTree = true).assertExists()
     }
+
+    /** batch-4 #2: a partial/conflict chip appends the section confidence (localized number, e.g. "· 0,72" in es). */
+    @Test
+    fun `a partial chip appends the confidence`() {
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "partial", label = "Partly verified", confidence = 0.72)) }
+        }
+        compose.onNodeWithText("0,72", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    /** A fully verified chip stays plain (confidence is 1.0 by definition). */
+    @Test
+    fun `verified stays plain without a confidence number`() {
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "verified", label = "Verified", confidence = 1.0)) }
+        }
+        compose.onNodeWithText("·", substring = true, useUnmergedTree = true).assertDoesNotExist()
+    }
 }

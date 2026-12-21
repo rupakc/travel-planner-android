@@ -13,6 +13,7 @@ import io.github.rupakc.travelplanner.core.model.auth.User
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
 import io.github.rupakc.travelplanner.core.model.reference.Airport
+import io.github.rupakc.travelplanner.core.model.reference.AirportResolveEntry
 import io.github.rupakc.travelplanner.core.model.reference.Nationality
 import io.github.rupakc.travelplanner.core.model.search.ActivityFilters
 import io.github.rupakc.travelplanner.core.model.search.FlightFilters
@@ -112,6 +113,15 @@ class FakeSearchRepository(var events: List<SearchEvent> = Fixtures.searchEvents
 
     /** Every `airports` query, in order. */
     val airportQueries = mutableListOf<String>()
+
+    /** Batch code → entry for [resolveAirports]; a code absent here is omitted (unknown). */
+    var resolvedAirports: Map<String, AirportResolveEntry> = emptyMap()
+
+    /** When set, [resolveAirports] fails with it (e.g. a 404 on an older backend without the route). */
+    var resolveAirportsFailure: AppError? = null
+
+    /** Every `resolveAirports` call's codes, in order. */
+    val resolveAirportsCalls = mutableListOf<List<String>>()
     var nationalities: List<Nationality> = emptyList()
 
     override fun applySectionResult(searchKey: String, result: io.github.rupakc.travelplanner.core.model.search.SectionResult) {
@@ -180,6 +190,12 @@ class FakeSearchRepository(var events: List<SearchEvent> = Fixtures.searchEvents
     override suspend fun airports(query: String, limit: Int): AppResult<List<Airport>> {
         airportQueries += query
         return airportsFailure?.let { AppResult.Failure(it) } ?: AppResult.Success(airports.take(limit))
+    }
+
+    override suspend fun resolveAirports(codes: List<String>): AppResult<Map<String, AirportResolveEntry>> {
+        resolveAirportsCalls += codes
+        return resolveAirportsFailure?.let { AppResult.Failure(it) }
+            ?: AppResult.Success(resolvedAirports.filterKeys { it in codes })
     }
 
     override suspend fun nationalities(query: String, limit: Int): AppResult<List<Nationality>> =
