@@ -221,7 +221,7 @@ class SearchScreenTest {
     @Test
     fun `one way relabels the second date as the trip end and the radios emit the trip type`() {
         val form = SearchForm.initial(TestToday).copy(tripType = TravelSearchRequest.TRIP_ONE_WAY)
-        show(SearchUiState(today = TestToday, form = form))
+        show(SearchUiState(today = TestToday, form = form, tripTypeEnabled = true, carbonDialEnabled = true))
         compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_trip_ends_help"))
         compose.onNodeWithTag("search_trip_ends_help").assertIsDisplayed()
         compose.onNodeWithContentDescription("Trip ends", substring = true).assertExists()
@@ -236,7 +236,14 @@ class SearchScreenTest {
 
     @Test
     fun `round trip shows no trip-end help and the carbon dial reads its band`() {
-        show(SearchUiState(today = TestToday, form = SearchForm.initial(TestToday).copy(carbonAppetite = 0.1)))
+        show(
+            SearchUiState(
+                today = TestToday,
+                form = SearchForm.initial(TestToday).copy(carbonAppetite = 0.1),
+                tripTypeEnabled = true,
+                carbonDialEnabled = true,
+            ),
+        )
         compose.onNodeWithTag("search_trip_ends_help").assertDoesNotExist()
         compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_carbon_slider"))
         compose.onNodeWithTag("search_carbon_slider").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Low-carbon"))
