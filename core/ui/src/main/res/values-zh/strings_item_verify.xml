@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
+    <string name="item_verify_verified">已验证</string>
+    <string name="item_verify_partial">部分验证</string>
+    <string name="item_verify_unverified">未验证</string>
+    <string name="item_verify_conflict">请核对详情</string>
+    <string name="item_verify_checking">正在核查…</string>
+    <string name="item_verify_count">%2$d 项检查中通过 %1$d 项</string>
+    <string name="item_verify_show_how">查看我们如何核查</string>
+    <string name="item_verify_title">我们如何核查</string>
+    <string name="item_verify_flight_note">这些检查确认该航线和航空公司真实存在。在打开预订网站之前，价格仅为估算。</string>
+    <string name="item_verify_flight_note_live">这些检查确认该航线和航空公司真实存在。价格为来自 Google Flights 的实时票价。</string>
+    <string name="item_verify_number_note">已对照官方和政府来源核查。</string>
+    <string name="item_verify_unverified_note">我们尚未能独立确认此项——预订或前往前请再次核实。</string>
+    <string name="item_verify_conflict_note">各来源说法不一——依赖之前请核对详情。</string>
+    <string name="item_verify_independent_note">每项检查均独立进行；仅凭 AI 检查绝不会将项目标记为已验证。</string>
+    <string name="item_verify_v_link">其官方网站</string>
+    <string name="item_verify_v_web_search">独立网络搜索</string>
+    <string name="item_verify_v_ai_crosscheck">AI 交叉核对</string>
+    <string name="item_verify_v_reference">参考表</string>
+    <string name="item_verify_v_official_source">官方来源</string>
+    <string name="item_verify_v_other">检查</string>
+    <string name="item_verify_check_pass">通过</string>
+    <string name="item_verify_check_fail">未通过</string>
+    <string name="item_verify_check_note">备注</string>
+    <string name="item_verify_source">来源</string>
+    <string name="item_verify_close">关闭</string>
+</resources>

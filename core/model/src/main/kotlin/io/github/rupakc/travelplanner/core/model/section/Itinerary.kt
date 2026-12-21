@@ -7,9 +7,14 @@ import io.github.rupakc.travelplanner.core.model.json.LenientInt
 import io.github.rupakc.travelplanner.core.model.json.LenientString
 import io.github.rupakc.travelplanner.core.model.json.RawBacked
 import io.github.rupakc.travelplanner.core.model.json.RawBackedListSerializer
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonObject
 
 /** §3.4.14 search itinerary (slots[]; different from the chat itinerary). */
@@ -17,6 +22,8 @@ import kotlinx.serialization.json.JsonObject
 data class ItineraryData(
     val days: List<ItineraryDay> = emptyList(),
     @SerialName("total_estimated_cost_usd") val totalEstimatedCostUsd: LenientDouble = null,
+    /** Sum of the days' [ItineraryDay.carbon] kg CO2e (estimate; additive, absent on an older backend). */
+    @SerialName("carbon_total_kg") val carbonTotalKg: LenientDouble = null,
     /** "template" for the client-side fallback itinerary (web `buildClientItinerary`); absent from the server. */
     val source: String? = null,
     override val error: String? = null,
@@ -33,7 +40,37 @@ data class ItineraryDay(
     @SerialName("daily_estimated_cost_usd") val dailyEstimatedCostUsd: LenientDouble = null,
     /** Places from an imported link that could not be scheduled (`services/must_include.py`). */
     @SerialName("link_extras") val linkExtras: List<LinkExtra> = emptyList(),
+    /** Estimated daily footprint (`services/carbon_daily.py`, additive); null on an older backend or when unreadable. */
+    @Serializable(with = DayCarbonOrNull::class) val carbon: DayCarbon? = null,
 )
+
+/**
+ * A day's `carbon`: `{kg, breakdown: {transport, activities, stay, flights}, method: "estimate", basis}`. Deterministic
+ * server estimate from the published factors; [kg] is kg CO2e for the whole party that day.
+ */
+@Serializable
+data class DayCarbon(
+    val kg: LenientDouble = null,
+    val breakdown: Map<String, LenientDouble> = emptyMap(),
+    val method: LenientString = null,
+    val basis: LenientString = null,
+)
+
+/** A [DayCarbon] when the value is an object that decodes, else null, so an odd `carbon` never fails the whole day. */
+object DayCarbonOrNull : KSerializer<DayCarbon?> {
+    private val delegate = DayCarbon.serializer()
+    override val descriptor: SerialDescriptor = delegate.descriptor
+
+    override fun deserialize(decoder: Decoder): DayCarbon? {
+        if (decoder !is JsonDecoder) return delegate.deserialize(decoder)
+        val obj = decoder.decodeJsonElement() as? JsonObject ?: return null
+        return runCatching { decoder.json.decodeFromJsonElement(delegate, obj) }.getOrNull()
+    }
+
+    override fun serialize(encoder: Encoder, value: DayCarbon?) {
+        if (value == null) encoder.encodeNull() else encoder.encodeSerializableValue(delegate, value)
+    }
+}
 
 /** One `link_extras` entry: `{name, note, quote}`. */
 @Serializable
@@ -150,6 +187,16 @@ data class StressTestData(
     val findings: List<StressFinding> = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
+    /**
+     * High findings the backend's adversarial itinerary loop already fixed (web Trip Optimization "Resolved
+     * automatically"). Null = an older backend (no loop): every finding is shown as before; a list (possibly empty) =
+     * [findings] hold only medium/low ones plus any high one marked [StressFinding.unresolved].
+     */
+    val mitigated: List<MitigatedFinding>? = null,
+    /** Plan versions audited by the loop (1 = no revision); null on an older backend. */
+    val iterations: LenientInt = null,
+    /** Accepted revisions; null on an older backend. */
+    val revisions: LenientInt = null,
 ) : SectionData
 
 @Serializable
@@ -159,6 +206,24 @@ data class StressFinding(
     @SerialName("day_number") val dayNumber: LenientInt = null,
     val issue: String? = null,
     val suggestion: String? = null,
+    /** Stable kebab-case slug (`<category>-<what>[-day-N]`); null on an older backend. */
+    val id: String? = null,
+    /** Short headline (≤ 80 chars); null on an older backend. */
+    val title: String? = null,
+    /** Full explanation (same text as [issue] on the new backend). */
+    val detail: String? = null,
+    /** A high finding the itinerary loop could not fix; null/false otherwise. */
+    val unresolved: LenientBoolean = null,
+)
+
+/** A high finding fixed by the itinerary loop (`stress_test.mitigated[]`). */
+@Serializable
+data class MitigatedFinding(
+    val id: String? = null,
+    val title: String? = null,
+    val severity: String? = null,
+    /** One sentence: what changed in the plan. */
+    val resolution: String? = null,
 )
 
 /** A section whose payload could not be decoded at all; the raw JSON is kept. */

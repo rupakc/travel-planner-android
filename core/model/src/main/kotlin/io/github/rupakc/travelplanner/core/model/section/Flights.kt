@@ -44,6 +44,14 @@ data class Flight(
     @SerialName("leg_to") val legTo: String? = null,
     @SerialName("leg_date") val legDate: String? = null,
     val city: String? = null,
+    /** Route + dates deep links (Google Flights, Skyscanner, Kayak); empty on older backends. */
+    @Serializable(with = BookingLinkListSerializer::class)
+    @SerialName("booking_links")
+    val bookingLinks: List<BookingLink> = emptyList(),
+    /** The operating airline's own website, when the backend knows it. */
+    @SerialName("airline_url") val airlineUrl: String? = null,
+    /** Per-item verification (route/airline existence; never the price). Null on older backends. */
+    @Serializable(with = LenientItemVerificationSerializer::class) val verification: ItemVerification? = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<Flight> {
     override fun withRaw(raw: JsonObject): Flight = copy(raw = raw)
@@ -121,6 +129,8 @@ data class WeatherDay(
     @SerialName("precipitation_mm") val precipitationMm: LenientDouble = null,
     @SerialName("wind_kmh") val windKmh: LenientDouble = null,
     @SerialName("is_poor") val isPoor: LenientBoolean = null,
+    /** Chance of precipitation in % (0–100), only when the backend sends it (Open-Meteo daily sums carry none). */
+    @SerialName("precipitation_probability") val precipitationProbability: LenientDouble = null,
 )
 
 /**

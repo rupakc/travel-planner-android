@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ItemHero (batch-3 C5): real photo or a generated, clearly labelled illustration. Copy mirrors the web itemHero.* keys. -->
+    <string name="core_ui_item_hero_illustration">插画</string>
+    <string name="core_ui_item_hero_illustration_a11y">插画 — 暂无照片</string>
+    <string name="core_ui_item_hero_credit">照片：%1$s</string>
+    <string name="core_ui_item_hero_photo_alt">照片</string>
+</resources>

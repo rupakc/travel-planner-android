@@ -37,6 +37,8 @@ fun toRecentSearch(request: TravelSearchRequest): RecentSearchIn {
         infants = request.infants,
         accessibilityNeeds = request.accessibilityNeeds,
         serendipity = request.serendipity,
+        tripType = normalizeTripType(request.tripType),
+        carbonAppetite = normalizeCarbonAppetite(request.carbonAppetite),
     )
 }
 
@@ -46,7 +48,8 @@ data class RestoredSearch(val form: SearchForm, val stops: List<ExtraStop>, val 
 /**
  * Port of web `recentSearchToForm`: a saved search → Search form state. A departure before
  * [today] moves to today + 7 days keeping the trip length (a one-way trip stays one-way).
- * Fields the saved search doesn't hold (pace, import) come from [base].
+ * Fields the saved search doesn't hold (pace, import) come from [base]. The trip type of a search saved before it
+ * existed follows web `tripTypeForSearch` (no return date = one way); a missing carbon dial reads as balanced.
  */
 fun recentSearchToForm(search: RecentSearchIn, today: LocalDate, base: SearchForm = SearchForm()): RestoredSearch {
     var departure = search.departureDate
@@ -77,6 +80,8 @@ fun recentSearchToForm(search: RecentSearchIn, today: LocalDate, base: SearchFor
                 travellers = travellers,
                 accessibilityNeeds = search.accessibilityNeeds,
                 serendipity = search.serendipity,
+                tripType = tripTypeForSaved(search.tripType, search.returnDate),
+                carbonAppetite = normalizeCarbonAppetite(search.carbonAppetite),
                 mustInclude = null,
                 importSource = null,
             ),

@@ -1,14 +1,10 @@
 package io.github.rupakc.travelplanner.feature.results.sections.info
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Surface
@@ -20,11 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -32,9 +25,7 @@ import io.github.rupakc.travelplanner.core.model.section.WeatherAdvice
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
 import io.github.rupakc.travelplanner.core.model.section.WeatherDay
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
-import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.R
-import kotlin.math.roundToInt
 
 /** Web WMO_EMOJI (decorative; the description text carries the meaning). WMO codes are data, not magic numbers. */
 @Suppress("MagicNumber")
@@ -70,6 +61,8 @@ internal fun weatherGroups(days: List<WeatherDay>): List<WeatherGroup> {
 internal fun WeatherBody(data: WeatherData, modifier: Modifier = Modifier) {
     if (data.days.isEmpty()) return
     val groups = remember(data.days) { weatherGroups(data.days) }
+    // One temperature scale for the whole trip so every day's range bar can be compared at a glance.
+    val scale = remember(data.days) { tempScale(data.days) }
     val multiCity = groups.count { it.city.isNotEmpty() } > 1
     val poor = data.poorWeatherDayCount ?: 0
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
@@ -92,12 +85,12 @@ internal fun WeatherBody(data: WeatherData, modifier: Modifier = Modifier) {
                             color = TravelTheme.colors.onSurfaceVariant,
                         )
                     }
-                    WeatherStrip(group.days, keyPrefix = "$gi-${group.city}")
+                    WeatherDayList(group.days, scale, keyPrefix = "$gi-${group.city}")
                     adviceForCity(data.adviceByCity, group.city)?.let { WeatherAdviceCard(it, header = null) }
                 }
             }
         } else {
-            WeatherStrip(data.days, keyPrefix = "all")
+            WeatherDayList(data.days, scale, keyPrefix = "all")
             data.advice?.takeIf { it.hasContent }?.let { WeatherAdviceCard(it, header = stringResource(R.string.weather_advice_title)) }
         }
         if (poor > 0) Callout(pluralStringResource(R.plurals.weather_poor_days, poor, poor), tone = Tone.Warning, icon = Icons.Filled.Warning)
@@ -138,50 +131,6 @@ private fun AdviceLine(label: String, value: String?, content: Color) {
     Column {
         Text(label, style = TravelTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = content)
         Text(value, style = TravelTheme.typography.bodySmall, color = content)
-    }
-}
-
-@Composable
-private fun WeatherStrip(days: List<WeatherDay>, keyPrefix: String) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
-        itemsIndexed(days, key = { i, d -> "$keyPrefix-${d.city.orEmpty()}-${d.date.orEmpty()}-$i" }, contentType = { _, _ -> "weather_day" }) { _, day ->
-            WeatherDayCard(day)
-        }
-    }
-}
-
-@Composable
-private fun WeatherDayCard(day: WeatherDay) {
-    val poor = day.isPoor == true
-    val locale = currentLocale()
-    val date = shortDate(day.date, locale).orEmpty()
-    val high = day.tempHighC?.roundToInt()
-    val low = day.tempLowC?.roundToInt()
-    val temps = if (high != null && low != null) stringResource(R.string.weather_high_low, high, low) else null
-    val rain = day.precipitationMm?.takeIf { it > 0 }?.let { stringResource(R.string.weather_rain, String.format(locale, "%.1f", it)) }
-    val poorLabel = stringResource(R.string.weather_poor_marker)
-    val a11y = listOfNotNull(date, day.description, temps, rain, poorLabel.takeIf { poor }).filter { it.isNotBlank() }.joinToString(", ")
-    Surface(
-        modifier = Modifier.width(InfoDimens.WeatherCardWidth).clearAndSetSemantics { contentDescription = a11y },
-        shape = TravelShape.ItemCard,
-        color = if (poor) TravelTheme.extendedColors.warningContainer else TravelTheme.colors.surface,
-        border = BorderStroke(InfoDimens.Border, if (poor) TravelTheme.extendedColors.warningBorder else TravelTheme.colors.outlineVariant),
-    ) {
-        Column(
-            Modifier.padding(TravelTheme.spacing.md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs),
-        ) {
-            day.city?.takeIf { it.isNotBlank() }?.let {
-                Text(cityName(it), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.secondary, maxLines = 1)
-            }
-            Text(date, style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
-            Text(weatherEmoji(day.weatherCode), style = TravelTheme.typography.headlineMedium)
-            day.description?.let { Text(it, style = TravelTheme.typography.labelMedium, textAlign = TextAlign.Center) }
-            temps?.let { Text(it, style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant) }
-            rain?.let { Text(it, style = TravelTheme.typography.labelSmall, color = TravelTheme.extendedColors.info) }
-            if (poor) Text(poorLabel, style = TravelTheme.typography.labelSmall, color = TravelTheme.extendedColors.onWarningContainer)
-        }
     }
 }
 

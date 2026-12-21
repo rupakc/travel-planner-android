@@ -36,6 +36,7 @@ import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
 import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
 import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
 import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
+import io.github.rupakc.travelplanner.feature.results.ui.aboutText
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
@@ -131,13 +132,33 @@ private fun tourDetail(tour: WalkingTour): DetailContent {
                         stringResource(R.string.detail_f_price) to tour.priceNote,
                     ),
                 ),
+                tourAboutRow(tour),
+                // With the provider's full text above, the AI reason follows as its own note; alone, it is the Summary.
+                DetailRow.Paragraph(null, if (tourAbout(tour)?.isSummary == false) tour.reason.orEmpty() else ""),
                 DetailRow.Chips(stringResource(R.string.detail_t_languages), tour.languages),
                 DetailRow.Bullets(stringResource(R.string.detail_t_highlights), tour.highlights),
-                DetailRow.Paragraph(null, tour.reason.orEmpty()),
             ),
         bookingUrl = tour.url,
         bookingLabel = stringResource(R.string.detail_book),
     )
+}
+
+/**
+ * C4: the COMPLETE text — detail-page `about`, else the full provider `description` (paragraph breaks kept, never
+ * clamped). With neither, the AI `reason` (≤ 200 chars) is shown titled "Summary", never posed as the provider's About.
+ */
+internal data class TourAbout(val text: String, val isSummary: Boolean)
+
+/** `about ?: description` as the full About; else the short `reason` as a summary; null when all are blank. */
+internal fun tourAbout(tour: WalkingTour): TourAbout? =
+    aboutText(tour.about, tour.description)?.let { TourAbout(it, isSummary = false) }
+        ?: aboutText(tour.reason)?.let { TourAbout(it, isSummary = true) }
+
+@Composable
+private fun tourAboutRow(tour: WalkingTour): DetailRow.About {
+    val about = tourAbout(tour)
+    val title = stringResource(if (about?.isSummary == true) R.string.detail_summary else R.string.detail_about)
+    return DetailRow.About(title, about?.text.orEmpty())
 }
 
 @Composable

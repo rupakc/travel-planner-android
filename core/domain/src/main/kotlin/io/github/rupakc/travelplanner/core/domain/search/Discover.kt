@@ -2,6 +2,7 @@ package io.github.rupakc.travelplanner.core.domain.search
 
 import io.github.rupakc.travelplanner.core.model.search.DiscoveredDestination
 import io.github.rupakc.travelplanner.core.model.search.DiscoveryRequest
+import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import java.util.Locale
 
 /** Web Surprise-me button rule: enabled only with an origin and a nationality. */
@@ -36,6 +37,8 @@ fun applyDiscoveredDestination(known: SearchForm, discover: SearchForm, pick: Di
         nationality = discover.nationality,
         budgetUsd = discover.budgetUsd,
         interests = discover.interests,
+        // Surprise me has no trip type: no end date there meant one way.
+        tripType = if (discover.returnDate.isBlank()) TravelSearchRequest.TRIP_ONE_WAY else known.tripType,
     )
 
 /** Web visa badge kinds on a DestinationCard. */

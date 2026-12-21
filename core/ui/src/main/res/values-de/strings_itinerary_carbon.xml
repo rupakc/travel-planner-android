@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Itinerary day card: estimated daily carbon footprint chip (web itinerary day carbon, #12). -->
+    <string name="itinerary_day_carbon">ca. %1$s kg CO₂e</string>
+    <string name="itinerary_day_carbon_a11y">Geschätzter täglicher CO₂-Fußabdruck ca. %1$s kg CO₂e</string>
+</resources>

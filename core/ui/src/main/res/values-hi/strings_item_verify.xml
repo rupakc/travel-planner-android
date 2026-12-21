@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
+    <string name="item_verify_verified">सत्यापित</string>
+    <string name="item_verify_partial">आंशिक रूप से सत्यापित</string>
+    <string name="item_verify_unverified">असत्यापित</string>
+    <string name="item_verify_conflict">विवरण जाँचें</string>
+    <string name="item_verify_checking">जाँच हो रही है…</string>
+    <string name="item_verify_count">%2$d में से %1$d जाँचें सफल</string>
+    <string name="item_verify_show_how">देखें कि हमने इसे कैसे जाँचा</string>
+    <string name="item_verify_title">हमने इसे कैसे जाँचा</string>
+    <string name="item_verify_flight_note">ये जाँचें पुष्टि करती हैं कि रूट और एयरलाइन मौजूद हैं। बुकिंग साइट खोलने तक कीमत एक अनुमान है।</string>
+    <string name="item_verify_flight_note_live">ये जाँचें पुष्टि करती हैं कि रूट और एयरलाइन मौजूद हैं। कीमत Google Flights का लाइव किराया है।</string>
+    <string name="item_verify_number_note">आधिकारिक और सरकारी स्रोतों से जाँचा गया।</string>
+    <string name="item_verify_unverified_note">हम अभी इसकी स्वतंत्र पुष्टि नहीं कर पाए — बुक करने या जाने से पहले जाँच लें।</string>
+    <string name="item_verify_conflict_note">स्रोतों में असहमति है — भरोसा करने से पहले विवरण जाँचें।</string>
+    <string name="item_verify_independent_note">हर जाँच स्वतंत्र रूप से हुई; केवल AI जाँच से कोई चीज़ कभी सत्यापित नहीं मानी जाती।</string>
+    <string name="item_verify_v_link">इसकी अपनी वेबसाइट</string>
+    <string name="item_verify_v_web_search">स्वतंत्र वेब खोज</string>
+    <string name="item_verify_v_ai_crosscheck">AI क्रॉस-चेक</string>
+    <string name="item_verify_v_reference">संदर्भ तालिका</string>
+    <string name="item_verify_v_official_source">आधिकारिक स्रोत</string>
+    <string name="item_verify_v_other">जाँच</string>
+    <string name="item_verify_check_pass">पास</string>
+    <string name="item_verify_check_fail">फ़ेल</string>
+    <string name="item_verify_check_note">नोट</string>
+    <string name="item_verify_source">स्रोत</string>
+    <string name="item_verify_close">बंद करें</string>
+</resources>

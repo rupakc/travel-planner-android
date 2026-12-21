@@ -8,7 +8,6 @@
     <string name="info_rating_reviews">★ %1$s (%2$s)</string>
     <string name="info_rating_a11y">评分 %1$s</string>
     <string name="weather_city">📍 %1$s</string>
-    <string name="weather_high_low">%1$d°/%2$d°C</string>
     <string name="weather_poor_marker">天气不佳</string>
     <string name="places_fee">~%1$s</string>
     <string name="tours_reviews">★ %1$s（%2$s 条评价）</string>

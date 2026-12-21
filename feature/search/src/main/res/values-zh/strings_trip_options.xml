@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Search form trip options: trip type (round trip / one way) and the Carbon footprint dial (web search:tripOptions) -->
+    <string name="search_trip_type_label">行程类型</string>
+    <string name="search_trip_round">往返</string>
+    <string name="search_trip_one_way">单程</string>
+    <string name="search_trip_ends">行程结束</string>
+    <string name="search_trip_ends_help">不搜索返程航班。可选：停留的最后一天，用于酒店和行程安排。</string>
+    <string name="search_trip_ends_open">未定结束日期</string>
+    <string name="search_return_pick">选择日期</string>
+    <string name="search_issue_return_required">请选择返程日期，或切换为单程。</string>
+    <string name="search_carbon_label">🌱 碳足迹</string>
+    <string name="search_carbon_low">🌱 低碳</string>
+    <string name="search_carbon_balanced">⚖️ 均衡</string>
+    <string name="search_carbon_flexible">✈️ 灵活</string>
+    <string name="search_carbon_start">排放最低</string>
+    <string name="search_carbon_end">最灵活</string>
+    <string name="search_carbon_aria">碳足迹调节：从低碳到灵活</string>
+    <string name="search_carbon_explainer_low">优先选择火车和直飞航班、低排放住宿、步行和公共交通，以及更轻松的行程。</string>
+    <string name="search_carbon_explainer_balanced">在航班、住宿、出行方式和行程中，将排放与价格和时间一并权衡。</string>
+    <string name="search_carbon_explainer_flexible">航班、住宿、出行方式和行程以便利为先；仍会显示排放量。</string>
+</resources>

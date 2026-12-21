@@ -37,6 +37,8 @@ data class Hotel(
     @SerialName("source_snippet") val sourceSnippet: String? = null,
     @SerialName("link_verified") val linkVerified: LenientBoolean = null,
     val city: String? = null,
+    /** Real image (C5); absent → clients draw a labelled illustration. */
+    @Serializable(with = LenientItemImageSerializer::class) val image: ItemImage? = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<Hotel> {
     override fun withRaw(raw: JsonObject): Hotel = copy(raw = raw)
@@ -79,6 +81,10 @@ data class Activity(
     @SerialName("whats_included") val whatsIncluded: LenientStringList = emptyList(),
     /** Link-import extra (shape UNVERIFIED beyond truthiness). */
     @SerialName("from_link") val fromLink: LenientBoolean = null,
+    /** Real image (C5); absent → clients draw a labelled illustration. */
+    @Serializable(with = LenientItemImageSerializer::class) val image: ItemImage? = null,
+    /** Per-item verification (C3); absent on older backends. */
+    @Serializable(with = LenientItemVerificationSerializer::class) val verification: ItemVerification? = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<Activity> {
     override fun withRaw(raw: JsonObject): Activity = copy(raw = raw)
@@ -117,6 +123,10 @@ data class PlaceToSee(
     @SerialName("wheelchair_accessible") val wheelchairAccessible: LenientBoolean = null,
     @SerialName("family_friendly") val familyFriendly: LenientBoolean = null,
     @SerialName("hidden_gem") val hiddenGem: LenientBoolean = null,
+    /** Real image (C5); absent → clients draw a labelled illustration. */
+    @Serializable(with = LenientItemImageSerializer::class) val image: ItemImage? = null,
+    /** Per-item verification (C3); absent on older backends. */
+    @Serializable(with = LenientItemVerificationSerializer::class) val verification: ItemVerification? = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<PlaceToSee> {
     override fun withRaw(raw: JsonObject): PlaceToSee = copy(raw = raw)
@@ -153,6 +163,8 @@ data class WalkingTour(
     @SerialName("meeting_point") val meetingPoint: String? = null,
     val languages: LenientStringList = emptyList(),
     @SerialName("top_pick") val topPick: LenientBoolean = null,
+    /** Full cleaned detail-page text (C4) when the crawler has it; [description] is the complete provider text. */
+    val about: LenientString = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<WalkingTour> {
     override fun withRaw(raw: JsonObject): WalkingTour = copy(raw = raw)
@@ -186,6 +198,12 @@ data class TravelEvent(
     /** highlight | consider */
     val impact: String? = null,
     @SerialName("interest_match") val interestMatch: LenientStringList = emptyList(),
+    /** Real image (C5); absent → clients draw a labelled illustration. */
+    @Serializable(with = LenientItemImageSerializer::class) val image: ItemImage? = null,
+    /** Per-item verification (C3); absent on older backends. */
+    @Serializable(with = LenientItemVerificationSerializer::class) val verification: ItemVerification? = null,
+    /** Detail-modal text (C4): 3–6 sentences, more than [description]; absent on older backends. */
+    val about: LenientString = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<TravelEvent> {
     override fun withRaw(raw: JsonObject): TravelEvent = copy(raw = raw)

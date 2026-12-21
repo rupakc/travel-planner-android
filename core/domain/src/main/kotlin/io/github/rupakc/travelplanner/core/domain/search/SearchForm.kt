@@ -30,9 +30,14 @@ const val SERENDIPITY_DEFAULT = 0.5
 const val SERENDIPITY_CLASSICS_BELOW = 0.33
 const val SERENDIPITY_GEMS_ABOVE = 0.66
 
+/** "Carbon footprint" dial bands (backend C1: < 0.34 low-carbon, < 0.67 balanced, else flexible). */
+const val CARBON_LOW_BELOW = 0.34
+const val CARBON_BALANCED_BELOW = 0.67
+
 /**
  * The known-destination Search form, field for field as the web keeps it (dates are ISO
- * `YYYY-MM-DD`; a blank [returnDate] is a one-way trip; [budgetUsd] is the raw text typed).
+ * `YYYY-MM-DD`; [returnDate] is the return flight on a round trip and the trip end on a one-way trip, where it may
+ * be blank; [budgetUsd] is the raw text typed).
  * [origin]/[destination] hold what the API gets: an IATA code after a typeahead pick, else the text typed.
  */
 data class SearchForm(
@@ -51,7 +56,14 @@ data class SearchForm(
     val pace: String = TravelSearchRequest.PACE_BALANCED,
     val mustInclude: List<MustIncludePlace>? = null,
     val importSource: ImportSource? = null,
+    /** [TravelSearchRequest.TRIP_ROUND] (default) or [TravelSearchRequest.TRIP_ONE_WAY]; one way keeps [returnDate] as the trip end. */
+    val tripType: String = TravelSearchRequest.TRIP_ROUND,
+    /** "Carbon footprint" dial 0..1 (0 = minimise emissions, 1 = flexible). */
+    val carbonAppetite: Double = TravelSearchRequest.CARBON_APPETITE_DEFAULT,
 ) {
+    /** True when the user picked "One way" (no return flight; the second date is when the trip ends). */
+    val isOneWay: Boolean get() = tripType == TravelSearchRequest.TRIP_ONE_WAY
+
     companion object {
         /** The web's initial form: departure today+7, return today+14, everything else empty. */
         fun initial(today: LocalDate): SearchForm =
@@ -74,6 +86,44 @@ fun serendipityStyle(value: Double): SerendipityStyle =
         value > SERENDIPITY_GEMS_ABOVE -> SerendipityStyle.HIDDEN_GEMS
         else -> SerendipityStyle.BALANCED
     }
+
+/** "Carbon footprint" dial label bucket (web: "Low-carbon" / "Balanced" / "Flexible"). */
+enum class CarbonAppetiteBand { LOW, BALANCED, FLEXIBLE }
+
+fun carbonAppetiteBand(value: Double): CarbonAppetiteBand {
+    val v = normalizeCarbonAppetite(value)
+    return when {
+        v < CARBON_LOW_BELOW -> CarbonAppetiteBand.LOW
+        v < CARBON_BALANCED_BELOW -> CarbonAppetiteBand.BALANCED
+        else -> CarbonAppetiteBand.FLEXIBLE
+    }
+}
+
+/** Web `normalizeCarbonAppetite`: a finite number clamped to 0..1, else balanced (0.5). */
+fun normalizeCarbonAppetite(value: Double?): Double =
+    if (value == null || !value.isFinite()) TravelSearchRequest.CARBON_APPETITE_DEFAULT else value.coerceIn(0.0, 1.0)
+
+/** Web `normalizeTripType`: a known trip type, else round trip. */
+fun normalizeTripType(value: String?): String =
+    if (value == TravelSearchRequest.TRIP_ONE_WAY) TravelSearchRequest.TRIP_ONE_WAY else TravelSearchRequest.TRIP_ROUND
+
+/**
+ * Web `tripTypeForSearch`: the trip type a saved search reopens with. One saved before the trip type existed
+ * (null) had no field: a blank return then meant "no return flight", so it reopens as one way.
+ */
+fun tripTypeForSaved(tripType: String?, returnDate: String?): String =
+    when (tripType) {
+        TravelSearchRequest.TRIP_ROUND -> TravelSearchRequest.TRIP_ROUND
+        TravelSearchRequest.TRIP_ONE_WAY -> TravelSearchRequest.TRIP_ONE_WAY
+        else -> if (returnDate.isNullOrBlank()) TravelSearchRequest.TRIP_ONE_WAY else TravelSearchRequest.TRIP_ROUND
+    }
+
+/**
+ * The trip type the request carries: one way when picked, and also when no return date is set (no return
+ * flight can be searched without one — the backend's legacy reading of a blank return).
+ */
+fun effectiveTripType(form: SearchForm): String =
+    if (form.isOneWay || form.returnDate.isBlank()) TravelSearchRequest.TRIP_ONE_WAY else TravelSearchRequest.TRIP_ROUND
 
 /** Web `BUDGET_TO_USD`: preference budget category → the USD the form starts with. */
 fun budgetCategoryToUsd(category: String?): String =
@@ -135,6 +185,8 @@ fun buildSearchRequest(form: SearchForm, stops: List<ExtraStop>, locale: Locale)
         serendipity = form.serendipity,
         mustInclude = form.mustInclude,
         importSource = form.importSource,
+        tripType = effectiveTripType(form),
+        carbonAppetite = normalizeCarbonAppetite(form.carbonAppetite),
     )
 }
 
@@ -156,7 +208,16 @@ fun preferencesFromForm(current: Preferences, form: SearchForm, locale: Locale, 
         seniors = form.travellers.seniors,
         infants = form.travellers.infants,
         accessibilityNeeds = form.accessibilityNeeds,
+        tripType = unlessUnknownDefault(current.tripType, normalizeTripType(form.tripType), TravelSearchRequest.TRIP_ROUND),
+        carbonAppetite =
+            unlessUnknownDefault(current.carbonAppetite, normalizeCarbonAppetite(form.carbonAppetite), TravelSearchRequest.CARBON_APPETITE_DEFAULT),
     )
+
+/**
+ * [value], except that a field the server never sent ([current] null: an older backend) stays null while the form
+ * holds its default — no PUT just to write a default the server would not store anyway.
+ */
+private fun <T : Any> unlessUnknownDefault(current: T?, value: T, default: T): T? = if (current == null && value == default) null else value
 
 /** True when [preferencesFromForm] would change anything (skip the PUT otherwise). */
 fun preferencesChanged(current: Preferences, form: SearchForm, locale: Locale, interests: List<String> = form.interests): Boolean =
@@ -175,6 +236,9 @@ fun applyPreferences(form: SearchForm, prefs: Preferences): SearchForm =
         budgetUsd = budgetCategoryToUsd(prefs.budgetCategory).ifEmpty { form.budgetUsd },
         travellers = TravellerCounts.of(prefs.adults, prefs.children, prefs.seniors, prefs.infants) ?: form.travellers,
         accessibilityNeeds = prefs.accessibilityNeeds.ifEmpty { form.accessibilityNeeds },
+        // Null = an older backend that doesn't store them: keep the form's.
+        tripType = prefs.tripType?.let(::normalizeTripType) ?: form.tripType,
+        carbonAppetite = prefs.carbonAppetite?.let(::normalizeCarbonAppetite) ?: form.carbonAppetite,
     )
 
 /** Toggles [id] in [list] (web chip toggles keep insertion order). */
@@ -191,13 +255,25 @@ enum class SearchFormIssue {
     DEPARTURE_REQUIRED,
     DEPARTURE_IN_PAST,
     RETURN_BEFORE_DEPARTURE,
+
+    /** Round trip picked but no return date (pick one, or switch to One way). */
+    RETURN_REQUIRED,
 }
 
 /**
  * The web form's `required`/`min` rules, as explicit issues (the web relies on the browser's
  * native messages). Empty list = ready to submit.
  */
-fun validateSearchForm(form: SearchForm, stops: List<ExtraStop>, today: LocalDate, locale: Locale): List<SearchFormIssue> =
+fun validateSearchForm(
+    form: SearchForm,
+    stops: List<ExtraStop>,
+    today: LocalDate,
+    locale: Locale,
+    // Only when the trip-type picker is shown (`features.trip_type`) does a round trip require a
+    // return date. On an older backend the picker is hidden and a blank return means one way, so
+    // we never block submit by requiring a return the user was given no way to mark optional.
+    tripTypeEnabled: Boolean = true,
+): List<SearchFormIssue> =
     buildList {
         if (form.origin.isBlank()) add(SearchFormIssue.ORIGIN_REQUIRED)
         if (form.destination.isBlank()) add(SearchFormIssue.DESTINATION_REQUIRED)
@@ -206,6 +282,7 @@ fun validateSearchForm(form: SearchForm, stops: List<ExtraStop>, today: LocalDat
             add(SearchFormIssue.STOP_NIGHTS_OUT_OF_RANGE)
         }
         addAll(validateTripDates(form.departureDate, form.returnDate, today))
+        if (tripTypeEnabled && !form.isOneWay && form.returnDate.isBlank()) add(SearchFormIssue.RETURN_REQUIRED)
         if (form.nationality.isBlank()) add(SearchFormIssue.NATIONALITY_REQUIRED)
         if (form.budgetUsd.isNotBlank() && parseLocalizedAmount(form.budgetUsd, locale)?.takeIf { it >= 0 } == null) {
             add(SearchFormIssue.BUDGET_INVALID)

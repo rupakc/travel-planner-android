@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Search form trip options: trip type (round trip / one way) and the Carbon footprint dial (web search:tripOptions) -->
+    <string name="search_trip_type_label">Type de voyage</string>
+    <string name="search_trip_round">Aller-retour</string>
+    <string name="search_trip_one_way">Aller simple</string>
+    <string name="search_trip_ends">Fin du voyage</string>
+    <string name="search_trip_ends_help">Aucun vol retour n’est recherché. Facultatif : le dernier jour de votre séjour, pour les hôtels et l’itinéraire.</string>
+    <string name="search_trip_ends_open">Sans date de fin</string>
+    <string name="search_return_pick">Choisir une date</string>
+    <string name="search_issue_return_required">Choisissez une date de retour ou passez en Aller simple.</string>
+    <string name="search_carbon_label">🌱 Empreinte carbone</string>
+    <string name="search_carbon_low">🌱 Bas carbone</string>
+    <string name="search_carbon_balanced">⚖️ Équilibré</string>
+    <string name="search_carbon_flexible">✈️ Flexible</string>
+    <string name="search_carbon_start">Émissions minimales</string>
+    <string name="search_carbon_end">Le plus flexible</string>
+    <string name="search_carbon_aria">Curseur d’empreinte carbone : de bas carbone à flexible</string>
+    <string name="search_carbon_explainer_low">Privilégie les trains et vols directs, des hébergements moins émetteurs, la marche et les transports en commun, et un itinéraire plus léger.</string>
+    <string name="search_carbon_explainer_balanced">Met en balance les émissions avec le prix et le temps pour les vols, hébergements, déplacements et l’itinéraire.</string>
+    <string name="search_carbon_explainer_flexible">Privilégie le confort pour les vols, hébergements, déplacements et l’itinéraire ; les émissions restent affichées.</string>
+</resources>

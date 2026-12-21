@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonObject
 
 /**
- * [CarbonRepository] for tests: off unless [enabled]; [result] answers every call (a 404 by default when off);
+ * [CarbonRepository] for tests: off unless [enabled] (the planner's re-plan also needs [replan]); [result] answers every call (a 404 by default when off);
  * [requests] records each body sent.
  */
 class FakeCarbonRepository(
@@ -21,7 +21,12 @@ class FakeCarbonRepository(
     val requests = mutableListOf<JsonObject>()
     private val dietFlow = MutableStateFlow(CarbonDiet.MIXED)
 
+    /** `features.carbon_replan` (only meaningful with [enabled]). */
+    var replan: Boolean = false
+
     override suspend fun available(): Boolean = enabled
+
+    override suspend fun replanAvailable(): Boolean = enabled && replan
 
     override val diet: Flow<CarbonDiet> = dietFlow
 

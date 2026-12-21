@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tripopt_group_unresolved">এখনও আপনার মনোযোগ দরকার</string>
+    <string name="tripopt_group_medium">মাঝারি ঝুঁকির পরামর্শ</string>
+    <string name="tripopt_group_low">কম ঝুঁকির পরামর্শ</string>
+    <string name="tripopt_unresolved">স্বয়ংক্রিয়ভাবে ঠিক করা যায়নি</string>
+    <string name="tripopt_hint">পছন্দের পরামর্শগুলো বেছে নিন, তারপর আবার পরিকল্পনা করুন: আমরা আবার খুঁজে সেগুলো অনুযায়ী আপনার ভ্রমণসূচি নতুন করে সাজাব।</string>
+    <string name="tripopt_select_all">সব বেছে নিন</string>
+    <string name="tripopt_select_none">বাছাই মুছুন</string>
+    <string name="tripopt_expanded">খোলা</string>
+    <string name="tripopt_collapsed">বন্ধ</string>
+    <string name="tripopt_resolved_caption">উচ্চ ঝুঁকির যে সমস্যাগুলো আমরা আপনার ভ্রমণসূচিতে আগেই ঠিক করেছি, এবং কী বদলেছে।</string>
+    <plurals name="tripopt_iterations">
+        <item quantity="one">✨ আপনার ভ্রমণসূচি %1$d বার যাচাই করা হয়েছে</item>
+        <item quantity="other">✨ আপনার ভ্রমণসূচি সংশোধন করে %1$d বার যাচাই করা হয়েছে</item>
+    </plurals>
+    <plurals name="tripopt_replan">
+        <item quantity="one">%1$dটি বাছাই নিয়ে আবার পরিকল্পনা করুন</item>
+        <item quantity="other">%1$dটি বাছাই নিয়ে আবার পরিকল্পনা করুন</item>
+    </plurals>
+    <plurals name="tripopt_selected_count">
+        <item quantity="one">%1$dটি পরামর্শ বাছাই করা হয়েছে</item>
+        <item quantity="other">%1$dটি পরামর্শ বাছাই করা হয়েছে</item>
+    </plurals>
+    <plurals name="tripopt_resolved">
+        <item quantity="one">স্বয়ংক্রিয়ভাবে সমাধান হয়েছে (%1$d)</item>
+        <item quantity="other">স্বয়ংক্রিয়ভাবে সমাধান হয়েছে (%1$d)</item>
+    </plurals>
+</resources>

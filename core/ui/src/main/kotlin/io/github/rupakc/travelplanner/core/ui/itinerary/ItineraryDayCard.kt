@@ -22,9 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -47,6 +49,8 @@ import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.PriceText
 import io.github.rupakc.travelplanner.core.ui.R
+import io.github.rupakc.travelplanner.core.ui.carbon.CarbonFormat
+import io.github.rupakc.travelplanner.core.ui.carbon.currentCarbonLocale
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 
 /** Layout constants of the shared itinerary UI (defined once). */
@@ -148,17 +152,49 @@ private fun DayHeader(day: ItineraryDay) {
             }
             day.theme?.takeIf { it.isNotBlank() }?.let { Text(it, style = TravelTheme.typography.titleSmall, color = accent.text) }
         }
-        day.dailyEstimatedCostUsd?.takeIf { it > 0 }?.let { cost ->
-            Surface(shape = TravelShape.Input, color = TravelTheme.colors.surface, contentColor = TravelTheme.colors.onSurfaceVariant) {
-                Text(
-                    stringResource(R.string.itinerary_day_cost, localPrice(cost)),
-                    style = TravelTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xxs),
-                )
+        val cost = day.dailyEstimatedCostUsd?.takeIf { it > 0 }
+        val carbonKg = dayCarbonKg(day)
+        if (cost != null || carbonKg != null) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+                cost?.let { DayEstimateChip(stringResource(R.string.itinerary_day_cost, localPrice(it))) }
+                carbonKg?.let { DayCarbonChip(it) }
             }
         }
     }
 }
+
+/** The day's estimated footprint in kg CO2e when the backend sent a usable one (> 0), else null (no chip). */
+internal fun dayCarbonKg(day: ItineraryDay): Double? = day.carbon?.kg?.takeIf { it.isFinite() && it > 0 }
+
+/** The header's estimate chip ("$45 est."); the daily carbon chip uses the same design. */
+@Composable
+private fun DayEstimateChip(text: String, modifier: Modifier = Modifier) {
+    Surface(shape = TravelShape.Input, color = TravelTheme.colors.surface, contentColor = TravelTheme.colors.onSurfaceVariant, modifier = modifier) {
+        Text(
+            text,
+            style = TravelTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xxs),
+        )
+    }
+}
+
+/** "~12 kg CO₂e est." beside the daily spend, read out as "Estimated daily carbon footprint ~12 kg CO₂e". */
+@Composable
+private fun DayCarbonChip(kg: Double) {
+    val amount = CarbonFormat.kg1(kg, currentCarbonLocale())
+    val spoken = stringResource(R.string.itinerary_day_carbon_a11y, amount)
+    DayEstimateChip(
+        stringResource(R.string.itinerary_day_carbon, amount),
+        modifier =
+            Modifier.clearAndSetSemantics {
+                contentDescription = spoken
+                testTag = DAY_CARBON_TAG
+            },
+    )
+}
+
+/** Test tag of the daily carbon chip. */
+const val DAY_CARBON_TAG = "itinerary_day_carbon"
 
 @Composable
 private fun ScheduleWarnings(warnings: List<ScheduleWarning>) {

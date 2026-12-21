@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Detail sheet: complete About text (batch-3 C4; web results:detail.about) and provider links (C2). -->
+    <string name="detail_about">परिचय</string>
+    <!-- Walking tour with only the short AI reason (≤ 200 chars): never titled as the provider's About. -->
+    <string name="detail_summary">हमने इसे क्यों चुना</string>
+    <string name="detail_link_a11y">%2$s के लिए %1$s खोलें</string>
+</resources>

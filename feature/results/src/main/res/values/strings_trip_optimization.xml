@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tripopt_group_unresolved">Still needs your attention</string>
+    <string name="tripopt_group_medium">Medium-risk suggestions</string>
+    <string name="tripopt_group_low">Low-risk suggestions</string>
+    <string name="tripopt_unresolved">Couldn\'t fix automatically</string>
+    <string name="tripopt_hint">Pick the suggestions you like, then re-plan: we\'ll re-run the search and rebuild your itinerary around them.</string>
+    <string name="tripopt_select_all">Select all</string>
+    <string name="tripopt_select_none">Clear selection</string>
+    <string name="tripopt_expanded">Expanded</string>
+    <string name="tripopt_collapsed">Collapsed</string>
+    <string name="tripopt_resolved_caption">High-risk issues we already fixed in your itinerary, and what changed.</string>
+    <plurals name="tripopt_iterations">
+        <item quantity="one">✨ Your itinerary was audited %1$d time</item>
+        <item quantity="other">✨ Your itinerary was revised and audited %1$d times</item>
+    </plurals>
+    <plurals name="tripopt_replan">
+        <item quantity="one">Re-plan with %1$d selected</item>
+        <item quantity="other">Re-plan with %1$d selected</item>
+    </plurals>
+    <plurals name="tripopt_selected_count">
+        <item quantity="one">%1$d suggestion selected</item>
+        <item quantity="other">%1$d suggestions selected</item>
+    </plurals>
+    <plurals name="tripopt_resolved">
+        <item quantity="one">Resolved automatically (%1$d)</item>
+        <item quantity="other">Resolved automatically (%1$d)</item>
+    </plurals>
+</resources>

@@ -180,6 +180,14 @@ class ResultsViewModel
                 .cardStates(source.map(::carbonBody).distinctUntilChanged().flowOn(dispatchers.default), carbonRetries)
                 .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
 
+        /** `features.carbon_replan`, read once a footprint is ready; only "on" is remembered (a failed config read asks again). */
+        @Volatile private var carbonReplanOn = false
+
+        private val carbonView: Flow<Pair<CarbonCardState, Boolean>> =
+            carbonCard.map { card -> card to (card is CarbonCardState.Ready && carbonReplanAllowed()) }
+
+        private suspend fun carbonReplanAllowed(): Boolean = carbonReplanOn || carbon.replanAvailable().also { carbonReplanOn = it }
+
         private fun carbonBody(sourced: SourcedResults): JsonObject? {
             val results = sourced.results
             if (results.phase != StreamPhase.DONE && sourced.source != ResultsSource.SNAPSHOT) return null
@@ -199,9 +207,9 @@ class ResultsViewModel
                     builder.build(sourced, draft, l, caps, visible, clock.today())
                 },
                 completeness,
-                carbonCard,
-            ) { built, meter, footprint ->
-                (if (meter == null) built else built.copy(completeness = meter)).copy(carbon = footprint)
+                carbonView,
+            ) { built, meter, (footprint, replanOn) ->
+                (if (meter == null) built else built.copy(completeness = meter)).copy(carbon = footprint, carbonReplan = replanOn)
             }
                 .flowOn(dispatchers.default)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ResultsUiState())
@@ -394,6 +402,10 @@ class ResultsViewModel
 
                 ResultsEvent.ReplanBudget -> {
                     replanBudget()
+                }
+
+                is ResultsEvent.Replan -> {
+                    request?.let { Replans.apply(it, event.patch, carbonAllowed = carbonReplanOn) }?.let(::rerun)
                 }
 
                 is ResultsEvent.Remix -> {

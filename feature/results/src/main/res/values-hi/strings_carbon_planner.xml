@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Carbon planner (web results carbonPlanner.*, #8): sliders, current vs target, Re-plan trip. -->
+    <string name="results_carbon_planner_title">कार्बन प्लानर</string>
+    <string name="results_carbon_planner_sub">यात्रा के हर हिस्से के लिए लक्ष्य तय करें, फिर दोबारा योजना बनाएँ। सीमाएँ फ़ुटप्रिंट वाले ही प्रकाशित कारकों से आती हैं।</string>
+    <string name="results_carbon_planner_current">अभी</string>
+    <string name="results_carbon_planner_target">लक्ष्य</string>
+    <string name="results_carbon_planner_kg">~%1$s kg CO₂e</string>
+    <string name="results_carbon_planner_delta">−%1$s kg (−%2$s%%)</string>
+    <string name="results_carbon_planner_delta_none">अभी कोई बदलाव नहीं</string>
+    <string name="results_carbon_planner_total">पूरी यात्रा</string>
+    <string name="results_carbon_planner_slider_value">%1$s: लक्ष्य %2$s kg CO₂e</string>
+    <string name="results_carbon_planner_of">%1$s / %2$s kg</string>
+    <string name="results_carbon_planner_range">यथार्थवादी सीमा %1$s–%2$s kg</string>
+    <string name="results_carbon_planner_range_rough">अनुमानित सीमा %1$s–%2$s kg (आज का 30–100%%)</string>
+    <string name="results_carbon_planner_fixed">इस हिस्से के लिए कोई कम-कार्बन विकल्प नहीं है जिसे हम गिन सकें।</string>
+    <string name="results_carbon_planner_hotel_average">होटल कारक देश के औसत हैं, इसलिए दूसरा होटल इस अनुमान को नहीं बदलेगा।</string>
+    <string name="results_carbon_planner_replan">यात्रा फिर से प्लान करें</string>
+    <string name="results_carbon_planner_reset">रीसेट</string>
+    <string name="results_carbon_planner_replan_hint">इन लक्ष्यों के साथ खोज फिर से चलाता है और कम-कार्बन उड़ानों, ठहराव, परिवहन और गतिविधियों को प्राथमिकता देता है। सभी आँकड़े अनुमान हैं।</string>
+    <string name="results_carbon_planner_no_cut">दोबारा योजना बनाने के लिए किसी स्लाइडर को आज के आँकड़े से नीचे ले जाएँ।</string>
+</resources>

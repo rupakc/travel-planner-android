@@ -55,6 +55,8 @@ class RecentSearchesTest {
                 infants = 0,
                 accessibilityNeeds = emptyList(),
                 serendipity = 0.7,
+                tripType = "round_trip",
+                carbonAppetite = 0.5,
             ),
             toRecentSearch(searchData()),
         )

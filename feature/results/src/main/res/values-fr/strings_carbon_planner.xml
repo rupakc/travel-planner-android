@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Carbon planner (web results carbonPlanner.*, #8): sliders, current vs target, Re-plan trip. -->
+    <string name="results_carbon_planner_title">Planificateur carbone</string>
+    <string name="results_carbon_planner_sub">Fixez un objectif pour chaque partie du voyage, puis replanifiez. Les plages reposent sur les mêmes facteurs publiés que l\'empreinte.</string>
+    <string name="results_carbon_planner_current">Actuel</string>
+    <string name="results_carbon_planner_target">Objectif</string>
+    <string name="results_carbon_planner_kg">~%1$s kg CO₂e</string>
+    <string name="results_carbon_planner_delta">−%1$s kg (−%2$s %%)</string>
+    <string name="results_carbon_planner_delta_none">Aucun changement pour l\'instant</string>
+    <string name="results_carbon_planner_total">Voyage entier</string>
+    <string name="results_carbon_planner_slider_value">%1$s : objectif %2$s kg CO₂e</string>
+    <string name="results_carbon_planner_of">%1$s / %2$s kg</string>
+    <string name="results_carbon_planner_range">Plage réaliste %1$s–%2$s kg</string>
+    <string name="results_carbon_planner_range_rough">Plage approximative %1$s–%2$s kg (30–100 %% de l\'actuel)</string>
+    <string name="results_carbon_planner_fixed">Aucune option moins carbonée que nous puissions compter pour cette partie.</string>
+    <string name="results_carbon_planner_hotel_average">Les facteurs hôteliers sont des moyennes nationales : un autre hôtel ne changerait pas cette estimation.</string>
+    <string name="results_carbon_planner_replan">Replanifier le voyage</string>
+    <string name="results_carbon_planner_reset">Réinitialiser</string>
+    <string name="results_carbon_planner_replan_hint">Relance la recherche avec ces objectifs en privilégiant vols, hébergements, transports et activités moins carbonés. Tous les chiffres sont des estimations.</string>
+    <string name="results_carbon_planner_no_cut">Placez un curseur sous la valeur actuelle pour replanifier.</string>
+</resources>

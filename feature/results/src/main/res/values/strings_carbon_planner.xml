@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Carbon planner (web results carbonPlanner.*, #8): sliders, current vs target, Re-plan trip. -->
+    <string name="results_carbon_planner_title">Carbon planner</string>
+    <string name="results_carbon_planner_sub">Set a target for each part of the trip, then re-plan. Ranges come from the same published factors as the footprint.</string>
+    <string name="results_carbon_planner_current">Now</string>
+    <string name="results_carbon_planner_target">Target</string>
+    <string name="results_carbon_planner_kg">~%1$s kg CO₂e</string>
+    <string name="results_carbon_planner_delta">−%1$s kg (−%2$s%%)</string>
+    <string name="results_carbon_planner_delta_none">No change yet</string>
+    <string name="results_carbon_planner_total">Whole trip</string>
+    <string name="results_carbon_planner_slider_value">%1$s: target %2$s kg CO₂e</string>
+    <string name="results_carbon_planner_of">%1$s / %2$s kg</string>
+    <string name="results_carbon_planner_range">Realistic range %1$s–%2$s kg</string>
+    <string name="results_carbon_planner_range_rough">Rough range %1$s–%2$s kg (30–100%% of today)</string>
+    <string name="results_carbon_planner_fixed">No lower-carbon option we can count for this part.</string>
+    <string name="results_carbon_planner_hotel_average">Hotel factors are country averages, so a different hotel would not change this estimate.</string>
+    <string name="results_carbon_planner_replan">Re-plan trip</string>
+    <string name="results_carbon_planner_reset">Reset</string>
+    <string name="results_carbon_planner_replan_hint">Runs the search again with these targets, favouring lower-carbon flights, stays, transport and activities. All figures are estimates.</string>
+    <string name="results_carbon_planner_no_cut">Move a slider below today\'s figure to re-plan.</string>
+</resources>

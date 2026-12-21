@@ -69,6 +69,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.UiEventKind
 import io.github.rupakc.travelplanner.core.designsystem.component.UiEventSink
 import io.github.rupakc.travelplanner.core.designsystem.component.bottomBarInsets
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.config.MapTilesConfig
 import io.github.rupakc.travelplanner.core.model.game.GameDelta
 import io.github.rupakc.travelplanner.core.model.navigation.AccountChangePasswordRoute
 import io.github.rupakc.travelplanner.core.model.navigation.AccountRoute
@@ -112,6 +113,7 @@ import io.github.rupakc.travelplanner.core.model.social.IdeaKind
 import io.github.rupakc.travelplanner.core.ui.game.GameDeltaHost
 import io.github.rupakc.travelplanner.core.ui.itinerary.LocalCoPilotPanel
 import io.github.rupakc.travelplanner.core.ui.map.LocalInAppMapsEnabled
+import io.github.rupakc.travelplanner.core.ui.map.LocalMapTiles
 import io.github.rupakc.travelplanner.core.ui.privacy.ConsentPrompt
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 import io.github.rupakc.travelplanner.core.ui.share.LocalShareLauncher
@@ -214,6 +216,7 @@ fun TravelApp(
         LocalCoPilotPanel provides { seed, nonce, onFull, onClose, mod -> CoPilotPanel(seed, nonce, onFull, onClose, mod) },
         LocalIdeaLauncher provides ideaLauncher,
         LocalInAppMapsEnabled provides true,
+        LocalMapTiles provides shell.mapTiles,
     ) {
         Box(Modifier.fillMaxSize()) {
             val feedbackBackStack by navController.currentBackStackEntryAsState()
@@ -256,6 +259,10 @@ data class ShellMode(
     val play: Boolean = false,
     /** The trip co-pilot is on (`features.workspace_v2`): Results offers it. */
     val coPilot: Boolean = false,
+    /** The `/api/config` `map` block (English-label tiles) for the Itinerary Studio map; null keeps OpenStreetMap. */
+    val mapTiles: MapTilesConfig? = null,
+    /** Trip Optimization can re-plan with selected suggestions (`features.optimization_replan`). */
+    val optimizationReplan: Boolean = false,
 )
 
 /** The non-modal consent card: first run (no close button), reopened choices (current choice selected), or nothing. */
@@ -405,6 +412,7 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
                 onOpenMyPlan = { navController.navigate(MyPlanRoute) },
                 onOpenAlerts = { navController.navigateToTopLevel(TopLevelDestination.ALERTS) },
                 coPilotAvailable = shell.coPilot,
+                optimizationReplan = shell.optimizationReplan,
             )
             planGraph(
                 onOpenPlan = { navController.navigate(PlanDetailRoute(it)) },

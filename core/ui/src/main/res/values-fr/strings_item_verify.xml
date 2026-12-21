@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
+    <string name="item_verify_verified">Vérifié</string>
+    <string name="item_verify_partial">Partiellement vérifié</string>
+    <string name="item_verify_unverified">Non vérifié</string>
+    <string name="item_verify_conflict">Vérifiez les détails</string>
+    <string name="item_verify_checking">Vérification…</string>
+    <string name="item_verify_count">%1$d vérifications réussies sur %2$d</string>
+    <string name="item_verify_show_how">voir comment nous l’avons vérifié</string>
+    <string name="item_verify_title">Comment nous l’avons vérifié</string>
+    <string name="item_verify_flight_note">Ces vérifications confirment que la ligne et la compagnie existent. Le prix est une estimation jusqu’à ce que vous ouvriez un site de réservation.</string>
+    <string name="item_verify_flight_note_live">Ces vérifications confirment que la ligne et la compagnie existent. Le prix est un tarif en direct de Google Flights.</string>
+    <string name="item_verify_number_note">Vérifié auprès de sources officielles et gouvernementales.</string>
+    <string name="item_verify_unverified_note">Nous n’avons pas encore pu le confirmer de façon indépendante : vérifiez avant de réserver ou de vous y rendre.</string>
+    <string name="item_verify_conflict_note">Les sources se contredisent : vérifiez les détails avant de vous y fier.</string>
+    <string name="item_verify_independent_note">Chaque vérification est indépendante ; une vérification par IA seule ne suffit jamais à marquer un élément comme vérifié.</string>
+    <string name="item_verify_v_link">Son propre site</string>
+    <string name="item_verify_v_web_search">Recherche web indépendante</string>
+    <string name="item_verify_v_ai_crosscheck">Recoupement par IA</string>
+    <string name="item_verify_v_reference">Table de référence</string>
+    <string name="item_verify_v_official_source">Source officielle</string>
+    <string name="item_verify_v_other">Vérification</string>
+    <string name="item_verify_check_pass">Réussi</string>
+    <string name="item_verify_check_fail">Échec</string>
+    <string name="item_verify_check_note">Remarque</string>
+    <string name="item_verify_source">Source</string>
+    <string name="item_verify_close">Fermer</string>
+</resources>

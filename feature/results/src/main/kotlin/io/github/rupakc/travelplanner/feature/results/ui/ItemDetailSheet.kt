@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -27,8 +28,15 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVarian
 import io.github.rupakc.travelplanner.core.designsystem.component.readsWithoutEmoji
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.section.ItemImage
+import io.github.rupakc.travelplanner.core.model.section.ItemVerification
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
+import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
+import io.github.rupakc.travelplanner.core.ui.items.ItemHero
+import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 
 /** One block of a detail sheet body. The wiring agent builds these from a section item. */
@@ -44,7 +52,45 @@ sealed interface DetailRow {
 
     /** A titled flow of pill chips (e.g. amenities, languages). */
     data class Chips(val title: String?, val items: List<String>) : DetailRow
+
+    /**
+     * The item's complete long-form text (walking tour / event "About"): never clamped or ellipsized,
+     * paragraph breaks kept, larger reading type, selectable so it can be copied.
+     */
+    data class About(val title: String?, val text: String) : DetailRow
 }
+
+/** The large hero at the top of the sheet: the item's real [image], else the labelled illustration (C5). */
+data class DetailHero(val image: ItemImage?, val category: ItemHeroCategory, val destination: String? = null)
+
+/** One provider deep link listed in the sheet (e.g. a flight's Google Flights / Skyscanner / Kayak search). */
+data class DetailLink(val label: String, val url: String)
+
+private val PARAGRAPH_GAP = Regex("\\n[ \\t]*\\n[\\s]*")
+private val SPACE_RUN = Regex("[ \\t]+")
+
+/**
+ * The text for an "About" block: the first non-blank candidate (e.g. `about` before `description`), whitespace tidied
+ * (runs of spaces collapsed, paragraph breaks kept as one blank line), NEVER shortened. Null when all are blank.
+ */
+internal fun aboutText(vararg candidates: String?): String? {
+    val raw = candidates.firstOrNull { !it.isNullOrBlank() } ?: return null
+    return raw
+        .replace("\r\n", "\n")
+        .split(PARAGRAPH_GAP)
+        .map { para -> para.lines().map { it.replace(SPACE_RUN, " ").trim() }.filter(String::isNotEmpty).joinToString("\n") }
+        .filter(String::isNotEmpty)
+        .joinToString("\n\n")
+        .ifEmpty { null }
+}
+
+/** The provider links worth a button: http(s) only, each URL once, without the one the primary Book button opens. */
+internal fun detailLinks(links: List<DetailLink>, exclude: String? = null): List<DetailLink> =
+    links
+        .map { it.copy(label = it.label.trim(), url = it.url.trim()) }
+        .filter { it.label.isNotEmpty() && (it.url.startsWith("https://", ignoreCase = true) || it.url.startsWith("http://", ignoreCase = true)) }
+        .filter { it.url != exclude?.trim() }
+        .distinctBy { it.url }
 
 /**
  * Everything [ItemDetailSheet] renders for one line item. [accent] tints the header
@@ -59,6 +105,13 @@ data class DetailContent(
     val rows: List<DetailRow>,
     val bookingUrl: String? = null,
     val bookingLabel: String,
+    /** Large hero image / illustration at the top (C5); null keeps the sheet as before. */
+    val hero: DetailHero? = null,
+    /** Per-item verification chip under the title (C3); null renders nothing. */
+    val verification: ItemVerification? = null,
+    val verificationKind: ItemVerificationKind = ItemVerificationKind.Item,
+    /** Extra provider links (http/https only), each a [BookingLinkButton] (C2 flight `booking_links`). */
+    val bookingLinks: List<DetailLink> = emptyList(),
 )
 
 /**
@@ -84,7 +137,22 @@ fun ItemDetailSheet(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
         ) {
+            content.hero?.let { hero ->
+                // Pass the link opener so the photo's source/licence (e.g. Wikimedia, CC BY-SA)
+                // is reachable — the licence asks for a link back where practicable.
+                val openSource = rememberLinkOpener()
+                ItemHero(
+                    image = hero.image,
+                    category = hero.category,
+                    title = content.title,
+                    destination = hero.destination,
+                    modifier = Modifier.fillMaxWidth(),
+                    large = true,
+                    onOpenSource = openSource,
+                )
+            }
             DetailHeader(content.title, content.subtitle, content.accent)
+            ItemVerificationBadge(content.verification, subject = content.title, kind = content.verificationKind)
             content.rows.forEach { DetailRowView(it) }
             DetailFooter(content, isSelected, onAddToPlan, onDismiss)
         }
@@ -111,12 +179,28 @@ private fun DetailHeader(title: String, subtitle: String?, accent: Color) {
 }
 
 @Composable
-private fun DetailRowView(row: DetailRow) {
+internal fun DetailRowView(row: DetailRow) {
     when (row) {
         is DetailRow.Facts -> FactsRow(row.items)
         is DetailRow.Paragraph -> ParagraphRow(row.title, row.text)
         is DetailRow.Bullets -> BulletsRow(row.title, row.items)
         is DetailRow.Chips -> ChipsRow(row.title, row.items)
+        is DetailRow.About -> AboutRow(row.title, row.text)
+    }
+}
+
+@Composable
+private fun AboutRow(title: String?, text: String) {
+    val paragraphs = text.split("\n\n").filter(String::isNotBlank)
+    if (paragraphs.isEmpty()) return
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        RowTitle(title)
+        SelectionContainer {
+            Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+                // No maxLines / overflow on purpose: the whole text is always shown (C4); the sheet scrolls.
+                paragraphs.forEach { Text(it, style = TravelTheme.typography.bodyLarge, color = TravelTheme.colors.onSurface) }
+            }
+        }
     }
 }
 
@@ -228,6 +312,9 @@ private fun DetailFooter(
                 variant = TpButtonVariant.Primary,
                 tid = "results.detail_book",
             )
+        }
+        detailLinks(content.bookingLinks, exclude = bookable).forEach { link ->
+            BookingLinkButton(link.url, providerName = link.label, accessibilityLabel = stringResource(R.string.detail_link_a11y, link.label, content.title))
         }
         TpButton(
             text = stringResource(R.string.detail_close),

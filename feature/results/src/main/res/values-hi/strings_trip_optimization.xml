@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tripopt_group_unresolved">अब भी आपके ध्यान की ज़रूरत है</string>
+    <string name="tripopt_group_medium">मध्यम जोखिम वाले सुझाव</string>
+    <string name="tripopt_group_low">कम जोखिम वाले सुझाव</string>
+    <string name="tripopt_unresolved">अपने-आप ठीक नहीं हो सका</string>
+    <string name="tripopt_hint">पसंद के सुझाव चुनें, फिर दोबारा योजना बनाएँ: हम खोज फिर से चलाकर आपकी यात्रा-योजना उनके हिसाब से नए सिरे से बनाएँगे।</string>
+    <string name="tripopt_select_all">सभी चुनें</string>
+    <string name="tripopt_select_none">चयन हटाएँ</string>
+    <string name="tripopt_expanded">खुला हुआ</string>
+    <string name="tripopt_collapsed">बंद</string>
+    <string name="tripopt_resolved_caption">ज़्यादा जोखिम वाली समस्याएँ जिन्हें हमने आपकी यात्रा-योजना में पहले ही ठीक कर दिया, और क्या बदला।</string>
+    <plurals name="tripopt_iterations">
+        <item quantity="one">✨ आपकी यात्रा-योजना %1$d बार जाँची गई</item>
+        <item quantity="other">✨ आपकी यात्रा-योजना सुधारी गई और %1$d बार जाँची गई</item>
+    </plurals>
+    <plurals name="tripopt_replan">
+        <item quantity="one">%1$d चुने गए सुझाव के साथ दोबारा योजना बनाएँ</item>
+        <item quantity="other">%1$d चुने गए सुझावों के साथ दोबारा योजना बनाएँ</item>
+    </plurals>
+    <plurals name="tripopt_selected_count">
+        <item quantity="one">%1$d सुझाव चुना गया</item>
+        <item quantity="other">%1$d सुझाव चुने गए</item>
+    </plurals>
+    <plurals name="tripopt_resolved">
+        <item quantity="one">अपने-आप ठीक हुआ (%1$d)</item>
+        <item quantity="other">अपने-आप ठीक हुए (%1$d)</item>
+    </plurals>
+</resources>

@@ -34,6 +34,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.search.SelectedOptimization
 import io.github.rupakc.travelplanner.core.model.section.StressFinding
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -102,8 +103,20 @@ internal fun healthView(original: StressTestData, layoutMoved: Boolean, state: R
     return HealthView(rechecked?.data ?: original, note, showRecheck = layoutMoved && (rechecked == null || stale), error = error)
 }
 
+/**
+ * The Trip Optimization card. On a backend with the adversarial itinerary loop (`mitigated` present) the findings
+ * render as [TripOptimizationBody] (medium/low + unresolved highs, selectable while [replanEnabled], "Resolved
+ * automatically"); an older backend's (or a re-check's) findings render exactly as before.
+ */
 @Composable
-internal fun HealthBody(view: HealthView, rechecking: Boolean, onRecheck: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HealthBody(
+    view: HealthView,
+    rechecking: Boolean,
+    onRecheck: () -> Unit,
+    modifier: Modifier = Modifier,
+    replanEnabled: Boolean = false,
+    onReplan: (List<SelectedOptimization>) -> Unit = {},
+) {
     val data = view.data
     if (data == null || data.isError) {
         EmptyState(stringResource(R.string.health_unavailable), modifier)
@@ -123,7 +136,9 @@ internal fun HealthBody(view: HealthView, rechecking: Boolean, onRecheck: () -> 
             }
         }
         val findings = sortedFindings(data.findings)
-        if (findings.isEmpty()) {
+        if (data.mitigated != null) {
+            TripOptimizationBody(data, replanEnabled = replanEnabled, onReplan = onReplan)
+        } else if (findings.isEmpty()) {
             Text(stringResource(R.string.health_no_issues), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) { findings.forEach { FindingCard(it) } }

@@ -41,11 +41,17 @@ import io.github.rupakc.travelplanner.core.model.section.EmergencyCardData
 import io.github.rupakc.travelplanner.core.model.section.EmergencyCity
 import io.github.rupakc.travelplanner.core.model.section.EmergencyNumbers
 import io.github.rupakc.travelplanner.core.model.section.Hospital
+import io.github.rupakc.travelplanner.core.model.section.ItemVerification
 import io.github.rupakc.travelplanner.core.model.section.LocalLaw
 import io.github.rupakc.travelplanner.core.model.section.LocalPhrase
 import io.github.rupakc.travelplanner.core.model.section.SectionId
+import io.github.rupakc.travelplanner.core.model.section.numberVerificationOf
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /** One city's card (flat single-city data uses the same shape). */
 internal data class EmergencyCardModel(
@@ -56,14 +62,30 @@ internal data class EmergencyCardModel(
     val phrases: List<LocalPhrase>,
     val laws: List<LocalLaw>,
     val homeCountryNote: String?,
-)
+    /** Per-number `verified_by` checks for this card/city (C3 #13); read with [numberVerification]. */
+    val verifiedBy: JsonElement? = null,
+) {
+    fun numberVerification(key: String): ItemVerification? = numberVerificationOf((verifiedBy as? JsonObject)?.get(key))
+}
 
 /** Multi-city trips carry `cities`; otherwise the flat card (web EmergencyCardSection). */
 internal fun emergencyCards(data: EmergencyCardData): List<EmergencyCardModel> =
     data.cities.takeIf { it.isNotEmpty() }?.map { it.toModel() }
-        ?: listOf(EmergencyCardModel(null, data.emergencyNumbers, data.embassy, data.hospitals, data.localPhrases, data.localLaws, data.homeCountryNote))
+        ?: listOf(
+            EmergencyCardModel(
+                null,
+                data.emergencyNumbers,
+                data.embassy,
+                data.hospitals,
+                data.localPhrases,
+                data.localLaws,
+                data.homeCountryNote,
+                data.verifiedBy,
+            ),
+        )
 
-private fun EmergencyCity.toModel() = EmergencyCardModel(city, emergencyNumbers, embassy, hospitals, localPhrases, localLaws, homeCountryNote)
+private fun EmergencyCity.toModel() =
+    EmergencyCardModel(city, emergencyNumbers, embassy, hospitals, localPhrases, localLaws, homeCountryNote, verifiedBy)
 
 private val DIALABLE = Regex("[^0-9+*#]")
 
@@ -204,8 +226,8 @@ private fun CityCard(card: EmergencyCardModel, onOpenLink: (String) -> Unit) {
                 Triple(R.string.emergency_fire, n?.fire, Tone.Warning),
                 Triple(R.string.emergency_tourist_police, n?.touristPolice, Tone.Violet),
             )
-        NumberGrid(tiles)
-        card.embassy?.let { EmbassyBlock(it, onOpenLink) }
+        NumberGrid(tiles, numberChecks(card))
+        card.embassy?.let { EmbassyBlock(it, card.numberVerification("embassy"), onOpenLink) }
         if (card.embassy == null) {
             card.homeCountryNote?.takeIf { it.isNotBlank() }?.let {
                 Text(
@@ -229,19 +251,45 @@ private fun CityCard(card: EmergencyCardModel, onOpenLink: (String) -> Unit) {
 }
 
 @Composable
-private fun NumberGrid(tiles: List<Triple<Int, String?, Tone>>) {
+private fun NumberGrid(tiles: List<Triple<Int, String?, Tone>>, checks: List<ItemVerification?>) {
     // two per row on phones, four on wide screens (web grid-cols-2 sm:grid-cols-4)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val perRow = if (maxWidth >= InfoDimens.TwoColumnMinWidth) 4 else 2
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-            tiles.chunked(perRow).forEach { row ->
+            tiles.zip(tiles.indices.map { checks.getOrNull(it) }).chunked(perRow).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-                    row.forEach { (label, value, tone) -> NumberTile(stringResource(label), value, tone, Modifier.weight(1f)) }
+                    row.forEach { (tile, check) ->
+                        val (label, value, tone) = tile
+                        val name = stringResource(label)
+                        // The per-number chip sits under the tile (outside its tap-to-dial area and its merged semantics).
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+                            NumberTile(name, value, tone, Modifier.fillMaxWidth())
+                            ItemVerificationBadge(check, subject = name, kind = ItemVerificationKind.EmergencyNumber)
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+/**
+ * Per-number `verified_by` checks (C3 #13) in tile order: police, ambulance, fire, tourist police;
+ * null = none sent. The checks live on the card/city (sibling of `emergency_numbers`), so they are
+ * read from [EmergencyCardModel.numberVerification], gated on the number actually having a value.
+ */
+internal fun numberChecks(card: EmergencyCardModel): List<ItemVerification?> =
+    listOf("police", "ambulance", "fire", "tourist_police").map { key ->
+        card.numbers?.takeIf { !it.valueFor(key).isNullOrBlank() }?.let { card.numberVerification(key) }
+    }
+
+private fun EmergencyNumbers.valueFor(key: String): String? =
+    when (key) {
+        "police" -> police
+        "ambulance" -> ambulance
+        "fire" -> fire
+        else -> touristPolice
+    }
 
 /** A big tap-to-dial tile; with no number it is plain text ("—"). */
 @Composable
@@ -300,12 +348,16 @@ private fun PhoneLine(phone: String?, suffix: String? = null) {
 }
 
 @Composable
-private fun EmbassyBlock(embassy: Embassy, onOpenLink: (String) -> Unit) {
+private fun EmbassyBlock(embassy: Embassy, check: ItemVerification?, onOpenLink: (String) -> Unit) {
     Surface(shape = TravelShape.Input, border = BorderStroke(InfoDimens.Border, TravelTheme.colors.outlineVariant), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(TravelTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
             Text(stringResource(R.string.emergency_embassy, embassy.name.orEmpty()), style = TravelTheme.typography.titleSmall)
             embassy.address?.let { MetaText(it) }
             PhoneLine(embassy.phone, stringResource(R.string.emergency_after_hours, embassy.emergencyAfterHours?.takeIf { it.isNotBlank() } ?: "—"))
+            // Honesty: show whether the embassy phone was independently checked.
+            if (!embassy.phone.isNullOrBlank()) {
+                ItemVerificationBadge(check, subject = embassy.name.orEmpty(), kind = ItemVerificationKind.EmergencyNumber)
+            }
             embassy.hours?.takeIf { it.isNotBlank() }?.let { MetaText(it) }
             LinkButton(embassy.website.orEmpty(), embassy.website, onOpenLink)
         }

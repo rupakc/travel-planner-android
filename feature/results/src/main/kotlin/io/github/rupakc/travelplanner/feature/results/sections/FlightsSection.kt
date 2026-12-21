@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -40,17 +39,26 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.carbon.EmissionsChip
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.BookViaCaption
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.FareCalendarStrip
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.FlightBookingTargets
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.FlightCompareLinks
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PriceInsightsChip
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PricingAdvisorBanner
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.flightBookingTargets
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.isOneWay
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.shortCity
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.visibleReturnLeg
 import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailLink
 import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -139,10 +147,12 @@ internal fun FlightCard(
     modifier: Modifier = Modifier,
 ) {
     val accent = TravelTheme.sectionAccents[SectionId.FLIGHTS].bar
-    val oneWay = flight.tripType == "one_way" || flight.returnLeg == null
+    val oneWay = flight.isOneWay
+    val returnLeg = flight.visibleReturnLeg()
+    val booking = remember(flight) { flightBookingTargets(flight) }
     val name = listOfNotNull(flight.airlineName, flight.flightNo).joinToString(" ").ifBlank { stringResource(R.string.results_flight_fallback_name) }
     var detail by remember { mutableStateOf<DetailContent?>(null) }
-    val detailContent = flightDetail(flight, name, oneWay)
+    val detailContent = flightDetail(flight, name, oneWay, booking)
     TpCard(modifier, selected = selected, accent = accent, onClick = onToggle) {
         if (over) Pill(stringResource(R.string.results_budget_over_flight), tone = PillTone.Warning)
         Column(Modifier.alpha(if (over && !selected) DIM_ALPHA else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
@@ -151,6 +161,7 @@ internal fun FlightCard(
                     if (!perLeg) Pill(stringResource(if (oneWay) R.string.results_flight_one_way else R.string.results_flight_round_trip), tone = PillTone.Info)
                     flight.source?.let { Pill(it.replace('_', ' ')) }
                     if (flight.isEstimate) Pill(stringResource(R.string.results_estimate), tone = PillTone.Warning)
+                    ItemVerificationBadge(flight.verification, subject = name, kind = flightVerificationKind(flight))
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
@@ -167,7 +178,7 @@ internal fun FlightCard(
                 }
             }
             FlightLegRow(flight.outbound ?: flatLeg(flight), outbound = true, onLayover = onLayover)
-            flight.returnLeg?.let {
+            returnLeg?.let {
                 HorizontalDivider(color = TravelTheme.colors.outlineVariant)
                 FlightLegRow(it, outbound = false, onLayover = onLayover)
             }
@@ -175,9 +186,11 @@ internal fun FlightCard(
             EmissionsChip(emissions)
             ChipRow {
                 ViewDetailsButton(itemName = name, tag = "flight_details", onClick = { detail = detailContent })
-                BookingLinkButton(flight.bookingUrl, accessibilityLabel = stringResource(R.string.results_book_a11y, name))
+                BookingLinkButton(booking.primaryUrl, accessibilityLabel = stringResource(R.string.results_book_a11y, name))
+                BookViaCaption(booking)
                 AddToPlanButton(selected = selected, itemName = name, onToggle = onToggle)
             }
+            FlightCompareLinks(booking, flightName = name)
         }
     }
     detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = onToggle, onDismiss = { detail = null }) }
@@ -185,7 +198,7 @@ internal fun FlightCard(
 
 /** Builds the [DetailContent] for a flight's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun flightDetail(flight: Flight, name: String, oneWay: Boolean): DetailContent {
+private fun flightDetail(flight: Flight, name: String, oneWay: Boolean, booking: FlightBookingTargets): DetailContent {
     val leg = flight.outbound ?: flatLeg(flight)
     val price = localPrice(flight.priceUsd).ifEmpty { null }
     val duration = leg.durationMinutes?.let { stringResource(R.string.results_duration_hm, it / MINUTES_PER_HOUR, it % MINUTES_PER_HOUR) }
@@ -213,10 +226,18 @@ private fun flightDetail(flight: Flight, name: String, oneWay: Boolean): DetailC
                     ),
                 ),
             ),
-        bookingUrl = flight.bookingUrl,
+        bookingUrl = booking.primaryUrl,
         bookingLabel = stringResource(R.string.detail_book),
+        // Other providers' route + dates deep links (already http(s)-only, primary excluded, one per provider).
+        bookingLinks = booking.compare.map { DetailLink(it.name, it.url) },
+        verification = flight.verification,
+        verificationKind = flightVerificationKind(flight),
     )
 }
+
+/** What a flight's verification covers: route/airline existence, plus the fare only when it is live (C3). */
+private fun flightVerificationKind(flight: Flight): ItemVerificationKind =
+    if (flight.liveFare == true) ItemVerificationKind.FlightLiveFare else ItemVerificationKind.Flight
 
 /** Legacy flat flights carry the leg fields at the top level (web table fallback). */
 private fun flatLeg(f: Flight): FlightLeg {

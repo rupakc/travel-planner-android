@@ -12,6 +12,7 @@ import io.github.rupakc.travelplanner.core.domain.itinerary.StressTestPayloads
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
+import io.github.rupakc.travelplanner.feature.results.ReplanPatch
 import io.github.rupakc.travelplanner.feature.results.sections.info.HealthBody
 import io.github.rupakc.travelplanner.feature.results.sections.info.StressRecheckController
 import io.github.rupakc.travelplanner.feature.results.sections.info.healthView
@@ -21,6 +22,10 @@ import io.github.rupakc.travelplanner.feature.results.sections.info.healthView
  * layout was edited — "Re-check my edited plan" (`POST /api/stress-test` with the edited itinerary,
  * web stressTestPayload) with stale/original notes (web StressTestSection). The re-check lives in
  * [SectionActions.stressRecheck] so it survives scrolling and rotation.
+ *
+ * With the adversarial itinerary loop (`mitigated` in the payload) only the medium/low findings remain; while
+ * `features.optimization_replan` is on they are selectable and "Re-plan with N selected" sends them as
+ * `ResultsEvent.Replan(ReplanPatch(optimizations = …))`.
  */
 @Composable
 internal fun StressTestSectionContent(data: StressTestData, actions: SectionActions, modifier: Modifier = Modifier) {
@@ -61,5 +66,7 @@ internal fun StressTestSectionContent(data: StressTestData, actions: SectionActi
             controller.start(payload, StressTestPayloads.recheckFingerprint(itinerary, selections), base)
         },
         modifier = modifier,
+        replanEnabled = actions.optimizationReplanEnabled,
+        onReplan = { actions.onReplan(ReplanPatch(optimizations = it)) },
     )
 }

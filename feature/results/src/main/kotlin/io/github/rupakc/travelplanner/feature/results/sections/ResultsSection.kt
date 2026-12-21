@@ -11,6 +11,7 @@ import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.Hotel
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
+import io.github.rupakc.travelplanner.feature.results.ReplanPatch
 import io.github.rupakc.travelplanner.feature.results.sections.info.StressRecheckController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -99,6 +100,17 @@ interface SectionActions {
      * to a composition-scoped controller over [recheckStressTest], which does not survive scrolling away.
      */
     val stressRecheck: StressRecheckController? get() = null
+
+    // --- Trip Optimization re-plan (batch 3, #10). Defaults keep previews/tests and older implementations working. ---
+
+    /**
+     * `features.optimization_replan` of `/api/config`: the backend accepts `optimizations` on a search, so Trip Optimization
+     * may offer "Re-plan with N selected". False against an older backend (no checkboxes, no button).
+     */
+    val optimizationReplanEnabled: Boolean get() = false
+
+    /** Re-runs the search with [patch] applied (`ResultsEvent.Replan`). */
+    fun onReplan(patch: ReplanPatch) = Unit
 }
 
 private val NoSelections: StateFlow<PlanSelections> = MutableStateFlow(PlanSelections.EMPTY).asStateFlow()

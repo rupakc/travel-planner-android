@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weather forecast rows and flight booking deep links (batch 3: #1, #3). -->
+<resources>
+    <string name="weather_row_col_day">দিন</string>
+    <string name="weather_row_col_conditions">আবহাওয়া</string>
+    <string name="weather_row_col_temp">সর্বনিম্ন – সর্বোচ্চ °C</string>
+    <string name="weather_row_col_rain">বৃষ্টি</string>
+    <string name="weather_row_col_wind">বাতাস</string>
+    <string name="weather_row_rain_mm">%1$s মিমি</string>
+    <string name="weather_row_rain_chance">%1$d%%</string>
+    <string name="weather_row_wind_kmh">%1$d কিমি/ঘণ্টা</string>
+    <string name="weather_row_a11y_high">সর্বোচ্চ %1$d°C</string>
+    <string name="weather_row_a11y_low">সর্বনিম্ন %1$d°C</string>
+    <string name="weather_row_a11y_rain">বৃষ্টি %1$s</string>
+    <string name="weather_row_a11y_chance">বৃষ্টির সম্ভাবনা %1$d%%</string>
+    <string name="weather_row_a11y_wind">বাতাস %1$s</string>
+    <string name="results_flight_book_via">%1$s-এর মাধ্যমে</string>
+    <string name="results_flight_compare_on">তুলনা করুন:</string>
+    <string name="results_flight_compare_a11y">%2$s-এ %1$s তুলনা করুন</string>
+    <string name="results_flight_airline_site">এয়ারলাইনের ওয়েবসাইট</string>
+    <string name="results_flight_airline_site_a11y">%1$s-এর জন্য এয়ারলাইনের ওয়েবসাইট খুলুন</string>
+</resources>
