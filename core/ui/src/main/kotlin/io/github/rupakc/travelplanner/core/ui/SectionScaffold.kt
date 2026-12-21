@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.relocation.rememberBringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -27,6 +27,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,7 +106,7 @@ fun SectionScaffold(
     val title = stringResource(section.titleRes())
     val stateText = stringResource(if (expanded) R.string.section_collapse else R.string.section_expand, title)
     val barWidth = TravelTheme.spacing.accentBar
-    val requester = rememberBringIntoViewRequester()
+    val requester = remember { BringIntoViewRequester() }
     val scope = rememberCoroutineScope()
     // The accent bar is drawn, not measured: an IntrinsicSize.Min row would ask the expanded content for
     // intrinsic heights, which lazy lists / BoxWithConstraints inside a section cannot answer (crash).
@@ -194,7 +195,7 @@ fun CollapsibleCard(
 ) {
     val stateText = stringResource(if (expanded) R.string.section_collapse else R.string.section_expand, title)
     val barWidth = TravelTheme.spacing.accentBar
-    val requester = rememberBringIntoViewRequester()
+    val requester = remember { BringIntoViewRequester() }
     val scope = rememberCoroutineScope()
     Box(
         modifier
