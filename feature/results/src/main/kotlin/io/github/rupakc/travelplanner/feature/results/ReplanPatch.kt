@@ -6,19 +6,37 @@ import kotlin.math.roundToLong
 
 /**
  * What a results tool asks a re-plan to change (web `handleReplanWith(patch)`): the Carbon planner sends the carbon
- * fields, Trip Optimization sends [optimizations]. Null fields keep the request's current value.
+ * fields, Trip Optimization sends [optimizations], the Budget planner sends [budgetUsd]. Null fields keep the
+ * request's current value. Batch-4 #4 accumulates one such patch per Studio section into a single page-level
+ * pending patch ([merge]) so any Re-plan button sends the union of every pending edit, not just its own section's.
  *
  * - [carbonTargetKg]: whole-trip CO2e target in kg (`carbon_target_kg`).
  * - [carbonTargets]: per-category kg targets keyed `flights`, `stays`, `transport`, `activities`, `food` (`carbon_targets`).
  * - [carbonAppetite]: the Carbon footprint dial 0 (minimise) .. 1 (flexible) (`carbon_appetite`).
  * - [optimizations]: the Trip Optimization suggestions the traveller selected (`optimizations`, at most 12).
+ * - [budgetUsd]: the Budget planner's new total (`budget_usd`).
  */
 data class ReplanPatch(
     val carbonTargetKg: Double? = null,
     val carbonTargets: Map<String, Double>? = null,
     val carbonAppetite: Double? = null,
     val optimizations: List<SelectedOptimization>? = null,
-)
+    val budgetUsd: Double? = null,
+) {
+    /**
+     * This patch with [other]'s non-null fields layered on top (batch-4 #4): [other] is the fresher edit and wins
+     * where both set a field, while every field only one of them set is kept, so a Re-plan carries the union of
+     * all pending Studio edits.
+     */
+    fun merge(other: ReplanPatch): ReplanPatch =
+        ReplanPatch(
+            carbonTargetKg = other.carbonTargetKg ?: carbonTargetKg,
+            carbonTargets = other.carbonTargets ?: carbonTargets,
+            carbonAppetite = other.carbonAppetite ?: carbonAppetite,
+            optimizations = other.optimizations ?: optimizations,
+            budgetUsd = other.budgetUsd ?: budgetUsd,
+        )
+}
 
 /** Pure application of a [ReplanPatch] onto the search on screen (unit-tested; the ViewModel only re-runs it). */
 object Replans {
@@ -65,6 +83,10 @@ object Replans {
                 next = next.copy(optimizations = it)
                 used = true
             }
+        }
+        patch.budgetUsd?.takeIf { it.isFinite() && it > 0 }?.let {
+            next = next.copy(budgetUsd = it)
+            used = true
         }
         return next.takeIf { used }
     }

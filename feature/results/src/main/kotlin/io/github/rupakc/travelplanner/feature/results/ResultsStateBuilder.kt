@@ -85,6 +85,8 @@ internal data class LocalState(
     val selected: SectionId? = null,
     /** Airport code → city ("LIS" → "Lisbon") for the request's places, from the airport lookup (web `useAirportCities`). */
     val placeNames: Map<String, String> = emptyMap(),
+    /** Batch-4 #4: pending Studio edits (carbon targets/appetite, optimizations, budget) staged before a Re-plan. */
+    val pendingReplan: ReplanPatch = ReplanPatch(),
 ) {
     /** Keeps what outlives a new search (filters text, expand choices, remix banner, undo). */
     fun forNewSearch(key: String?): LocalState =

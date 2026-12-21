@@ -47,6 +47,10 @@
     <string name="itin_menu_expanded">Ausgeklappt</string>
     <string name="itin_menu_collapsed">Eingeklappt</string>
     <string name="itin_expand_all">Alle ausklappen</string>
+    <string name="itin_add_all">Alles zum Plan hinzufügen</string>
+    <string name="itin_all_in_plan">Alles im Plan</string>
+    <string name="itin_add_day">Tag hinzufügen</string>
+    <string name="itin_day_in_plan">Tag im Plan</string>
     <string name="itin_collapse_all">Alle einklappen</string>
     <string name="itin_status_moved">%1$s auf Tag %2$d · %3$s verschoben</string>
     <string name="itin_status_moved_swap">%1$s auf Tag %2$d · %3$s verschoben (getauscht mit %4$s)</string>

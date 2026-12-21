@@ -234,9 +234,16 @@ sealed interface ResultsEvent {
 
     /**
      * Re-run the search with [patch] applied (Carbon planner targets, Trip Optimization selections), starting a new
-     * plan like [ReplanBudget]; see [Replans.apply].
+     * plan like [ReplanBudget]; see [Replans.apply]. Batch-4 #4: the union of every staged Studio edit is sent, not
+     * just [patch].
      */
     data class Replan(val patch: ReplanPatch) : ResultsEvent
+
+    /**
+     * Stage a Studio section's current (unapplied) edit (batch-4 #4) without re-planning yet, so the next Re-plan
+     * from any section sends it too. Carbon planner slider moves and Trip Optimization selections stage through this.
+     */
+    data class StageReplan(val patch: ReplanPatch) : ResultsEvent
 
     data class Remix(val preset: RemixPreset) : ResultsEvent
 

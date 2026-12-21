@@ -56,4 +56,33 @@ class ReplanPatchTest {
         assertNull(Replans.apply(request, ReplanPatch(optimizations = listOf(SelectedOptimization("a", "x"))), optimizationsAllowed = false))
         assertNull(Replans.apply(request, ReplanPatch(optimizations = emptyList())))
     }
+
+    // ── batch-4 #4: a Re-plan sends the union of every pending Studio edit ──────────────────────
+
+    @Test
+    fun `budget is applied and a non-positive budget never re-runs`() {
+        assertEquals(2400.0, Replans.apply(request, ReplanPatch(budgetUsd = 2400.0))!!.budgetUsd!!, 0.0)
+        assertNull(Replans.apply(request, ReplanPatch(budgetUsd = 0.0)))
+        assertNull(Replans.apply(request, ReplanPatch(budgetUsd = Double.NaN)))
+    }
+
+    @Test
+    fun `merge layers every section's edit with the fresher one winning`() {
+        val staged = ReplanPatch(carbonAppetite = 0.3, budgetUsd = 2000.0, optimizations = listOf(SelectedOptimization("a", "A")))
+        val trigger = ReplanPatch(carbonTargetKg = 300.0, budgetUsd = 2500.0)
+        val union = staged.merge(trigger)
+        assertEquals(0.3, union.carbonAppetite!!, 0.0) // kept from staged
+        assertEquals(300.0, union.carbonTargetKg!!, 0.0) // added by trigger
+        assertEquals(2500.0, union.budgetUsd!!, 0.0) // trigger wins the overlap
+        assertEquals(listOf("a"), union.optimizations!!.map { it.id }) // kept from staged
+    }
+
+    @Test
+    fun `a union patch reaches the request as one re-plan`() {
+        val union = ReplanPatch(carbonAppetite = 0.2).merge(ReplanPatch(budgetUsd = 1800.0, optimizations = listOf(SelectedOptimization("x", "X"))))
+        val next = Replans.apply(request, union)!!
+        assertEquals(0.2, next.carbonAppetite, 0.0)
+        assertEquals(1800.0, next.budgetUsd!!, 0.0)
+        assertEquals(listOf("x"), next.optimizations!!.map { it.id })
+    }
 }

@@ -65,14 +65,26 @@ fun CarbonPlannerCard(
     onReplan: (ReplanPatch) -> Unit,
     modifier: Modifier = Modifier,
     embedded: Boolean = false,
+    onStage: (ReplanPatch) -> Unit = {},
 ) {
     val rows = remember(footprint) { CarbonPlanner.rows(footprint) }
     if (rows.isEmpty()) return
     // Keyed by the footprint, so a new answer (another diet, a new search) starts again from today's figures.
     var chosen by rememberSaveable(footprint.totalKg, rows.size) { mutableStateOf(HashMap<String, Double>()) }
+    // batch-4 #4: every slider move stages the current carbon patch so a Re-plan from any Studio section carries it,
+    // even without pressing this card's own "Re-plan trip".
+    val patchOf = { next: Map<String, Double> -> CarbonPlanner.patch(rows, next, requestAppetite, footprint.suggestedAppetite) }
     val body: @Composable () -> Unit = {
-        PlannerBody(rows, chosen, onChange = { chosen = HashMap(it) }, onReset = { chosen = HashMap() }) {
-            CarbonPlanner.patch(rows, chosen, requestAppetite, footprint.suggestedAppetite)?.let(onReplan)
+        PlannerBody(
+            rows,
+            chosen,
+            onChange = {
+                chosen = HashMap(it)
+                patchOf(it)?.let(onStage)
+            },
+            onReset = { chosen = HashMap() },
+        ) {
+            patchOf(chosen)?.let(onReplan)
         }
     }
     if (embedded) {

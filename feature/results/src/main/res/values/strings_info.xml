@@ -219,6 +219,10 @@
     <string name="itin_menu_expanded">Expanded</string>
     <string name="itin_menu_collapsed">Collapsed</string>
     <string name="itin_expand_all">Expand all</string>
+    <string name="itin_add_all">Add all to plan</string>
+    <string name="itin_all_in_plan">All in plan</string>
+    <string name="itin_add_day">Add day</string>
+    <string name="itin_day_in_plan">Day in plan</string>
     <string name="itin_collapse_all">Collapse all</string>
     <string name="itin_removed">Removed</string>
     <string name="itin_restore">Restore</string>

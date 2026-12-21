@@ -207,6 +207,8 @@ internal class ResultsSectionActions(
     override fun onRetry(section: ResultsSection) = onEvent(ResultsEvent.RetrySection(section.id))
 
     override fun onReplan(patch: ReplanPatch) = onEvent(ResultsEvent.Replan(patch))
+
+    override fun onStageReplan(patch: ReplanPatch) = onEvent(ResultsEvent.StageReplan(patch))
 }
 
 /** Snackbar copy (web watch dialog / results messages). */

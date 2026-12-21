@@ -26,7 +26,6 @@ import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.items.ItemHero
 import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
-import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.CityChip
@@ -35,7 +34,6 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCom
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
-import io.github.rupakc.travelplanner.feature.results.ui.DetailHero
 import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
 import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import io.github.rupakc.travelplanner.feature.results.ui.aboutText
@@ -85,13 +83,12 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
     val weatherLoaded = ctx.weather?.days?.isNotEmpty() == true
     var detail by remember { mutableStateOf<DetailContent?>(null) }
     val destination = activity.city ?: ctx.request?.destination
-    val detailContent = activityDetail(activity, destination)
+    val detailContent = activityDetail(activity)
     TpCard(modifier, selected = selected, accent = TravelTheme.sectionAccents[SectionId.ACTIVITIES].bar, onClick = toggle) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             ItemHero(image = activity.image, category = ItemHeroCategory.Activity, title = name, destination = destination, modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ChipRow(Modifier.weight(1f)) {
-                    ItemVerificationBadge(activity.verification, subject = name)
                     activity.category?.let { Pill(it, tone = PillTone.Accent) }
                     if (fromLink) {
                         Pill(
@@ -161,7 +158,7 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
 
 /** Builds the [DetailContent] for an activity's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun activityDetail(activity: Activity, destination: String?): DetailContent {
+private fun activityDetail(activity: Activity): DetailContent {
     val name = activity.name.orEmpty()
     val price = activity.priceUsd?.let { if (it == 0.0) stringResource(R.string.results_free) else localPrice(it) }
     val duration =
@@ -187,7 +184,5 @@ private fun activityDetail(activity: Activity, destination: String?): DetailCont
             ),
         bookingUrl = activity.bookingUrl,
         bookingLabel = stringResource(R.string.detail_book),
-        hero = DetailHero(activity.image, ItemHeroCategory.Activity, destination),
-        verification = activity.verification,
     )
 }

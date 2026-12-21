@@ -111,6 +111,12 @@ interface SectionActions {
 
     /** Re-runs the search with [patch] applied (`ResultsEvent.Replan`). */
     fun onReplan(patch: ReplanPatch) = Unit
+
+    /**
+     * Stages a Studio section's current unapplied edit (`ResultsEvent.StageReplan`) so the next Re-plan from any
+     * section sends it too (batch-4 #4). Default no-op keeps previews/tests and older implementations working.
+     */
+    fun onStageReplan(patch: ReplanPatch) = Unit
 }
 
 private val NoSelections: StateFlow<PlanSelections> = MutableStateFlow(PlanSelections.EMPTY).asStateFlow()

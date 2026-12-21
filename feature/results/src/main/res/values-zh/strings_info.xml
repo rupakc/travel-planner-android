@@ -47,6 +47,10 @@
     <string name="itin_menu_expanded">已展开</string>
     <string name="itin_menu_collapsed">已收起</string>
     <string name="itin_expand_all">全部展开</string>
+    <string name="itin_add_all">全部加入计划</string>
+    <string name="itin_all_in_plan">全部已在计划</string>
+    <string name="itin_add_day">添加此日</string>
+    <string name="itin_day_in_plan">此日已在计划</string>
     <string name="itin_collapse_all">全部收起</string>
     <string name="itin_status_moved">已将 %1$s 移至第 %2$d 天 · %3$s</string>
     <string name="itin_status_moved_swap">已将 %1$s 移至第 %2$d 天 · %3$s（与 %4$s 互换）</string>

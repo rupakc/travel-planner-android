@@ -39,8 +39,6 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.carbon.EmissionsChip
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
-import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
-import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.BookViaCaption
@@ -161,7 +159,6 @@ internal fun FlightCard(
                     if (!perLeg) Pill(stringResource(if (oneWay) R.string.results_flight_one_way else R.string.results_flight_round_trip), tone = PillTone.Info)
                     flight.source?.let { Pill(it.replace('_', ' ')) }
                     if (flight.isEstimate) Pill(stringResource(R.string.results_estimate), tone = PillTone.Warning)
-                    ItemVerificationBadge(flight.verification, subject = name, kind = flightVerificationKind(flight))
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
@@ -230,14 +227,8 @@ private fun flightDetail(flight: Flight, name: String, oneWay: Boolean, booking:
         bookingLabel = stringResource(R.string.detail_book),
         // Other providers' route + dates deep links (already http(s)-only, primary excluded, one per provider).
         bookingLinks = booking.compare.map { DetailLink(it.name, it.url) },
-        verification = flight.verification,
-        verificationKind = flightVerificationKind(flight),
     )
 }
-
-/** What a flight's verification covers: route/airline existence, plus the fare only when it is live (C3). */
-private fun flightVerificationKind(flight: Flight): ItemVerificationKind =
-    if (flight.liveFare == true) ItemVerificationKind.FlightLiveFare else ItemVerificationKind.Flight
 
 /** Legacy flat flights carry the leg fields at the top level (web table fallback). */
 private fun flatLeg(f: Flight): FlightLeg {

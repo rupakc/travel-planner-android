@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -124,12 +125,18 @@ internal fun TripOptimizationBody(
     replanEnabled: Boolean,
     onReplan: (List<SelectedOptimization>) -> Unit,
     modifier: Modifier = Modifier,
+    onStage: (List<SelectedOptimization>) -> Unit = {},
 ) {
     val items = remember(data.findings) { optimizationItems(data.findings) }
     val scope = remember(items) { items.joinToString("|") { it.key } }
     var selected by rememberSaveable(scope, stateSaver = SelectionSaver) { mutableStateOf(emptySet<String>()) }
     // Only keys of the findings on screen count (a stale key can never be sent).
     val live = remember(items, selected) { selected.filterTo(LinkedHashSet()) { key -> items.any { it.key == key } } }
+    // batch-4 #4: stage the current selection so a Re-plan from any Studio section carries it, even without
+    // pressing "Re-plan with N selected" here. Only while re-plan is on (an older backend ignores optimizations).
+    if (replanEnabled) {
+        LaunchedEffect(live, items) { onStage(selectedOptimizations(items, live)) }
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
         data.iterations?.takeIf { it >= 2 }?.let {
             MetaText(pluralStringResource(R.plurals.tripopt_iterations, it, it), color = TravelTheme.colors.primary)

@@ -47,6 +47,10 @@
     <string name="itin_menu_expanded">প্রসারিত</string>
     <string name="itin_menu_collapsed">সংকুচিত</string>
     <string name="itin_expand_all">সব খুলুন</string>
+    <string name="itin_add_all">সব প্ল্যানে যোগ করুন</string>
+    <string name="itin_all_in_plan">সব প্ল্যানে আছে</string>
+    <string name="itin_add_day">দিন যোগ করুন</string>
+    <string name="itin_day_in_plan">দিন প্ল্যানে আছে</string>
     <string name="itin_collapse_all">সব গুটিয়ে নিন</string>
     <string name="itin_status_moved">%1$s দিন %2$d · %3$s-এ সরানো হয়েছে</string>
     <string name="itin_status_moved_swap">%1$s দিন %2$d · %3$s-এ সরানো হয়েছে (%4$s-এর সঙ্গে অদলবদল)</string>

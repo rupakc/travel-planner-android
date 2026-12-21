@@ -405,7 +405,11 @@ class ResultsViewModel
                 }
 
                 is ResultsEvent.Replan -> {
-                    request?.let { Replans.apply(it, event.patch, carbonAllowed = carbonReplanOn) }?.let(::rerun)
+                    applyReplan(event.patch)
+                }
+
+                is ResultsEvent.StageReplan -> {
+                    local.update { it.copy(pendingReplan = it.pendingReplan.merge(event.patch)) }
                 }
 
                 is ResultsEvent.Remix -> {
@@ -506,12 +510,30 @@ class ResultsViewModel
             local.update { it.copy(allocation = change(current), budgetTouched = true) }
         }
 
-        /** Re-run the search with the budget total the user set in the planner, starting a new plan. */
+        /** Re-run the search with the budget total the user set in the planner, starting a new plan (batch-4 #4 union). */
         private fun replanBudget() {
-            val req = request ?: return
             val total = state.value.budget?.allocation?.total?.takeIf { it.isFinite() && it > 0 } ?: return
-            rerun(req.copy(budgetUsd = total))
+            applyReplan(ReplanPatch(budgetUsd = total))
         }
+
+        /**
+         * Batch-4 #4: every Re-plan button sends the union of all pending Studio edits — the staged
+         * [LocalState.pendingReplan] (carbon targets/appetite from the planner's sliders, Trip Optimization
+         * selections), the Budget planner's touched total, and the triggering section's [trigger] (which wins where
+         * fields overlap) — in one request, then clears the staged edits. Carbon fields apply only when
+         * `features.carbon_replan` is on.
+         */
+        private fun applyReplan(trigger: ReplanPatch) {
+            val req = request ?: return
+            val merged = local.value.pendingReplan.merge(budgetPatch()).merge(trigger)
+            val next = Replans.apply(req, merged, carbonAllowed = carbonReplanOn) ?: return
+            local.update { it.copy(pendingReplan = ReplanPatch()) }
+            rerun(next)
+        }
+
+        /** The Budget planner's new total as a patch, only once the user has touched the planner (else no change). */
+        private fun budgetPatch(): ReplanPatch =
+            ReplanPatch(budgetUsd = state.value.budget?.allocation?.total?.takeIf { local.value.budgetTouched && it.isFinite() && it > 0 })
 
         /** Web: "Find cheaper hotels" = the hotel filter with the planner's max nightly. */
         private fun findCheaperHotels() {

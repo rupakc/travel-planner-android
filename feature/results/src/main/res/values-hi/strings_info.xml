@@ -47,6 +47,10 @@
     <string name="itin_menu_expanded">विस्तृत</string>
     <string name="itin_menu_collapsed">संक्षिप्त</string>
     <string name="itin_expand_all">सब खोलें</string>
+    <string name="itin_add_all">सभी को प्लान में जोड़ें</string>
+    <string name="itin_all_in_plan">सभी प्लान में</string>
+    <string name="itin_add_day">दिन जोड़ें</string>
+    <string name="itin_day_in_plan">दिन प्लान में</string>
     <string name="itin_collapse_all">सब समेटें</string>
     <string name="itin_status_moved">%1$s को दिन %2$d · %3$s पर ले जाया गया</string>
     <string name="itin_status_moved_swap">%1$s को दिन %2$d · %3$s पर ले जाया गया (%4$s से अदला-बदली)</string>

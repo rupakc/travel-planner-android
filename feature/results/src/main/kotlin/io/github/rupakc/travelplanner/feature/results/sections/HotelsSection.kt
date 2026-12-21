@@ -45,7 +45,6 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCom
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
-import io.github.rupakc.travelplanner.feature.results.ui.DetailHero
 import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
 import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import io.github.rupakc.travelplanner.feature.results.watch.WatchPriceAction
@@ -80,7 +79,7 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
     val toggle = { actions.onToggle(PlanItem.HotelItem(hotel)) }
     var detail by remember { mutableStateOf<DetailContent?>(null) }
     val destination = hotel.city ?: ctx.request?.destination
-    val detailContent = hotelDetail(hotel, destination)
+    val detailContent = hotelDetail(hotel)
     TpCard(modifier, selected = selected, accent = TravelTheme.sectionAccents[SectionId.HOTELS].bar, onClick = toggle) {
         if (over) Pill(stringResource(R.string.results_budget_over_stay), tone = PillTone.Warning)
         Column(Modifier.alpha(if (over && !selected) DIM else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
@@ -140,7 +139,7 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
 
 /** Builds the [DetailContent] for a hotel's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun hotelDetail(hotel: Hotel, destination: String?): DetailContent {
+private fun hotelDetail(hotel: Hotel): DetailContent {
     val price = hotel.pricePerNightUsd?.let { stringResource(R.string.results_hotel_per_night, localPrice(it)) }
     val rating = hotel.reviewScore?.let { stringResource(R.string.results_hotel_review, formatScore(it)) }
     val neighbourhood = hotel.neighborhood?.takeIf { it.isNotBlank() } ?: hotel.location
@@ -162,7 +161,6 @@ private fun hotelDetail(hotel: Hotel, destination: String?): DetailContent {
             ),
         bookingUrl = hotel.bookingUrl,
         bookingLabel = stringResource(R.string.detail_book),
-        hero = DetailHero(hotel.image, ItemHeroCategory.Hotel, destination),
     )
 }
 
