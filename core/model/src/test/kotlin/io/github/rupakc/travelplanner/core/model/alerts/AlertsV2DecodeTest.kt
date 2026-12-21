@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.model.alerts
 
 import io.github.rupakc.travelplanner.core.common.AppError
+import io.github.rupakc.travelplanner.core.model.config.AlertsConfigDto
 import io.github.rupakc.travelplanner.core.model.config.ClientConfigDto
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import kotlinx.serialization.json.JsonArray
@@ -190,6 +191,29 @@ class AlertsV2DecodeTest {
         val old = decode(ClientConfigDto.serializer(), """{"features":{"accounts":true}}""").features!!
         assertNull(old.alertsApi)
         assertFalse(old.priceAlertsV2 || old.livePrices)
+    }
+
+    @Test
+    fun `config alerts block decodes and is absent on older backends`() {
+        val c =
+            decode(
+                ClientConfigDto.serializer(),
+                """{"features":{"alerts_api":2},"alerts":{"api":2,"price_alerts_v2":true,"live_prices":false,
+                "kinds":["flight","hotel","activity","trip"],"create_requires_live_prices":true,"zzz":9}}""",
+            )
+        val a = c.alerts!!
+        assertEquals(2, a.api)
+        assertTrue(a.priceAlertsV2)
+        assertFalse(a.livePrices)
+        assertEquals(listOf("flight", "hotel", "activity", "trip"), a.kinds)
+        assertTrue(a.createRequiresLivePrices)
+        // An older backend sends no block at all.
+        assertNull(decode(ClientConfigDto.serializer(), """{"features":{"accounts":true}}""").alerts)
+        // A sparse block keeps safe defaults: creating still needs live prices and no kinds are assumed here.
+        val sparse = decode(AlertsConfigDto.serializer(), """{"api":2}""")
+        assertTrue(sparse.createRequiresLivePrices)
+        assertTrue(sparse.kinds.isEmpty())
+        assertFalse(sparse.priceAlertsV2 || sparse.livePrices)
     }
 
     @Test

@@ -79,4 +79,8 @@
     <string name="packing_baggage_note">• %1$s</string>
     <string name="packing_baggage_airlines">Compagnies aériennes :</string>
     <string name="packing_baggage_disclaimer">Information générale — confirmez la franchise exacte auprès de votre compagnie avant de voler.</string>
+    <string name="packing_baggage_sources_title">Sources</string>
+    <string name="packing_baggage_source_airline">Compagnie</string>
+    <string name="packing_baggage_source_authority">Officiel</string>
+    <string name="packing_baggage_source_open_a11y">Ouvrir %1$s — %2$s (s\'ouvre dans le navigateur)</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.section.BaggageSource
 import io.github.rupakc.travelplanner.core.model.section.EmergencyCardData
 import io.github.rupakc.travelplanner.core.model.section.EventsData
 import io.github.rupakc.travelplanner.core.model.section.ForexData
@@ -150,6 +151,48 @@ class InfoSectionsUiTest {
         compose.onNodeWithText("1 cabin bag up to 8 kg.", substring = true).performScrollTo().assertExists()
         compose.onNodeWithText("1 checked bag up to 23 kg.", substring = true).performScrollTo().assertExists()
         compose.onNodeWithText("confirm the exact allowance", substring = true).performScrollTo().assertExists()
+        // No `sources` on this fixture → the Sources list is omitted entirely (old-backend feature-detection).
+        compose.onNodeWithText("Sources").assertDoesNotExist()
+    }
+
+    @Test
+    fun `packing renders verified baggage source links and distinguishes airline from authority by label`() {
+        val data =
+            PackingListData(
+                categories = listOf(PackingCategory("Documents", "📄", items = listOf(PackingItem("Passport", true)))),
+                baggage =
+                    PackingBaggage(
+                        carryOn = "1 cabin bag up to 8 kg.",
+                        sources =
+                            listOf(
+                                BaggageSource("TAP Air Portugal baggage policy", "https://www.flytap.com", "airline"),
+                                BaggageSource("IATA baggage guidance", "https://www.iata.org", "authority"),
+                            ),
+                    ),
+            )
+        show { PackingBody(data, null, {}) }
+        compose.onNodeWithText("Sources").performScrollTo().assertExists()
+        // Airline vs authority is distinguished by a text label, not colour alone.
+        compose.onNodeWithText("Airline").performScrollTo().assertExists()
+        compose.onNodeWithText("Authority").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Open TAP Air Portugal baggage policy — Airline (opens in browser)").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Open IATA baggage guidance — Authority (opens in browser)").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `packing drops baggage sources with a non-http link so no fabricated link is shown`() {
+        val data =
+            PackingListData(
+                categories = listOf(PackingCategory("Documents", "📄", items = listOf(PackingItem("Passport", true)))),
+                baggage =
+                    PackingBaggage(
+                        carryOn = "1 cabin bag up to 8 kg.",
+                        sources = listOf(BaggageSource("Not a real link", "javascript:alert(1)", "airline")),
+                    ),
+            )
+        show { PackingBody(data, null, {}) }
+        compose.onNodeWithText("1 cabin bag up to 8 kg.", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("Sources").assertDoesNotExist()
     }
 
     @Test

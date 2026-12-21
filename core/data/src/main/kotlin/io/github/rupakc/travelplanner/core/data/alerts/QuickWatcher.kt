@@ -33,7 +33,7 @@ class QuickWatcher
         private val telemetry: Telemetry,
     ) {
         /** True when the one-tap button may show and the route may be called. */
-        suspend fun available(): Boolean = flags.flags().alerts.oneTapAvailable
+        suspend fun available(): Boolean = flags.flags().alerts.canCreate
 
         /** Creates (or finds) the watch. [kind] is `flight|hotel|activity|trip`, [surface] `results|chat|trip|suggest`. */
         suspend fun watch(kind: String, title: String, subtitle: String?, spec: JsonObject, planId: Long?, surface: String): QuickWatchOutcome {

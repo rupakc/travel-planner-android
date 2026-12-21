@@ -44,6 +44,14 @@ class AlertToolsViewModelsTest {
             assertTrue(on.prefsAvailable && on.suggestionsAvailable)
         }
 
+    @Test fun `with v2 on but live prices off, settings stay but creating is hidden`() =
+        runTest(timeout = 30.seconds) {
+            // docs/Alerts-API.md: read/list/manage work with no key; only create / one-tap / suggestions need live prices.
+            val state = suggestionsVm(FakeQuickWatch.readOnly()).state.value
+            assertTrue(state.prefsAvailable)
+            assertFalse(state.suggestionsAvailable)
+        }
+
     @Test fun `opening loads suggestions, shown is reported once with the count`() =
         runTest(timeout = 30.seconds) {
             val q = FakeQuickWatch.on()

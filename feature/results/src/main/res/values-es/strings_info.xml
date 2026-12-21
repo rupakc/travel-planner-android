@@ -264,4 +264,8 @@
     <string name="packing_baggage_note">• %1$s</string>
     <string name="packing_baggage_airlines">Aerolíneas:</string>
     <string name="packing_baggage_disclaimer">Orientación general: confirma la franquicia exacta con tu aerolínea antes de volar.</string>
+    <string name="packing_baggage_sources_title">Fuentes</string>
+    <string name="packing_baggage_source_airline">Aerolínea</string>
+    <string name="packing_baggage_source_authority">Oficial</string>
+    <string name="packing_baggage_source_open_a11y">Abrir %1$s — %2$s (se abre en el navegador)</string>
 </resources>

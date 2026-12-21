@@ -273,4 +273,8 @@
     <string name="packing_baggage_note">• %1$s</string>
     <string name="packing_baggage_airlines">Airlines:</string>
     <string name="packing_baggage_disclaimer">General guidance — confirm the exact allowance with your airline before you fly.</string>
+    <string name="packing_baggage_sources_title">Sources</string>
+    <string name="packing_baggage_source_airline">Airline</string>
+    <string name="packing_baggage_source_authority">Authority</string>
+    <string name="packing_baggage_source_open_a11y">Open %1$s — %2$s (opens in browser)</string>
 </resources>

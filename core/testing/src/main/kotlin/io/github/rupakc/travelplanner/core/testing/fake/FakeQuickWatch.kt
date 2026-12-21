@@ -20,5 +20,9 @@ class FakeQuickWatch(
     companion object {
         /** One-tap available (`alerts_api` 2 and `live_prices`). */
         fun on() = FakeQuickWatch(FakeJourneyFlagsRepository(JourneyFlags(alerts = AlertsFlags(alertsApi = 2, priceAlertsV2 = true, livePrices = true))))
+
+        /** Alerts 2.0 on but live prices off: read/list/manage work, creating (one-tap / suggestions) does not. */
+        fun readOnly() =
+            FakeQuickWatch(FakeJourneyFlagsRepository(JourneyFlags(alerts = AlertsFlags(alertsApi = 2, priceAlertsV2 = true, livePrices = false))))
     }
 }
