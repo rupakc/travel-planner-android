@@ -42,6 +42,23 @@ class ResultsListIndexTest {
     }
 
     @Test
+    fun `a trailing footer item shifts the sections after it (batch-4 #5)`() {
+        // FLIGHTS header 8 + 3 cards (9..11) + footer 12, so WEATHER 13 (no footer), HOTELS 14 + 2 cards (15, 16).
+        val withFooters =
+            ResultsListIndex(
+                sections = listOf(SectionId.FLIGHTS, SectionId.WEATHER, SectionId.HOTELS),
+                rowCounts = mapOf(SectionId.FLIGHTS to 3, SectionId.HOTELS to 2),
+                headerItems = 8,
+                footerSections = setOf(SectionId.FLIGHTS, SectionId.HOTELS),
+            )
+        assertEquals(8, withFooters.indexOf(SectionId.FLIGHTS))
+        assertEquals(13, withFooters.indexOf(SectionId.WEATHER))
+        assertEquals(14, withFooters.indexOf(SectionId.HOTELS))
+        assertEquals(SectionId.FLIGHTS, withFooters.sectionAt(12)) // FLIGHTS' footer still maps to FLIGHTS
+        assertEquals(SectionId.HOTELS, withFooters.sectionAt(16))
+    }
+
+    @Test
     fun `empty list has no sections`() {
         val empty = ResultsListIndex(emptyList(), emptyMap(), headerItems = 8)
         assertNull(empty.indexOf(SectionId.FLIGHTS))

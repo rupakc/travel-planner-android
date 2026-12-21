@@ -200,7 +200,13 @@ private fun CompactLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit
     val anchors = rememberSectionScrollAnchors()
     val rows = rememberRows(state)
     val ids = remember(state.sections) { state.sections.map { it.id } }
-    val index = remember(ids, rows) { ResultsListIndex(ids, rows.mapValues { it.value.size }, HEADER_ITEMS) }
+    // batch-4 #5: the sections that emit a trailing Collapse / Back-to-top footer item (same condition as the
+    // footer below, with anchors present and no list|detail pane here) so the scroll-spy index stays aligned.
+    val footerIds =
+        remember(state.sections) {
+            state.sections.filter { it.expanded && it.data != null && !it.notLoaded }.map { it.id }.toSet()
+        }
+    val index = remember(ids, rows, footerIds) { ResultsListIndex(ids, rows.mapValues { it.value.size }, HEADER_ITEMS, footerIds) }
     // A tapped chip stays selected until the list scrolls for another reason (drag, fling, TalkBack scroll):
     // the last sections are too short to reach the top, so the spy alone would never pick them.
     val jumpTarget = remember { mutableStateOf<SectionId?>(null) }
