@@ -6,8 +6,12 @@ import io.github.rupakc.travelplanner.core.common.AppClock
 import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.model.plan.Plan
+import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
+import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.Flight
+import io.github.rupakc.travelplanner.core.model.section.Hotel
+import io.github.rupakc.travelplanner.core.model.section.ItinerarySlot
 import io.github.rupakc.travelplanner.core.model.trips.Phase
 import io.github.rupakc.travelplanner.core.model.trips.PrepItem
 import io.github.rupakc.travelplanner.core.model.trips.PrepResponse
@@ -317,5 +321,117 @@ class TripViewModelTest {
         trips.updateResult = AppResult.Success(trip(Phase.READY).copy(title = "Renamed"))
         vm.onEvent(TripEvent.SetPhase(Phase.READY))
         assertEquals(TripTab.Money, vm.state.value.requestedTab)
+    }
+
+    // Plan editor (item 8).
+
+    private fun editablePlan() =
+        givenPlan(
+            PlanSelections(
+                hotel = Hotel(name = "Grand"),
+                activities = listOf(Activity(name = "Food tour"), Activity(name = "Museum")),
+                itinerarySlots = listOf(ItinerarySlot(key = "1-morning", dayNumber = 1, timeOfDay = "morning", activity = "Walk")),
+            ),
+        )
+
+    @Test
+    fun `opening the editor copies the plan name and selections and reports it`() {
+        trips.getResult = AppResult.Success(trip())
+        editablePlan()
+        val vm = vm()
+        vm.onEvent(TripEvent.OpenEditPlan)
+        val edit = vm.state.value.edit
+        assertNotNull(edit)
+        assertEquals("Lisbon in spring", edit?.name)
+        assertEquals("Grand", edit?.selections?.hotel?.name)
+        assertFalse(edit?.dirty ?: true)
+        assertTrue(telemetry.events.contains("trip_action" to mapOf<String, Any?>("action" to "edit_plan")))
+    }
+
+    @Test
+    fun `removing an item then saving persists the whole plan and closes the editor`() {
+        trips.getResult = AppResult.Success(trip())
+        editablePlan()
+        val vm = vm()
+        vm.onEvent(TripEvent.OpenEditPlan)
+        vm.onEvent(TripEvent.RemoveSelection(PlanItem.HotelItem(Hotel(name = "Grand"))))
+        vm.onEvent(TripEvent.RemoveSelection(PlanItem.ActivityItem(Activity(name = "Food tour"))))
+        assertTrue(vm.state.value.edit?.dirty == true)
+        vm.onEvent(TripEvent.SaveEditPlan)
+        assertNull(vm.state.value.edit)
+        assertNull(vm.state.value.plan?.selections?.hotel)
+        assertEquals(listOf("Museum"), vm.state.value.plan?.selections?.activities?.map { it.name })
+        assertTrue(telemetry.events.contains("trip_action" to mapOf<String, Any?>("action" to "save_plan")))
+    }
+
+    @Test
+    fun `renaming the plan on save updates the plan and the trip title`() {
+        trips.getResult = AppResult.Success(trip())
+        editablePlan()
+        val vm = vm()
+        vm.onEvent(TripEvent.OpenEditPlan)
+        vm.onEvent(TripEvent.EditPlanName("Portugal escape"))
+        vm.onEvent(TripEvent.SaveEditPlan)
+        assertEquals("Portugal escape", vm.state.value.plan?.name)
+        assertEquals("Portugal escape", vm.state.value.trip?.title)
+    }
+
+    @Test
+    fun `a blank plan name blocks the save`() {
+        trips.getResult = AppResult.Success(trip())
+        editablePlan()
+        val vm = vm()
+        vm.onEvent(TripEvent.OpenEditPlan)
+        vm.onEvent(TripEvent.EditPlanName("   "))
+        vm.onEvent(TripEvent.SaveEditPlan)
+        assertNotNull(vm.state.value.edit)
+        assertTrue(vm.state.value.edit?.nameInvalid == true)
+        assertEquals("Lisbon in spring", vm.state.value.plan?.name)
+    }
+
+    @Test
+    fun `a failed save rolls the plan back, keeps the editor open and retry succeeds`() {
+        trips.getResult = AppResult.Success(trip())
+        editablePlan()
+        val vm = vm()
+        vm.onEvent(TripEvent.OpenEditPlan)
+        vm.onEvent(TripEvent.RemoveSelection(PlanItem.HotelItem(Hotel(name = "Grand"))))
+        plans.failNext = AppError.Server(503, "Down")
+        vm.onEvent(TripEvent.SaveEditPlan)
+        assertNotNull(vm.state.value.edit)
+        assertEquals("Down", vm.state.value.edit?.failure?.message)
+        assertEquals("Grand", vm.state.value.plan?.selections?.hotel?.name)
+
+        vm.onEvent(TripEvent.SaveEditPlan)
+        assertNull(vm.state.value.edit)
+        assertNull(vm.state.value.plan?.selections?.hotel)
+    }
+
+    @Test
+    fun `editing an itinerary note writes it into the working selections and persists on save`() {
+        trips.getResult = AppResult.Success(trip())
+        editablePlan()
+        val vm = vm()
+        vm.onEvent(TripEvent.OpenEditPlan)
+        vm.onEvent(TripEvent.OpenNote("1-morning", "Day 1 · Morning"))
+        assertEquals("Day 1 · Morning", vm.state.value.edit?.note?.slotLabel)
+        vm.onEvent(TripEvent.EditNoteText("Book tickets"))
+        vm.onEvent(TripEvent.SaveNote)
+        assertNull(vm.state.value.edit?.note)
+        assertEquals("Book tickets", vm.state.value.edit?.selections?.itineraryNotes?.get("1-morning"))
+        vm.onEvent(TripEvent.SaveEditPlan)
+        assertEquals("Book tickets", vm.state.value.plan?.selections?.itineraryNotes?.get("1-morning"))
+    }
+
+    @Test
+    fun `cancelling the editor discards every change`() {
+        trips.getResult = AppResult.Success(trip())
+        editablePlan()
+        val vm = vm()
+        vm.onEvent(TripEvent.OpenEditPlan)
+        vm.onEvent(TripEvent.RemoveSelection(PlanItem.HotelItem(Hotel(name = "Grand"))))
+        vm.onEvent(TripEvent.CancelEditPlan)
+        assertNull(vm.state.value.edit)
+        assertEquals("Grand", vm.state.value.plan?.selections?.hotel?.name)
     }
 }

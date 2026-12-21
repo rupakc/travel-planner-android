@@ -19,6 +19,8 @@ import io.github.rupakc.travelplanner.core.domain.journey.PrepRules
 import io.github.rupakc.travelplanner.core.domain.telemetry.TelemetryEvents
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
+import io.github.rupakc.travelplanner.core.model.plan.PlanItem
+import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.trips.Phase
 import io.github.rupakc.travelplanner.core.model.trips.Trip
 import javax.inject.Inject
@@ -44,6 +46,29 @@ data class TripFailure(val message: String?)
 /** State of the plan shown on the overview. */
 enum class PlanStatus { Loading, Ready, Failed }
 
+/** The open itinerary-note editor inside the plan editor. [slotLabel] is a human label of the slot ("Day 2 · Afternoon"). */
+@Immutable
+data class NoteEdit(val slotKey: String, val slotLabel: String, val text: String)
+
+/**
+ * The plan editor (web `PlanViewModal` inline on the overview, item 8): a local working copy of the plan's name and
+ * selections. Removing an item, editing an itinerary note and renaming all edit this copy; Save persists the whole
+ * thing through `PlansRepository.update`. [original] is kept for the dirty check and for rollback if the save fails.
+ */
+@Immutable
+data class TripEdit(
+    val original: Plan,
+    val name: String,
+    val selections: PlanSelections,
+    val saving: Boolean = false,
+    /** Non-null after a failed save (its [TripFailure.message] is backend text, or null for our own generic copy). */
+    val failure: TripFailure? = null,
+    val note: NoteEdit? = null,
+) {
+    val nameInvalid: Boolean get() = name.isBlank()
+    val dirty: Boolean get() = name.trim() != original.name || selections != original.selections
+}
+
 /** The dialog open over the trip screen. */
 sealed interface TripDialog {
     data class Rename(val title: String, val invalid: Boolean = false, val saving: Boolean = false) : TripDialog
@@ -68,6 +93,8 @@ data class TripUiState(
     val dialog: TripDialog? = null,
     val busy: Boolean = false,
     val failure: TripFailure? = null,
+    /** Non-null while the plan editor is open (item 8). */
+    val edit: TripEdit? = null,
 ) {
     /** A dreaming trip with nothing searched yet: the overview offers "Plan it" instead of the planner. */
     val canPlanIt: Boolean get() = trip?.phase == Phase.DREAMING && !hasSearch(plan?.searchData)
@@ -123,6 +150,30 @@ sealed interface TripEvent {
     data object DismissFailure : TripEvent
 
     data object Back : TripEvent
+
+    // Plan editor (item 8).
+
+    /** Opens the plan editor over the overview. */
+    data object OpenEditPlan : TripEvent
+
+    data class EditPlanName(val value: String) : TripEvent
+
+    /** Removes the selected [item] from the working copy. */
+    data class RemoveSelection(val item: PlanItem) : TripEvent
+
+    /** Opens the note editor for an itinerary slot. */
+    data class OpenNote(val slotKey: String, val slotLabel: String) : TripEvent
+
+    data class EditNoteText(val value: String) : TripEvent
+
+    data object SaveNote : TripEvent
+
+    data object DismissNote : TripEvent
+
+    /** Persists the working copy (the whole plan) via the plans API. Retries after a failed save. */
+    data object SaveEditPlan : TripEvent
+
+    data object CancelEditPlan : TripEvent
 }
 
 sealed interface TripEffect {
@@ -179,9 +230,87 @@ class TripViewModel
                 TripEvent.DismissDialog -> _state.update { it.copy(dialog = null) }
                 TripEvent.DismissFailure -> _state.update { it.copy(failure = null) }
                 TripEvent.Back -> _effects.trySend(TripEffect.Back)
+                TripEvent.OpenEditPlan -> openEditPlan()
+                is TripEvent.EditPlanName -> editPlan { copy(name = event.value) }
+                is TripEvent.RemoveSelection -> editPlan { copy(selections = EditPlanRules.remove(selections, event.item)) }
+                is TripEvent.OpenNote -> openNote(event.slotKey, event.slotLabel)
+                is TripEvent.EditNoteText -> editPlan { note?.let { copy(note = it.copy(text = event.value)) } ?: this }
+                TripEvent.SaveNote -> saveNote()
+                TripEvent.DismissNote -> editPlan { copy(note = null) }
+                TripEvent.SaveEditPlan -> saveEditPlan()
+                TripEvent.CancelEditPlan -> _state.update { it.copy(edit = null) }
                 else -> onDialogEvent(event)
             }
         }
+
+        private inline fun editPlan(change: TripEdit.() -> TripEdit) =
+            _state.update { s -> s.edit?.let { s.copy(edit = it.change()) } ?: s }
+
+        private fun openEditPlan() {
+            val plan = _state.value.plan ?: return
+            _state.update { it.copy(edit = TripEdit(original = plan, name = plan.name, selections = plan.selections), failure = null) }
+            telemetry.emit(TelemetryEvents.TRIP_ACTION, mapOf("action" to "edit_plan"))
+        }
+
+        private fun openNote(slotKey: String, slotLabel: String) =
+            editPlan { copy(note = NoteEdit(slotKey, slotLabel, EditPlanRules.noteFor(selections, slotKey))) }
+
+        private fun saveNote() =
+            editPlan {
+                note?.let { copy(selections = EditPlanRules.setNote(selections, it.slotKey, it.text), note = null) } ?: this
+            }
+
+        /** Persists the working copy optimistically: the overview shows the new plan at once; a failed PUT rolls it back and
+         * keeps the editor open with an inline, retryable error. */
+        private fun saveEditPlan() {
+            val edit = _state.value.edit ?: return
+            if (edit.saving) return
+            if (edit.nameInvalid) {
+                editPlan { copy(failure = null) }
+                return
+            }
+            if (!edit.dirty) {
+                _state.update { it.copy(edit = null) }
+                return
+            }
+            val name = edit.name.trim()
+            val selections = edit.selections
+            val previousPlan = _state.value.plan
+            val previousTrip = _state.value.trip
+            // Optimistic: reflect the edit on the overview and the title now.
+            _state.update {
+                it.copy(
+                    edit = edit.copy(saving = true, failure = null),
+                    plan = it.plan?.copy(name = name, selections = selections),
+                    trip = it.trip?.copy(title = name),
+                    completeness = recomputeCompleteness(selections, it),
+                )
+            }
+            viewModelScope.launch {
+                when (val result = plans.update(tripId, name = name, selections = selections)) {
+                    is AppResult.Success -> {
+                        telemetry.emit(TelemetryEvents.TRIP_ACTION, mapOf("action" to "save_plan"))
+                        _state.update {
+                            it.copy(edit = null, plan = result.value, completeness = recomputeCompleteness(result.value.selections, it))
+                        }
+                    }
+
+                    is AppResult.Failure -> {
+                        _state.update {
+                            it.copy(
+                                edit = it.edit?.copy(saving = false, failure = TripFailure(result.error.userFacingDetail())),
+                                plan = previousPlan,
+                                trip = previousTrip,
+                                completeness = recomputeCompleteness(previousPlan?.selections ?: PlanSelections(), it),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun recomputeCompleteness(selections: PlanSelections, s: TripUiState): PlanCompleteness.Result? =
+            s.plan?.let { PlanCompleteness.of(selections, it.searchData, visaChecked) }
 
         /** Events of the rename and dates dialogs. */
         private fun onDialogEvent(event: TripEvent) {

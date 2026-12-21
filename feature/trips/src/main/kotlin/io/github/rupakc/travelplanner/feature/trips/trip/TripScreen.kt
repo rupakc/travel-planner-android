@@ -104,27 +104,31 @@ fun TripScreen(
     modifier: Modifier = Modifier,
 ) {
     val trip = state.trip
-    Column(modifier.fillMaxSize().background(TravelTheme.colors.background)) {
-        TpTopBar(
-            title = trip?.title?.ifBlank { trip.destination.orEmpty() } ?: stringResource(R.string.trip_all_trips),
-            onBack = { onEvent(TripEvent.Back) },
-            actions = { if (trip != null) MoreMenu(onEvent) },
-        )
-        when {
-            state.loading -> {
-                SkeletonList(Modifier.padding(TravelTheme.spacing.gutter), message = stringResource(R.string.trip_loading))
-            }
+    Box(modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().background(TravelTheme.colors.background)) {
+            TpTopBar(
+                title = trip?.title?.ifBlank { trip.destination.orEmpty() } ?: stringResource(R.string.trip_all_trips),
+                onBack = { onEvent(TripEvent.Back) },
+                actions = { if (trip != null) MoreMenu(onEvent) },
+            )
+            when {
+                state.loading -> {
+                    SkeletonList(Modifier.padding(TravelTheme.spacing.gutter), message = stringResource(R.string.trip_loading))
+                }
 
-            trip == null -> {
-                ErrorState(state.error?.message, title = stringResource(R.string.trip_error_failed), onRetry = {
-                    onEvent(TripEvent.Refresh)
-                }, tid = "trips.trip_retry_1")
-            }
+                trip == null -> {
+                    ErrorState(state.error?.message, title = stringResource(R.string.trip_error_failed), onRetry = {
+                        onEvent(TripEvent.Refresh)
+                    }, tid = "trips.trip_retry_1")
+                }
 
-            else -> {
-                Loaded(state, trip, onEvent, tabContent, prepContent)
+                else -> {
+                    Loaded(state, trip, onEvent, tabContent, prepContent)
+                }
             }
         }
+        // The plan editor (item 8) covers the whole screen while open.
+        state.edit?.let { EditPlanScreen(it, onEvent) }
     }
     TripDialogHost(state.dialog, trip?.title.orEmpty(), onEvent)
 }
@@ -342,6 +346,9 @@ private fun Overview(state: TripUiState, trip: Trip, onEvent: (TripEvent) -> Uni
                 if (state.canPlanIt) {
                     item(key = "plan-it", contentType = "action") { PlanItCard(trip, onEvent) }
                 } else {
+                    if (state.plan?.selections?.isEmpty == false || days.isNotEmpty()) {
+                        item(key = "edit-plan", contentType = "action") { EditPlanCard(onEvent) }
+                    }
                     itemsIndexed(days, key = { i, d -> d.day.dayNumber ?: -(i + 1) }, contentType = { _, _ -> "day" }) { _, day ->
                         ItineraryDayCard(day, Modifier.fillMaxWidth())
                     }
@@ -371,6 +378,20 @@ private fun PrepCard(trip: Trip, onClick: () -> Unit) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun EditPlanCard(onEvent: (TripEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        Text(stringResource(R.string.trip_edit_plan_hint), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+        TpButton(
+            stringResource(R.string.trip_edit_plan),
+            { onEvent(TripEvent.OpenEditPlan) },
+            Modifier.fillMaxWidth(),
+            variant = TpButtonVariant.Secondary,
+            tid = "trip.edit_plan",
+        )
     }
 }
 

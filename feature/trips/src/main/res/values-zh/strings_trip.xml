@@ -90,6 +90,37 @@
     <string name="prep_na_message">这项对您的行程不是必需的。</string>
     <string name="prep_unknown_message">该项已不存在，清单已刷新。</string>
     <string name="trip_discard_draft">打开此行程将替换规划器中尚未保存的计划。要继续吗？</string>
+    <!-- Plan editor (item 8). -->
+    <string name="trip_edit_plan">编辑计划</string>
+    <string name="trip_edit_plan_hint">重命名你的计划，或移除不再需要的内容。</string>
+    <string name="trip_edit_plan_title">编辑计划</string>
+    <string name="trip_edit_save">保存更改</string>
+    <string name="trip_edit_retry">重试</string>
+    <string name="trip_edit_save_failed">无法保存你的更改。请重试。</string>
+    <string name="trip_edit_empty">此计划尚无已保存的选择。</string>
+    <string name="trip_edit_name_label">计划名称</string>
+    <string name="trip_edit_name_invalid">请为你的计划起个名字。</string>
+    <string name="trip_edit_group_heading">%1$s (%2$d)</string>
+    <string name="trip_edit_remove_a11y">移除%1$s</string>
+    <string name="trip_edit_item_unnamed">未命名项目</string>
+    <string name="trip_edit_day">第 %1$d 天</string>
+    <string name="trip_edit_time_morning">上午</string>
+    <string name="trip_edit_time_afternoon">下午</string>
+    <string name="trip_edit_time_evening">晚上</string>
+    <string name="trip_edit_note_title">备注</string>
+    <string name="trip_edit_note_a11y">编辑%1$s的备注</string>
+    <string name="trip_edit_note_prefix">备注：%1$s</string>
+    <string name="trip_edit_cat_flights">航班</string>
+    <string name="trip_edit_cat_hotel">酒店</string>
+    <string name="trip_edit_cat_activities">活动</string>
+    <string name="trip_edit_cat_places">景点</string>
+    <string name="trip_edit_cat_walking_tours">步行游览</string>
+    <string name="trip_edit_cat_sim">SIM 卡</string>
+    <string name="trip_edit_cat_getting_around">当地交通</string>
+    <string name="trip_edit_cat_tips">贴士</string>
+    <string name="trip_edit_cat_place_facts">地点趣闻</string>
+    <string name="trip_edit_cat_events">活动日程</string>
+    <string name="trip_edit_cat_itinerary">完整行程</string>
     <plurals name="trip_countdown">
         <item quantity="other">%1$d 天后</item>
     </plurals>
