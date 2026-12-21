@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
     <string name="item_verify_verified">सत्यापित</string>
     <string name="item_verify_partial">आंशिक रूप से सत्यापित</string>
     <string name="item_verify_unverified">असत्यापित</string>
     <string name="item_verify_conflict">विवरण जाँचें</string>
     <string name="item_verify_checking">जाँच हो रही है…</string>
-    <string name="item_verify_count">%2$d में से %1$d जाँचें सफल</string>
+    <string name="item_verify_count" tools:ignore="PluralsCandidate">%2$d में से %1$d जाँचें सफल</string>
     <string name="item_verify_show_how">देखें कि हमने इसे कैसे जाँचा</string>
     <string name="item_verify_title">हमने इसे कैसे जाँचा</string>
     <string name="item_verify_flight_note">ये जाँचें पुष्टि करती हैं कि रूट और एयरलाइन मौजूद हैं। बुकिंग साइट खोलने तक कीमत एक अनुमान है।</string>

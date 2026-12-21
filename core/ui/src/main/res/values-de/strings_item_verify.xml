@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
     <string name="item_verify_verified">Verifiziert</string>
     <string name="item_verify_partial">Teilweise verifiziert</string>
     <string name="item_verify_unverified">Nicht verifiziert</string>
     <string name="item_verify_conflict">Details prüfen</string>
     <string name="item_verify_checking">Wird geprüft…</string>
-    <string name="item_verify_count">%1$d von %2$d Prüfungen bestanden</string>
+    <string name="item_verify_count" tools:ignore="PluralsCandidate">%1$d von %2$d Prüfungen bestanden</string>
     <string name="item_verify_show_how">zeigen, wie wir das geprüft haben</string>
     <string name="item_verify_title">So haben wir das geprüft</string>
     <string name="item_verify_flight_note">Diese Prüfungen bestätigen, dass Strecke und Airline existieren. Der Preis ist eine Schätzung, bis du eine Buchungsseite öffnest.</string>

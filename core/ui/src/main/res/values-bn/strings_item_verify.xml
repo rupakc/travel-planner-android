@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Per-item verification chip + sheet (batch-3 C3; web misc:itemVerify.*). -->
     <string name="item_verify_verified">যাচাইকৃত</string>
     <string name="item_verify_partial">আংশিক যাচাইকৃত</string>
     <string name="item_verify_unverified">যাচাই হয়নি</string>
     <string name="item_verify_conflict">বিস্তারিত দেখুন</string>
     <string name="item_verify_checking">যাচাই করা হচ্ছে…</string>
-    <string name="item_verify_count">%2$dটির মধ্যে %1$dটি যাচাই সফল</string>
+    <string name="item_verify_count" tools:ignore="PluralsCandidate">%2$dটির মধ্যে %1$dটি যাচাই সফল</string>
     <string name="item_verify_show_how">আমরা কীভাবে যাচাই করেছি দেখুন</string>
     <string name="item_verify_title">আমরা কীভাবে যাচাই করেছি</string>
     <string name="item_verify_flight_note">এই যাচাইগুলো নিশ্চিত করে যে রুট ও এয়ারলাইন আছে। বুকিং সাইট খোলার আগ পর্যন্ত দামটি একটি আনুমানিক হিসাব।</string>
