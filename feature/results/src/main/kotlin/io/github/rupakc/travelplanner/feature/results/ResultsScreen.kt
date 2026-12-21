@@ -336,11 +336,12 @@ private fun LazyListScope.sectionItems(
     }
     // batch-4 #5: a Collapse / Back-to-top row ends every expanded accordion section (not the list|detail pane,
     // which never collapses). Emitted as its own item because the section's cards are separate lazy items above it.
-    if (anchors != null && !expandedPane && section.expanded && section.data != null && !section.notLoaded) {
+    val showFooter = anchors != null && !expandedPane && section.expanded && section.data != null && !section.notLoaded
+    if (showFooter) {
         item(key = "footer_" + section.id.name, contentType = "section_footer") {
             SectionFooterRow(
                 onCollapse = { onEvent(ResultsEvent.ToggleSection(section.id)) },
-                onBackToTop = { anchors.scrollTo(section.id.name) },
+                onBackToTop = { anchors?.scrollTo(section.id.name) },
                 modifier = Modifier.padding(start = TravelTheme.spacing.md),
                 tidPrefix = "section.${section.id.name.lowercase()}",
             )

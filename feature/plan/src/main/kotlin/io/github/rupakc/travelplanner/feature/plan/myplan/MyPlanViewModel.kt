@@ -221,10 +221,10 @@ internal class MyPlanViewModel
             // "The Sunny Lisbon Getaway", not "… LIS …": the auto name uses the city of an airport code.
             val destination = placeName(request.destination, names)
             val seed = destination to request.departureDate
-            // The backend's catchy name once it has arrived for this seed (item 7)…
-            remoteName.value?.takeIf { it.first == seed }?.let { return it.second }
-            // …otherwise the instant local name (also city-based) as a placeholder.
-            generatedName?.takeIf { it.first == seed }?.let { return it.second }
+            // The backend's catchy name once it has arrived for this seed (item 7), else the
+            // instant local name (also city-based) as a placeholder — whichever matches first.
+            val cached = remoteName.value?.takeIf { it.first == seed } ?: generatedName?.takeIf { it.first == seed }
+            cached?.let { return it.second }
             return generatePlanName(destination, request.interests, request.departureDate, Random(clock.now().toEpochMilli()))
                 .also { generatedName = seed to it }
         }

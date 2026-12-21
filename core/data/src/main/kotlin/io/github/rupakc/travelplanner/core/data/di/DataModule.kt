@@ -64,6 +64,8 @@ import io.github.rupakc.travelplanner.core.data.repository.UserStateCleaner
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncher
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncherImpl
 
+// A Hilt aggregator module lists every binding, so the function count grows with the app.
+@Suppress("TooManyFunctions")
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {

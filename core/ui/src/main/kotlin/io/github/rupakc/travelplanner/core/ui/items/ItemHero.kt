@@ -77,6 +77,7 @@ private const val LARGE_RATIO = 21f / 9f
  * [onOpenSource], when given, makes the credit a link to the image's source page ([ItemImage.creditPageUrl],
  * http(s) only) — meant for pages that credit the licence back; cards leave it null so the whole card stays one target.
  */
+@Suppress("UnusedParameter") // category/destination are reserved below; see the note in the body.
 @Composable
 fun ItemHero(
     image: ItemImage?,

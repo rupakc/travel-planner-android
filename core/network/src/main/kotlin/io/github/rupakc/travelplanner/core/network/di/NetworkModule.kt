@@ -70,6 +70,8 @@ annotation class StreamingHttp
 @Retention(AnnotationRetention.BINARY)
 annotation class RefreshHttp
 
+// A Hilt aggregator module provides every API/retrofit binding, so the function count grows with the app.
+@Suppress("TooManyFunctions")
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
