@@ -1,5 +1,7 @@
 # Travel Planner for Android ("Voyager")
 
+> **Project constitution — read first, every time:** [`CONSTITUTION.md`](CONSTITUTION.md) holds the standing principles for all work on this project (North Star, mission, delight/wow factor, self-review for robust & future-proof work, never-invent-data, Android↔web parity, rigour & testing). It takes precedence and applies to every change.
+
 Native Android companion (Kotlin, Jetpack Compose, Material 3) to the travel-planner web app. Same backend, account and plans. MIT.
 The backend lives in `~/travel-planner` (read-only reference: `CLAUDE.md`, `docs/API-Reference.md`, `frontend/src/`). Production is decommissioned; the backend runs locally on port 8001.
 
