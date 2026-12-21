@@ -27,6 +27,9 @@
     <string name="section_status_waiting">Waiting</string>
     <string name="section_expand">Expand %1$s</string>
     <string name="section_collapse">Collapse %1$s</string>
+    <!-- batch-4 #5: end-of-section navigation footer -->
+    <string name="section_footer_collapse">Collapse section</string>
+    <string name="section_footer_top">Back to top</string>
     <string name="section_ready_announcement">%1$s ready</string>
 
     <string name="verification_verified">Verified</string>

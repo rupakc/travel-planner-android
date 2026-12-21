@@ -67,10 +67,13 @@ import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
 import io.github.rupakc.travelplanner.core.ui.CollapsibleCard
 import io.github.rupakc.travelplanner.core.ui.R as CoreUiR
+import io.github.rupakc.travelplanner.core.ui.SectionFooterRow
+import io.github.rupakc.travelplanner.core.ui.SectionScrollAnchors
 import io.github.rupakc.travelplanner.core.ui.StreamingStatusAnnouncer
 import io.github.rupakc.travelplanner.core.ui.carbon.CarbonFootprintCard
 import io.github.rupakc.travelplanner.core.ui.journey.CompletenessMeter
 import io.github.rupakc.travelplanner.core.ui.map.ItineraryMap
+import io.github.rupakc.travelplanner.core.ui.rememberSectionScrollAnchors
 import io.github.rupakc.travelplanner.feature.results.replan.CarbonPlannerCard
 import io.github.rupakc.travelplanner.feature.results.sections.CommerceRow
 import io.github.rupakc.travelplanner.feature.results.sections.CommerceRowContent
@@ -194,9 +197,16 @@ private fun CompactLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val reduceMotion = rememberReduceMotion()
+    val anchors = rememberSectionScrollAnchors()
     val rows = rememberRows(state)
     val ids = remember(state.sections) { state.sections.map { it.id } }
-    val index = remember(ids, rows) { ResultsListIndex(ids, rows.mapValues { it.value.size }, HEADER_ITEMS) }
+    // batch-4 #5: the sections that emit a trailing Collapse / Back-to-top footer item (same condition as the
+    // footer below, with anchors present and no list|detail pane here) so the scroll-spy index stays aligned.
+    val footerIds =
+        remember(state.sections) {
+            state.sections.filter { it.expanded && it.data != null && !it.notLoaded }.map { it.id }.toSet()
+        }
+    val index = remember(ids, rows, footerIds) { ResultsListIndex(ids, rows.mapValues { it.value.size }, HEADER_ITEMS, footerIds) }
     // A tapped chip stays selected until the list scrolls for another reason (drag, fling, TalkBack scroll):
     // the last sections are too short to reach the top, so the spy alone would never pick them.
     val jumpTarget = remember { mutableStateOf<SectionId?>(null) }
@@ -234,7 +244,7 @@ private fun CompactLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit
             verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
         ) {
             headerItems(state, onEvent, actions)
-            state.sections.forEach { section -> sectionItems(section, rows[section.id].orEmpty(), state, onEvent, actions, onOpenFilters) }
+            state.sections.forEach { section -> sectionItems(section, rows[section.id].orEmpty(), state, onEvent, actions, onOpenFilters, anchors = anchors) }
         }
     }
 }
@@ -312,7 +322,9 @@ private fun LazyListScope.sectionItems(
     actions: SectionActions,
     onOpenFilters: (FilterSheet) -> Unit,
     expandedPane: Boolean = false,
+    anchors: SectionScrollAnchors? = null,
 ) {
+    val headerModifier = anchors?.headerModifier(section.id.name) ?: Modifier
     item(key = section.id.name, contentType = "section") {
         ResultsSectionCard(
             section = if (expandedPane) section.copy(expanded = true) else section,
@@ -321,11 +333,25 @@ private fun LazyListScope.sectionItems(
             onShowVerification = { onEvent(ResultsEvent.ShowVerification(section.id)) },
             onRunSearch = { onEvent(ResultsEvent.RetryStream) },
             cardsOutside = true,
+            headerModifier = headerModifier,
             headerActions = { SectionHeaderActions(section.id, state, onEvent, onOpenFilters) },
         )
     }
     items(rows, key = { it.key }, contentType = { it.contentType }) { row ->
         CommerceRowContent(row, actions, Modifier.padding(start = TravelTheme.spacing.md))
+    }
+    // batch-4 #5: a Collapse / Back-to-top row ends every expanded accordion section (not the list|detail pane,
+    // which never collapses). Emitted as its own item because the section's cards are separate lazy items above it.
+    val showFooter = anchors != null && !expandedPane && section.expanded && section.data != null && !section.notLoaded
+    if (showFooter) {
+        item(key = "footer_" + section.id.name, contentType = "section_footer") {
+            SectionFooterRow(
+                onCollapse = { onEvent(ResultsEvent.ToggleSection(section.id)) },
+                onBackToTop = { anchors?.scrollTo(section.id.name) },
+                modifier = Modifier.padding(start = TravelTheme.spacing.md),
+                tidPrefix = "section.${section.id.name.lowercase()}",
+            )
+        }
     }
 }
 
@@ -372,6 +398,7 @@ private fun ExtraCollapsible(title: String, tid: String, content: @Composable ()
         onToggle = { expanded = !expanded },
         accent = TravelTheme.sectionAccents[SectionId.ITINERARY],
         tid = tid,
+        showSectionFooter = true,
         content = content,
     )
 }
@@ -457,6 +484,7 @@ private fun CarbonPlannerFor(state: ResultsUiState, onEvent: (ResultsEvent) -> U
         onReplan = { onEvent(ResultsEvent.Replan(it)) },
         modifier = if (embedded) Modifier.padding(top = TravelTheme.spacing.md) else Modifier,
         embedded = embedded,
+        onStage = { onEvent(ResultsEvent.StageReplan(it)) },
     )
 }
 
@@ -480,6 +508,7 @@ private fun LazyListScope.searchItem(state: ResultsUiState, onEvent: (ResultsEve
 private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, actions: SectionActions, onOpenFilters: (FilterSheet) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(WorkspaceTab.Discover) }
     val listState = rememberLazyListState()
+    val anchors = rememberSectionScrollAnchors()
     // Each tab starts at its top (the shared header is above it).
     LaunchedEffect(tab) { listState.scrollToItem(0) }
     val rows = rememberRows(state)
@@ -501,7 +530,7 @@ private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Un
                 item(key = "tab_empty", contentType = "tab_empty") { WorkspaceTabEmpty() }
             }
             if (tab == WorkspaceTab.ItineraryStudio) studioMapItem(state)
-            tabSections.forEach { section -> sectionItems(section, rows[section.id].orEmpty(), state, onEvent, actions, onOpenFilters) }
+            tabSections.forEach { section -> sectionItems(section, rows[section.id].orEmpty(), state, onEvent, actions, onOpenFilters, anchors = anchors) }
             if (tab == WorkspaceTab.ItineraryStudio) {
                 bestValueItem(state, onEvent, actions, collapsible = true)
                 budgetItem(state, onEvent, collapsible = true)

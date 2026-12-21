@@ -39,14 +39,12 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.items.ItemHero
 import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
-import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
 import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
-import io.github.rupakc.travelplanner.feature.results.ui.DetailHero
 import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
 import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import io.github.rupakc.travelplanner.feature.results.ui.aboutText
@@ -126,7 +124,7 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
     val accent = TravelTheme.sectionAccents[SectionId.EVENTS]
     var detail by remember { mutableStateOf<DetailContent?>(null) }
     val destination = cityOf(event.raw) ?: LocalCommerceContext.current.request?.destination
-    val detailContent = eventDetail(event, destination)
+    val detailContent = eventDetail(event)
     TpCard(modifier.fillMaxWidth(), selected = selected, accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             ItemHero(
@@ -143,7 +141,6 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
             ) {
                 InfoPill("${eventEmoji(event.category)} ${event.category.orEmpty()}".trim(), tone = Tone.Accent, section = SectionId.EVENTS)
                 EventDates(event, accent.text)
-                ItemVerificationBadge(event.verification, subject = event.name)
             }
             Text(event.name.orEmpty(), style = TravelTheme.typography.titleMedium)
             event.description?.let { Text(it, style = TravelTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis) }
@@ -171,7 +168,7 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
 
 /** Builds the [DetailContent] for an event's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun eventDetail(event: TravelEvent, destination: String?): DetailContent {
+private fun eventDetail(event: TravelEvent): DetailContent {
     val dates = eventDates(event.startDate, event.endDate)
     val venue = event.venue?.takeIf { it.isNotBlank() } ?: event.location
     return DetailContent(
@@ -193,8 +190,6 @@ private fun eventDetail(event: TravelEvent, destination: String?): DetailContent
             ),
         bookingUrl = event.url,
         bookingLabel = stringResource(R.string.detail_book),
-        hero = DetailHero(event.image, ItemHeroCategory.Event, destination),
-        verification = event.verification,
     )
 }
 

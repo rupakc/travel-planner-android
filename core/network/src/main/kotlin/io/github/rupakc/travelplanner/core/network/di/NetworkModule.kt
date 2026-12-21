@@ -33,6 +33,7 @@ import io.github.rupakc.travelplanner.core.network.api.NearbyApi
 import io.github.rupakc.travelplanner.core.network.api.NotificationCatalogApi
 import io.github.rupakc.travelplanner.core.network.api.NotificationSettingsApi
 import io.github.rupakc.travelplanner.core.network.api.NotificationsApi
+import io.github.rupakc.travelplanner.core.network.api.PlanNameApi
 import io.github.rupakc.travelplanner.core.network.api.PlansApi
 import io.github.rupakc.travelplanner.core.network.api.PreferencesApi
 import io.github.rupakc.travelplanner.core.network.api.PriceWatchApi
@@ -69,6 +70,8 @@ annotation class StreamingHttp
 @Retention(AnnotationRetention.BINARY)
 annotation class RefreshHttp
 
+// A Hilt aggregator module provides every API/retrofit binding, so the function count grows with the app.
+@Suppress("TooManyFunctions")
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -191,6 +194,11 @@ object NetworkModule {
     fun plansApi(
         @DefaultHttp r: Retrofit,
     ): PlansApi = r.create(PlansApi::class.java)
+
+    @Provides @Singleton
+    fun planNameApi(
+        @AiHttp r: Retrofit,
+    ): PlanNameApi = r.create(PlanNameApi::class.java)
 
     @Provides @Singleton
     fun preferencesApi(

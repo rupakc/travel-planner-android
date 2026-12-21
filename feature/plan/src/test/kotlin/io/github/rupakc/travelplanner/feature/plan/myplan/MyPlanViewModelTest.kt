@@ -56,7 +56,10 @@ class MyPlanViewModelTest {
 
     private val carbon = io.github.rupakc.travelplanner.core.testing.fake.FakeCarbonRepository()
 
-    private fun viewModel() = MyPlanViewModel(store, FixedClock(), TestAppDispatchers(main.testDispatcher), PlaceNameLookup(search), fakes.journey, carbon)
+    private val planNames = io.github.rupakc.travelplanner.core.testing.fake.FakePlanNameRepository()
+
+    private fun viewModel() =
+        MyPlanViewModel(store, FixedClock(), TestAppDispatchers(main.testDispatcher), PlaceNameLookup(search), fakes.journey, carbon, planNames)
 
     @Test
     fun `the generated name uses the city of an airport code`() =

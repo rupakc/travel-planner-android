@@ -36,6 +36,7 @@ import io.github.rupakc.travelplanner.core.model.preferences.RecentSearch
 import io.github.rupakc.travelplanner.core.model.preferences.RecentSearchIn
 import io.github.rupakc.travelplanner.core.model.preferences.TasteProfile
 import io.github.rupakc.travelplanner.core.model.reference.Airport
+import io.github.rupakc.travelplanner.core.model.reference.AirportResolveEntry
 import io.github.rupakc.travelplanner.core.model.reference.Nationality
 import io.github.rupakc.travelplanner.core.model.search.ActivityFilters
 import io.github.rupakc.travelplanner.core.model.search.CompareSummary
@@ -140,6 +141,13 @@ interface SearchRepository {
     suspend fun searchSync(request: TravelSearchRequest): AppResult<JsonObject>
 
     suspend fun airports(query: String, limit: Int = 10): AppResult<List<Airport>>
+
+    /**
+     * Batch airport-code → city/country resolver (batch-4 #6, `GET /api/airports/resolve`). Unknown codes are
+     * omitted from the map. A 404 (older backend without the route) is a [AppResult.Failure] so callers can fall
+     * back to per-code [airports] lookups.
+     */
+    suspend fun resolveAirports(codes: List<String>): AppResult<Map<String, AirportResolveEntry>>
 
     suspend fun nationalities(query: String, limit: Int = 10): AppResult<List<Nationality>>
 }

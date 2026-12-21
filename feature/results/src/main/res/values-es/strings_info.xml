@@ -207,6 +207,10 @@
     <string name="itin_menu_expanded">Expandido</string>
     <string name="itin_menu_collapsed">Contraído</string>
     <string name="itin_expand_all">Expandir todo</string>
+    <string name="itin_add_all">Añadir todo al plan</string>
+    <string name="itin_all_in_plan">Todo en el plan</string>
+    <string name="itin_add_day">Añadir día</string>
+    <string name="itin_day_in_plan">Día en el plan</string>
     <string name="itin_collapse_all">Contraer todo</string>
     <string name="itin_removed">Quitadas</string>
     <string name="itin_restore">Restaurar</string>

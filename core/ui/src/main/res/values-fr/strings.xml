@@ -9,6 +9,8 @@
     <string name="section_status_waiting">En attente</string>
     <string name="section_expand">Développer %1$s</string>
     <string name="section_collapse">Réduire %1$s</string>
+    <string name="section_footer_collapse">Réduire la section</string>
+    <string name="section_footer_top">Revenir en haut</string>
     <string name="section_ready_announcement">%1$s : prêt</string>
     <string name="verification_pending">Vérification des liens…</string>
     <string name="price_unknown">Prix non disponible</string>

@@ -90,6 +90,8 @@ data class FeaturesDto(
     @SerialName("carbon_replan") val carbonReplan: LenientBoolean = false,
     /** Trip Optimization "Re-plan with N selected" (`optimizations`) is supported; show the button only when true. */
     @SerialName("optimization_replan") val optimizationReplan: LenientBoolean = false,
+    /** `POST /api/plan-name` exists (batch-4 #7): clients may ask for a catchy LLM plan name; absent/false falls back locally. */
+    @SerialName("plan_namer") val planNamer: LenientBoolean = false,
 )
 
 /** `auth` of `GET /api/config`. [signupMode] is `open` | `invite`. */

@@ -6,15 +6,21 @@ import io.github.rupakc.travelplanner.core.model.section.SectionId
  * Where each section sits in the flattened results list: [headerItems] items (summary, banners, tools, search),
  * then per section its header item followed by one item per card row. [sections] are the visible sections in
  * screen order (the text filter already removed the others); [rowCounts] the card rows each one shows (0 when
- * collapsed or loading).
+ * collapsed or loading). [footerSections] (batch-4 #5) are the sections that also emit a trailing Collapse /
+ * Back-to-top footer item, so the scroll-spy keeps counting the right section as footers push indices down.
  */
-internal class ResultsListIndex(sections: List<SectionId>, rowCounts: Map<SectionId, Int>, headerItems: Int) {
+internal class ResultsListIndex(
+    sections: List<SectionId>,
+    rowCounts: Map<SectionId, Int>,
+    headerItems: Int,
+    footerSections: Set<SectionId> = emptySet(),
+) {
     private val starts: List<Pair<SectionId, Int>> =
         buildList {
             var next = headerItems
             for (id in sections) {
                 add(id to next)
-                next += 1 + (rowCounts[id] ?: 0)
+                next += 1 + (rowCounts[id] ?: 0) + if (id in footerSections) 1 else 0
             }
         }
 

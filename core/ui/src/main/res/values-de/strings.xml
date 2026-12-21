@@ -9,6 +9,8 @@
     <string name="section_status_waiting">Wartet</string>
     <string name="section_expand">%1$s ausklappen</string>
     <string name="section_collapse">%1$s einklappen</string>
+    <string name="section_footer_collapse">Abschnitt einklappen</string>
+    <string name="section_footer_top">Nach oben</string>
     <string name="section_ready_announcement">%1$s fertig</string>
     <string name="verification_pending">Links werden geprüft…</string>
     <string name="price_unknown">Preis nicht verfügbar</string>

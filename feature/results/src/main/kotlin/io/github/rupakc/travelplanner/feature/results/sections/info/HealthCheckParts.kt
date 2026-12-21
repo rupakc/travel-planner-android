@@ -116,6 +116,7 @@ internal fun HealthBody(
     modifier: Modifier = Modifier,
     replanEnabled: Boolean = false,
     onReplan: (List<SelectedOptimization>) -> Unit = {},
+    onStage: (List<SelectedOptimization>) -> Unit = {},
 ) {
     val data = view.data
     if (data == null || data.isError) {
@@ -137,7 +138,7 @@ internal fun HealthBody(
         }
         val findings = sortedFindings(data.findings)
         if (data.mitigated != null) {
-            TripOptimizationBody(data, replanEnabled = replanEnabled, onReplan = onReplan)
+            TripOptimizationBody(data, replanEnabled = replanEnabled, onReplan = onReplan, onStage = onStage)
         } else if (findings.isEmpty()) {
             Text(stringResource(R.string.health_no_issues), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
         } else {

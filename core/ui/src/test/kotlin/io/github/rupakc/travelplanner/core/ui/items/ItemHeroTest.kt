@@ -26,7 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** ItemHero (C5): a real photo only for a safe http(s) URL, otherwise the labelled illustration. */
+/** ItemHero (batch-4 #1): a real photo only for a safe http(s) URL, otherwise nothing at all (no placeholder). */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class)
 class ItemHeroTest {
@@ -58,24 +58,22 @@ class ItemHeroTest {
     }
 
     @Test
-    fun `no image draws the labelled illustration`() {
+    fun `no image renders nothing at all`() {
         show(null)
-        compose.onNodeWithTag(ItemHeroTags.ILLUSTRATION).assertExists()
-        compose.onNodeWithContentDescription("Illustration — no photo available").assertExists()
         compose.onNodeWithTag(ItemHeroTags.PHOTO).assertDoesNotExist()
+        compose.onNodeWithTag(ItemHeroTags.CREDIT, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
-    fun `an image without a url draws the illustration`() {
+    fun `an image without a url renders nothing`() {
         show(ItemImage(alt = "A tower", attribution = "Someone"))
-        compose.onNodeWithTag(ItemHeroTags.ILLUSTRATION).assertExists()
+        compose.onNodeWithTag(ItemHeroTags.PHOTO).assertDoesNotExist()
         compose.onNodeWithTag(ItemHeroTags.CREDIT, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
     fun `unsafe schemes are rejected and never loaded`() {
         show(ItemImage(url = "javascript:alert(1)", alt = "x"), large = true)
-        compose.onNodeWithTag(ItemHeroTags.ILLUSTRATION).assertExists()
         compose.onNodeWithTag(ItemHeroTags.PHOTO).assertDoesNotExist()
     }
 
@@ -92,7 +90,6 @@ class ItemHeroTest {
             ),
         )
         compose.onNodeWithTag(ItemHeroTags.PHOTO).assertExists()
-        compose.onNodeWithTag(ItemHeroTags.ILLUSTRATION).assertDoesNotExist()
         compose.onNodeWithContentDescription("Belém Tower at sunset").assertExists()
         compose.onNodeWithText("Photo: Jane Doe · CC BY-SA 4.0", useUnmergedTree = true).assertExists()
     }

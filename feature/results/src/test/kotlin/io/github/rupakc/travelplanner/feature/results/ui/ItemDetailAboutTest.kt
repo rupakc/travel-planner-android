@@ -92,7 +92,9 @@ class ItemDetailAboutTest {
     }
 
     @Test
-    fun `event cards carry a hero and the item verification chip`() {
+    fun `event cards without a real image show no hero and no per-item verification chip`() {
+        // batch-4 #1: no image → no hero area at all (no illustration, no placeholder).
+        // batch-4 #2: the verified/unverified chip lives only on the section header, never per card.
         val data =
             EventsData(
                 results =
@@ -102,7 +104,7 @@ class ItemDetailAboutTest {
                     ),
             )
         compose.setContent { TravelTheme(themeMode = ThemeMode.LIGHT) { EventsBody(data, { false }, {}) } }
-        assertEquals(2, compose.onAllNodesWithTag(ItemHeroTags.ILLUSTRATION, useUnmergedTree = true).fetchSemanticsNodes().size)
-        compose.onNodeWithText("Verified", useUnmergedTree = true).assertExists()
+        assertEquals(0, compose.onAllNodesWithTag(ItemHeroTags.PHOTO, useUnmergedTree = true).fetchSemanticsNodes().size)
+        compose.onNodeWithText("Verified", useUnmergedTree = true).assertDoesNotExist()
     }
 }

@@ -54,6 +54,8 @@ data class JourneyFlags(
     val tripType: Boolean = false,
     /** Carbon footprint dial on the search form (`features.carbon_appetite`); off hides the dial. */
     val carbonAppetite: Boolean = false,
+    /** Catchy LLM plan name (`features.plan_namer`, `POST /api/plan-name`); off falls back to the local generator. */
+    val planNamer: Boolean = false,
 ) {
     companion object {
         /** Everything off (config not loaded, or an older backend). */
@@ -83,6 +85,7 @@ data class JourneyFlags(
                 carbonReplan = f.carbonReplan == true,
                 tripType = f.tripType == true,
                 carbonAppetite = f.carbonAppetite == true,
+                planNamer = f.planNamer == true,
             )
         }
     }

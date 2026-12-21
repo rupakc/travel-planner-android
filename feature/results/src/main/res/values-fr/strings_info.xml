@@ -47,6 +47,10 @@
     <string name="itin_menu_expanded">Développé</string>
     <string name="itin_menu_collapsed">Réduit</string>
     <string name="itin_expand_all">Tout développer</string>
+    <string name="itin_add_all">Tout ajouter au plan</string>
+    <string name="itin_all_in_plan">Tout dans le plan</string>
+    <string name="itin_add_day">Ajouter le jour</string>
+    <string name="itin_day_in_plan">Jour dans le plan</string>
     <string name="itin_collapse_all">Tout réduire</string>
     <string name="itin_status_moved">%1$s déplacé au jour %2$d · %3$s</string>
     <string name="itin_status_moved_swap">%1$s déplacé au jour %2$d · %3$s (échangé avec %4$s)</string>

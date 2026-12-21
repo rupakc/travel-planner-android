@@ -68,5 +68,6 @@ internal fun StressTestSectionContent(data: StressTestData, actions: SectionActi
         modifier = modifier,
         replanEnabled = actions.optimizationReplanEnabled,
         onReplan = { actions.onReplan(ReplanPatch(optimizations = it)) },
+        onStage = { actions.onStageReplan(ReplanPatch(optimizations = it)) },
     )
 }

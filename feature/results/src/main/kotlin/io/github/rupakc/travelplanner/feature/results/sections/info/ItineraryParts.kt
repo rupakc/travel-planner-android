@@ -161,6 +161,25 @@ internal fun ItineraryBody(data: ItineraryData, host: ItineraryHost, modifier: M
     val nameOf = { key: String?, fallback: String? -> edits[key]?.activityOr(fallback) ?: fallback.orEmpty() }
     val texts = editorTexts()
 
+    // batch-4 #3: "Add all to plan" / per-day "Add day" write the same `selections.itinerary` slots the per-slot
+    // button does, deduped by key. Adding is allowed even when editing is locked (it touches My Plan, not the layout).
+    val planByDay =
+        remember(scheduled, edits) {
+            scheduled.map { day ->
+                day.slots.mapNotNull { slot ->
+                    val edit = edits[slot.key.orEmpty()] ?: SlotEdit.NONE
+                    if (edit.activityOr(slot.slot.activity).isNullOrBlank()) {
+                        null
+                    } else {
+                        PlanItem.SlotItem(ItineraryEdits.plannedEntry(day.day.dayNumber, slot, edit))
+                    }
+                }
+            }
+        }
+    val allPlanItems = remember(planByDay) { planByDay.flatten() }
+    val selectedSlotKeys = host.selections.itinerarySlots.mapTo(HashSet()) { it.key }
+    val allInPlan = { items: List<PlanItem.SlotItem> -> items.isNotEmpty() && items.all { it.slot.key in selectedSlotKeys } }
+
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
         ItineraryHeader(host.locked, arranged.totalEstimatedCostUsd, data.source == "template", scheduled.any { d -> d.slots.any { it.timed } })
 
@@ -192,7 +211,23 @@ internal fun ItineraryBody(data: ItineraryData, host: ItineraryHost, modifier: M
             )
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (allPlanItems.isNotEmpty()) {
+                val everything = allInPlan(allPlanItems)
+                TpButton(
+                    text = stringResource(if (everything) R.string.itin_all_in_plan else R.string.itin_add_all),
+                    onClick = { addSlotsToPlan(host, allPlanItems) },
+                    enabled = !everything,
+                    variant = TpButtonVariant.Tonal,
+                    leadingIcon = if (everything) Icons.Filled.Check else Icons.Filled.Add,
+                    tid = "results.itin_add_all",
+                )
+            }
             TpButton(
                 text = stringResource(if (allDaysOpen) R.string.itin_collapse_all else R.string.itin_expand_all),
                 onClick = { allDaysOpen = !allDaysOpen },
@@ -205,48 +240,64 @@ internal fun ItineraryBody(data: ItineraryData, host: ItineraryHost, modifier: M
             val original: ItineraryDay? = data.days.getOrNull(index)
             val rows = remember(day, original, targets, editable) { dayRows(day, original, { k -> targets[k].orEmpty().isNotEmpty() }, editable) }
             val dayOpen = dayOverrides[index] ?: allDaysOpen
+            val dayPlanItems = planByDay.getOrElse(index) { emptyList() }
             DayAccordionItem(day = day.day, open = dayOpen, onToggle = { dayOverrides[index] = !dayOpen }) {
-                ItineraryDayCard(
-                    day = day,
-                    rows = rows,
-                    edits = edits,
-                    notes = host.selections.itineraryNotes,
-                    showTransit = ItinerarySchedule.listedInScheduleOrder(day.day),
-                    slotRow = { slot ->
-                        val key = slot.key.orEmpty()
-                        EditableSlot(
-                            slot = slot,
-                            dayNumber = day.day.dayNumber,
-                            edit = edits[key] ?: SlotEdit.NONE,
-                            note = host.selections.itineraryNotes[key].orEmpty(),
-                            targets = targets[key].orEmpty(),
-                            editable = editable,
-                            editing = editing == key,
-                            noteOpen = noteOpen == key,
-                            host = host,
-                            cityOfDay = { n -> arranged.days.firstOrNull { it.dayNumber == n }?.city },
-                            nameOf = nameOf,
-                            onEditingChange = { open ->
-                                editing = if (open) key else null
-                                noteOpen = null
-                            },
-                            onNoteToggle = {
-                                noteOpen = if (noteOpen == key) null else key
-                                editing = null
-                            },
-                            onMove = { target ->
-                                val name = nameOf(key, slot.slot.activity)
-                                if (commit { ItineraryLayouts.moveSlot(data, it, key, target.dayNumber, target.timeOfDay) }) {
-                                    status = texts.moved(name, target, target.swapWith?.let { nameOf(it.key, it.activity) })
-                                }
-                            },
-                            onRemove = {
-                                val name = nameOf(key, slot.slot.activity)
-                                if (commit { ItineraryLayouts.removeSlot(data, it, key) }) status = texts.removed(name, day.day.dayNumber)
-                            },
-                        )
-                    },
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+                    if (dayPlanItems.isNotEmpty()) {
+                        val dayInPlan = allInPlan(dayPlanItems)
+                        Row(Modifier.fillMaxWidth().padding(horizontal = TravelTheme.spacing.md), horizontalArrangement = Arrangement.End) {
+                            TpButton(
+                                text = stringResource(if (dayInPlan) R.string.itin_day_in_plan else R.string.itin_add_day),
+                                onClick = { addSlotsToPlan(host, dayPlanItems) },
+                                enabled = !dayInPlan,
+                                variant = TpButtonVariant.Text,
+                                leadingIcon = if (dayInPlan) Icons.Filled.Check else Icons.Filled.Add,
+                                tid = "results.itin_add_day",
+                            )
+                        }
+                    }
+                    ItineraryDayCard(
+                        day = day,
+                        rows = rows,
+                        edits = edits,
+                        notes = host.selections.itineraryNotes,
+                        showTransit = ItinerarySchedule.listedInScheduleOrder(day.day),
+                        slotRow = { slot ->
+                            val key = slot.key.orEmpty()
+                            EditableSlot(
+                                slot = slot,
+                                dayNumber = day.day.dayNumber,
+                                edit = edits[key] ?: SlotEdit.NONE,
+                                note = host.selections.itineraryNotes[key].orEmpty(),
+                                targets = targets[key].orEmpty(),
+                                editable = editable,
+                                editing = editing == key,
+                                noteOpen = noteOpen == key,
+                                host = host,
+                                cityOfDay = { n -> arranged.days.firstOrNull { it.dayNumber == n }?.city },
+                                nameOf = nameOf,
+                                onEditingChange = { open ->
+                                    editing = if (open) key else null
+                                    noteOpen = null
+                                },
+                                onNoteToggle = {
+                                    noteOpen = if (noteOpen == key) null else key
+                                    editing = null
+                                },
+                                onMove = { target ->
+                                    val name = nameOf(key, slot.slot.activity)
+                                    if (commit { ItineraryLayouts.moveSlot(data, it, key, target.dayNumber, target.timeOfDay) }) {
+                                        status = texts.moved(name, target, target.swapWith?.let { nameOf(it.key, it.activity) })
+                                    }
+                                },
+                                onRemove = {
+                                    val name = nameOf(key, slot.slot.activity)
+                                    if (commit { ItineraryLayouts.removeSlot(data, it, key) }) status = texts.removed(name, day.day.dayNumber)
+                                },
+                            )
+                        },
+                    )
+                }
             }
         }
 
@@ -261,6 +312,20 @@ internal fun ItineraryBody(data: ItineraryData, host: ItineraryHost, modifier: M
                 showRestore = editable,
             )
         }
+    }
+}
+
+/**
+ * Adds every slot of [items] not already in the plan to `selections.itinerary` in one write (batch-4 #3), keyed by
+ * slot key so a repeat "Add all" / "Add day" adds nothing new. Items already present are left untouched (this never
+ * removes, unlike the per-slot toggle).
+ */
+private fun addSlotsToPlan(host: ItineraryHost, items: List<PlanItem.SlotItem>) {
+    if (items.isEmpty()) return
+    host.onUpdateSelections { current ->
+        val present = current.itinerarySlots.mapTo(HashSet()) { it.key }
+        val toAdd = items.map { it.slot }.filter { it.key !in present }.distinctBy { it.key }
+        if (toAdd.isEmpty()) current else current.copy(itinerarySlots = current.itinerarySlots + toAdd)
     }
 }
 

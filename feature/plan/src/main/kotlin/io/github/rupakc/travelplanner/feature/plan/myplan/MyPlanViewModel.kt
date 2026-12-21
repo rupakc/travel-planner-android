@@ -13,6 +13,7 @@ import io.github.rupakc.travelplanner.core.data.offline.PlanJourney
 import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.data.plan.CurrentPlanStore
 import io.github.rupakc.travelplanner.core.data.repository.CarbonRepository
+import io.github.rupakc.travelplanner.core.data.repository.PlanNameRepository
 import io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState
 import io.github.rupakc.travelplanner.core.domain.carbon.CarbonDiet
 import io.github.rupakc.travelplanner.core.domain.carbon.CarbonRequests
@@ -28,6 +29,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.generatePlanName
 import io.github.rupakc.travelplanner.core.domain.plan.getBudgetStatus
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
+import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionsSerializer
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.feature.plan.export.ExportRequest
@@ -50,6 +52,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -143,10 +146,11 @@ internal class MyPlanViewModel
     constructor(
         private val store: CurrentPlanStore,
         private val clock: AppClock,
-        dispatchers: AppDispatchers,
+        private val dispatchers: AppDispatchers,
         private val placeNames: PlaceNameLookup,
         private val journey: PlanJourney,
         private val carbon: CarbonRepository,
+        private val planNames: PlanNameRepository,
     ) : ViewModel() {
         private var meterReported = false
         private val status = MutableStateFlow(MyPlanUiState())
@@ -156,15 +160,27 @@ internal class MyPlanViewModel
         /** Generated once per unnamed draft, like the web's auto name; never saved until the user saves. */
         private var generatedName: Pair<Any?, String>? = null
 
+        // Item 7: the backend's catchy, code-free auto name (LLM when `features.plan_namer`
+        // is on, else a local city-based name) keyed by the same seed as [generatedName].
+        // The local name above shows instantly; this replaces it once it arrives, exactly
+        // like the web (local `generatePlanName` first, then `generatePlanNameRemote`). A
+        // user-typed name always wins.
+        private val remoteName = MutableStateFlow<Pair<Any?, String>?>(null)
+        private var autoNameSeed: Any? = null
+
         val exportRequests: Flow<ExportRequest> = exports.receiveAsFlow()
 
         private val content =
-            store.draft
-                .flatMapLatest { draft ->
-                    val request = draft.searchRequest
-                    val places = listOfNotNull(request?.origin, request?.destination) + request?.destinations.orEmpty()
-                    placeNames.namesFor(places).map { names -> contentOf(draft, names).withMeter(draft) }
-                }.flowOn(dispatchers.default)
+            combine(
+                store.draft
+                    .flatMapLatest { draft ->
+                        val request = draft.searchRequest
+                        val places = listOfNotNull(request?.origin, request?.destination) + request?.destinations.orEmpty()
+                        placeNames.namesFor(places).map { names -> draft to names }
+                    }.onEach { (draft, names) -> requestAutoName(draft, names) },
+                remoteName,
+            ) { (draft, names), _ -> contentOf(draft, names).withMeter(draft) }
+                .flowOn(dispatchers.default)
 
         private val carbonRetries = MutableStateFlow(0)
 
@@ -205,9 +221,47 @@ internal class MyPlanViewModel
             // "The Sunny Lisbon Getaway", not "… LIS …": the auto name uses the city of an airport code.
             val destination = placeName(request.destination, names)
             val seed = destination to request.departureDate
-            generatedName?.takeIf { it.first == seed }?.let { return it.second }
+            // The backend's catchy name once it has arrived for this seed (item 7), else the
+            // instant local name (also city-based) as a placeholder — whichever matches first.
+            val cached = remoteName.value?.takeIf { it.first == seed } ?: generatedName?.takeIf { it.first == seed }
+            cached?.let { return it.second }
             return generatePlanName(destination, request.interests, request.departureDate, Random(clock.now().toEpochMilli()))
                 .also { generatedName = seed to it }
+        }
+
+        /**
+         * Item 7: fetch the backend's catchy, code-free auto name for an unnamed draft (once
+         * per seed). [PlanNameRepository.autoName] calls the LLM when `features.plan_namer` is
+         * on and otherwise returns a local city-based name, so this always resolves without
+         * blocking the instant placeholder. Destination(s) are resolved to cities first — the
+         * backend agent never sees IATA codes.
+         */
+        private fun requestAutoName(draft: PlanDraft, names: Map<String, String>) {
+            if (draft.name != null) return
+            val request = draft.searchRequest ?: return
+            val destination = placeName(request.destination, names)
+            // While the code is still being resolved, don't spend an LLM call on an IATA
+            // code; the local placeholder covers this moment and we fetch once the city lands.
+            if (destination == request.destination && IATA_CODE.matches(destination)) return
+            val seed = destination to request.departureDate
+            if (seed == autoNameSeed) return
+            autoNameSeed = seed
+            viewModelScope.launch(dispatchers.default) {
+                val cities = request.destinations?.map { placeName(it, names) }?.takeIf { it.isNotEmpty() }
+                val name =
+                    planNames.autoName(
+                        PlanNameRequest(
+                            destination = destination,
+                            destinations = cities,
+                            interests = request.interests,
+                            departureDate = request.departureDate,
+                            returnDate = request.returnDate,
+                            tripType = request.tripType,
+                        ),
+                        Random(clock.now().toEpochMilli()),
+                    )
+                if (autoNameSeed == seed) remoteName.value = seed to name
+            }
         }
 
         private fun contentOf(draft: PlanDraft, names: Map<String, String>): MyPlanContent {
@@ -335,5 +389,8 @@ internal class MyPlanViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
+
+            /** A bare 3-letter IATA code (the city is still being resolved). */
+            val IATA_CODE = Regex("^[A-Z]{3}$")
         }
     }

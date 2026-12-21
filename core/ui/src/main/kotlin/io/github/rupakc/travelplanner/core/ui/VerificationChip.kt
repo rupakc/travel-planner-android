@@ -18,6 +18,8 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.section.Verification
 import io.github.rupakc.travelplanner.core.model.section.VerificationLevel
+import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
+import java.text.NumberFormat
 
 /**
  * The verification level in the app language ("Verificado"). The server `label` is English text for the
@@ -38,6 +40,28 @@ fun verificationLabel(verification: Verification): String {
     return res?.let { stringResource(it) } ?: verification.label?.takeIf(String::isNotBlank) ?: stringResource(R.string.verification_unverified)
 }
 
+private const val CONFIDENCE_DP = 2
+
+/**
+ * The verification label, with the section confidence appended for a partial / conflict result
+ * (batch-4 #2: "Partly verified · 0.72"). Verified is always full confidence, so it is shown plain;
+ * a missing or pending confidence is also shown plain. The number is localized like other on-screen numbers.
+ */
+@Composable
+fun verificationChipLabel(verification: Verification): String {
+    val base = verificationLabel(verification)
+    if (verification.pending == true) return base
+    val level = verification.levelKind
+    val fraction = verification.confidenceFraction
+    if (fraction == null || (level != VerificationLevel.PARTIAL && level != VerificationLevel.CONFLICT)) return base
+    val number =
+        NumberFormat.getNumberInstance(currentLocale()).apply {
+            minimumFractionDigits = CONFIDENCE_DP
+            maximumFractionDigits = CONFIDENCE_DP
+        }.format(fraction)
+    return "$base · $number"
+}
+
 /**
  * Section-header verification chip (web VerificationBadge) with a localized label per level
  * ([verificationLabel]). [onClick] opens the details (summary + checks) — the popover is owned by the results feature.
@@ -49,7 +73,7 @@ fun VerificationChip(verification: Verification, modifier: Modifier = Modifier, 
     val levelKind = verification.levelKind
     if (levelKind == null || levelKind == VerificationLevel.UNVERIFIED) return
     val level = levelKind
-    val label = verificationLabel(verification)
+    val label = verificationChipLabel(verification)
     val (icon, tint) =
         when (level) {
             VerificationLevel.VERIFIED -> Icons.Filled.CheckCircle to TravelTheme.extendedColors.success

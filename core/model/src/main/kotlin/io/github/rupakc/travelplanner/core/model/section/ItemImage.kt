@@ -22,13 +22,21 @@ import kotlinx.serialization.json.JsonObject
 @Serializable
 data class ItemImage(
     val url: String? = null,
-    /** og | wikimedia | provider | serp */
+    /** og | wikimedia | provider | serp | search (batch-4 #1: a web image-search result) */
     val source: String? = null,
     val alt: String? = null,
     val attribution: String? = null,
     val license: String? = null,
     @SerialName("page_url") val pageUrl: String? = null,
-)
+    /**
+     * The page the image was found on (batch-4 #1 web image search: `source_url`); used as the credit's
+     * link-back when [pageUrl] is absent. Older backends omit it.
+     */
+    @SerialName("source_url") val sourceUrl: String? = null,
+) {
+    /** The best page to link the credit back to: the item's own page, else the search result's source page. */
+    val creditPageUrl: String? get() = pageUrl?.takeIf { it.isNotBlank() } ?: sourceUrl?.takeIf { it.isNotBlank() }
+}
 
 /**
  * Tolerant decoder for an item's `image`: anything that is not a decodable JSON

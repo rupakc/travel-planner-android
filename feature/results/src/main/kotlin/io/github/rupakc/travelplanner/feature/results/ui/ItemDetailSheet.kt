@@ -28,15 +28,9 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVarian
 import io.github.rupakc.travelplanner.core.designsystem.component.readsWithoutEmoji
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
-import io.github.rupakc.travelplanner.core.model.section.ItemImage
-import io.github.rupakc.travelplanner.core.model.section.ItemVerification
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
-import io.github.rupakc.travelplanner.core.ui.items.ItemHero
-import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
-import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
-import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 
 /** One block of a detail sheet body. The wiring agent builds these from a section item. */
@@ -59,9 +53,6 @@ sealed interface DetailRow {
      */
     data class About(val title: String?, val text: String) : DetailRow
 }
-
-/** The large hero at the top of the sheet: the item's real [image], else the labelled illustration (C5). */
-data class DetailHero(val image: ItemImage?, val category: ItemHeroCategory, val destination: String? = null)
 
 /** One provider deep link listed in the sheet (e.g. a flight's Google Flights / Skyscanner / Kayak search). */
 data class DetailLink(val label: String, val url: String)
@@ -105,11 +96,6 @@ data class DetailContent(
     val rows: List<DetailRow>,
     val bookingUrl: String? = null,
     val bookingLabel: String,
-    /** Large hero image / illustration at the top (C5); null keeps the sheet as before. */
-    val hero: DetailHero? = null,
-    /** Per-item verification chip under the title (C3); null renders nothing. */
-    val verification: ItemVerification? = null,
-    val verificationKind: ItemVerificationKind = ItemVerificationKind.Item,
     /** Extra provider links (http/https only), each a [BookingLinkButton] (C2 flight `booking_links`). */
     val bookingLinks: List<DetailLink> = emptyList(),
 )
@@ -118,6 +104,9 @@ data class DetailContent(
  * Material3 bottom sheet that shows an item's full details. Header shows [DetailContent.title],
  * an optional muted subtitle and an accent marker; the scrollable body renders
  * [DetailContent.rows] in order; the footer offers Add to plan, Book/Visit and Close.
+ *
+ * The View Details sheet is deliberately **image-free** (batch-4 #1): the hero photo lives on the card,
+ * never here. Verification is shown only on the section header (batch-4 #2), never per line item here.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -137,22 +126,7 @@ fun ItemDetailSheet(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
         ) {
-            content.hero?.let { hero ->
-                // Pass the link opener so the photo's source/licence (e.g. Wikimedia, CC BY-SA)
-                // is reachable — the licence asks for a link back where practicable.
-                val openSource = rememberLinkOpener()
-                ItemHero(
-                    image = hero.image,
-                    category = hero.category,
-                    title = content.title,
-                    destination = hero.destination,
-                    modifier = Modifier.fillMaxWidth(),
-                    large = true,
-                    onOpenSource = openSource,
-                )
-            }
             DetailHeader(content.title, content.subtitle, content.accent)
-            ItemVerificationBadge(content.verification, subject = content.title, kind = content.verificationKind)
             content.rows.forEach { DetailRowView(it) }
             DetailFooter(content, isSelected, onAddToPlan, onDismiss)
         }

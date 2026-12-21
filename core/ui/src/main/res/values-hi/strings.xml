@@ -9,6 +9,8 @@
     <string name="section_status_waiting">प्रतीक्षा में</string>
     <string name="section_expand">%1$s खोलें</string>
     <string name="section_collapse">%1$s समेटें</string>
+    <string name="section_footer_collapse">अनुभाग समेटें</string>
+    <string name="section_footer_top">ऊपर जाएँ</string>
     <string name="section_ready_announcement">%1$s तैयार</string>
     <string name="verification_pending">लिंक जाँचे जा रहे हैं…</string>
     <string name="price_unknown">कीमत उपलब्ध नहीं</string>

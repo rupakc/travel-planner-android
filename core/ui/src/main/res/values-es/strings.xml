@@ -24,6 +24,8 @@
     <string name="section_status_waiting">En espera</string>
     <string name="section_expand">Expandir %1$s</string>
     <string name="section_collapse">Contraer %1$s</string>
+    <string name="section_footer_collapse">Contraer sección</string>
+    <string name="section_footer_top">Volver arriba</string>
     <string name="section_ready_announcement">%1$s listo</string>
 
     <string name="verification_verified">Verificado</string>

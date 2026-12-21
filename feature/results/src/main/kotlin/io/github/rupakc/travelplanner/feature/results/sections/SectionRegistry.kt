@@ -69,6 +69,8 @@ internal fun ResultsSectionCard(
     onRunSearch: () -> Unit = {},
     /** The cards of flights/hotels/activities are emitted as separate lazy items ([commerceRows]); render only their lead here. */
     cardsOutside: Boolean = false,
+    /** Header modifier for the end-of-section Back-to-top footer emitted as a separate item (batch-4 #5). */
+    headerModifier: Modifier = Modifier,
     headerActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
 ) {
     val data = section.data
@@ -79,6 +81,7 @@ internal fun ResultsSectionCard(
         onToggle = onToggleExpanded,
         modifier = modifier,
         badge = data?.verification?.let { v -> { VerificationChip(v, onClick = onShowVerification) } },
+        headerModifier = headerModifier,
         headerActions = headerActions,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {

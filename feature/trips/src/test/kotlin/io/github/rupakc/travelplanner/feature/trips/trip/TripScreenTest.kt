@@ -16,7 +16,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.journey.PlanCompleteness
 import io.github.rupakc.travelplanner.core.model.plan.Plan
+import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
+import io.github.rupakc.travelplanner.core.model.section.Hotel
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.model.trips.Phase
 import io.github.rupakc.travelplanner.core.model.trips.PrepSummary
@@ -71,6 +73,23 @@ class TripScreenTest {
         compose.onNodeWithText("Plan completeness").assertIsDisplayed()
         compose.onNodeWithText("Open in planner").performClick()
         assertEquals(TripEvent.OpenPlanner, events.last())
+    }
+
+    @Test
+    fun `overview offers edit plan only when the plan has selections`() {
+        val base = state()
+        show(base.copy(plan = base.plan!!.copy(selections = PlanSelections(hotel = Hotel(name = "Grand")))))
+        compose.onNodeWithText("Edit plan").performClick()
+        assertEquals(TripEvent.OpenEditPlan, events.last())
+    }
+
+    @Test
+    fun `the plan editor lists items and removing one fires the event`() {
+        val plan = Plan(id = 12, name = "Lisbon in spring", selections = PlanSelections(hotel = Hotel(name = "Grand")))
+        show(state().copy(edit = TripEdit(original = plan, name = plan.name, selections = plan.selections)))
+        compose.onNodeWithText("Grand").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Remove Grand").performClick()
+        assertEquals(TripEvent.RemoveSelection(PlanItem.HotelItem(Hotel(name = "Grand"))), events.last())
     }
 
     @Test

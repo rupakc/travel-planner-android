@@ -22,6 +22,7 @@ import io.github.rupakc.travelplanner.core.data.impl.ImportRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.LiveCheckRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.NearbyRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.NotificationsRepositoryImpl
+import io.github.rupakc.travelplanner.core.data.impl.PlanNameRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.PlansRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.PreferencesRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.PriceWatchesRepositoryImpl
@@ -48,6 +49,7 @@ import io.github.rupakc.travelplanner.core.data.repository.ImportRepository
 import io.github.rupakc.travelplanner.core.data.repository.LiveCheckRepository
 import io.github.rupakc.travelplanner.core.data.repository.NearbyRepository
 import io.github.rupakc.travelplanner.core.data.repository.NotificationsRepository
+import io.github.rupakc.travelplanner.core.data.repository.PlanNameRepository
 import io.github.rupakc.travelplanner.core.data.repository.PlansRepository
 import io.github.rupakc.travelplanner.core.data.repository.PreferencesRepository
 import io.github.rupakc.travelplanner.core.data.repository.PriceWatchesRepository
@@ -62,6 +64,8 @@ import io.github.rupakc.travelplanner.core.data.repository.UserStateCleaner
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncher
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncherImpl
 
+// A Hilt aggregator module lists every binding, so the function count grows with the app.
+@Suppress("TooManyFunctions")
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
@@ -72,6 +76,8 @@ abstract class DataModule {
     @Binds abstract fun chat(impl: ChatRepositoryImpl): ChatRepository
 
     @Binds abstract fun plans(impl: PlansRepositoryImpl): PlansRepository
+
+    @Binds abstract fun planName(impl: PlanNameRepositoryImpl): PlanNameRepository
 
     @Binds abstract fun healthCache(impl: SharedPrefsHealthCacheStore): HealthCacheStore
 

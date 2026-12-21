@@ -9,6 +9,8 @@
     <string name="section_status_waiting">等待中</string>
     <string name="section_expand">展开 %1$s</string>
     <string name="section_collapse">收起 %1$s</string>
+    <string name="section_footer_collapse">收起此部分</string>
+    <string name="section_footer_top">回到顶部</string>
     <string name="section_ready_announcement">%1$s 已就绪</string>
     <string name="verification_pending">正在检查链接…</string>
     <string name="price_unknown">暂无价格</string>
