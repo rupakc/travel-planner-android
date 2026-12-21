@@ -103,7 +103,11 @@ private val WORD = Regex("[\\p{L}\\p{N}]+")
 
 // Words skipped for initials when the name has other words ("The Louvre" → "L", "Museo del Prado" → "MP").
 private val STOPWORDS: Set<String> =
-    "the a an of and at in on for to la le les l el los las de del des du da do di della der die das den und et y e"
+    (
+        "the a an of and at in on for to " +
+            "la le les l d el los las de del des du da do di della " +
+            "der die das den und et y e à au aux al il lo"
+    )
         .split(" ")
         .toSet()
 

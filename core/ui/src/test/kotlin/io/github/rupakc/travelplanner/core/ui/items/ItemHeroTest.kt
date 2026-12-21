@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -12,6 +14,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import coil3.ColorImage
+import coil3.compose.AsyncImagePreviewHandler
+import coil3.compose.LocalAsyncImagePreviewHandler
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.section.ItemImage
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -27,11 +32,16 @@ import org.robolectric.annotation.Config
 class ItemHeroTest {
     @get:Rule val compose = createComposeRule()
 
+    // Coil's AsyncImage can't decode under Robolectric; a preview handler makes it resolve to a
+    // flat colour (a success state) so the photo path renders instead of erroring to the fallback.
+    private val previewHandler = AsyncImagePreviewHandler { ColorImage(Color.Gray.toArgb()) }
+
     private fun show(image: ItemImage?, large: Boolean = false, onOpenSource: ((String) -> Unit)? = null) {
         compose.setContent {
-            // Inspection mode: Coil renders its preview state and never touches the network,
-            // so the photo path stays put instead of racing a real (failing) load.
-            CompositionLocalProvider(LocalInspectionMode provides true) {
+            CompositionLocalProvider(
+                LocalInspectionMode provides true,
+                LocalAsyncImagePreviewHandler provides previewHandler,
+            ) {
                 TravelTheme(themeMode = ThemeMode.LIGHT) {
                     ItemHero(
                         image = image,
@@ -88,11 +98,20 @@ class ItemHeroTest {
     }
 
     @Test
-    fun `a photo without alt text is described by the title`() {
-        show(ItemImage(url = "https://example.com/tower.jpg"))
+    fun `a card photo without alt text is decorative (the title is not read twice)`() {
+        // On a card the title shows right beside the photo, so the photo itself carries no
+        // description — otherwise TalkBack would announce the name twice.
+        show(ItemImage(url = "https://example.com/tower.jpg"), large = false)
+        compose.onNodeWithTag(ItemHeroTags.PHOTO).assertExists()
+        compose.onNodeWithContentDescription("Belém Tower").assertDoesNotExist()
+        compose.onNodeWithTag(ItemHeroTags.CREDIT, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a detail photo without alt text is described by the title`() {
+        show(ItemImage(url = "https://example.com/tower.jpg"), large = true)
         compose.onNodeWithTag(ItemHeroTags.PHOTO).assertExists()
         compose.onNodeWithContentDescription("Belém Tower").assertExists()
-        compose.onNodeWithTag(ItemHeroTags.CREDIT, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
