@@ -43,17 +43,17 @@ fun verificationLabel(verification: Verification): String {
 private const val CONFIDENCE_DP = 2
 
 /**
- * The verification label, with the section confidence appended for a partial / conflict result
- * (batch-4 #2: "Partly verified · 0.72"). Verified is always full confidence, so it is shown plain;
- * a missing or pending confidence is also shown plain. The number is localized like other on-screen numbers.
+ * The verification label, with the section confidence appended for any not-fully-verified result
+ * (batch-5 #3: "Partly verified · 0.72", "AI-generated · 0.20") so the trust level is visible at a
+ * glance. A full-confidence (1.0), zero (no evidence), missing or pending confidence is shown plain.
+ * The number is localized like other on-screen numbers.
  */
 @Composable
 fun verificationChipLabel(verification: Verification): String {
     val base = verificationLabel(verification)
     if (verification.pending == true) return base
-    val level = verification.levelKind
     val fraction = verification.confidenceFraction
-    if (fraction == null || (level != VerificationLevel.PARTIAL && level != VerificationLevel.CONFLICT)) return base
+    if (fraction == null || fraction <= 0.0 || fraction >= 1.0) return base
     val number =
         NumberFormat.getNumberInstance(currentLocale()).apply {
             minimumFractionDigits = CONFIDENCE_DP
@@ -68,11 +68,10 @@ fun verificationChipLabel(verification: Verification): String {
  */
 @Composable
 fun VerificationChip(verification: Verification, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
-    // The "AI-generated" (unverified / unknown) tag was removed from section headers in favour of a single
-    // footer disclaimer; the other states (verified / partly verified / conflict) still show.
-    val levelKind = verification.levelKind
-    if (levelKind == null || levelKind == VerificationLevel.UNVERIFIED) return
-    val level = levelKind
+    // The chip shows in EVERY section header, for every level — this is how the traveller sees how
+    // trustworthy a section is (and its confidence), so it is never hidden (batch-5 #3). An unknown
+    // level is treated as unverified.
+    val level = verification.levelKind ?: VerificationLevel.UNVERIFIED
     val label = verificationChipLabel(verification)
     val (icon, tint) =
         when (level) {

@@ -489,7 +489,21 @@ private fun CarbonPlannerFor(state: ResultsUiState, onEvent: (ResultsEvent) -> U
 }
 
 private fun LazyListScope.easeItem(state: ResultsUiState) {
-    item(key = "ease", contentType = "ease") { state.confidence?.let { TravelEaseBanner(it) } }
+    item(key = "ease", contentType = "ease") {
+        state.confidence?.let { conf ->
+            // batch-5 #1: the Travel Ease score is a collapsible section (open by default, as the
+            // Discover headline) with a Back-to-top + Collapse footer, like the other sections.
+            var expanded by rememberSaveable { mutableStateOf(true) }
+            CollapsibleCard(
+                title = stringResource(R.string.results_ease_title),
+                expanded = expanded,
+                onToggle = { expanded = !expanded },
+                accent = TravelTheme.sectionAccents[SectionId.ITINERARY],
+                tid = "section.travel_ease",
+                showSectionFooter = true,
+            ) { TravelEaseBanner(conf, embedded = true) }
+        }
+    }
 }
 
 private fun LazyListScope.searchItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit) {

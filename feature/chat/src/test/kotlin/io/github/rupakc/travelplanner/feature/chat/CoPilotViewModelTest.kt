@@ -115,6 +115,18 @@ class CoPilotViewModelTest {
         }
 
     @Test
+    fun `an inline action carries its intent, a typed message does not (batch-5 #4)`() =
+        runTest {
+            val vm = viewModel()
+            // Swap / Why-here pills seed with intent = "itinerary_qa".
+            vm.ask("Why is \"Tower\" scheduled where it is in my itinerary?", "itinerary_qa")
+            assertEquals("itinerary_qa", repo.sent.single().intent)
+            // A plain typed message carries no intent.
+            vm.onEvent(CoPilotEvent.Send("what about food?"))
+            assertEquals(null, repo.sent.last().intent)
+        }
+
+    @Test
     fun `a quick action sends its localized prompt and an unknown key sends nothing`() =
         runTest {
             val vm = viewModel()

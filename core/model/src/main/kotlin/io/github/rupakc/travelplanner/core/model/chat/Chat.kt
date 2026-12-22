@@ -19,6 +19,12 @@ data class ChatRequest(
     @SerialName("search_results") val searchResults: JsonObject = EmptyJsonObject,
     /** Echo of the last `session_context_update.context`. */
     @SerialName("session_context") val sessionContext: JsonObject = EmptyJsonObject,
+    /**
+     * An explicit co-pilot action (e.g. "itinerary_qa" for the timeline Swap / Why-here pills) so the
+     * backend answers about the existing itinerary instead of re-running a full plan (batch-5 #4).
+     * Null for an ordinary typed message. Older backends ignore it.
+     */
+    val intent: String? = null,
 )
 
 @Serializable

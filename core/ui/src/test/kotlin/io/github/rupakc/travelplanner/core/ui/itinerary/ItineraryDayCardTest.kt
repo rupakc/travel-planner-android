@@ -107,7 +107,7 @@ class ItineraryDayCardTest {
     @Test
     fun `with an asker every slot offers Swap and Why here and asks a prompt naming the activity`() {
         val asked = mutableListOf<String>()
-        show(asker = CoPilotAsker { asked += it })
+        show(asker = CoPilotAsker { p, _ -> asked += p })
         compose.onAllNodesWithText("Swap").assertCountEquals(2)
         compose.onAllNodesWithText("Why here?").assertCountEquals(2)
         compose.onAllNodesWithContentDescription("Swap Jerónimos").onFirst().assertHeightIsAtLeast(48.dp).performClick()
@@ -124,7 +124,7 @@ class ItineraryDayCardTest {
     @Test
     fun `an edited activity is the one named in the prompt`() {
         val asked = mutableListOf<String>()
-        show(edits = mapOf("2-morning" to SlotEdit(activity = "Monastery tour")), asker = CoPilotAsker { asked += it })
+        show(edits = mapOf("2-morning" to SlotEdit(activity = "Monastery tour")), asker = CoPilotAsker { p, _ -> asked += p })
         compose.onNodeWithContentDescription("Swap Monastery tour").performClick()
         assertEquals(true, asked.single().contains("\"Monastery tour\""))
     }

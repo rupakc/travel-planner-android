@@ -213,7 +213,7 @@ fun TravelApp(
     CompositionLocalProvider(
         LocalUiEventSink provides uiEventSink,
         LocalShareLauncher provides shareLauncher,
-        LocalCoPilotPanel provides { seed, nonce, onFull, onClose, mod -> CoPilotPanel(seed, nonce, onFull, onClose, mod) },
+        LocalCoPilotPanel provides { seed, nonce, intent, onFull, onClose, mod -> CoPilotPanel(seed, nonce, onFull, onClose, mod, seedIntent = intent) },
         LocalIdeaLauncher provides ideaLauncher,
         LocalInAppMapsEnabled provides true,
         LocalMapTiles provides shell.mapTiles,

@@ -74,20 +74,21 @@ class CoPilotViewModel
          * Itinerary "Swap" / "Why here?" open the co-pilot with a prompt: sent once, as the first question, when
          * the screen appears. A blank prompt is ignored; the route may call this again after recomposition.
          */
-        fun seed(prompt: String?) {
+        fun seed(prompt: String?, intent: String? = null) {
             val question = prompt?.trim().orEmpty()
             if (seeded || question.isEmpty()) return
             seeded = true
-            send(question)
+            send(question, intent)
         }
 
         /**
          * The docked sheet asks [prompt] (a swap / "why here?" question) each time it is opened with one; blank is
-         * ignored and [send] ignores it while a reply streams. Unlike [seed] there is no once-only guard.
+         * ignored and [send] ignores it while a reply streams. Unlike [seed] there is no once-only guard. [intent]
+         * (e.g. "itinerary_qa") routes the backend to answer about the existing itinerary (batch-5 #4).
          */
-        fun ask(prompt: String?) {
+        fun ask(prompt: String?, intent: String? = null) {
             val question = prompt?.trim().orEmpty()
-            if (question.isNotEmpty()) send(question)
+            if (question.isNotEmpty()) send(question, intent)
         }
 
         /** The docked sheet appeared: record the co-pilot screen view. */
@@ -103,18 +104,18 @@ class CoPilotViewModel
             }
         }
 
-        private fun send(text: String) {
+        private fun send(text: String, intent: String? = null) {
             val question = text.trim()
             if (question.isEmpty() || transcript.value.lastOrNull()?.streaming == true) return
             val user = ChatTurn(id = nextId++, role = ChatMessage.ROLE_USER, content = question)
             val placeholder = ChatStreamReducer.start().turn.copy(id = nextId++)
             val history = transcript.value + user
             transcript.value = history + placeholder
-            streamJob = viewModelScope.launch { stream(request(history), placeholder.id) }
+            streamJob = viewModelScope.launch { stream(request(history, intent), placeholder.id) }
         }
 
         /** The chat request: plain transcript (web sends role/content only), My Plan, the current sections and trip context. */
-        private fun request(history: List<ChatTurn>): ChatRequest {
+        private fun request(history: List<ChatTurn>, intent: String? = null): ChatRequest {
             val current = search.current.value
             return ChatRequest(
                 messages =
@@ -124,6 +125,7 @@ class CoPilotViewModel
                 selections = planStore.draft.value.selections,
                 searchResults = current.sectionsJson(),
                 sessionContext = sessionContext(current.request),
+                intent = intent,
             )
         }
 

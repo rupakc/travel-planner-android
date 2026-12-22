@@ -31,7 +31,7 @@ class CoPilotHostTest {
     private val seeds = mutableListOf<Pair<String?, Int>>()
     private var fullChat = 0
 
-    private val fakePanel: CoPilotPanel = { seed, nonce, onFull, onClose, _ ->
+    private val fakePanel: CoPilotPanel = { seed, nonce, _, onFull, onClose, _ ->
         seeds += seed to nonce
         Column {
             Text("PANEL-MARKER")
@@ -49,7 +49,7 @@ class CoPilotHostTest {
                         val asker = LocalCoPilotAsker.current
                         Column {
                             TpButton(text = "OPEN", onClick = { open?.invoke() }, tid = "test.open")
-                            TpButton(text = "ASK", onClick = { asker?.ask("Swap the museum") }, tid = "test.ask")
+                            TpButton(text = "ASK", onClick = { asker?.ask("Swap the museum", "itinerary_qa") }, tid = "test.ask")
                         }
                     }
                 }

@@ -390,7 +390,7 @@ private fun PerDestinationCard(dest: ConfidenceDestination) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifier) {
+internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifier, embedded: Boolean = false) {
     val total = data.total
     if (data.error != null || total == null) return
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -399,24 +399,22 @@ internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifie
     val subScores = data.subScores.values.toList()
     val isMulti = data.destinations.size > 1 && data.overall?.total != null
     val unknown = data.unknownDestinations.filter { it.isNotBlank() }
+    // batch-5 #1: when the banner sits inside the collapsible Travel Ease card, drop its own
+    // border and title (the card header provides them) so the two don't nest or duplicate.
     Surface(
         modifier.fillMaxWidth(),
         shape = TravelShape.ItemCard,
-        border = BorderStroke(1.dp, tone.copy(alpha = BORDER_ALPHA)),
+        border = if (embedded) null else BorderStroke(1.dp, tone.copy(alpha = BORDER_ALPHA)),
         color = TravelTheme.colors.surface,
     ) {
-        Column(Modifier.padding(TravelTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        Column(
+            Modifier.padding(if (embedded) 0.dp else TravelTheme.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
                 ScoreRing(total, tone)
                 Column(Modifier.weight(1f)) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs), itemVerticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(if (isMulti) R.string.results_ease_overall else R.string.results_ease_title),
-                            style = TravelTheme.typography.titleSmall,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        GradeBadge(grade)
-                    }
+                    EaseTitleRow(isMulti = isMulti, embedded = embedded, grade = grade)
                     Text(
                         stringResource(R.string.results_ease_score_a11y, total),
                         style = TravelTheme.typography.labelSmall,
@@ -461,6 +459,22 @@ internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifie
                 }
             }
         }
+    }
+}
+
+/** The Travel Ease title + grade row; the title is dropped when [embedded] (the card header shows it). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EaseTitleRow(isMulti: Boolean, embedded: Boolean, grade: String) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs), itemVerticalAlignment = Alignment.CenterVertically) {
+        if (!embedded) {
+            Text(
+                stringResource(if (isMulti) R.string.results_ease_overall else R.string.results_ease_title),
+                style = TravelTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        GradeBadge(grade)
     }
 }
 
