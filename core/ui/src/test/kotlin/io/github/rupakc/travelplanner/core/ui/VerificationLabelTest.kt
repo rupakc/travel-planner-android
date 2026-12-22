@@ -55,4 +55,13 @@ class VerificationLabelTest {
         }
         compose.onNodeWithText("·", substring = true, useUnmergedTree = true).assertDoesNotExist()
     }
+
+    /** batch-5 #3: the chip now shows for an unverified section too, with its confidence. */
+    @Test
+    fun `the unverified chip shows with its confidence`() {
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "unverified", label = "AI-generated", confidence = 0.2)) }
+        }
+        compose.onNodeWithText("0,20", substring = true, useUnmergedTree = true).assertExists()
+    }
 }

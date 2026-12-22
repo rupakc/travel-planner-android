@@ -358,14 +358,14 @@ private fun CoPilotActions(activity: String) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         TpButton(
             stringResource(R.string.itinerary_copilot_swap),
-            { asker.ask(askSwap) },
+            { asker.ask(askSwap, "itinerary_qa") },
             modifier = Modifier.semantics { contentDescription = swapLabel },
             variant = TpButtonVariant.Text,
             tid = "workspace.copilot.slot-swap",
         )
         TpButton(
             stringResource(R.string.itinerary_copilot_why),
-            { asker.ask(askWhy) },
+            { asker.ask(askWhy, "itinerary_qa") },
             modifier = Modifier.semantics { contentDescription = whyLabel },
             variant = TpButtonVariant.Text,
             tid = "workspace.copilot.slot-why",

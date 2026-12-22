@@ -7,8 +7,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * Features never depend on each other, so the itinerary renderer reads [LocalCoPilotAsker] (web `CoPilotContext`).
  */
 fun interface CoPilotAsker {
-    /** Opens the co-pilot and sends [prompt] as its first question. */
-    fun ask(prompt: String)
+    /**
+     * Opens the co-pilot and sends [prompt] as its first question. [intent] (e.g. "itinerary_qa" for the
+     * timeline Swap / Why-here pills) routes the backend to answer about the existing itinerary instead of
+     * re-running a full plan (batch-5 #4); null for a plain prompt.
+     */
+    fun ask(prompt: String, intent: String? = null)
 }
 
 /** The asker of the current screen, or null: itinerary slots then show no "Swap" / "Why here?" actions. */
