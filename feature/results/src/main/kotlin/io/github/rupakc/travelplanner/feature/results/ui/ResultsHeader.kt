@@ -414,16 +414,7 @@ internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifie
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
                 ScoreRing(total, tone)
                 Column(Modifier.weight(1f)) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs), itemVerticalAlignment = Alignment.CenterVertically) {
-                        if (!embedded) {
-                            Text(
-                                stringResource(if (isMulti) R.string.results_ease_overall else R.string.results_ease_title),
-                                style = TravelTheme.typography.titleSmall,
-                                modifier = Modifier.semantics { heading() },
-                            )
-                        }
-                        GradeBadge(grade)
-                    }
+                    EaseTitleRow(isMulti = isMulti, embedded = embedded, grade = grade)
                     Text(
                         stringResource(R.string.results_ease_score_a11y, total),
                         style = TravelTheme.typography.labelSmall,
@@ -468,6 +459,22 @@ internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifie
                 }
             }
         }
+    }
+}
+
+/** The Travel Ease title + grade row; the title is dropped when [embedded] (the card header shows it). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EaseTitleRow(isMulti: Boolean, embedded: Boolean, grade: String) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs), itemVerticalAlignment = Alignment.CenterVertically) {
+        if (!embedded) {
+            Text(
+                stringResource(if (isMulti) R.string.results_ease_overall else R.string.results_ease_title),
+                style = TravelTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        GradeBadge(grade)
     }
 }
 
