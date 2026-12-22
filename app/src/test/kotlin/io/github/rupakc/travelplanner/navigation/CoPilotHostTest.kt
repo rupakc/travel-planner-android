@@ -49,7 +49,7 @@ class CoPilotHostTest {
                         val asker = LocalCoPilotAsker.current
                         Column {
                             TpButton(text = "OPEN", onClick = { open?.invoke() }, tid = "test.open")
-                            TpButton(text = "ASK", onClick = { asker?.ask("Swap the museum") }, tid = "test.ask")
+                            TpButton(text = "ASK", onClick = { asker?.ask("Swap the museum", "itinerary_qa") }, tid = "test.ask")
                         }
                     }
                 }

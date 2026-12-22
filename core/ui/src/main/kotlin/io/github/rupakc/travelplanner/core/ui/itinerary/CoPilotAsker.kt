@@ -12,7 +12,7 @@ fun interface CoPilotAsker {
      * timeline Swap / Why-here pills) routes the backend to answer about the existing itinerary instead of
      * re-running a full plan (batch-5 #4); null for a plain prompt.
      */
-    fun ask(prompt: String, intent: String? = null)
+    fun ask(prompt: String, intent: String?)
 }
 
 /** The asker of the current screen, or null: itinerary slots then show no "Swap" / "Why here?" actions. */
