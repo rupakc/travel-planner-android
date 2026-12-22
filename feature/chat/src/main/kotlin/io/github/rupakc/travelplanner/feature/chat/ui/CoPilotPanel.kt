@@ -43,6 +43,7 @@ fun CoPilotPanel(
     onOpenFullChat: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    seedIntent: String? = null,
     viewModel: CoPilotViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -55,7 +56,7 @@ fun CoPilotPanel(
             }
         }
     }
-    LaunchedEffect(seedNonce) { viewModel.ask(seed) }
+    LaunchedEffect(seedNonce) { viewModel.ask(seed, seedIntent) }
     LaunchedEffect(viewModel) { viewModel.onPanelShown() }
     Column(modifier.fillMaxSize()) {
         Row(
