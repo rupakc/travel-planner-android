@@ -43,12 +43,14 @@ internal fun CoPilotHost(
 ) {
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     var seed by rememberSaveable { mutableStateOf<String?>(null) }
+    var seedIntent by rememberSaveable { mutableStateOf<String?>(null) }
     var seedNonce by rememberSaveable { mutableIntStateOf(0) }
     val open: (() -> Unit)? =
         remember(available) {
             if (available) {
                 {
                     seed = null
+                    seedIntent = null
                     seedNonce++
                     sheetOpen = true
                 }
@@ -59,8 +61,9 @@ internal fun CoPilotHost(
     val asker =
         remember(available) {
             if (available) {
-                CoPilotAsker { prompt ->
+                CoPilotAsker { prompt, intent ->
                     seed = prompt
+                    seedIntent = intent
                     seedNonce++
                     sheetOpen = true
                 }
@@ -82,6 +85,7 @@ internal fun CoPilotHost(
                 panel(
                     seed,
                     seedNonce,
+                    seedIntent,
                     {
                         sheetOpen = false
                         onOpenFullChat()

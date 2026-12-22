@@ -31,7 +31,7 @@ class CoPilotHostTest {
     private val seeds = mutableListOf<Pair<String?, Int>>()
     private var fullChat = 0
 
-    private val fakePanel: CoPilotPanel = { seed, nonce, onFull, onClose, _ ->
+    private val fakePanel: CoPilotPanel = { seed, nonce, _, onFull, onClose, _ ->
         seeds += seed to nonce
         Column {
             Text("PANEL-MARKER")
