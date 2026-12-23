@@ -26,10 +26,11 @@ import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.items.ItemHero
 import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.CityChip
-import io.github.rupakc.travelplanner.feature.results.sections.commerce.FoundOnlineBadge
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
@@ -132,7 +133,12 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
             ChipRow {
                 CityChip(activity.city)
                 if (!fromLink) activity.source?.let { Pill(it) }
-                FoundOnlineBadge(activity.rawBool("link_verified"))
+                ItemVerificationBadge(
+                    verification = activity.verification,
+                    kind = ItemVerificationKind.Activity,
+                    subject = name,
+                    linkVerified = activity.rawBool("link_verified") == true,
+                )
                 if (fits) Pill(stringResource(R.string.results_budget_fits), tone = PillTone.Positive)
                 if (activity.hiddenGem == true) Pill(stringResource(R.string.results_badge_hidden_gem), tone = PillTone.Accent)
                 if (activity.familyFriendly == true) Pill(stringResource(R.string.results_badge_family), tone = PillTone.Info)

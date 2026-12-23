@@ -39,6 +39,8 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.carbon.EmissionsChip
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.BookViaCaption
@@ -183,6 +185,13 @@ internal fun FlightCard(
             EmissionsChip(emissions)
             ChipRow {
                 ViewDetailsButton(itemName = name, tag = "flight_details", onClick = { detail = detailContent })
+                // Positive-only trust chip: "Official" / "Verified" (route & airline) or "Live fare" (web kind="flight").
+                ItemVerificationBadge(
+                    verification = flight.verification,
+                    kind = ItemVerificationKind.Flight,
+                    subject = name,
+                    liveFare = flight.liveFare == true,
+                )
                 BookingLinkButton(booking.primaryUrl, accessibilityLabel = stringResource(R.string.results_book_a11y, name))
                 BookViaCaption(booking)
                 AddToPlanButton(selected = selected, itemName = name, onToggle = onToggle)

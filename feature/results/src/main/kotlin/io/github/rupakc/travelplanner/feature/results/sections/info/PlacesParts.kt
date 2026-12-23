@@ -32,6 +32,8 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.items.ItemHero
 import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
@@ -142,7 +144,12 @@ private fun PlaceCard(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 CityChip(cityOf(place.raw))
-                if (place.raw.linkVerified()) FoundOnlineChip()
+                ItemVerificationBadge(
+                    verification = place.verification,
+                    kind = ItemVerificationKind.Place,
+                    subject = place.name.orEmpty(),
+                    linkVerified = place.raw.linkVerified(),
+                )
                 if (place.hiddenGem == true) InfoPill(stringResource(R.string.info_hidden_gem), tone = Tone.Accent, section = SectionId.EVENTS)
                 if (place.familyFriendly == true) InfoPill(stringResource(R.string.info_family), tone = Tone.Info)
                 if (place.accessibilityFeatures.isNotEmpty()) InfoPill(stringResource(R.string.info_accessible), tone = Tone.Violet)
