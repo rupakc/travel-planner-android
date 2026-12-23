@@ -36,6 +36,52 @@ class ItemVerificationModelTest {
     }
 
     @Test
+    fun `official authority and as_of decode, and drive isOfficial`() {
+        val v =
+            (
+                decode(
+                    SectionId.EVENTS,
+                    """{"results":[{"name":"Visa rule","verification":{"status":"verified","authority":"official","as_of":"2026-03-01"}}]}""",
+                ) as EventsData
+            ).results.single().verification
+        requireNotNull(v)
+        assertEquals("official", v.authority)
+        assertEquals("2026-03-01", v.asOf)
+        assertTrue(v.isOfficial)
+    }
+
+    @Test
+    fun `verification without authority keeps authority and as_of null and is not official`() {
+        val v = (decode(SectionId.ACTIVITIES, """{"results":[{"name":"A","verification":$verified}]}""") as ActivitiesData).results.single().verification
+        requireNotNull(v)
+        assertNull(v.authority)
+        assertNull(v.asOf)
+        assertFalse(v.isOfficial)
+    }
+
+    @Test
+    fun `isOfficial is true from a passing official_source verifier even without authority`() {
+        val v = ItemVerification(status = "verified", verifiers = listOf(ItemVerifier(id = "official_source", status = "pass")))
+        assertTrue(v.isOfficial)
+        assertFalse(ItemVerification(status = "verified").isOfficial)
+        assertFalse(ItemVerification(verifiers = listOf(ItemVerifier(id = "official_source", status = "fail"))).isOfficial)
+    }
+
+    @Test
+    fun `section-level verification decodes authority and as_of`() {
+        val data =
+            decode(
+                SectionId.ACTIVITIES,
+                """{"results":[{"name":"A"}],"verification":{"level":"verified","authority":"official","as_of":"2026-03-01"}}""",
+            ) as ActivitiesData
+        val v = requireNotNull(data.verification)
+        assertEquals("official", v.authority)
+        assertEquals("2026-03-01", v.asOf)
+        assertTrue(v.isOfficial)
+        assertFalse(Verification(level = "verified").isOfficial)
+    }
+
+    @Test
     fun `old payloads without the new fields still decode to null and empty`() {
         val event = (decode(SectionId.EVENTS, """{"results":[{"name":"Fest","description":"Short."}]}""") as EventsData).results.single()
         assertNull(event.verification)
