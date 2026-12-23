@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.model.json.lenientBoolean
 import io.github.rupakc.travelplanner.core.model.json.lenientDouble
 import kotlin.math.floor
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.nullable
