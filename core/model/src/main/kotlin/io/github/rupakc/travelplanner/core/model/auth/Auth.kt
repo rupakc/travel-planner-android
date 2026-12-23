@@ -64,5 +64,5 @@ data class EmailUpdateRequest(val email: String)
 @Serializable
 data class EmailResponse(val email: String? = null)
 
-/** Minimum new-password length enforced by the backend. */
-const val MIN_PASSWORD_LENGTH = 8
+/** Minimum new-password length enforced by the backend (web `MIN_PASSWORD_LENGTH`, raised to 10). */
+const val MIN_PASSWORD_LENGTH = 10
