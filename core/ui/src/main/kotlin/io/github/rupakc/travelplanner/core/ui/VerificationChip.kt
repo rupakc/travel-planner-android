@@ -3,9 +3,7 @@ package io.github.rupakc.travelplanner.core.ui
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -86,26 +84,25 @@ private fun confidenceSuffix(verification: Verification): String? {
 private const val ISO_DAY_LENGTH = 10
 
 /**
- * Section-header verification chip (web VerificationBadge) with a localized label per level
- * ([verificationLabel]). An official-source section gets a distinct icon + teal/info tone and the
- * "Official · as of <date>" label. [onClick] opens the details (summary + checks) — the popover is owned
- * by the results feature.
+ * Section-header verification chip (web VerificationBadge). **Positive-only:** it renders ONLY when the
+ * section is `verified` or backed by an official source — `partial`, `unverified` ("AI-generated"),
+ * `conflict` and the transient `pending` state render nothing, so a header stays calm and the absence of
+ * a chip never reads as "bad" (parity with the web rule and the per-item chips). An official-source
+ * section gets a distinct lock icon + info tone and the "Official · as of <date>" label. [onClick] opens
+ * the details (summary + checks) — the popover is owned by the results feature.
  */
 @Composable
 fun VerificationChip(verification: Verification, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
-    // The chip shows in EVERY section header, for every level — this is how the traveller sees how
-    // trustworthy a section is (and its confidence), so it is never hidden (batch-5 #3). An unknown
-    // level is treated as unverified.
-    val level = verification.levelKind ?: VerificationLevel.UNVERIFIED
-    val label = verificationChipLabel(verification)
     val official = verification.pending != true && verification.isOfficial
+    val verified = verification.pending != true && verification.levelKind == VerificationLevel.VERIFIED
+    // Positive-only gate: nothing is shown unless the section is verified or official.
+    if (!official && !verified) return
+    val label = verificationChipLabel(verification)
     val (icon: ImageVector, tint) =
-        when {
-            official -> Icons.Filled.Lock to TravelTheme.extendedColors.info
-            level == VerificationLevel.VERIFIED -> Icons.Filled.CheckCircle to TravelTheme.extendedColors.success
-            level == VerificationLevel.PARTIAL -> Icons.Filled.CheckCircle to TravelTheme.extendedColors.info
-            level == VerificationLevel.CONFLICT -> Icons.Filled.Warning to TravelTheme.extendedColors.warning
-            else -> Icons.Filled.Info to TravelTheme.colors.onSurfaceVariant
+        if (official) {
+            Icons.Filled.Lock to TravelTheme.extendedColors.info
+        } else {
+            Icons.Filled.CheckCircle to TravelTheme.extendedColors.success
         }
     TpAssistChip(
         onClick = onClick,
