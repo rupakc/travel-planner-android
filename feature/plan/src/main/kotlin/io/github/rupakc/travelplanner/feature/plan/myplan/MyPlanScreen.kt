@@ -326,7 +326,7 @@ private val previewPlan =
         totalUsd = 1880.0,
         budgetStatus = BudgetStatus(over = false, amount = 1120),
         trust =
-            PlanTrust(total = 2, confirmed = 1, verified = 1, official = 1, estimatedPrices = 2, officialFacts = OfficialFacts(visa = true, emergency = true)),
+            PlanTrust(total = 2, confirmed = 1, estimatedPrices = 2, officialFacts = OfficialFacts(visa = true, emergency = true)),
         hasTransport = true,
         itemCount = 2,
     )

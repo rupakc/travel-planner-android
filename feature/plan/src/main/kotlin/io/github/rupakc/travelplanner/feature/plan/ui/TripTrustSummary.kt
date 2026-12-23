@@ -83,7 +83,7 @@ internal fun TripTrustSummary(trust: PlanTrust, modifier: Modifier = Modifier) {
         if (trust.live > 0) {
             TrustLine(Icons.Filled.CheckCircle, TravelTheme.extendedColors.success, pluralStringResource(R.plurals.plan_trust_live, trust.live, trust.live))
         }
-        if (trust.officialFacts.any) {
+        if (trust.officialFacts.visaAndEmergency) {
             TrustLine(Icons.Filled.Lock, TravelTheme.extendedColors.info, stringResource(R.string.plan_trust_official_facts))
         }
         if (trust.estimatedPrices > 0) {

@@ -36,7 +36,7 @@ class ItemVerificationModelTest {
     }
 
     @Test
-    fun `official authority and as_of decode, and drive isOfficial`() {
+    fun `an item authority decodes but proves nothing by itself`() {
         val v =
             (
                 decode(
@@ -47,24 +47,47 @@ class ItemVerificationModelTest {
         requireNotNull(v)
         assertEquals("official", v.authority)
         assertEquals("2026-03-01", v.asOf)
-        assertTrue(v.isOfficial)
+        assertFalse(v.isVerified)
     }
 
     @Test
-    fun `verification without authority keeps authority and as_of null and is not official`() {
+    fun `verification without authority keeps authority and as_of null`() {
         val v = (decode(SectionId.ACTIVITIES, """{"results":[{"name":"A","verification":$verified}]}""") as ActivitiesData).results.single().verification
         requireNotNull(v)
         assertNull(v.authority)
         assertNull(v.asOf)
-        assertFalse(v.isOfficial)
+    }
+
+    private fun judged(vararg verifiers: ItemVerifier) = ItemVerification(status = "verified", verifiers = verifiers.toList()).isVerified
+
+    private fun pass(id: String, vararg sites: String) = ItemVerifier(id = id, status = "pass", sites = sites.toList().takeIf { it.isNotEmpty() })
+
+    /** Same cases as the web's `utils/evidence.test.js`. */
+    @Test
+    fun `verified needs two different websites`() {
+        assertTrue(judged(pass("link", "a.jp"), pass("web_search", "b.org")))
+        assertTrue(judged(pass("web_search", "a.jp", "b.org")))
+        assertFalse(judged(pass("link", "a.jp"), pass("web_search", "a.jp")))
+        assertFalse(judged(pass("web_search", "a.jp")))
+        // saved before websites were counted
+        assertTrue(judged(pass("link"), pass("web_search")))
+        assertFalse(judged(pass("web_search"), pass("ai_crosscheck")))
+        assertFalse(judged(pass("reference"), pass("web_search")))
+        assertFalse(judged(pass("link"), ItemVerifier(id = "web_search", status = "fail")))
+        assertFalse(judged())
     }
 
     @Test
-    fun `isOfficial is true from a passing official_source verifier even without authority`() {
-        val v = ItemVerification(status = "verified", verifiers = listOf(ItemVerifier(id = "official_source", status = "pass")))
-        assertTrue(v.isOfficial)
-        assertFalse(ItemVerification(status = "verified").isOfficial)
-        assertFalse(ItemVerification(verifiers = listOf(ItemVerifier(id = "official_source", status = "fail"))).isOfficial)
+    fun `the backend must say so too, and sites decode`() {
+        val two = listOf(pass("link", "a.jp"), pass("web_search", "b.org"))
+        assertFalse(ItemVerification(status = "partial", verifiers = two).isVerified)
+        assertFalse(ItemVerification(status = "verified", verifiers = two, pending = true).isVerified)
+        val json =
+            """{"results":[{"name":"A","verification":{"status":"verified","verifiers":[
+               {"id":"web_search","status":"pass","sites":["a.jp","b.org",3]}]}}]}"""
+        val v = requireNotNull((decode(SectionId.ACTIVITIES, json) as ActivitiesData).results.single().verification)
+        assertEquals(listOf("a.jp", "b.org"), v.verifiers.single().sites)
+        assertTrue(v.isVerified)
     }
 
     @Test
@@ -72,13 +95,18 @@ class ItemVerificationModelTest {
         val data =
             decode(
                 SectionId.ACTIVITIES,
-                """{"results":[{"name":"A"}],"verification":{"level":"verified","authority":"official","as_of":"2026-03-01"}}""",
+                """{"results":[{"name":"A"}],"verification":{"level":"verified","authority":"official","as_of":"2026-03-01","rules":2}}""",
             ) as ActivitiesData
         val v = requireNotNull(data.verification)
         assertEquals("official", v.authority)
         assertEquals("2026-03-01", v.asOf)
         assertTrue(v.isOfficial)
-        assertFalse(Verification(level = "verified").isOfficial)
+        assertTrue(v.isVerified)
+        // Saved before the honest rules: "verified" could rest on one source or on AI text
+        assertFalse(v.copy(rules = null).isOfficial)
+        assertFalse(v.copy(rules = null).isVerified)
+        assertFalse(v.copy(pending = true).isOfficial)
+        assertFalse(Verification(level = "verified", rules = 2).isOfficial)
     }
 
     @Test
@@ -142,7 +170,8 @@ class ItemVerificationModelTest {
                 // verified_by is a SIBLING of emergency_numbers on the card (as the backend sends it)
                 """{"emergency_numbers":{"police":"112","ambulance":"112","fire":"112"},
                    "verified_by":{
-                     "police":[{"label":"Government site","status":"pass","url":"https://gov.example"},{"source":"Reference table","ok":true}],
+                     "police":[{"label":"Government sites","status":"pass","url":"https://gov.example","sites":["gov.example","npa.example"]},
+                               {"source":"Reference table","ok":true}],
                      "ambulance":{"status":"partial","checks":[{"label":"Crawler","status":"pass"}]},
                      "fire":[{"label":"Search","status":"pass"},{"label":"Other","status":"fail"}]}}""",
             ) as EmergencyCardData

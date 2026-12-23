@@ -14,7 +14,7 @@
     <string name="item_verify_number_note">आधिकारिक और सरकारी स्रोतों से जाँचा गया।</string>
     <string name="item_verify_unverified_note">हम अभी इसकी स्वतंत्र पुष्टि नहीं कर पाए — बुक करने या जाने से पहले जाँच लें।</string>
     <string name="item_verify_conflict_note">स्रोतों में असहमति है — भरोसा करने से पहले विवरण जाँचें।</string>
-    <string name="item_verify_independent_note">हर जाँच स्वतंत्र रूप से हुई; केवल AI जाँच से कोई चीज़ कभी सत्यापित नहीं मानी जाती।</string>
+    <string name="item_verify_independent_note">सत्यापित का मतलब है कि कम से कम दो अलग-अलग वेबसाइटें इसकी पुष्टि करती हैं। AI जाँच कभी नहीं गिनी जाती।</string>
     <string name="item_verify_v_link">इसकी अपनी वेबसाइट</string>
     <string name="item_verify_v_web_search">स्वतंत्र वेब खोज</string>
     <string name="item_verify_v_ai_crosscheck">AI क्रॉस-चेक</string>
@@ -27,10 +27,8 @@
     <string name="item_verify_source">स्रोत</string>
     <string name="item_verify_close">बंद करें</string>
     <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
-    <string name="item_verify_status_official">आधिकारिक</string>
     <string name="item_verify_live">लाइव किराया</string>
     <string name="item_verify_found">ऑनलाइन मिला</string>
-    <string name="item_verify_official_note">किसी आधिकारिक स्रोत से पुष्टि की गई।</string>
     <string name="item_verify_live_note">यह कीमत Google Flights का लाइव किराया है, अनुमान नहीं।</string>
     <string name="item_verify_found_note">यह लिस्टिंग नाम से ऑनलाइन मिली।</string>
 </resources>

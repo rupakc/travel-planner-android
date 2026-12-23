@@ -14,7 +14,7 @@
     <string name="item_verify_number_note">已对照官方和政府来源核查。</string>
     <string name="item_verify_unverified_note">我们尚未能独立确认此项——预订或前往前请再次核实。</string>
     <string name="item_verify_conflict_note">各来源说法不一——依赖之前请核对详情。</string>
-    <string name="item_verify_independent_note">每项检查均独立进行；仅凭 AI 检查绝不会将项目标记为已验证。</string>
+    <string name="item_verify_independent_note">“已验证”表示至少有两个不同的网站确认了它。AI 检查从不计入。</string>
     <string name="item_verify_v_link">其官方网站</string>
     <string name="item_verify_v_web_search">独立网络搜索</string>
     <string name="item_verify_v_ai_crosscheck">AI 交叉核对</string>
@@ -27,10 +27,8 @@
     <string name="item_verify_source">来源</string>
     <string name="item_verify_close">关闭</string>
     <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
-    <string name="item_verify_status_official">官方</string>
     <string name="item_verify_live">实时票价</string>
     <string name="item_verify_found">网上已找到</string>
-    <string name="item_verify_official_note">已对照官方来源确认。</string>
     <string name="item_verify_live_note">此价格为来自 Google Flights 的实时票价，而非估算。</string>
     <string name="item_verify_found_note">此条目已按名称在网上找到。</string>
 </resources>

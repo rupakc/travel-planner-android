@@ -459,9 +459,7 @@ private val previewContent =
         trust =
             io.github.rupakc.travelplanner.core.domain.plan.PlanTrust(
                 total = 2,
-                confirmed = 2,
-                verified = 1,
-                official = 1,
+                confirmed = 1,
                 live = 1,
                 foundOnline = 1,
                 estimatedPrices = 1,

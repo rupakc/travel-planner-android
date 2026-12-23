@@ -14,7 +14,7 @@
     <string name="item_verify_number_note">Checked against official and government sources.</string>
     <string name="item_verify_unverified_note">We couldn’t independently confirm this yet — double-check before you book or go.</string>
     <string name="item_verify_conflict_note">Sources disagree about this — check the details before relying on it.</string>
-    <string name="item_verify_independent_note">Each check ran independently; an AI check alone never marks an item verified.</string>
+    <string name="item_verify_independent_note">Verified means at least two different websites confirm it. An AI check never counts.</string>
     <string name="item_verify_v_link">Its own website</string>
     <string name="item_verify_v_web_search">Independent web search</string>
     <string name="item_verify_v_ai_crosscheck">AI cross-check</string>
@@ -27,10 +27,8 @@
     <string name="item_verify_source">Source</string>
     <string name="item_verify_close">Close</string>
     <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
-    <string name="item_verify_status_official">Official</string>
     <string name="item_verify_live">Live fare</string>
     <string name="item_verify_found">Found online</string>
-    <string name="item_verify_official_note">Confirmed against an official source.</string>
     <string name="item_verify_live_note">This price is a live fare from Google Flights, not an estimate.</string>
     <string name="item_verify_found_note">This listing was found online by name.</string>
 </resources>

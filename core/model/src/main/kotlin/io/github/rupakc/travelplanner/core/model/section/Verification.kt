@@ -18,9 +18,8 @@ data class Verification(
     @SerialName("items_total") val itemsTotal: LenientInt = null,
     val pending: LenientBoolean = null,
     /**
-     * Section-level confidence 0.0–1.0 (batch-4 #2): `verified` ⇒ 1.0; `partial`/`conflict` ⇒ the fraction of the
-     * section's items (or checks) that passed; `unverified` ⇒ ≤ 0.33. Computed by the backend from real evidence
-     * counts only (never invented). Absent on older backends. Shown in the header chip for partial/conflict.
+     * A hand-made score from older backends (null since rule set 2). It was never a measured probability, so it is
+     * decoded but never shown.
      */
     val confidence: LenientDouble = null,
     /**
@@ -31,14 +30,32 @@ data class Verification(
     val authority: String? = null,
     /** The official source's "as of" date (ISO `yyyy-MM-dd`, possibly with a time suffix); only with [authority]. */
     @SerialName("as_of") val asOf: String? = null,
+    /**
+     * The rule set that judged the section. From 2, "verified" needs two outside websites or the authority's own
+     * record. Missing on results saved before that, whose "verified" could rest on one source or on AI text.
+     */
+    val rules: LenientInt = null,
 ) {
     val levelKind: VerificationLevel? get() = VerificationLevel.fromWire(level)
 
     /** [confidence] clamped to 0.0–1.0 when the backend sent a usable number, else null. */
     val confidenceFraction: Double? get() = confidence?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0)
 
-    /** The section is backed by an official source (web `verification.authority === 'official'`). */
-    val isOfficial: Boolean get() = authority == "official"
+    private val isCurrent: Boolean get() = pending != true && (rules ?: 0) >= CURRENT_RULES
+
+    /** The section may be shown as verified (web `isSectionVerified`). */
+    val isVerified: Boolean get() = isCurrent && levelKind == VerificationLevel.VERIFIED
+
+    /** The section rests on the authority's own dated record (web `isSectionOfficial`). */
+    val isOfficial: Boolean get() = isCurrent && authority == "official"
+
+    companion object {
+        private const val CURRENT_RULES = 2
+
+        /** The same question for raw stored JSON (web `isSectionOfficial`). */
+        fun isOfficial(rules: Int?, authority: String?, pending: Boolean?): Boolean =
+            Verification(authority = authority, pending = pending, rules = rules).isOfficial
+    }
 }
 
 @Serializable

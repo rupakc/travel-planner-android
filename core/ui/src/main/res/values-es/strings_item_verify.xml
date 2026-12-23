@@ -14,7 +14,7 @@
     <string name="item_verify_number_note">Comprobado con fuentes oficiales y gubernamentales.</string>
     <string name="item_verify_unverified_note">Aún no hemos podido confirmarlo de forma independiente: compruébalo antes de reservar o ir.</string>
     <string name="item_verify_conflict_note">Las fuentes no coinciden: revisa los detalles antes de fiarte.</string>
-    <string name="item_verify_independent_note">Cada comprobación se hizo de forma independiente; una comprobación de IA por sí sola nunca marca algo como verificado.</string>
+    <string name="item_verify_independent_note">Verificado significa que al menos dos sitios web distintos lo confirman. Una comprobación de IA nunca cuenta.</string>
     <string name="item_verify_v_link">Su propio sitio web</string>
     <string name="item_verify_v_web_search">Búsqueda web independiente</string>
     <string name="item_verify_v_ai_crosscheck">Contraste con IA</string>
@@ -27,10 +27,8 @@
     <string name="item_verify_source">Fuente</string>
     <string name="item_verify_close">Cerrar</string>
     <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
-    <string name="item_verify_status_official">Oficial</string>
     <string name="item_verify_live">Tarifa en vivo</string>
     <string name="item_verify_found">Encontrado online</string>
-    <string name="item_verify_official_note">Confirmado con una fuente oficial.</string>
     <string name="item_verify_live_note">Este precio es una tarifa en vivo de Google Flights, no una estimación.</string>
     <string name="item_verify_found_note">Este anuncio se encontró online por su nombre.</string>
 </resources>

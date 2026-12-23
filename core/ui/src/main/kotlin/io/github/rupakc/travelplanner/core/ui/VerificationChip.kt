@@ -19,7 +19,6 @@ import io.github.rupakc.travelplanner.core.model.section.Verification
 import io.github.rupakc.travelplanner.core.model.section.VerificationLevel
 import io.github.rupakc.travelplanner.core.ui.carbon.CarbonFormat
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
-import java.text.NumberFormat
 
 /**
  * The verification level in the app language ("Verificado"). The server `label` is English text for the
@@ -42,24 +41,17 @@ fun verificationLabel(verification: Verification): String {
     return res?.let { stringResource(it) } ?: verification.label?.takeIf(String::isNotBlank) ?: stringResource(R.string.verification_unverified)
 }
 
-private const val CONFIDENCE_DP = 2
-
 /** The first `yyyy-MM-dd` of an ISO (or ISO-prefixed) date, or null when the value is not a date. */
 private val ISO_DAY = Regex("""^\d{4}-\d{2}-\d{2}""")
 
 /**
- * The verification label, with extra context after a `·`:
- * - an official-source section shows "Official · as of <date>" (web `VerificationBadge`), the date localized;
- * - any other not-fully-verified section shows the confidence (batch-5 #3: "Partly verified · 0.72",
- *   "AI-generated · 0.20"), the number localized.
- * A pending, full-confidence (1.0), zero or missing value is shown plain.
+ * The verification label; an official section adds its date ("Official · as of <date>", web `VerificationBadge`).
+ * Never a score: the old confidence number was not a measured probability.
  */
 @Composable
 fun verificationChipLabel(verification: Verification): String {
     val base = verificationLabel(verification)
-    if (verification.pending == true) return base
-    // An official section shows "as of <date>" and never a confidence number (web `VerificationBadge`).
-    val suffix = if (verification.isOfficial) officialAsOfSuffix(verification) else confidenceSuffix(verification)
+    val suffix = if (verification.isOfficial) officialAsOfSuffix(verification) else null
     return if (suffix != null) "$base · $suffix" else base
 }
 
@@ -70,22 +62,11 @@ private fun officialAsOfSuffix(verification: Verification): String? {
     return stringResource(R.string.verification_as_of, CarbonFormat.date(day, currentLocale()))
 }
 
-/** The localized confidence number for a not-fully-verified section, or null when it is 1.0, zero or missing. */
-@Composable
-private fun confidenceSuffix(verification: Verification): String? {
-    val fraction = verification.confidenceFraction
-    if (fraction == null || fraction <= 0.0 || fraction >= 1.0) return null
-    return NumberFormat.getNumberInstance(currentLocale()).apply {
-        minimumFractionDigits = CONFIDENCE_DP
-        maximumFractionDigits = CONFIDENCE_DP
-    }.format(fraction)
-}
-
 private const val ISO_DAY_LENGTH = 10
 
 /**
  * Section-header verification chip (web VerificationBadge). **Positive-only:** it renders ONLY when the
- * section is `verified` or backed by an official source — `partial`, `unverified` ("AI-generated"),
+ * section is `verified` or backed by an official source — `partial`, `unverified`,
  * `conflict` and the transient `pending` state render nothing, so a header stays calm and the absence of
  * a chip never reads as "bad" (parity with the web rule and the per-item chips). An official-source
  * section gets a distinct lock icon + info tone and the "Official · as of <date>" label. [onClick] opens
@@ -93,8 +74,8 @@ private const val ISO_DAY_LENGTH = 10
  */
 @Composable
 fun VerificationChip(verification: Verification, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
-    val official = verification.pending != true && verification.isOfficial
-    val verified = verification.pending != true && verification.levelKind == VerificationLevel.VERIFIED
+    val official = verification.isOfficial
+    val verified = verification.isVerified
     // Positive-only gate: nothing is shown unless the section is verified or official.
     if (!official && !verified) return
     val label = verificationChipLabel(verification)

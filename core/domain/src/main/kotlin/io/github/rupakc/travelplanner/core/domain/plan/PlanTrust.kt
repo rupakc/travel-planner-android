@@ -2,11 +2,13 @@ package io.github.rupakc.travelplanner.core.domain.plan
 
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.section.ItemVerification
+import io.github.rupakc.travelplanner.core.model.section.Verification
 import io.github.rupakc.travelplanner.core.model.section.VerificationLevel
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 
 /*
  * Trust/verification tally for a My Plan — port of `frontend/src/utils/planTrust.js` (`computePlanTrust`).
@@ -14,8 +16,7 @@ import kotlinx.serialization.json.contentOrNull
  * absent or malformed. Never throws, never invents data.
  *
  * Signals come from the same evidence the backend attaches to each item:
- *   verification.status == "verified"      independently confirmed
- *   verification.authority == "official"   an official fact backs the item
+ *   verification.isVerified                two different websites confirm it: the only "independently confirmed"
  *   flight live_fare == true               a live SerpAPI fare, not an estimate (flights only)
  *   link_verified == true                  the listing was found online (hotels / activities / places / events)
  *
@@ -31,14 +32,15 @@ data class OfficialFacts(
 ) {
     /** At least one official-source fact (web `anyOfficial`). */
     val any: Boolean get() = visa || emergency || forex
+
+    /** Both facts named by "Visa & emergency info from official sources"; one of them is not enough. */
+    val visaAndEmergency: Boolean get() = visa && emergency
 }
 
 /** Result of [computePlanTrust]; counts across the plan's verifiable items. */
 data class PlanTrust(
     val total: Int = 0,
     val confirmed: Int = 0,
-    val verified: Int = 0,
-    val official: Int = 0,
     val live: Int = 0,
     val foundOnline: Int = 0,
     val estimatedPrices: Int = 0,
@@ -57,11 +59,15 @@ private data class Verifiable(
 
 private fun rawLinkVerified(raw: JsonObject): Boolean = (raw["link_verified"] as? JsonPrimitive)?.booleanOrNull == true
 
-/** An official fact backs a whole section (web `sectionIsOfficial`): `sections[key].verification.authority == "official"`. */
+/** An official fact backs a whole section (web `sectionIsOfficial`), judged by the current rules. */
 private fun sectionIsOfficial(sections: JsonObject?, key: String): Boolean {
     val section = sections?.get(key) as? JsonObject ?: return false
     val verification = section["verification"] as? JsonObject ?: return false
-    return (verification["authority"] as? JsonPrimitive)?.contentOrNull == "official"
+    return Verification.isOfficial(
+        rules = (verification["rules"] as? JsonPrimitive)?.intOrNull,
+        authority = (verification["authority"] as? JsonPrimitive)?.contentOrNull,
+        pending = (verification["pending"] as? JsonPrimitive)?.booleanOrNull,
+    )
 }
 
 private fun officialFactsOf(sections: JsonObject?): OfficialFacts =
@@ -99,24 +105,20 @@ fun computePlanTrust(selections: PlanSelections?, sections: JsonObject? = null):
 
     var total = 0
     var confirmed = 0
-    var verified = 0
-    var official = 0
     var live = 0
     var foundOnline = 0
     var estimatedPrices = 0
 
     for (item in items) {
         total += 1
-        val isVerified = item.verification?.levelKind == VerificationLevel.VERIFIED
-        val isOfficial = item.verification?.authority == "official"
-        val link = item.linkVerified
+        // "Independently confirmed" is verified only: a live fare and a name found online are each one source
+        val isVerified = item.verification?.isVerified == true
+        val link = item.linkVerified && item.verification?.levelKind != VerificationLevel.CONFLICT
         val fare = item.kind == TrustKind.FLIGHT && item.liveFare
 
-        if (isVerified) verified += 1
-        if (isOfficial) official += 1
         if (fare) live += 1
         if (link && !isVerified) foundOnline += 1
-        if (isVerified || fare || link) confirmed += 1
+        if (isVerified) confirmed += 1
 
         when (item.kind) {
             TrustKind.FLIGHT -> if (!fare) estimatedPrices += 1
@@ -128,8 +130,6 @@ fun computePlanTrust(selections: PlanSelections?, sections: JsonObject? = null):
     return PlanTrust(
         total = total,
         confirmed = confirmed,
-        verified = verified,
-        official = official,
         live = live,
         foundOnline = foundOnline,
         estimatedPrices = estimatedPrices,

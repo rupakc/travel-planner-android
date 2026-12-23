@@ -13,7 +13,10 @@ import org.junit.Test
  * for the single-`flight` selection slot the web keeps in its `flights` array.
  */
 class PlanTrustTest {
-    private fun verified(vararg extra: Pair<String, Any?>) = mapOf("verification" to mapOf("status" to "verified"), *extra)
+    private fun passes(vararg ids: String) = ids.map { mapOf("id" to it, "status" to "pass") }
+
+    private fun verified(vararg extra: Pair<String, Any?>) =
+        mapOf("verification" to mapOf("status" to "verified", "verifiers" to passes("link", "web_search")), *extra)
 
     private fun unverified(vararg extra: Pair<String, Any?>) = mapOf("verification" to mapOf("status" to "unverified"), *extra)
 
@@ -36,7 +39,6 @@ class PlanTrustTest {
     fun `activities - counts a verified activity and an unverified activity`() {
         val t = computePlanTrust(selectionsOf(obj("activities" to listOf(verified(), unverified()))))
         assertEquals(2, t.total)
-        assertEquals(1, t.verified)
         assertEquals(1, t.confirmed)
         assertEquals(0, t.foundOnline)
         assertEquals(2, t.estimatedPrices)
@@ -49,8 +51,7 @@ class PlanTrustTest {
         val t = computePlanTrust(selectionsOf(obj("flights" to listOf(mapOf("live_fare" to true), mapOf("price_usd" to 500)))))
         assertEquals(2, t.total)
         assertEquals(1, t.live)
-        assertEquals(1, t.confirmed)
-        assertEquals(0, t.verified)
+        assertEquals(0, t.confirmed)
         assertEquals(1, t.estimatedPrices)
     }
 
@@ -67,13 +68,13 @@ class PlanTrustTest {
         val live = computePlanTrust(selectionsOf(obj("flight" to mapOf("live_fare" to true))))
         assertEquals(1, live.total)
         assertEquals(1, live.live)
-        assertEquals(1, live.confirmed)
+        assertEquals(0, live.confirmed)
         assertEquals(0, live.estimatedPrices)
 
         val both = computePlanTrust(selectionsOf(obj("flight" to mapOf("price_usd" to 500), "flights" to listOf(mapOf("live_fare" to true)))))
         assertEquals(2, both.total)
         assertEquals(1, both.live)
-        assertEquals(1, both.confirmed)
+        assertEquals(0, both.confirmed)
         assertEquals(1, both.estimatedPrices)
     }
 
@@ -88,51 +89,52 @@ class PlanTrustTest {
     }
 
     @Test
-    fun `hotel - counts a link_verified hotel as confirmed and foundOnline`() {
+    fun `hotel - counts a link_verified hotel as foundOnline, never as confirmed`() {
         val t = computePlanTrust(selectionsOf(obj("hotel" to mapOf("link_verified" to true))))
         assertEquals(1, t.total)
-        assertEquals(1, t.confirmed)
+        assertEquals(0, t.confirmed)
         assertEquals(1, t.foundOnline)
-        assertEquals(0, t.verified)
         assertEquals(1, t.estimatedPrices)
     }
 
     // --- link_verified places -------------------------------------------------------------------
 
     @Test
-    fun `places - link_verified counts as confirmed and foundOnline but not verified and no price`() {
+    fun `places - link_verified counts as foundOnline but not confirmed and no price`() {
         val t = computePlanTrust(selectionsOf(obj("places_to_see" to listOf(mapOf("link_verified" to true)))))
         assertEquals(1, t.total)
-        assertEquals(1, t.confirmed)
+        assertEquals(0, t.confirmed)
         assertEquals(1, t.foundOnline)
-        assertEquals(0, t.verified)
         assertEquals(0, t.estimatedPrices)
     }
 
     @Test
     fun `places - does not double-count a verified item that is also link_verified`() {
         val t = computePlanTrust(selectionsOf(obj("activities" to listOf(verified("link_verified" to true)))))
-        assertEquals(1, t.verified)
         assertEquals(1, t.confirmed)
         assertEquals(0, t.foundOnline)
     }
 
-    // --- official authority ---------------------------------------------------------------------
+    // --- trips saved under the old rules --------------------------------------------------------
 
     @Test
-    fun `official - increments official for an item with authority official`() {
-        val t = computePlanTrust(selectionsOf(obj("events" to listOf(mapOf("verification" to mapOf("status" to "verified", "authority" to "official"))))))
-        assertEquals(1, t.official)
-        assertEquals(1, t.verified)
-        assertEquals(1, t.confirmed)
-        assertEquals(0, t.estimatedPrices)
+    fun `saved trips - a stored verified is re-judged from its evidence`() {
+        val old = mapOf("verification" to mapOf("status" to "verified", "authority" to "official", "verifiers" to passes("web_search", "ai_crosscheck")))
+        val t = computePlanTrust(selectionsOf(obj("activities" to listOf(old))))
+        assertEquals(0, t.confirmed)
+    }
+
+    @Test
+    fun `saved trips - a contradicted item is not found online`() {
+        val t = computePlanTrust(selectionsOf(obj("events" to listOf(mapOf("link_verified" to true, "verification" to mapOf("status" to "conflict"))))))
+        assertEquals(0, t.foundOnline)
     }
 
     // --- officialFacts from sections ------------------------------------------------------------
 
     @Test
     fun `officialFacts - reads visa, emergency_card and forex authority`() {
-        val official = mapOf("verification" to mapOf("authority" to "official"))
+        val official = mapOf("verification" to mapOf("authority" to "official", "rules" to 2))
         val sections =
             obj(
                 "visa" to official,
@@ -142,6 +144,10 @@ class PlanTrustTest {
         val t = computePlanTrust(PlanSelections(), sections)
         assertEquals(OfficialFacts(visa = true, emergency = false, forex = true), t.officialFacts)
         assertTrue(t.officialFacts.any)
+        assertFalse(t.officialFacts.visaAndEmergency)
+        assertTrue(OfficialFacts(visa = true, emergency = true).visaAndEmergency)
+        val old = obj("visa" to mapOf("verification" to mapOf("authority" to "official")))
+        assertFalse(computePlanTrust(PlanSelections(), old).officialFacts.visa)
     }
 
     @Test
