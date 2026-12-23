@@ -27,6 +27,10 @@
     "plan_cost_hotel": "plan:cost.cat.hotel",
     "plan_cost_sim": "plan:cost.cat.sim",
     "plan_cost_transport_note": "plan:cost.transportNote",
+    "plan_trust_confirmed": "plan:trust.confirmed",
+    "plan_trust_heading": "plan:trust.heading",
+    "plan_trust_official_facts": "plan:trust.officialFacts",
+    "plan_trust_note": "plan:trust.note",
     "plan_day": "plan:modal.day",
     "plan_delete_action": "plan:modal.delete",
     "plan_detail_title": "plan:print.defaultName",
@@ -61,6 +65,8 @@
   },
   "plurals": {
     "plan_days": "plan:modal.sim.days",
-    "plan_travellers": "plan:print.travelers"
+    "plan_travellers": "plan:print.travelers",
+    "plan_trust_estimates": "plan:trust.estimates",
+    "plan_trust_live": "plan:trust.live"
   }
 }

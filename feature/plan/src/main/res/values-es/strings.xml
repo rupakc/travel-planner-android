@@ -176,4 +176,19 @@
     <string name="plan_text_estimated_cost">Coste estimado: %1$s</string>
     <string name="plan_text_estimate">Estimación</string>
     <string name="plan_action_watch_trip">Vigilar todo el viaje</string>
+    <!-- Verified-badges trip trust summary (web plan:trust.*; «en directo» por glosario). -->
+    <string name="plan_trust_heading">Confianza y verificación</string>
+    <string name="plan_trust_confirmed">%1$d de %2$d elementos seleccionados confirmados de forma independiente</string>
+    <string name="plan_trust_official_facts">Información de visado y emergencias de fuentes oficiales</string>
+    <string name="plan_trust_note">Los elementos que pudimos confirmar de forma independiente están marcados. Los elementos sin marcar se generaron con IA; verifícalos antes de reservar.</string>
+    <plurals name="plan_trust_live">
+        <item quantity="one">%1$d precio en directo</item>
+        <item quantity="many">%1$d precios en directo</item>
+        <item quantity="other">%1$d precios en directo</item>
+    </plurals>
+    <plurals name="plan_trust_estimates">
+        <item quantity="one">%1$d precio es una estimación</item>
+        <item quantity="many">%1$d precios son estimaciones</item>
+        <item quantity="other">%1$d precios son estimaciones</item>
+    </plurals>
 </resources>

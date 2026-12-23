@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.plan.PlanTrust
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -150,7 +151,7 @@ class PlanScreensTest {
         val summary = TripSummary.from(p, today)
         return PlanDetailUiState(
             isLoading = false,
-            content = PlanDetailContent(summary, SelectionGroups.of(p.selections), PlanItineraryUi.of(p.selections), emptyList(), null, false),
+            content = PlanDetailContent(summary, SelectionGroups.of(p.selections), PlanItineraryUi.of(p.selections), emptyList(), null, PlanTrust(), false),
             confirm = confirm,
         )
     }
@@ -175,6 +176,7 @@ class PlanScreensTest {
                         PlanItineraryUi.of(selections),
                         emptyList(),
                         null,
+                        PlanTrust(),
                         false,
                     ),
             )
@@ -228,7 +230,9 @@ class PlanScreensTest {
         val events = mutableListOf<MyPlanEvent>()
         val selections = PlanSelections(activities = listOf(Activity(name = "Sushi", priceUsd = 80.0)))
         val content =
-            MyPlanContent(null, "My Trip Plan", true, "Tokyo", null, SelectionGroups.of(selections), PlanItineraryUi(), emptyList(), 0.0, null, false, 1)
+            MyPlanContent(
+                null, "My Trip Plan", true, "Tokyo", null, SelectionGroups.of(selections), PlanItineraryUi(), emptyList(), 0.0, null, PlanTrust(), false, 1,
+            )
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) { MyPlanScreen(MyPlanUiState(content = content), { events += it }, {}, {}, {}) }
         }
@@ -240,7 +244,7 @@ class PlanScreensTest {
 
     @Test
     fun `empty My Plan shows the web empty copy`() {
-        val content = MyPlanContent(null, "My Trip Plan", false, null, null, emptyList(), PlanItineraryUi(), emptyList(), 0.0, null, false, 0)
+        val content = MyPlanContent(null, "My Trip Plan", false, null, null, emptyList(), PlanItineraryUi(), emptyList(), 0.0, null, PlanTrust(), false, 0)
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.DARK) { MyPlanScreen(MyPlanUiState(content = content), {}, {}, {}, {}) }
         }

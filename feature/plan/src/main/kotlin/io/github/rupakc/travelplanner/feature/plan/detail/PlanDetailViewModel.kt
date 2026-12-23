@@ -18,7 +18,9 @@ import io.github.rupakc.travelplanner.core.domain.export.PlanExportInput
 import io.github.rupakc.travelplanner.core.domain.export.PlanIcs
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.CostPart
+import io.github.rupakc.travelplanner.core.domain.plan.PlanTrust
 import io.github.rupakc.travelplanner.core.domain.plan.computePlanCostBreakdown
+import io.github.rupakc.travelplanner.core.domain.plan.computePlanTrust
 import io.github.rupakc.travelplanner.core.domain.plan.getBudgetStatus
 import io.github.rupakc.travelplanner.core.model.navigation.DeepLinks
 import io.github.rupakc.travelplanner.core.model.plan.Plan
@@ -57,6 +59,8 @@ internal data class PlanDetailContent(
     val itinerary: PlanItineraryUi,
     val costParts: List<CostPart>,
     val budgetStatus: BudgetStatus?,
+    /** Verified-badges trip trust rollup (web `computePlanTrust`); empty when nothing verifiable is selected. */
+    val trust: PlanTrust,
     val hasTransport: Boolean,
 )
 
@@ -272,6 +276,9 @@ internal class PlanDetailViewModel
                 itinerary = PlanItineraryUi.of(plan.selections),
                 costParts = parts,
                 budgetStatus = getBudgetStatus(parts.sumOf { it.amount }, summary.budgetUsd),
+                // Saved plans nest the section snapshot under `search_data.results` (web planPrint `searchData.results`);
+                // absent on slim saves, so official facts simply fall away then.
+                trust = computePlanTrust(plan.selections, sd["results"] as? JsonObject),
                 hasTransport = plan.selections.gettingAround.isNotEmpty(),
             )
         }

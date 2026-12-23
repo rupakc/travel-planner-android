@@ -47,6 +47,8 @@ import io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.CostCategory
 import io.github.rupakc.travelplanner.core.domain.plan.CostPart
+import io.github.rupakc.travelplanner.core.domain.plan.OfficialFacts
+import io.github.rupakc.travelplanner.core.domain.plan.PlanTrust
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.carbon.CarbonFootprintCard
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
@@ -58,6 +60,7 @@ import io.github.rupakc.travelplanner.feature.plan.model.SelectionEntry
 import io.github.rupakc.travelplanner.feature.plan.model.SelectionGroup
 import io.github.rupakc.travelplanner.feature.plan.ui.ConfirmDialog
 import io.github.rupakc.travelplanner.feature.plan.ui.CostCard
+import io.github.rupakc.travelplanner.feature.plan.ui.TripTrustSummary
 import io.github.rupakc.travelplanner.feature.plan.ui.itineraryItems
 import io.github.rupakc.travelplanner.feature.plan.ui.selectionGroups
 
@@ -144,6 +147,11 @@ private fun PlanBody(
         }
         item(key = "cost", contentType = "cost") {
             CostCard(content.costParts, content.budgetStatus, content.hasTransport, Modifier.padding(top = TravelTheme.spacing.md))
+        }
+        if (content.trust.total > 0) {
+            item(key = "trust", contentType = "trust") {
+                TripTrustSummary(content.trust, Modifier.padding(top = TravelTheme.spacing.md))
+            }
         }
         item(key = "carbon", contentType = "carbon") {
             CarbonFootprintCard(
@@ -317,6 +325,8 @@ private val previewPlan =
         costParts = listOf(CostPart(CostCategory.HOTEL, 1800.0), CostPart(CostCategory.ACTIVITIES, 80.0)),
         totalUsd = 1880.0,
         budgetStatus = BudgetStatus(over = false, amount = 1120),
+        trust =
+            PlanTrust(total = 2, confirmed = 1, verified = 1, official = 1, estimatedPrices = 2, officialFacts = OfficialFacts(visa = true, emergency = true)),
         hasTransport = true,
         itemCount = 2,
     )
