@@ -57,10 +57,10 @@ enum class ItemVerificationSignal { Official, Verified, Live, Found }
 /**
  * Pick the one positive signal to show for an item, or null for none — the positive-only rule
  * (verified-badges, web `itemSignal`). Priority, strongest first:
- *  - **official** — a `verified` item backed by an official source;
- *  - **verified** — a `verified` item;
+ *  - **verified** — two different websites confirm it ([ItemVerification.isVerified]);
  *  - **live** — a flight with a live fare ([kind] == [ItemVerificationKind.Flight] and [liveFare]);
- *  - **found** — the listing was found online ([linkVerified]).
+ *  - **found** — the listing was found online ([linkVerified]) and no source contradicts it.
+ * [ItemVerificationSignal.Official] is never returned: a page on a government host is one website.
  * `partial` / `unverified` / `conflict` / `pending` and absent/malformed payloads render nothing, so cards stay
  * calm and absence never reads as "bad".
  */
@@ -70,11 +70,9 @@ fun itemSignalOf(
     liveFare: Boolean,
     linkVerified: Boolean,
 ): ItemVerificationSignal? {
-    if (verification != null && verification.pending != true && verification.levelKind == VerificationLevel.VERIFIED) {
-        return if (verification.isOfficial) ItemVerificationSignal.Official else ItemVerificationSignal.Verified
-    }
+    if (verification?.isVerified == true) return ItemVerificationSignal.Verified
     if (kind == ItemVerificationKind.Flight && liveFare) return ItemVerificationSignal.Live
-    if (linkVerified) return ItemVerificationSignal.Found
+    if (linkVerified && verification?.levelKind != VerificationLevel.CONFLICT) return ItemVerificationSignal.Found
     return null
 }
 
@@ -100,14 +98,19 @@ fun itemVerifierLabelRes(id: String?): Int =
         else -> R.string.item_verify_v_other
     }
 
-/** The honest notes shown above the checks for a positive [signal] (web ItemVerifiedBadge), in order. */
-fun itemSignalNotes(signal: ItemVerificationSignal, kind: ItemVerificationKind): List<Int> =
+/**
+ * The honest notes shown above the checks for a positive [signal] (web ItemVerifiedBadge), in order. A verified
+ * flight says its price is live only when it has a [liveFare]; otherwise the price is an estimate.
+ */
+fun itemSignalNotes(signal: ItemVerificationSignal, kind: ItemVerificationKind, liveFare: Boolean = false): List<Int> =
     buildList {
         if (signal == ItemVerificationSignal.Official) add(R.string.item_verify_official_note)
         if (signal == ItemVerificationSignal.Live) add(R.string.item_verify_live_note)
         if (signal == ItemVerificationSignal.Found) add(R.string.item_verify_found_note)
         val checked = signal == ItemVerificationSignal.Official || signal == ItemVerificationSignal.Verified
-        if (checked && kind == ItemVerificationKind.Flight) add(R.string.item_verify_flight_note_live)
+        if (checked && kind == ItemVerificationKind.Flight) {
+            add(if (liveFare) R.string.item_verify_flight_note_live else R.string.item_verify_flight_note)
+        }
         if (checked) add(R.string.item_verify_independent_note)
     }
 
@@ -134,7 +137,7 @@ private fun signalLook(signal: ItemVerificationSignal): Pair<ImageVector, Color>
 
 /**
  * Positive-only per-item trust chip (verified-badges) in the same visual language as the section-level
- * [io.github.rupakc.travelplanner.core.ui.VerificationChip]: "Official" / "Verified" / "Live fare" / "Found online".
+ * [io.github.rupakc.travelplanner.core.ui.VerificationChip]: "Verified" / "Live fare" / "Found online".
  * It mounts **only** when the item carries a genuine positive signal (web `itemSignal`); `partial`, `unverified`,
  * `conflict`, `pending` and absent payloads render nothing, so result cards stay calm and older-backend cards are
  * unchanged. Tapping opens a sheet with the honest notes and, for official/verified, every independent verifier
@@ -173,7 +176,7 @@ fun ItemVerificationBadge(
         border = AssistChipDefaults.assistChipBorder(enabled = true, borderWidth = 1.dp),
         tid = "ui.item_verification_badge",
     )
-    if (open) ItemVerificationSheet(signal, kind, checks, count, onDismiss = { open = false })
+    if (open) ItemVerificationSheet(signal, kind, checks, count, liveFare, onDismiss = { open = false })
 }
 
 /** The "How we checked this" sheet: notes, then (for official/verified) one row per verifier. */
@@ -184,6 +187,7 @@ fun ItemVerificationSheet(
     kind: ItemVerificationKind,
     verification: ItemVerification?,
     count: String?,
+    liveFare: Boolean = false,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -203,7 +207,7 @@ fun ItemVerificationSheet(
                 Icon(icon, contentDescription = null, tint = tint)
                 Text(stringResource(itemSignalLabelRes(signal)), style = TravelTheme.typography.titleSmall)
             }
-            itemSignalNotes(signal, kind).forEach {
+            itemSignalNotes(signal, kind, liveFare).forEach {
                 Text(stringResource(it), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
             }
             verification?.verifiers.orEmpty().forEachIndexed { i, verifier ->

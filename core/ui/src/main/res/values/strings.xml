@@ -34,8 +34,8 @@
 
     <string name="verification_verified">Verified</string>
     <string name="verification_partial">Partly verified</string>
-    <string name="verification_unverified">AI-generated</string>
-    <string name="verification_conflict">Check details</string>
+    <string name="verification_unverified">Not confirmed</string>
+    <string name="verification_conflict">Sources disagree</string>
     <string name="verification_pending">Checking links…</string>
     <!-- Verified-badges Official tier on the section chip (web misc:verification.official / verification.asOf). -->
     <string name="verification_official">Official</string>

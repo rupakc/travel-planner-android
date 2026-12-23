@@ -14,7 +14,7 @@
     <string name="item_verify_number_note">Checked against official and government sources.</string>
     <string name="item_verify_unverified_note">We couldn’t independently confirm this yet — double-check before you book or go.</string>
     <string name="item_verify_conflict_note">Sources disagree about this — check the details before relying on it.</string>
-    <string name="item_verify_independent_note">Each check ran independently; an AI check alone never marks an item verified.</string>
+    <string name="item_verify_independent_note">Verified means at least two different websites confirm it. An AI check never counts.</string>
     <string name="item_verify_v_link">Its own website</string>
     <string name="item_verify_v_web_search">Independent web search</string>
     <string name="item_verify_v_ai_crosscheck">AI cross-check</string>

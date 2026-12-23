@@ -14,7 +14,7 @@
     <string name="item_verify_number_note">आधिकारिक और सरकारी स्रोतों से जाँचा गया।</string>
     <string name="item_verify_unverified_note">हम अभी इसकी स्वतंत्र पुष्टि नहीं कर पाए — बुक करने या जाने से पहले जाँच लें।</string>
     <string name="item_verify_conflict_note">स्रोतों में असहमति है — भरोसा करने से पहले विवरण जाँचें।</string>
-    <string name="item_verify_independent_note">हर जाँच स्वतंत्र रूप से हुई; केवल AI जाँच से कोई चीज़ कभी सत्यापित नहीं मानी जाती।</string>
+    <string name="item_verify_independent_note">सत्यापित का मतलब है कि कम से कम दो अलग-अलग वेबसाइटें इसकी पुष्टि करती हैं। AI जाँच कभी नहीं गिनी जाती।</string>
     <string name="item_verify_v_link">इसकी अपनी वेबसाइट</string>
     <string name="item_verify_v_web_search">स्वतंत्र वेब खोज</string>
     <string name="item_verify_v_ai_crosscheck">AI क्रॉस-चेक</string>

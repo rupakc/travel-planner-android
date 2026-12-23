@@ -30,8 +30,8 @@
 
     <string name="verification_verified">Verificado</string>
     <string name="verification_partial">Verificado en parte</string>
-    <string name="verification_unverified">Generado por IA</string>
-    <string name="verification_conflict">Revisa los detalles</string>
+    <string name="verification_unverified">Sin confirmar</string>
+    <string name="verification_conflict">Las fuentes no coinciden</string>
     <string name="verification_pending">Comprobando enlaces…</string>
     <!-- Verified-badges Official tier on the section chip (web misc:verification.official / verification.asOf). -->
     <string name="verification_official">Oficial</string>

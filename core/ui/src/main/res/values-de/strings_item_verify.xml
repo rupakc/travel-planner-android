@@ -14,7 +14,7 @@
     <string name="item_verify_number_note">Mit offiziellen und staatlichen Quellen abgeglichen.</string>
     <string name="item_verify_unverified_note">Wir konnten das noch nicht unabhängig bestätigen – bitte vor dem Buchen oder Hingehen prüfen.</string>
     <string name="item_verify_conflict_note">Die Quellen widersprechen sich – prüfe die Details, bevor du dich darauf verlässt.</string>
-    <string name="item_verify_independent_note">Jede Prüfung lief unabhängig; eine KI-Prüfung allein markiert nie etwas als verifiziert.</string>
+    <string name="item_verify_independent_note">Verifiziert heißt: Mindestens zwei verschiedene Websites bestätigen es. Eine KI-Prüfung zählt nie.</string>
     <string name="item_verify_v_link">Eigene Website</string>
     <string name="item_verify_v_web_search">Unabhängige Websuche</string>
     <string name="item_verify_v_ai_crosscheck">KI-Gegenprüfung</string>

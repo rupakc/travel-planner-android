@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.section.EventsData
 import io.github.rupakc.travelplanner.core.model.section.ItemVerification
+import io.github.rupakc.travelplanner.core.model.section.ItemVerifier
 import io.github.rupakc.travelplanner.core.model.section.TravelEvent
 import io.github.rupakc.travelplanner.core.model.section.WalkingTour
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -97,11 +98,12 @@ class ItemDetailAboutTest {
         // batch-4 #1: no image → no hero area at all (no illustration, no placeholder).
         // Verified badges: a positive-only per-item chip now shows on a verified event ("Verified");
         // an unverified event shows no chip (this supersedes batch-4 #2's per-item rule for positive signals).
+        val twoSites = listOf(ItemVerifier(id = "link", status = "pass"), ItemVerifier(id = "web_search", status = "pass"))
         val data =
             EventsData(
                 results =
                     listOf(
-                        TravelEvent(name = "Festa", category = "festival", verification = ItemVerification(status = "verified", passed = 2, total = 2)),
+                        TravelEvent(name = "Festa", category = "festival", verification = ItemVerification(status = "verified", verifiers = twoSites)),
                         TravelEvent(name = "Market", category = "market"),
                     ),
             )

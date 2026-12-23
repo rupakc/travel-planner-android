@@ -29,6 +29,9 @@ import org.robolectric.annotation.Config
 class ItemVerificationBadgeTest {
     @get:Rule val compose = createComposeRule()
 
+    private val twoSites = listOf(ItemVerifier(id = "link", status = "pass"), ItemVerifier(id = "web_search", status = "pass"))
+    private val verified = ItemVerification(status = "verified", verifiers = twoSites)
+
     private fun show(content: @Composable () -> Unit) {
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) {
@@ -43,16 +46,11 @@ class ItemVerificationBadgeTest {
     @Test
     fun `each positive signal shows its label`() {
         show {
-            ItemVerificationBadge(
-                ItemVerification(status = "verified", authority = "official", passed = 2, total = 2),
-                ItemVerificationKind.Event,
-                subject = "Fest",
-            )
-            ItemVerificationBadge(ItemVerification(status = "verified", passed = 2, total = 2), ItemVerificationKind.Activity, subject = "Tour")
+            ItemVerificationBadge(verified, ItemVerificationKind.Activity, subject = "Tour")
             ItemVerificationBadge(null, ItemVerificationKind.Flight, liveFare = true, subject = "JAL 1")
             ItemVerificationBadge(null, ItemVerificationKind.Hotel, linkVerified = true, subject = "Park Hyatt")
         }
-        listOf("Official", "Verified", "Live fare", "Found online").forEach {
+        listOf("Verified", "Live fare", "Found online").forEach {
             compose.onNodeWithText(it, useUnmergedTree = true).assertExists()
         }
     }
@@ -63,8 +61,10 @@ class ItemVerificationBadgeTest {
             ItemVerificationBadge(null, ItemVerificationKind.Activity, subject = "A")
             ItemVerificationBadge(ItemVerification(status = "partial"), ItemVerificationKind.Activity)
             ItemVerificationBadge(ItemVerification(status = "unverified"), ItemVerificationKind.Activity)
-            ItemVerificationBadge(ItemVerification(status = "conflict"), ItemVerificationKind.Activity)
-            ItemVerificationBadge(ItemVerification(status = "verified", pending = true), ItemVerificationKind.Activity)
+            ItemVerificationBadge(ItemVerification(status = "conflict"), ItemVerificationKind.Activity, linkVerified = true)
+            ItemVerificationBadge(verified.copy(pending = true), ItemVerificationKind.Activity)
+            // A stored claim without two websites behind it
+            ItemVerificationBadge(ItemVerification(status = "verified", authority = "official"), ItemVerificationKind.Event)
         }
         compose.onNodeWithText("anchor").assertExists()
         assertEquals(0, compose.onAllNodesWithText("Verified", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
@@ -73,12 +73,11 @@ class ItemVerificationBadgeTest {
 
     @Test
     fun `itemSignalOf applies the positive-only priority and flight-only live fare`() {
-        assertEquals(ItemVerificationSignal.Verified, itemSignalOf(ItemVerification(status = "verified"), ItemVerificationKind.Activity, false, false))
-        assertEquals(
-            ItemVerificationSignal.Official,
-            itemSignalOf(ItemVerification(status = "verified", authority = "official"), ItemVerificationKind.Event, false, false),
-        )
-        assertNull(itemSignalOf(ItemVerification(status = "verified", pending = true), ItemVerificationKind.Activity, false, false))
+        assertEquals(ItemVerificationSignal.Verified, itemSignalOf(verified, ItemVerificationKind.Activity, false, false))
+        // A page on a government host is one website: items never show Official
+        assertEquals(ItemVerificationSignal.Verified, itemSignalOf(verified.copy(authority = "official"), ItemVerificationKind.Event, false, false))
+        assertNull(itemSignalOf(ItemVerification(status = "conflict"), ItemVerificationKind.Activity, liveFare = false, linkVerified = true))
+        assertNull(itemSignalOf(verified.copy(pending = true), ItemVerificationKind.Activity, false, false))
         assertNull(itemSignalOf(ItemVerification(status = "partial"), ItemVerificationKind.Activity, false, false))
         // live_fare is a flight-only signal.
         assertEquals(ItemVerificationSignal.Live, itemSignalOf(null, ItemVerificationKind.Flight, liveFare = true, linkVerified = false))
@@ -87,7 +86,7 @@ class ItemVerificationBadgeTest {
         // Priority: verified > live > found.
         assertEquals(
             ItemVerificationSignal.Verified,
-            itemSignalOf(ItemVerification(status = "verified"), ItemVerificationKind.Flight, liveFare = true, linkVerified = true),
+            itemSignalOf(verified, ItemVerificationKind.Flight, liveFare = true, linkVerified = true),
         )
         assertEquals(ItemVerificationSignal.Live, itemSignalOf(null, ItemVerificationKind.Flight, liveFare = true, linkVerified = true))
     }
@@ -100,10 +99,10 @@ class ItemVerificationBadgeTest {
         assertEquals(R.string.item_verify_v_other, itemVerifierLabelRes("brand_new"))
         assertEquals(
             listOf(R.string.item_verify_official_note, R.string.item_verify_flight_note_live, R.string.item_verify_independent_note),
-            itemSignalNotes(ItemVerificationSignal.Official, ItemVerificationKind.Flight),
+            itemSignalNotes(ItemVerificationSignal.Official, ItemVerificationKind.Flight, liveFare = true),
         )
         assertEquals(
-            listOf(R.string.item_verify_flight_note_live, R.string.item_verify_independent_note),
+            listOf(R.string.item_verify_flight_note, R.string.item_verify_independent_note),
             itemSignalNotes(ItemVerificationSignal.Verified, ItemVerificationKind.Flight),
         )
         assertEquals(listOf(R.string.item_verify_independent_note), itemSignalNotes(ItemVerificationSignal.Verified, ItemVerificationKind.Activity))
