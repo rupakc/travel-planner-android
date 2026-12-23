@@ -71,10 +71,10 @@ import io.github.rupakc.travelplanner.feature.plan.model.TripSummary
 import io.github.rupakc.travelplanner.feature.plan.model.TripTiming
 import io.github.rupakc.travelplanner.feature.plan.ui.ConfirmDialog
 import io.github.rupakc.travelplanner.feature.plan.ui.CostCard
-import io.github.rupakc.travelplanner.feature.plan.ui.TripTrustSummary
 import io.github.rupakc.travelplanner.feature.plan.ui.DateBadge
 import io.github.rupakc.travelplanner.feature.plan.ui.FactPill
 import io.github.rupakc.travelplanner.feature.plan.ui.SectionTitle
+import io.github.rupakc.travelplanner.feature.plan.ui.TripTrustSummary
 import io.github.rupakc.travelplanner.feature.plan.ui.displayName
 import io.github.rupakc.travelplanner.feature.plan.ui.itineraryItems
 import io.github.rupakc.travelplanner.feature.plan.ui.medium
