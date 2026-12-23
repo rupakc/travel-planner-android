@@ -15,7 +15,8 @@ import org.junit.Test
 class PlanTrustTest {
     private fun passes(vararg ids: String) = ids.map { mapOf("id" to it, "status" to "pass") }
 
-    private fun verified(vararg extra: Pair<String, Any?>) = mapOf("verification" to mapOf("status" to "verified", "verifiers" to passes("link", "web_search")), *extra)
+    private fun verified(vararg extra: Pair<String, Any?>) =
+        mapOf("verification" to mapOf("status" to "verified", "verifiers" to passes("link", "web_search")), *extra)
 
     private fun unverified(vararg extra: Pair<String, Any?>) = mapOf("verification" to mapOf("status" to "unverified"), *extra)
 
@@ -38,7 +39,6 @@ class PlanTrustTest {
     fun `activities - counts a verified activity and an unverified activity`() {
         val t = computePlanTrust(selectionsOf(obj("activities" to listOf(verified(), unverified()))))
         assertEquals(2, t.total)
-        assertEquals(1, t.verified)
         assertEquals(1, t.confirmed)
         assertEquals(0, t.foundOnline)
         assertEquals(2, t.estimatedPrices)
@@ -52,7 +52,6 @@ class PlanTrustTest {
         assertEquals(2, t.total)
         assertEquals(1, t.live)
         assertEquals(0, t.confirmed)
-        assertEquals(0, t.verified)
         assertEquals(1, t.estimatedPrices)
     }
 
@@ -95,7 +94,6 @@ class PlanTrustTest {
         assertEquals(1, t.total)
         assertEquals(0, t.confirmed)
         assertEquals(1, t.foundOnline)
-        assertEquals(0, t.verified)
         assertEquals(1, t.estimatedPrices)
     }
 
@@ -107,14 +105,12 @@ class PlanTrustTest {
         assertEquals(1, t.total)
         assertEquals(0, t.confirmed)
         assertEquals(1, t.foundOnline)
-        assertEquals(0, t.verified)
         assertEquals(0, t.estimatedPrices)
     }
 
     @Test
     fun `places - does not double-count a verified item that is also link_verified`() {
         val t = computePlanTrust(selectionsOf(obj("activities" to listOf(verified("link_verified" to true)))))
-        assertEquals(1, t.verified)
         assertEquals(1, t.confirmed)
         assertEquals(0, t.foundOnline)
     }
@@ -126,7 +122,6 @@ class PlanTrustTest {
         val old = mapOf("verification" to mapOf("status" to "verified", "authority" to "official", "verifiers" to passes("web_search", "ai_crosscheck")))
         val t = computePlanTrust(selectionsOf(obj("activities" to listOf(old))))
         assertEquals(0, t.confirmed)
-        assertEquals(0, t.official)
     }
 
     @Test

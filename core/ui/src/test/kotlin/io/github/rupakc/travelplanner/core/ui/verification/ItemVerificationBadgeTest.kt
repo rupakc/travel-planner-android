@@ -93,13 +93,13 @@ class ItemVerificationBadgeTest {
 
     @Test
     fun `labels, verifier names and notes`() {
-        assertEquals(R.string.item_verify_status_official, itemSignalLabelRes(ItemVerificationSignal.Official))
+        assertEquals(R.string.item_verify_verified, itemSignalLabelRes(ItemVerificationSignal.Verified))
         assertEquals(R.string.item_verify_found, itemSignalLabelRes(ItemVerificationSignal.Found))
         assertEquals(R.string.item_verify_v_web_search, itemVerifierLabelRes("web_search"))
         assertEquals(R.string.item_verify_v_other, itemVerifierLabelRes("brand_new"))
         assertEquals(
-            listOf(R.string.item_verify_official_note, R.string.item_verify_flight_note_live, R.string.item_verify_independent_note),
-            itemSignalNotes(ItemVerificationSignal.Official, ItemVerificationKind.Flight, liveFare = true),
+            listOf(R.string.item_verify_flight_note_live, R.string.item_verify_independent_note),
+            itemSignalNotes(ItemVerificationSignal.Verified, ItemVerificationKind.Flight, liveFare = true),
         )
         assertEquals(
             listOf(R.string.item_verify_flight_note, R.string.item_verify_independent_note),

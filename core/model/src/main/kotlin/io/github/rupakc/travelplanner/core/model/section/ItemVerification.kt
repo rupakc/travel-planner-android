@@ -44,9 +44,6 @@ data class ItemVerification(
     /** The known level, or null for a status this app does not know. */
     val levelKind: VerificationLevel? get() = VerificationLevel.fromWire(status)
 
-    /** The stored claim only; not shown for items (see [authority]). */
-    val isOfficial: Boolean get() = authority == "official"
-
     /**
      * Two different websites confirm the item, and the backend says so (web `utils/evidence.js`). Saved trips outlive
      * the rules that judged them: older backends said "verified" on one source plus an AI that had read the same

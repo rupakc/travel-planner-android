@@ -51,12 +51,11 @@ class ItemVerificationModelTest {
     }
 
     @Test
-    fun `verification without authority keeps authority and as_of null and is not official`() {
+    fun `verification without authority keeps authority and as_of null`() {
         val v = (decode(SectionId.ACTIVITIES, """{"results":[{"name":"A","verification":$verified}]}""") as ActivitiesData).results.single().verification
         requireNotNull(v)
         assertNull(v.authority)
         assertNull(v.asOf)
-        assertFalse(v.isOfficial)
     }
 
     private fun judged(vararg verifiers: ItemVerifier) = ItemVerification(status = "verified", verifiers = verifiers.toList()).isVerified

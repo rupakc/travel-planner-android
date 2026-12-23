@@ -27,10 +27,8 @@
     <string name="item_verify_source">स्रोत</string>
     <string name="item_verify_close">बंद करें</string>
     <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
-    <string name="item_verify_status_official">आधिकारिक</string>
     <string name="item_verify_live">लाइव किराया</string>
     <string name="item_verify_found">ऑनलाइन मिला</string>
-    <string name="item_verify_official_note">किसी आधिकारिक स्रोत से पुष्टि की गई।</string>
     <string name="item_verify_live_note">यह कीमत Google Flights का लाइव किराया है, अनुमान नहीं।</string>
     <string name="item_verify_found_note">यह लिस्टिंग नाम से ऑनलाइन मिली।</string>
 </resources>

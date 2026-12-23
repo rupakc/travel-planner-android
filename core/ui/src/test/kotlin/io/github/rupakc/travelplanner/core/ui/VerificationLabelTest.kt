@@ -77,7 +77,9 @@ class VerificationLabelTest {
     @Test
     fun `an official section shows the official chip with its as-of date`() {
         compose.setContent {
-            TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "verified", authority = "official", asOf = "2026-03-01", rules = 2)) }
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                VerificationChip(Verification(level = "verified", authority = "official", asOf = "2026-03-01", rules = 2))
+            }
         }
         compose.onNodeWithText("Oficial", substring = true, useUnmergedTree = true).assertExists()
         compose.onNodeWithText("a fecha de", substring = true, useUnmergedTree = true).assertExists()

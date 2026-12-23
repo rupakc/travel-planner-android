@@ -27,10 +27,8 @@
     <string name="item_verify_source">Source</string>
     <string name="item_verify_close">Fermer</string>
     <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
-    <string name="item_verify_status_official">Officiel</string>
     <string name="item_verify_live">Tarif en direct</string>
     <string name="item_verify_found">Trouvé en ligne</string>
-    <string name="item_verify_official_note">Confirmé auprès d’une source officielle.</string>
     <string name="item_verify_live_note">Ce prix est un tarif en direct de Google Flights, pas une estimation.</string>
     <string name="item_verify_found_note">Cette annonce a été trouvée en ligne à partir de son nom.</string>
 </resources>

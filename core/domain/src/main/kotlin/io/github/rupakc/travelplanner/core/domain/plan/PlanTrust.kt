@@ -41,8 +41,6 @@ data class OfficialFacts(
 data class PlanTrust(
     val total: Int = 0,
     val confirmed: Int = 0,
-    val verified: Int = 0,
-    val official: Int = 0,
     val live: Int = 0,
     val foundOnline: Int = 0,
     val estimatedPrices: Int = 0,
@@ -107,8 +105,6 @@ fun computePlanTrust(selections: PlanSelections?, sections: JsonObject? = null):
 
     var total = 0
     var confirmed = 0
-    var verified = 0
-    var official = 0
     var live = 0
     var foundOnline = 0
     var estimatedPrices = 0
@@ -117,12 +113,9 @@ fun computePlanTrust(selections: PlanSelections?, sections: JsonObject? = null):
         total += 1
         // "Independently confirmed" is verified only: a live fare and a name found online are each one source
         val isVerified = item.verification?.isVerified == true
-        val isOfficial = isVerified && item.verification?.isOfficial == true
         val link = item.linkVerified && item.verification?.levelKind != VerificationLevel.CONFLICT
         val fare = item.kind == TrustKind.FLIGHT && item.liveFare
 
-        if (isVerified) verified += 1
-        if (isOfficial) official += 1
         if (fare) live += 1
         if (link && !isVerified) foundOnline += 1
         if (isVerified) confirmed += 1
@@ -137,8 +130,6 @@ fun computePlanTrust(selections: PlanSelections?, sections: JsonObject? = null):
     return PlanTrust(
         total = total,
         confirmed = confirmed,
-        verified = verified,
-        official = official,
         live = live,
         foundOnline = foundOnline,
         estimatedPrices = estimatedPrices,

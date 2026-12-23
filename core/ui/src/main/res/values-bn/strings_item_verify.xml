@@ -27,10 +27,8 @@
     <string name="item_verify_source">সূত্র</string>
     <string name="item_verify_close">বন্ধ করুন</string>
     <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
-    <string name="item_verify_status_official">অফিসিয়াল</string>
     <string name="item_verify_live">লাইভ ভাড়া</string>
     <string name="item_verify_found">অনলাইনে পাওয়া গেছে</string>
-    <string name="item_verify_official_note">একটি অফিসিয়াল সূত্রের সঙ্গে মিলিয়ে নিশ্চিত করা হয়েছে।</string>
     <string name="item_verify_live_note">এই দামটি Google Flights-এর লাইভ ভাড়া, কোনো আনুমানিক হিসাব নয়।</string>
     <string name="item_verify_found_note">এই তালিকাটি নাম ধরে অনলাইনে পাওয়া গেছে।</string>
 </resources>
