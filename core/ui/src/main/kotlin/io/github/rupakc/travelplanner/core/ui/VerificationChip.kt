@@ -60,18 +60,27 @@ private val ISO_DAY = Regex("""^\d{4}-\d{2}-\d{2}""")
 fun verificationChipLabel(verification: Verification): String {
     val base = verificationLabel(verification)
     if (verification.pending == true) return base
-    if (verification.isOfficial) {
-        val day = verification.asOf?.takeIf { ISO_DAY.containsMatchIn(it) }?.take(ISO_DAY_LENGTH) ?: return base
-        return "$base · ${stringResource(R.string.verification_as_of, CarbonFormat.date(day, currentLocale()))}"
-    }
+    // An official section shows "as of <date>" and never a confidence number (web `VerificationBadge`).
+    val suffix = if (verification.isOfficial) officialAsOfSuffix(verification) else confidenceSuffix(verification)
+    return if (suffix != null) "$base · $suffix" else base
+}
+
+/** The localized "as of <date>" suffix for an official section, or null when it carries no usable date. */
+@Composable
+private fun officialAsOfSuffix(verification: Verification): String? {
+    val day = verification.asOf?.takeIf { ISO_DAY.containsMatchIn(it) }?.take(ISO_DAY_LENGTH) ?: return null
+    return stringResource(R.string.verification_as_of, CarbonFormat.date(day, currentLocale()))
+}
+
+/** The localized confidence number for a not-fully-verified section, or null when it is 1.0, zero or missing. */
+@Composable
+private fun confidenceSuffix(verification: Verification): String? {
     val fraction = verification.confidenceFraction
-    if (fraction == null || fraction <= 0.0 || fraction >= 1.0) return base
-    val number =
-        NumberFormat.getNumberInstance(currentLocale()).apply {
-            minimumFractionDigits = CONFIDENCE_DP
-            maximumFractionDigits = CONFIDENCE_DP
-        }.format(fraction)
-    return "$base · $number"
+    if (fraction == null || fraction <= 0.0 || fraction >= 1.0) return null
+    return NumberFormat.getNumberInstance(currentLocale()).apply {
+        minimumFractionDigits = CONFIDENCE_DP
+        maximumFractionDigits = CONFIDENCE_DP
+    }.format(fraction)
 }
 
 private const val ISO_DAY_LENGTH = 10
