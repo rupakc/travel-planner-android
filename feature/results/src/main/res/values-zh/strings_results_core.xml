@@ -62,6 +62,7 @@
     <string name="results_layover_stop">🛬 停留于%1$s</string>
     <string name="results_layover_title">✈️ 在%2$s中转 %1$s 小时</string>
     <string name="results_less">收起</string>
+    <string name="results_hide_details">隐藏详情</string>
     <string name="results_loading_activities">正在发现好玩的活动…</string>
     <string name="results_loading_emergency">正在查找紧急联系方式…</string>
     <string name="results_loading_events">正在查看你出行期间的活动…</string>

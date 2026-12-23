@@ -62,6 +62,7 @@
     <string name="results_layover_stop">🛬 Stopp in %1$s</string>
     <string name="results_layover_title">✈️ %1$s Std. Zwischenstopp in %2$s</string>
     <string name="results_less">Weniger</string>
+    <string name="results_hide_details">Details ausblenden</string>
     <string name="results_loading_activities">Aktivitäten werden gesucht …</string>
     <string name="results_loading_emergency">Notfallkontakte werden gesucht …</string>
     <string name="results_loading_events">Veranstaltungen in deinem Zeitraum werden geprüft …</string>

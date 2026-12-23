@@ -62,6 +62,7 @@
     <string name="results_layover_stop">🛬 %1$s में ठहराव</string>
     <string name="results_layover_title">✈️ %2$s में %1$s घंटे का लेओवर</string>
     <string name="results_less">कम</string>
+    <string name="results_hide_details">विवरण छिपाएँ</string>
     <string name="results_loading_activities">करने लायक चीज़ें खोजी जा रही हैं…</string>
     <string name="results_loading_emergency">आपातकालीन संपर्क खोजे जा रहे हैं…</string>
     <string name="results_loading_events">आपकी तारीखों में क्या हो रहा है, देखा जा रहा है…</string>

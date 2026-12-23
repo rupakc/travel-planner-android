@@ -177,6 +177,7 @@
     <string name="results_layover_visa_none">No transit visa needed.</string>
     <string name="results_layover_visa_required">Transit visa required.</string>
     <string name="results_less">Less</string>
+    <string name="results_hide_details">Hide details</string>
     <string name="results_live_prices_found">Live prices we did find:</string>
     <string name="results_loading_activities">Discovering things to do…</string>
     <string name="results_loading_emergency">Finding emergency contacts…</string>
