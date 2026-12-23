@@ -123,9 +123,13 @@ private fun signalLook(signal: ItemVerificationSignal): Pair<ImageVector, Color>
     when (signal) {
         // Core-icon-only: a landmark/bolt glyph is unavailable, so official reads with a distinct teal/info tone
         // and the rest stay success-green; the label carries the exact meaning.
-        ItemVerificationSignal.Official -> Icons.Filled.Lock to TravelTheme.extendedColors.info
-        ItemVerificationSignal.Verified, ItemVerificationSignal.Live, ItemVerificationSignal.Found ->
+        ItemVerificationSignal.Official -> {
+            Icons.Filled.Lock to TravelTheme.extendedColors.info
+        }
+
+        ItemVerificationSignal.Verified, ItemVerificationSignal.Live, ItemVerificationSignal.Found -> {
             Icons.Filled.CheckCircle to TravelTheme.extendedColors.success
+        }
     }
 
 /**

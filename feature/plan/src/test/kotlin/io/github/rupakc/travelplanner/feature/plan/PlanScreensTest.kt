@@ -231,7 +231,19 @@ class PlanScreensTest {
         val selections = PlanSelections(activities = listOf(Activity(name = "Sushi", priceUsd = 80.0)))
         val content =
             MyPlanContent(
-                null, "My Trip Plan", true, "Tokyo", null, SelectionGroups.of(selections), PlanItineraryUi(), emptyList(), 0.0, null, PlanTrust(), false, 1,
+                null,
+                "My Trip Plan",
+                true,
+                "Tokyo",
+                null,
+                SelectionGroups.of(selections),
+                PlanItineraryUi(),
+                emptyList(),
+                0.0,
+                null,
+                PlanTrust(),
+                false,
+                1,
             )
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) { MyPlanScreen(MyPlanUiState(content = content), { events += it }, {}, {}, {}) }
