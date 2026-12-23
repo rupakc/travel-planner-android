@@ -62,6 +62,7 @@
     <string name="results_layover_stop">🛬 %1$s-এ বিরতি</string>
     <string name="results_layover_title">✈️ %2$s-এ %1$s ঘণ্টার লেওভার</string>
     <string name="results_less">কম</string>
+    <string name="results_hide_details">বিবরণ লুকান</string>
     <string name="results_loading_activities">করার মতো কাজ খোঁজা হচ্ছে…</string>
     <string name="results_loading_emergency">জরুরি যোগাযোগ খোঁজা হচ্ছে…</string>
     <string name="results_loading_events">আপনার তারিখে কী কী হচ্ছে দেখা হচ্ছে…</string>

@@ -103,6 +103,21 @@ class TravelEaseBannerTest {
     }
 
     @Test
+    fun `a Hide details button at the foot collapses the expanded panel`() {
+        data = fullSingle
+        show()
+        compose.onNodeWithText("Hide details").assertDoesNotExist() // only once expanded
+        compose.onNodeWithText("Details").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Hide details").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("How this score works").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Hide details").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("How this score works").assertDoesNotExist() // collapsed again
+        compose.onNodeWithText("Hide details").assertDoesNotExist()
+    }
+
+    @Test
     fun `multi-destination shows the overall title and a per-destination breakdown`() {
         data =
             ConfidenceData(

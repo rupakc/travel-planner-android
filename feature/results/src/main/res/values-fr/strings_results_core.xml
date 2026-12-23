@@ -62,6 +62,7 @@
     <string name="results_layover_stop">🛬 Arrêt à %1$s</string>
     <string name="results_layover_title">✈️ Escale de %1$s h à %2$s</string>
     <string name="results_less">Moins</string>
+    <string name="results_hide_details">Masquer les détails</string>
     <string name="results_loading_activities">Recherche d’activités…</string>
     <string name="results_loading_emergency">Recherche des contacts d’urgence…</string>
     <string name="results_loading_events">Vérification des événements pendant vos dates…</string>

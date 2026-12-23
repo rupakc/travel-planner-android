@@ -459,6 +459,13 @@ internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifie
                         color = TravelTheme.colors.onSurfaceVariant,
                     )
                 }
+                // A second collapse control at the foot of the expanded panel, so a reader who has
+                // scrolled to the end can hide the details without scrolling back up to the top toggle.
+                TpTextButton(
+                    onClick = { expanded = false },
+                    modifier = Modifier.fillMaxWidth(),
+                    tid = "results.results_header_hide_details",
+                ) { Text(stringResource(R.string.results_hide_details)) }
             }
         }
     }

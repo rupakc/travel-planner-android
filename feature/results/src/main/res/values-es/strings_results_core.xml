@@ -175,6 +175,7 @@
     <string name="results_layover_visa_none">No necesitas visado de tránsito.</string>
     <string name="results_layover_visa_required">Necesitas visado de tránsito.</string>
     <string name="results_less">Menos</string>
+    <string name="results_hide_details">Ocultar detalles</string>
     <string name="results_live_prices_found">Precios en directo que sí encontramos:</string>
     <string name="results_loading_activities">Descubriendo qué hacer…</string>
     <string name="results_loading_emergency">Buscando contactos de emergencia…</string>
