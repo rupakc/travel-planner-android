@@ -56,6 +56,16 @@ class VerificationLabelTest {
         compose.onNodeWithText("·", substring = true, useUnmergedTree = true).assertDoesNotExist()
     }
 
+    /** Verified-badges Part 2: an official-source section reads "Official" (es "Oficial") and appends its as-of date. */
+    @Test
+    fun `an official section shows the official chip with its as-of date`() {
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "verified", authority = "official", asOf = "2026-03-01")) }
+        }
+        compose.onNodeWithText("Oficial", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("a fecha de", substring = true, useUnmergedTree = true).assertExists()
+    }
+
     /** batch-5 #3: the chip now shows for an unverified section too, with its confidence. */
     @Test
     fun `the unverified chip shows with its confidence`() {
