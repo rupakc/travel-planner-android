@@ -23,11 +23,22 @@ data class Verification(
      * counts only (never invented). Absent on older backends. Shown in the header chip for partial/conflict.
      */
     val confidence: LenientDouble = null,
+    /**
+     * Verified-badges Official tier: `"official"` when a section's facts come from a government, embassy or
+     * tourism-board source (visa / emergency numbers / forex). Additive and back-compatible — older backends omit
+     * it, so the chip stays the generic level. See `docs/Verification-Badges.md`.
+     */
+    val authority: String? = null,
+    /** The official source's "as of" date (ISO `yyyy-MM-dd`, possibly with a time suffix); only with [authority]. */
+    @SerialName("as_of") val asOf: String? = null,
 ) {
     val levelKind: VerificationLevel? get() = VerificationLevel.fromWire(level)
 
     /** [confidence] clamped to 0.0–1.0 when the backend sent a usable number, else null. */
     val confidenceFraction: Double? get() = confidence?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0)
+
+    /** The section is backed by an official source (web `verification.authority === 'official'`). */
+    val isOfficial: Boolean get() = authority == "official"
 }
 
 @Serializable

@@ -33,6 +33,9 @@
     <string name="verification_unverified">Generado por IA</string>
     <string name="verification_conflict">Revisa los detalles</string>
     <string name="verification_pending">Comprobando enlaces…</string>
+    <!-- Verified-badges Official tier on the section chip (web misc:verification.official / verification.asOf). -->
+    <string name="verification_official">Oficial</string>
+    <string name="verification_as_of">a fecha de %1$s</string>
 
     <string name="price_estimate">Estimación</string>
     <string name="price_unknown">Precio no disponible</string>

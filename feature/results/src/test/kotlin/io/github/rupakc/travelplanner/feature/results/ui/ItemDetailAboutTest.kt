@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -92,9 +93,10 @@ class ItemDetailAboutTest {
     }
 
     @Test
-    fun `event cards without a real image show no hero and no per-item verification chip`() {
+    fun `event cards show no hero without a real image, and a positive chip only on a verified event`() {
         // batch-4 #1: no image → no hero area at all (no illustration, no placeholder).
-        // batch-4 #2: the verified/unverified chip lives only on the section header, never per card.
+        // Verified badges: a positive-only per-item chip now shows on a verified event ("Verified");
+        // an unverified event shows no chip (this supersedes batch-4 #2's per-item rule for positive signals).
         val data =
             EventsData(
                 results =
@@ -105,6 +107,7 @@ class ItemDetailAboutTest {
             )
         compose.setContent { TravelTheme(themeMode = ThemeMode.LIGHT) { EventsBody(data, { false }, {}) } }
         assertEquals(0, compose.onAllNodesWithTag(ItemHeroTags.PHOTO, useUnmergedTree = true).fetchSemanticsNodes().size)
-        compose.onNodeWithText("Verified", useUnmergedTree = true).assertDoesNotExist()
+        // Exactly one card (the verified "Festa") shows the positive chip; the unverified "Market" shows none.
+        assertEquals(1, compose.onAllNodesWithText("Verified", useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 }

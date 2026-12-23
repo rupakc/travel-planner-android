@@ -24,7 +24,9 @@ import io.github.rupakc.travelplanner.core.domain.place.placeName
 import io.github.rupakc.travelplanner.core.domain.place.placeRoute
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.CostPart
+import io.github.rupakc.travelplanner.core.domain.plan.PlanTrust
 import io.github.rupakc.travelplanner.core.domain.plan.computePlanCostBreakdown
+import io.github.rupakc.travelplanner.core.domain.plan.computePlanTrust
 import io.github.rupakc.travelplanner.core.domain.plan.generatePlanName
 import io.github.rupakc.travelplanner.core.domain.plan.getBudgetStatus
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
@@ -73,6 +75,8 @@ internal data class MyPlanContent(
     val costParts: List<CostPart>,
     val totalUsd: Double,
     val budgetStatus: BudgetStatus?,
+    /** Verified-badges trip trust rollup (web `computePlanTrust`); empty when nothing verifiable is selected. */
+    val trust: PlanTrust,
     val hasTransport: Boolean,
     val itemCount: Int,
     /** Web `selectedCount` also counts non-empty itinerary notes. */
@@ -279,6 +283,7 @@ internal class MyPlanViewModel
                 costParts = parts,
                 totalUsd = total,
                 budgetStatus = getBudgetStatus(total, request?.budgetUsd),
+                trust = computePlanTrust(draft.selections, draft.searchData),
                 hasTransport = draft.selections.gettingAround.isNotEmpty(),
                 itemCount = draft.selections.count,
                 hasNotes = draft.selections.itineraryNotes.values.any(String::isNotBlank),

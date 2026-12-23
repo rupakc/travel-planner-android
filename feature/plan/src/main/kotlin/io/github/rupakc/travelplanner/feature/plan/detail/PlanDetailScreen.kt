@@ -74,6 +74,7 @@ import io.github.rupakc.travelplanner.feature.plan.ui.CostCard
 import io.github.rupakc.travelplanner.feature.plan.ui.DateBadge
 import io.github.rupakc.travelplanner.feature.plan.ui.FactPill
 import io.github.rupakc.travelplanner.feature.plan.ui.SectionTitle
+import io.github.rupakc.travelplanner.feature.plan.ui.TripTrustSummary
 import io.github.rupakc.travelplanner.feature.plan.ui.displayName
 import io.github.rupakc.travelplanner.feature.plan.ui.itineraryItems
 import io.github.rupakc.travelplanner.feature.plan.ui.medium
@@ -200,6 +201,11 @@ private fun DetailBody(
         if (content.costParts.isNotEmpty()) {
             item(key = "cost", contentType = "cost") {
                 CostCard(content.costParts, content.budgetStatus, content.hasTransport, Modifier.padding(top = TravelTheme.spacing.lg))
+            }
+        }
+        if (content.trust.total > 0) {
+            item(key = "trust", contentType = "trust") {
+                TripTrustSummary(content.trust, Modifier.padding(top = TravelTheme.spacing.lg))
             }
         }
         if (content.groups.isEmpty() && content.itinerary.isEmpty()) {
@@ -450,6 +456,17 @@ private val previewContent =
                 io.github.rupakc.travelplanner.core.domain.plan.CostPart(io.github.rupakc.travelplanner.core.domain.plan.CostCategory.HOTEL, 2400.0),
             ),
         budgetStatus = io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus(over = false, amount = 600),
+        trust =
+            io.github.rupakc.travelplanner.core.domain.plan.PlanTrust(
+                total = 2,
+                confirmed = 2,
+                verified = 1,
+                official = 1,
+                live = 1,
+                foundOnline = 1,
+                estimatedPrices = 1,
+                officialFacts = io.github.rupakc.travelplanner.core.domain.plan.OfficialFacts(visa = true),
+            ),
         hasTransport = false,
     )
 

@@ -31,14 +31,14 @@
     <string name="auth_temporary_password">Temporary password</string>
     <string name="auth_current_password">Current password</string>
     <string name="auth_new_password">New password</string>
-    <string name="auth_new_password_placeholder">At least 8 characters</string>
+    <string name="auth_new_password_placeholder">At least 10 characters</string>
     <string name="auth_confirm_password">Confirm new password</string>
     <string name="auth_set_password">Set password &amp; continue</string>
     <string name="auth_update_password">Update password</string>
     <string name="auth_saving">Saving…</string>
     <string name="auth_password_updated">Password updated</string>
     <string name="auth_error_mismatch">New passwords do not match</string>
-    <string name="auth_error_too_short">Password must be at least 8 characters</string>
+    <string name="auth_error_too_short">Password must be at least 10 characters</string>
     <string name="auth_error_change_failed">Password change failed</string>
     <string name="auth_error_generic">Something went wrong. Please try again.</string>
     <string name="auth_done">Done</string>

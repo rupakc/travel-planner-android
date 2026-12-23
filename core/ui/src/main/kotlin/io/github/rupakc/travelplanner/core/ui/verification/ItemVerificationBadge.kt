@@ -14,8 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -49,21 +48,44 @@ import io.github.rupakc.travelplanner.core.model.section.VerificationLevel
 import io.github.rupakc.travelplanner.core.ui.R
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 
-/** What the item is, so the sheet can say honestly what was checked (web ItemVerifiedBadge `kind`). */
-enum class ItemVerificationKind { Item, Flight, FlightLiveFare, EmergencyNumber }
+/** Item domain, mirroring web ItemVerifiedBadge `kind` — drives the flight-only live-fare tier and the flight note. */
+enum class ItemVerificationKind { Flight, Hotel, Activity, Place, Event }
 
-/** The chip label for [verification]: "Checking…" while pending, else the localized status. */
+/** The single positive signal shown for an item, strongest first (web `itemSignal`). */
+enum class ItemVerificationSignal { Official, Verified, Live, Found }
+
+/**
+ * Pick the one positive signal to show for an item, or null for none — the positive-only rule
+ * (verified-badges, web `itemSignal`). Priority, strongest first:
+ *  - **official** — a `verified` item backed by an official source;
+ *  - **verified** — a `verified` item;
+ *  - **live** — a flight with a live fare ([kind] == [ItemVerificationKind.Flight] and [liveFare]);
+ *  - **found** — the listing was found online ([linkVerified]).
+ * `partial` / `unverified` / `conflict` / `pending` and absent/malformed payloads render nothing, so cards stay
+ * calm and absence never reads as "bad".
+ */
+fun itemSignalOf(
+    verification: ItemVerification?,
+    kind: ItemVerificationKind,
+    liveFare: Boolean,
+    linkVerified: Boolean,
+): ItemVerificationSignal? {
+    if (verification != null && verification.pending != true && verification.levelKind == VerificationLevel.VERIFIED) {
+        return if (verification.isOfficial) ItemVerificationSignal.Official else ItemVerificationSignal.Verified
+    }
+    if (kind == ItemVerificationKind.Flight && liveFare) return ItemVerificationSignal.Live
+    if (linkVerified) return ItemVerificationSignal.Found
+    return null
+}
+
+/** The chip label for a positive [signal]. */
 @StringRes
-fun itemVerificationLabelRes(verification: ItemVerification): Int =
-    if (verification.pending == true) {
-        R.string.item_verify_checking
-    } else {
-        when (verification.levelKind) {
-            VerificationLevel.VERIFIED -> R.string.item_verify_verified
-            VerificationLevel.PARTIAL -> R.string.item_verify_partial
-            VerificationLevel.CONFLICT -> R.string.item_verify_conflict
-            VerificationLevel.UNVERIFIED, null -> R.string.item_verify_unverified
-        }
+fun itemSignalLabelRes(signal: ItemVerificationSignal): Int =
+    when (signal) {
+        ItemVerificationSignal.Official -> R.string.item_verify_status_official
+        ItemVerificationSignal.Verified -> R.string.item_verify_verified
+        ItemVerificationSignal.Live -> R.string.item_verify_live
+        ItemVerificationSignal.Found -> R.string.item_verify_found
     }
 
 /** The localized name of a verifier [id] (`link`, `web_search`, …); unknown ids get the generic "Check". */
@@ -78,59 +100,66 @@ fun itemVerifierLabelRes(id: String?): Int =
         else -> R.string.item_verify_v_other
     }
 
-/** The honest notes shown above the checks (web ItemVerifiedBadge), in order. */
-fun itemVerificationNotes(verification: ItemVerification, kind: ItemVerificationKind): List<Int> =
+/** The honest notes shown above the checks for a positive [signal] (web ItemVerifiedBadge), in order. */
+fun itemSignalNotes(signal: ItemVerificationSignal, kind: ItemVerificationKind): List<Int> =
     buildList {
-        when (kind) {
-            ItemVerificationKind.Flight -> add(R.string.item_verify_flight_note)
-            ItemVerificationKind.FlightLiveFare -> add(R.string.item_verify_flight_note_live)
-            ItemVerificationKind.EmergencyNumber -> add(R.string.item_verify_number_note)
-            ItemVerificationKind.Item -> Unit
-        }
-        val pending = verification.pending == true
-        val level = verification.levelKind ?: VerificationLevel.UNVERIFIED
-        if (level == VerificationLevel.UNVERIFIED && !pending) add(R.string.item_verify_unverified_note)
-        if (level == VerificationLevel.CONFLICT) add(R.string.item_verify_conflict_note)
-        if (level != VerificationLevel.UNVERIFIED && !pending) add(R.string.item_verify_independent_note)
+        if (signal == ItemVerificationSignal.Official) add(R.string.item_verify_official_note)
+        if (signal == ItemVerificationSignal.Live) add(R.string.item_verify_live_note)
+        if (signal == ItemVerificationSignal.Found) add(R.string.item_verify_found_note)
+        val checked = signal == ItemVerificationSignal.Official || signal == ItemVerificationSignal.Verified
+        if (checked && kind == ItemVerificationKind.Flight) add(R.string.item_verify_flight_note_live)
+        if (checked) add(R.string.item_verify_independent_note)
     }
 
 /** http(s) evidence links only (never `javascript:`, `intent:` or relative paths). */
 internal fun safeEvidenceUrl(url: String?): String? =
     url?.trim()?.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
 
+/** Whether the signal shows the verifier breakdown + the "N of M checks passed" count (web `realChecks`). */
+private fun ItemVerificationSignal.hasChecks(): Boolean = this == ItemVerificationSignal.Official || this == ItemVerificationSignal.Verified
+
 @Composable
-private fun statusLook(verification: ItemVerification): Pair<ImageVector, Color> {
-    if (verification.pending == true) return Icons.Filled.Refresh to TravelTheme.extendedColors.warning
-    return when (verification.levelKind) {
-        VerificationLevel.VERIFIED -> Icons.Filled.CheckCircle to TravelTheme.extendedColors.success
-        VerificationLevel.PARTIAL -> Icons.Filled.CheckCircle to TravelTheme.extendedColors.info
-        VerificationLevel.CONFLICT -> Icons.Filled.Warning to TravelTheme.extendedColors.warning
-        VerificationLevel.UNVERIFIED, null -> Icons.Filled.Info to TravelTheme.colors.onSurfaceVariant
+private fun signalLook(signal: ItemVerificationSignal): Pair<ImageVector, Color> =
+    when (signal) {
+        // Core-icon-only: a landmark/bolt glyph is unavailable, so official reads with a distinct teal/info tone
+        // and the rest stay success-green; the label carries the exact meaning.
+        ItemVerificationSignal.Official -> {
+            Icons.Filled.Lock to TravelTheme.extendedColors.info
+        }
+
+        ItemVerificationSignal.Verified, ItemVerificationSignal.Live, ItemVerificationSignal.Found -> {
+            Icons.Filled.CheckCircle to TravelTheme.extendedColors.success
+        }
     }
-}
 
 /**
- * Per-item trust chip (contract C3) in the same visual language as the section-level [io.github.rupakc.travelplanner.core.ui.VerificationChip]:
- * "Verified" / "Partly verified" / "Unverified" / "Check details" / "Checking…". Tapping opens a sheet listing every
- * independent verifier (pass / fail / note, detail and an http(s) "Source" link opened in a Custom Tab).
- * Renders nothing when [verification] is null or carries no known status (older backends: cards unchanged).
+ * Positive-only per-item trust chip (verified-badges) in the same visual language as the section-level
+ * [io.github.rupakc.travelplanner.core.ui.VerificationChip]: "Official" / "Verified" / "Live fare" / "Found online".
+ * It mounts **only** when the item carries a genuine positive signal (web `itemSignal`); `partial`, `unverified`,
+ * `conflict`, `pending` and absent payloads render nothing, so result cards stay calm and older-backend cards are
+ * unchanged. Tapping opens a sheet with the honest notes and, for official/verified, every independent verifier
+ * (pass / fail / note, detail and an http(s) "Source" link opened in a Custom Tab).
  *
- * [subject] names the item for TalkBack; [kind] adds the honest note on what was checked.
+ * [subject] names the item for TalkBack; [kind] is the item's domain (flights alone take the live-fare tier);
+ * [liveFare] and [linkVerified] are the item's positive flags read by the cards.
  */
 @Composable
 fun ItemVerificationBadge(
     verification: ItemVerification?,
+    kind: ItemVerificationKind,
     modifier: Modifier = Modifier,
     subject: String? = null,
-    kind: ItemVerificationKind = ItemVerificationKind.Item,
+    liveFare: Boolean = false,
+    linkVerified: Boolean = false,
 ) {
-    if (verification == null || !verification.isRenderable) return
+    val signal = itemSignalOf(verification, kind, liveFare, linkVerified) ?: return
     var open by remember { mutableStateOf(false) }
-    val label = stringResource(itemVerificationLabelRes(verification))
-    val total = verification.totalCount
-    val count = if (total > 0) stringResource(R.string.item_verify_count, verification.passedCount, total) else null
+    val label = stringResource(itemSignalLabelRes(signal))
+    val checks = if (signal.hasChecks()) verification else null
+    val total = checks?.totalCount ?: 0
+    val count = if (checks != null && total > 0) stringResource(R.string.item_verify_count, checks.passedCount, total) else null
     val a11y = listOfNotNull(subject?.takeIf(String::isNotBlank), label, count, stringResource(R.string.item_verify_show_how)).joinToString(", ")
-    val (icon, tint) = statusLook(verification)
+    val (icon, tint) = signalLook(signal)
     TpAssistChip(
         onClick = { open = true },
         label = { Text(label, style = TravelTheme.typography.labelSmall) },
@@ -144,13 +173,19 @@ fun ItemVerificationBadge(
         border = AssistChipDefaults.assistChipBorder(enabled = true, borderWidth = 1.dp),
         tid = "ui.item_verification_badge",
     )
-    if (open) ItemVerificationSheet(verification, kind, count, onDismiss = { open = false })
+    if (open) ItemVerificationSheet(signal, kind, checks, count, onDismiss = { open = false })
 }
 
-/** The "How we checked this" sheet: notes, then one row per verifier. */
+/** The "How we checked this" sheet: notes, then (for official/verified) one row per verifier. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ItemVerificationSheet(verification: ItemVerification, kind: ItemVerificationKind, count: String?, onDismiss: () -> Unit) {
+fun ItemVerificationSheet(
+    signal: ItemVerificationSignal,
+    kind: ItemVerificationKind,
+    verification: ItemVerification?,
+    count: String?,
+    onDismiss: () -> Unit,
+) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier
@@ -164,14 +199,14 @@ fun ItemVerificationSheet(verification: ItemVerification, kind: ItemVerification
             val title = listOfNotNull(stringResource(R.string.item_verify_title), count).joinToString(" · ")
             Text(title, style = TravelTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-                val (icon, tint) = statusLook(verification)
+                val (icon, tint) = signalLook(signal)
                 Icon(icon, contentDescription = null, tint = tint)
-                Text(stringResource(itemVerificationLabelRes(verification)), style = TravelTheme.typography.titleSmall)
+                Text(stringResource(itemSignalLabelRes(signal)), style = TravelTheme.typography.titleSmall)
             }
-            itemVerificationNotes(verification, kind).forEach {
+            itemSignalNotes(signal, kind).forEach {
                 Text(stringResource(it), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
             }
-            verification.verifiers.forEachIndexed { i, verifier ->
+            verification?.verifiers.orEmpty().forEachIndexed { i, verifier ->
                 if (i > 0) HorizontalDivider(color = TravelTheme.colors.outlineVariant)
                 VerifierRow(verifier)
             }

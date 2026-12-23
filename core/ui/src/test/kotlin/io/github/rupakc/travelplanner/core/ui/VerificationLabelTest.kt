@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.ui
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -33,18 +34,30 @@ class VerificationLabelTest {
     }
 
     @Test
-    fun `the chip shows the localized level`() {
-        compose.setContent { TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "partial", label = "Partly verified")) } }
-        compose.onNodeWithText("Verificado en parte", substring = true, useUnmergedTree = true).assertExists()
+    fun `a verified chip shows the localized level`() {
+        compose.setContent { TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "verified", label = "Verified")) } }
+        compose.onNodeWithText("Verificado", substring = true, useUnmergedTree = true).assertExists()
     }
 
-    /** batch-4 #2: a partial/conflict chip appends the section confidence (localized number, e.g. "· 0,72" in es). */
+    /**
+     * Positive-only (new rule): partial, unverified ("AI-generated"), conflict and the transient pending
+     * state show NO chip at all — only a verified or official section gets a header chip.
+     */
     @Test
-    fun `a partial chip appends the confidence`() {
+    fun `non-verified sections show no chip`() {
         compose.setContent {
-            TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "partial", label = "Partly verified", confidence = 0.72)) }
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                Column {
+                    VerificationChip(Verification(level = "partial", label = "Partly verified", confidence = 0.72))
+                    VerificationChip(Verification(level = "unverified", label = "AI-generated", confidence = 0.2))
+                    VerificationChip(Verification(level = "conflict", label = "Check details"))
+                    VerificationChip(Verification(level = "verified", label = "Verified", pending = true))
+                }
+            }
         }
-        compose.onNodeWithText("0,72", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Verificado en parte", substring = true, useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("0,72", substring = true, useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("0,20", substring = true, useUnmergedTree = true).assertDoesNotExist()
     }
 
     /** A fully verified chip stays plain (confidence is 1.0 by definition). */
@@ -56,12 +69,13 @@ class VerificationLabelTest {
         compose.onNodeWithText("·", substring = true, useUnmergedTree = true).assertDoesNotExist()
     }
 
-    /** batch-5 #3: the chip now shows for an unverified section too, with its confidence. */
+    /** Verified-badges Part 2: an official-source section reads "Official" (es "Oficial") and appends its as-of date. */
     @Test
-    fun `the unverified chip shows with its confidence`() {
+    fun `an official section shows the official chip with its as-of date`() {
         compose.setContent {
-            TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "unverified", label = "AI-generated", confidence = 0.2)) }
+            TravelTheme(themeMode = ThemeMode.LIGHT) { VerificationChip(Verification(level = "verified", authority = "official", asOf = "2026-03-01")) }
         }
-        compose.onNodeWithText("0,20", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Oficial", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("a fecha de", substring = true, useUnmergedTree = true).assertExists()
     }
 }

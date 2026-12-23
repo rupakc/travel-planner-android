@@ -26,4 +26,11 @@
     <string name="item_verify_check_note">Note</string>
     <string name="item_verify_source">Source</string>
     <string name="item_verify_close">Close</string>
+    <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
+    <string name="item_verify_status_official">Official</string>
+    <string name="item_verify_live">Live fare</string>
+    <string name="item_verify_found">Found online</string>
+    <string name="item_verify_official_note">Confirmed against an official source.</string>
+    <string name="item_verify_live_note">This price is a live fare from Google Flights, not an estimate.</string>
+    <string name="item_verify_found_note">This listing was found online by name.</string>
 </resources>

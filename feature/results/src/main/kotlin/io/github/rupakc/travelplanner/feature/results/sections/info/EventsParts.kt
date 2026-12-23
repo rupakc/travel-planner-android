@@ -39,6 +39,8 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.items.ItemHero
 import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
@@ -150,6 +152,12 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 CityChip(cityOf(event.raw))
+                ItemVerificationBadge(
+                    verification = event.verification,
+                    kind = ItemVerificationKind.Event,
+                    subject = event.name.orEmpty(),
+                    linkVerified = event.raw.linkVerified(),
+                )
                 event.location?.takeIf { it.isNotBlank() }?.let { MetaText("📍 $it") }
                 event.price?.takeIf { it.isNotBlank() }?.let { MetaText(it) }
                 event.interestMatch.forEach { id ->

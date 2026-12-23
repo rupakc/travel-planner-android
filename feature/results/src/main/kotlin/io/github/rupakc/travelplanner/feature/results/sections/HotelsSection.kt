@@ -36,11 +36,12 @@ import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.items.ItemHero
 import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
+import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.CityChip
-import io.github.rupakc.travelplanner.feature.results.sections.commerce.FoundOnlineBadge
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
@@ -119,7 +120,14 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
             }
             ChipRow {
                 hotel.source?.let { Pill(it) }
-                FoundOnlineBadge(hotel.linkVerified)
+                // Positive-only trust chip. Hotels carry no per-item verification, so only the
+                // "Found online" (link_verified) signal can show (web ItemVerifiedBadge kind="hotel").
+                ItemVerificationBadge(
+                    verification = null,
+                    kind = ItemVerificationKind.Hotel,
+                    subject = name,
+                    linkVerified = hotel.linkVerified == true,
+                )
             }
             ChipRow {
                 ViewDetailsButton(itemName = name, tag = "hotel_details", onClick = { detail = detailContent })

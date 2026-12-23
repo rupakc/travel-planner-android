@@ -37,6 +37,9 @@
     <string name="verification_unverified">AI-generated</string>
     <string name="verification_conflict">Check details</string>
     <string name="verification_pending">Checking links…</string>
+    <!-- Verified-badges Official tier on the section chip (web misc:verification.official / verification.asOf). -->
+    <string name="verification_official">Official</string>
+    <string name="verification_as_of">as of %1$s</string>
 
     <string name="price_estimate">Estimate</string>
     <string name="price_unknown">Price not available</string>

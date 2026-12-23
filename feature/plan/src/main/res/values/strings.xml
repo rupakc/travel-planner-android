@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- My trips (saved plans) -->
     <string name="plan_title">My trips</string>
     <string name="plan_detail_title">Trip plan</string>
@@ -171,4 +171,19 @@
     <string name="plan_text_estimated_cost">Estimated cost: %1$s</string>
     <string name="plan_text_estimate">Estimate</string>
     <string name="plan_action_watch_trip">Watch whole trip</string>
+    <!-- Verified-badges trip trust summary (web plan:trust.*). -->
+    <string name="plan_trust_heading">Trust &amp; verification</string>
+    <!-- An "X of Y" ratio, not a count-driven plural (the web copy is a single flat string); the
+         PluralsCandidate heuristic is a false positive here. -->
+    <string name="plan_trust_confirmed" tools:ignore="PluralsCandidate">%1$d of %2$d selected items independently confirmed</string>
+    <string name="plan_trust_official_facts">Visa &amp; emergency info from official sources</string>
+    <string name="plan_trust_note">Items we could independently confirm are marked. Unmarked items are AI-generated — verify before booking.</string>
+    <plurals name="plan_trust_live">
+        <item quantity="one">%1$d live price</item>
+        <item quantity="other">%1$d live prices</item>
+    </plurals>
+    <plurals name="plan_trust_estimates">
+        <item quantity="one">%1$d price is an estimate</item>
+        <item quantity="other">%1$d prices are estimates</item>
+    </plurals>
 </resources>

@@ -26,4 +26,11 @@
     <string name="item_verify_check_note">备注</string>
     <string name="item_verify_source">来源</string>
     <string name="item_verify_close">关闭</string>
+    <!-- Verified-badges positive-only signals (web misc:itemVerify.status.official/live/found + *Note). -->
+    <string name="item_verify_status_official">官方</string>
+    <string name="item_verify_live">实时票价</string>
+    <string name="item_verify_found">网上已找到</string>
+    <string name="item_verify_official_note">已对照官方来源确认。</string>
+    <string name="item_verify_live_note">此价格为来自 Google Flights 的实时票价，而非估算。</string>
+    <string name="item_verify_found_note">此条目已按名称在网上找到。</string>
 </resources>

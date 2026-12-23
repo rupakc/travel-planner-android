@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.model.json.lenientBoolean
 import io.github.rupakc.travelplanner.core.model.json.lenientDouble
 import kotlin.math.floor
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.nullable
@@ -32,9 +33,22 @@ data class ItemVerification(
     val verifiers: List<ItemVerifier> = emptyList(),
     /** Background checks still running (additive; the web reads it too). */
     val pending: LenientBoolean = null,
+    /**
+     * Verified-badges Official tier: `"official"` when the item is backed by an official source. Additive — older
+     * backends omit it. See [isOfficial] for the full web rule (also an `official_source` verifier that passed).
+     */
+    val authority: String? = null,
+    /** The official source's "as of" date (ISO), when sent; only meaningful with [authority]. */
+    @SerialName("as_of") val asOf: String? = null,
 ) {
     /** The known level, or null for a status this app does not know. */
     val levelKind: VerificationLevel? get() = VerificationLevel.fromWire(status)
+
+    /**
+     * Backed by an official source (web `normaliseItemVerification`): `authority == "official"`, or an
+     * `official_source` verifier that passed.
+     */
+    val isOfficial: Boolean get() = authority == "official" || verifiers.any { it.id == "official_source" && it.status == "pass" }
 
     /** Something to show: a known status, or checks still running. Unknown / empty payloads render nothing. */
     val isRenderable: Boolean get() = levelKind != null || pending == true
@@ -96,6 +110,8 @@ fun itemVerificationOf(element: JsonElement?): ItemVerification? {
         total = count(obj["total"]),
         verifiers = verifiers,
         pending = lenientBoolean(obj["pending"]),
+        authority = obj.text("authority"),
+        asOf = obj.text("as_of"),
     )
 }
 
