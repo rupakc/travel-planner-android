@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The itinerary review loop: its progress, advisories (what only the traveller can act on), open issues and
+         rule-based fixes (web sections:tripOptimization.review.*). Sentences only; no badge is added for any of it. -->
+    <string name="tripopt_review_progress_start">Deine Reiseroute wird auf Risiken geprüft …</string>
+    <string name="tripopt_review_progress_checking">Prüfrunde %1$d von höchstens %2$d: Der überarbeitete Plan wird geprüft</string>
+    <string name="tripopt_review_progress_fallback">Letzter Schritt der Prüfung: direkte Korrektur, dann wird der Plan noch einmal geprüft</string>
+    <string name="tripopt_review_open_note">Unsere Prüfung konnte das nicht beheben. Wähle es aus und plane neu, oder ändere diesen Teil des Plans selbst und prüfe erneut.</string>
+    <string name="tripopt_review_advisory_title">Das kannst nur du klären</string>
+    <string name="tripopt_review_advisory_blurb">Keine Änderung am Tagesplan behebt das, deshalb hat unsere Prüfung den Plan so gelassen. Bitte kümmere dich darum, bevor du buchst.</string>
+    <string name="tripopt_review_advisory_do">Was zu tun ist: %1$s</string>
+    <string name="tripopt_review_plan_clear">Am Plan selbst ist nichts mehr zu beheben.</string>
+    <string name="tripopt_review_fix_moved">„%1$s“ von Tag %2$d auf Tag %3$d verschoben.</string>
+    <string name="tripopt_review_fix_swapped">„%1$s“ (Tag %2$d) mit „%3$s“ (Tag %4$d) getauscht.</string>
+    <string name="tripopt_review_fix_removed">„%1$s“ von Tag %2$d entfernt.</string>
+    <plurals name="tripopt_review_progress_revising">
+        <item quantity="one">Prüfrunde %1$d von höchstens %2$d: %3$d hohes Risiko wird behoben</item>
+        <item quantity="other">Prüfrunde %1$d von höchstens %2$d: %3$d hohe Risiken werden behoben</item>
+    </plurals>
+    <plurals name="tripopt_review_open">
+        <item quantity="one">%1$d Problem ist noch offen: Unsere Prüfung konnte es im Plan nicht beheben. Es steht unten an erster Stelle.</item>
+        <item quantity="other">%1$d Probleme sind noch offen: Unsere Prüfung konnte sie im Plan nicht beheben. Sie stehen unten an erster Stelle.</item>
+    </plurals>
+</resources>
