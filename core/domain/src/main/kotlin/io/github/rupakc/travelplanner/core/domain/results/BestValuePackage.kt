@@ -303,6 +303,17 @@ object BestValuePackage {
         return { h -> computePlanCost(PlanSelections(hotel = h), search).takeIf { it > 0 } ?: stayForParty(h, nights, rooms) ?: 0.0 }
     }
 
+    /** A cheaper, still well-reviewed hotel when the package with [hotel] is over the budget; null to keep [hotel]. */
+    private fun cheaperStay(hotel: Pick<Hotel>?, candidates: List<Hotel>, total: Double, search: TravelSearchRequest?): Pick<Hotel>? {
+        val budget = search?.budgetUsd.known()?.takeIf { it > 0 }
+        if (hotel == null || budget == null) return null
+        val cost = stayCost(search)
+        val uncounted = hotel.item.takeIf { computePlanCost(PlanSelections(hotel = it), search) <= 0 }?.let(cost) ?: 0.0
+        if (total + uncounted <= budget) return null
+        val cheaper = candidates.filter { (review(it) ?: MIN_CHEAP_HOTEL_REVIEW) >= MIN_CHEAP_HOTEL_REVIEW }.sortBy(asc { cost(it) }).firstOrNull()
+        return cheaper?.takeIf { cost(it) < cost(hotel.item) }?.let { Pick(it, PickReason.CheaperStay) }
+    }
+
     /** Builds the package, or null without any flight or hotel. [caps] (budget planner) limit the hotel/flight pools. */
     fun build(results: TripResults, search: TravelSearchRequest?, caps: PackageCaps? = null): BestValue? {
         val (single, legs) = pickFlights(results.flights, caps?.flight)
@@ -331,17 +342,10 @@ object BestValuePackage {
         var total = computePlanCost(selections, search)
 
         // Budget fit: only the hotel is ever swapped
-        val budget = search?.budgetUsd.known()
-        val cost = stayCost(search)
-        val uncounted = hotel?.item?.takeIf { computePlanCost(PlanSelections(hotel = it), search) <= 0 }?.let(cost) ?: 0.0
-        val overBudget = budget != null && budget > 0 && total + uncounted > budget
-        if (hotel != null && overBudget) {
-            val cheaper = hotelCands.filter { review(it) == null || review(it)!! >= MIN_CHEAP_HOTEL_REVIEW }.sortBy(asc { cost(it) }).firstOrNull()
-            if (cheaper != null && cost(cheaper) < cost(hotel.item)) {
-                hotel = Pick(cheaper, PickReason.CheaperStay)
-                selections = selectionsFor(hotel)
-                total = computePlanCost(selections, search)
-            }
+        cheaperStay(hotel, hotelCands, total, search)?.let {
+            hotel = it
+            selections = selectionsFor(it)
+            total = computePlanCost(selections, search)
         }
 
         val items =
