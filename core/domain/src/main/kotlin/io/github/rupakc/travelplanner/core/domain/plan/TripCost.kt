@@ -289,3 +289,15 @@ fun computeTripCost(selections: PlanSelections?, facts: TripFacts): TripCost {
     }
     return ledger.result()
 }
+
+/**
+ * A price per person (an activity, an admission, a ticket) for the whole party in dollars, or null when it is
+ * no usable price. Free (0) is a price.
+ */
+fun perPersonForParty(price: Double?, travellers: Int): Double? {
+    val each = known(price) ?: return null
+    return usd(toCents(each) * max(1, travellers))
+}
+
+/** True when [cost] is more than [budget], compared in whole cents. */
+fun exceedsBudget(cost: Double, budget: Double): Boolean = toCents(cost) > toCents(budget)
