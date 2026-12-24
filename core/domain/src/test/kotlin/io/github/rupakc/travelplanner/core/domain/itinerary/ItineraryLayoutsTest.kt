@@ -455,4 +455,45 @@ class ItineraryLayoutsTest {
         const val WEB_FINGERPRINT = "kkiorp"
         const val WEB_FINGERPRINT_RAW = "u99dqe"
     }
+
+    @Test
+    fun `a template plan, from the app or the server, has its filler costs taken out everywhere`() {
+        for (marked in listOf(itinerary().copy(source = "template"), itinerary().copy(priceBasis = "placeholder"))) {
+            val a = arrange(marked, null)
+            // the old arrangement passed the fillers through: 60 a day, 180 in all
+            assertNull(a.totalEstimatedCostUsd)
+            assertTrue(a.days.all { it.dailyEstimatedCostUsd == null })
+            assertTrue(a.days.flatMap { it.slots }.all { it.estimatedCostUsd == null })
+            // the source object is not changed
+            assertEquals(10.0, marked.days[0].slots[0].estimatedCostUsd)
+        }
+        // an itinerary with real estimates is returned as it is
+        val real = itinerary()
+        assertSame(real, real.withoutPlaceholderCosts())
+        assertEquals(180.0, arrange(real, null).totalEstimatedCostUsd)
+    }
+
+    @Test
+    fun `a template plan shows no day or trip total, with or without a typed cost and a moved slot`() {
+        val it0 = itinerary().copy(source = "template")
+        val l = moveSlot(it0, null, "1-evening", 1, "morning")
+        val a = arrange(it0, l, mapOf("1-evening" to SlotEdit(cost = 100.0)))
+        // the day header showed the typed 100 while the section total was hidden: now one rule for both
+        assertTrue(a.days.all { it.dailyEstimatedCostUsd == null })
+        assertNull(a.totalEstimatedCostUsd)
+        assertFalse(a.costIncludesEdits)
+        assertTrue(a.changed)
+    }
+
+    @Test
+    fun `the arrangement says when the total includes a cost the traveller typed`() {
+        val it0 = itinerary()
+        val l = moveSlot(it0, null, "1-evening", 1, "morning")
+        // "AI estimate" was the label even with the traveller's own 100 in the sum
+        assertTrue(arrange(it0, l, mapOf("1-evening" to SlotEdit(cost = 100.0))).costIncludesEdits)
+        assertFalse(arrange(it0, l).costIncludesEdits)
+        // an edit on a day the total was not re-added for is not in the total
+        assertFalse(arrange(it0, l, mapOf("3-morning" to SlotEdit(cost = 100.0))).costIncludesEdits)
+        assertFalse(arrange(it0, null, mapOf("1-evening" to SlotEdit(cost = 100.0))).costIncludesEdits)
+    }
 }

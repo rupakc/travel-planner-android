@@ -91,7 +91,7 @@ class BestValuePackageTest {
             }
 
             PickReason.CheaperStay -> {
-                "Cheaper stay to fit your budget"
+                "Cheaper stay, picked because the package was over your budget by estimates"
             }
 
             is PickReason.ActivityPrice -> {
@@ -321,7 +321,7 @@ class BestValuePackageTest {
         val sd = searchData.copy(budgetUsd = 1500.0)
         val pkg = build(budgetResults(), sd)!!
         assertEquals("Cheap", pkg.selections.hotel?.name)
-        assertEquals("Cheaper stay to fit your budget", pkg.reason(PackageItemType.HOTEL))
+        assertEquals("Cheaper stay, picked because the package was over your budget by estimates", pkg.reason(PackageItemType.HOTEL))
         assertEquals(computePlanCost(pkg.selections, sd), pkg.total, 0.0)
     }
 

@@ -166,7 +166,6 @@
     <string name="forex_money_tips">Consejos de dinero</string>
 
     <string name="itin_empty">No hay itinerario disponible</string>
-    <string name="itin_total_cost">Coste estimado del itinerario: %1$s</string>
     <string name="itin_template">Generado automáticamente: toca cualquier franja para editarla</string>
     <string name="itin_times_note">Las horas son estimaciones según duraciones y distancias habituales.</string>
     <string name="itin_editing_locked">La edición está desactivada mientras hay un plan guardado abierto. Toca Nuevo en Mi plan para editar este itinerario.</string>

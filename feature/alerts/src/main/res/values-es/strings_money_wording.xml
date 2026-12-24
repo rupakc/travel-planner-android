@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_wording_leave_less">Salir el %1$s: unos %2$s menos en la última comprobación</string>
+</resources>

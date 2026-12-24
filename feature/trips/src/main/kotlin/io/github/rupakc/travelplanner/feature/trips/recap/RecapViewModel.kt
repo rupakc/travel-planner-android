@@ -15,6 +15,7 @@ import io.github.rupakc.travelplanner.core.data.repository.PreferencesRepository
 import io.github.rupakc.travelplanner.core.data.repository.RecapRepository
 import io.github.rupakc.travelplanner.core.data.telemetry.Telemetry
 import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
+import io.github.rupakc.travelplanner.core.domain.search.whereNextParty
 import io.github.rupakc.travelplanner.core.domain.search.whereNextPicks
 import io.github.rupakc.travelplanner.core.domain.search.whereNextRequest
 import io.github.rupakc.travelplanner.core.domain.telemetry.TelemetryEvents
@@ -43,7 +44,8 @@ sealed interface WhereNextState {
 
     data object Loading : WhereNextState
 
-    data class Ready(val picks: List<DiscoveredDestination>) : WhereNextState
+    /** [askedFor] is the party the request spoke for; a pick states a party only when it is this one. */
+    data class Ready(val picks: List<DiscoveredDestination>, val askedFor: Int? = null) : WhereNextState
 
     /** No origin or nationality known: nothing to send, the host's Explore is the way on. */
     data object NeedsProfile : WhereNextState
@@ -186,7 +188,7 @@ class RecapViewModel
                             is AppResult.Success -> {
                                 // Not where the traveller just was: the trip's destination and its countries.
                                 val visited = listOfNotNull(trip?.destination, recap?.title) + recap?.countries.orEmpty().mapNotNull { c -> c.name }
-                                WhereNextState.Ready(whereNextPicks(result.value.destinations, visited))
+                                WhereNextState.Ready(whereNextPicks(result.value.destinations, visited), askedFor = whereNextParty(trip, prefs))
                             }
 
                             is AppResult.Failure -> {

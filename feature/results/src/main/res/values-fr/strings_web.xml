@@ -103,7 +103,6 @@
     <string name="itin_status_restored">%1$s restauré</string>
     <string name="itin_status_undo">Dernière modification annulée</string>
     <string name="itin_times_note">Les horaires sont des estimations fondées sur les durées et distances habituelles.</string>
-    <string name="itin_total_cost">Coût estimé de l’itinéraire : %1$s</string>
     <string name="itin_undo">Annuler</string>
     <string name="packing_essential_footnote">* = articles essentiels</string>
     <string name="packing_save">Ajouter au plan</string>
@@ -115,7 +114,6 @@
     <string name="places_free_entry">Entrée gratuite</string>
     <string name="results_activities_empty">Aucune activité trouvée — essayez d’autres centres d’intérêt ou changez les dates</string>
     <string name="results_advisor_90d">90 j</string>
-    <string name="results_advisor_confidence">confiance %1$s</string>
     <string name="results_advisor_now">Auj.</string>
     <string name="results_advisor_window">Meilleure période : %1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 Famille</string>
@@ -265,7 +263,6 @@
     <string name="results_price_watched_pending">Nous relèverons bientôt le prix en direct, puis vérifierons environ deux fois par jour et ne vous préviendrons que si cela vaut la peine.</string>
     <string name="results_ready">Votre plan de voyage est prêt — sélectionnez des éléments ci-dessous pour composer votre voyage</string>
     <string name="results_reason_best_reviewed">Le mieux noté de sa catégorie</string>
-    <string name="results_reason_cheaper_stay">Hébergement moins cher pour respecter votre budget</string>
     <string name="results_reason_cheapest_fare">Tarif le moins cher</string>
     <string name="results_reason_cheapest_plan">Forfait le moins cher</string>
     <string name="results_reason_covers_trip">Couvre votre voyage de %1$d jours</string>

@@ -61,7 +61,20 @@ data class TripSummary(
     @SerialName("total_nights") val totalNights: LenientInt = null,
     @SerialName("total_cost_usd") val totalCostUsd: LenientDouble = null,
     val travelers: LenientInt = null,
-)
+    /**
+     * `person_activities_meals` when the server stamped this plan as written under the cost definition of
+     * `chat-itinerary.md` (per person; activities and meals, no flights or hotel). Absent on a plan from before it
+     * (restored, saved, older backend): then nobody knows what [totalCostUsd] covers and the app does not say.
+     */
+    @SerialName("cost_covers") val costCovers: String? = null,
+) {
+    /** True only for a plan the server stamped: its total may be labelled with what it covers. */
+    val costsArePerPersonActivitiesMeals: Boolean get() = costCovers == COST_COVERS_PERSON_ACTIVITIES_MEALS
+
+    companion object {
+        const val COST_COVERS_PERSON_ACTIVITIES_MEALS = "person_activities_meals"
+    }
+}
 
 @Serializable
 data class TripSummaryCity(

@@ -92,7 +92,6 @@
     <string name="alerts_trip_estimates_fixed">Las estimaciones son fijas y nunca generan alertas.</string>
     <string name="alerts_replan_trip">Replanificar este viaje</string>
     <string name="alerts_replan_fare">Replanificar con esta tarifa</string>
-    <string name="alerts_leave_and_save">Sal el %1$s y ahorra %2$s</string>
     <string name="alerts_book_google_flights">Reservar en Google Flights</string>
     <string name="alerts_open_book">Reservar</string>
     <string name="alerts_open">Abrir</string>

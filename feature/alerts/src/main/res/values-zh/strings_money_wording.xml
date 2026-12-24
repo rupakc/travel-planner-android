@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_wording_leave_less">%1$s 出发：上次查询时约便宜 %2$s</string>
+</resources>

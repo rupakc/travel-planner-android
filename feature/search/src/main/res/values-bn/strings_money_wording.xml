@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_wording_ai_estimate">AI-এর অনুমান, চূড়ান্ত দাম নয়</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="one">%1$d জন যাত্রীর পুরো ভ্রমণ, ফ্লাইট সহ।</item>
+        <item quantity="other">মোট %1$d জন যাত্রীর একসঙ্গে পুরো ভ্রমণ, ফ্লাইট সহ।</item>
+    </plurals>
+    <string name="search_wording_compare_by_estimate">বাজেটের তুলনা এই অনুমান অনুযায়ী, নিশ্চিত তথ্য নয়।</string>
+    <plurals name="search_wording_compare_by_estimate_party">
+        <item quantity="one">বাজেটের তুলনা এই অনুমান অনুযায়ী, নিশ্চিত তথ্য নয়। %2$d জন যাত্রীর জন্য প্রায় %1$s।</item>
+        <item quantity="other">বাজেটের তুলনা এই অনুমান অনুযায়ী, নিশ্চিত তথ্য নয়। মোট %2$d জন যাত্রীর জন্য প্রায় %1$s।</item>
+    </plurals>
+    <string name="search_wording_compare_note">আনুমানিক ভ্রমণ খরচ একটি অনুমান, চূড়ান্ত দাম নয়; প্রতিটি কলাম বলে দেয় তাতে কী কী যোগ হয়েছে। “আনুমানিক” চিহ্নিত ভাড়া AI লিখেছে। আপনার বাজেটের তুলনা করা হয় সব যাত্রীর মোট খরচের সঙ্গে।</string>
+    <string name="search_wording_made_flight_daily">নিচে দেখানো ফ্লাইটের দাম আর প্রতিদিনের জন্য আমাদের রেফারেন্স দৈনিক খরচ (থাকা সহ) যোগ করা হয়েছে।</string>
+    <string name="search_wording_made_daily">শুধু প্রতিদিনের জন্য আমাদের রেফারেন্স দৈনিক খরচ (থাকা সহ)। ফ্লাইটের দাম পাওয়া যায়নি, তাই ফ্লাইট এতে নেই।</string>
+    <string name="search_wording_made_flight_stay">নিচে দেখানো ফ্লাইটের দাম আর থাকার জন্য হোটেলের একটি সাধারণ দর যোগ করা হয়েছে। খাবার, স্থানীয় যাতায়াত ও অ্যাক্টিভিটি এতে নেই।</string>
+    <string name="search_wording_made_flight">শুধু নিচে দেখানো ফ্লাইটের দাম। থাকা বা দৈনিক খরচ এতে নেই।</string>
+    <string name="search_wording_made_stay">শুধু থাকার জন্য হোটেলের একটি সাধারণ দর। ফ্লাইটের দাম পাওয়া যায়নি; খাবার, স্থানীয় যাতায়াত ও অ্যাক্টিভিটিও এতে নেই।</string>
+</resources>

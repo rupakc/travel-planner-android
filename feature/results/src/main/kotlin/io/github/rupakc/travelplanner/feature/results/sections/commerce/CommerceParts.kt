@@ -53,6 +53,12 @@ private fun PillTone.colors(): PillColors {
 
 private const val BORDER_ALPHA = 0.35f
 
+/** The plain sentence under a budget pill: what its verdict rests on (web `BudgetNote`). A sentence, never a pill. */
+@Composable
+fun BudgetNote(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier = modifier, style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
+}
+
 /** Small rounded label (web `rounded-full px-2 py-0.5 text-xs`). */
 @Composable
 fun Pill(text: String, modifier: Modifier = Modifier, tone: PillTone = PillTone.Neutral, icon: ImageVector? = null) {

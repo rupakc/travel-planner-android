@@ -83,14 +83,26 @@ class DiscoverViewModelTest {
     }
 
     @Test
-    fun `a seniors-only party still sends one adult (backend adults ge 1)`() {
-        assertEquals(
-            1,
-            io.github.rupakc.travelplanner.core.domain.search.toDiscoveryRequest(
-                SearchForm(travellers = io.github.rupakc.travelplanner.core.domain.search.TravellerCounts(adults = 0, seniors = 2)),
-                java.util.Locale.US,
-            ).adults,
-        )
+    fun `a seniors-only party is sent as it is, and only a form with nobody sends one adult`() {
+        val seniors = SearchForm(travellers = io.github.rupakc.travelplanner.core.domain.search.TravellerCounts(adults = 0, seniors = 2))
+        val request = io.github.rupakc.travelplanner.core.domain.search.toDiscoveryRequest(seniors, java.util.Locale.US)
+        // it used to be sent as 1 adult + 2 seniors: the answer was then for "3 travellers"
+        assertEquals(0, request.adults)
+        assertEquals(2, request.seniors)
+        assertEquals(2, io.github.rupakc.travelplanner.core.domain.search.discoverParty(seniors))
+        val nobody = SearchForm(travellers = io.github.rupakc.travelplanner.core.domain.search.TravellerCounts(adults = 0))
+        assertEquals(1, io.github.rupakc.travelplanner.core.domain.search.toDiscoveryRequest(nobody, java.util.Locale.US).adults)
+        assertEquals(0, io.github.rupakc.travelplanner.core.domain.search.discoverParty(nobody))
+    }
+
+    @Test
+    fun `the picks remember the party they were asked for`() {
+        repo.result = AppResult.Success(DiscoveryResponse(listOf(DiscoveredDestination(city = "Lisbon", country = "Portugal"))))
+        val party = io.github.rupakc.travelplanner.core.domain.search.TravellerCounts(adults = 0, seniors = 2)
+        vm.onEvent(DiscoverEvent.UpdateForm(vm.state.value.form.copy(origin = "JFK", travellers = party)))
+        assertEquals(null, vm.state.value.askedFor)
+        vm.onEvent(DiscoverEvent.Submit)
+        assertEquals(2, vm.state.value.askedFor)
     }
 
     @Test

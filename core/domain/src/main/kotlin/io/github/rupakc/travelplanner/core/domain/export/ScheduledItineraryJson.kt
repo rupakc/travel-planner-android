@@ -9,7 +9,6 @@ import io.github.rupakc.travelplanner.core.domain.itinerary.SlotEdit
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.json.toJson
 import io.github.rupakc.travelplanner.core.model.plan.ItineraryLayout
-import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.ItinerarySlot
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -30,10 +29,14 @@ internal object ScheduledItineraryJson {
     /** [source]'s days arranged by [layout] (when it belongs to them) and given estimated times. */
     fun scheduledDays(source: JsonObject, layout: JsonObject?, edits: JsonObject?): List<JsonObject> {
         val rawDays = LenientItinerary.dayObjects(source)
-        val itinerary = ItineraryData(days = rawDays.map(LenientItinerary::day))
+        // The typed port takes a template's filler costs out; the raw JSON the export re-emits must lose them too
+        val itinerary = LenientItinerary.decode(source)
+        val placeholder = itinerary.hasPlaceholderCosts
         val slotEdits = SlotEdit.fromSelections(edits.orEmpty().mapNotNull { (k, v) -> (v as? JsonObject)?.let { k to it } }.toMap())
         val arranged = ItineraryLayouts.arrange(itinerary, typedLayout(layout), slotEdits).days
-        return ItinerarySchedule.scheduleDays(arranged, slotEdits).mapIndexed { i, day -> dayJson(rawDays[i], day) }
+        return ItinerarySchedule.scheduleDays(arranged, slotEdits).mapIndexed { i, day ->
+            dayJson(if (placeholder) JsonObject(rawDays[i] - "daily_estimated_cost_usd") else rawDays[i], day)
+        }
     }
 
     /** Web `activeLayout` only reads layouts whose `positions` is an object; anything else is ignored. */

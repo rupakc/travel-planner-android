@@ -2,6 +2,7 @@ package io.github.rupakc.travelplanner.core.domain.results
 
 import io.github.rupakc.travelplanner.core.domain.plan.defaultRooms
 import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
+import io.github.rupakc.travelplanner.core.domain.plan.isPartyFare
 import io.github.rupakc.travelplanner.core.domain.plan.stayForParty
 import io.github.rupakc.travelplanner.core.domain.plan.tripNightsOrNull
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
@@ -100,32 +101,48 @@ object BudgetPlanner {
         val multi = section?.legs?.isNotEmpty() == true
         val cheapest = legs.map { cheapestFare(it, travellers) }
         val cheapestTotal = cheapest.sumOf { it ?: 0.0 }
+        // unknown: fares with no price, never judged. estimated: judged fares written by AI (not live).
+        var unknown = 0
+        var estimated = 0
         legs.forEachIndexed { i, fares ->
-            val legCheapest = cheapest[i] ?: return@forEachIndexed
+            val legCheapest = cheapest[i]
+            if (legCheapest == null) {
+                // A leg with no priced fare is unknown as a whole
+                unknown += fares.size
+                return@forEachIndexed
+            }
             val cap = if (multi) share * legCheapest / cheapestTotal else share
             for (f in fares) {
-                val p = fareForParty(f, travellers) ?: continue
+                val p = fareForParty(f, travellers)
+                if (p == null) {
+                    unknown += 1
+                    continue
+                }
+                if (!f.isPartyFare()) estimated += 1
                 (if (fitsWithin(p, cap)) fits else over).add(flightKey(f))
             }
         }
-        return FitSet(fits, over)
+        return FitSet(fits, over, unknown, estimated)
     }
 
     private fun fitHotels(hotels: List<Hotel>, share: Double, nights: Int?, rooms: Int): FitSet {
         val fits = linkedSetOf<String>()
         val over = linkedSetOf<String>()
+        var unknown = 0
         for (h in hotels) {
             val name = h.name?.takeIf(String::isNotEmpty)
             val stay = stayForParty(h, nights, rooms)
-            if (name != null && stay != null) (if (fitsWithin(stay, share)) fits else over).add(name)
+            if (name != null && stay != null) (if (fitsWithin(stay, share)) fits else over).add(name) else unknown += 1
         }
-        return FitSet(fits, over)
+        // Every hotel rate is AI-written (the ledger's basis for a stay is "agent")
+        return FitSet(fits, over, unknown, estimated = fits.size + over.size)
     }
 
     private fun pickActivities(results: TripResults, share: Double, travellers: Int): ActivityFit {
         data class Priced(val name: String, val index: Int, val price: Double, val score: Double?)
+        val all = results.activities.okResults
         val priced =
-            results.activities.okResults.mapIndexedNotNull { i, a ->
+            all.mapIndexedNotNull { i, a ->
                 val name = a.name?.takeIf(String::isNotEmpty) ?: return@mapIndexedNotNull null
                 // An activity price is per person: the party pays it once for each traveller
                 val p = a.priceUsd?.takeIf { it.isFinite() && it >= 0 }?.let { it * travellers } ?: return@mapIndexedNotNull null
@@ -150,7 +167,8 @@ object BudgetPlanner {
                 spent += x.price
             }
         }
-        return ActivityFit(picked, jsRound(spent * CENTS) / CENTS)
+        // Every activity price is AI-written and per person
+        return ActivityFit(picked, jsRound(spent * CENTS) / CENTS, unknown = all.size - priced.size, estimated = priced.size)
     }
 
     /** Which loaded flights, hotels and activities fit [allocation]. */
@@ -202,13 +220,17 @@ data class BudgetAllocation(val flights: Double, val stay: Double, val activitie
     fun rounded(key: BudgetCategory): Long = this[key].roundToLong()
 }
 
-/** Items that fit / are over a share (keys: hotel name or [flightKey]). */
-data class FitSet(val fits: Set<String>, val over: Set<String>) {
+/**
+ * Items that fit / are over a share (keys: hotel name or [flightKey]). [unknown] options have no
+ * price and are not judged; [estimated] judged options have a price written by AI (not a live fare).
+ */
+data class FitSet(val fits: Set<String>, val over: Set<String>, val unknown: Int = 0, val estimated: Int = 0) {
     val count: Int get() = fits.size
     val total: Int get() = fits.size + over.size
 }
 
-data class ActivityFit(val picked: Set<String>, val spent: Double)
+/** [unknown] activities have no price and are not judged; [estimated] are the priced ones (every activity price is AI-written). */
+data class ActivityFit(val picked: Set<String>, val spent: Double, val unknown: Int = 0, val estimated: Int = 0)
 
 /** [nights] is null without usable trip dates; [rooms] follows the one room rule; prices were compared for [travellers]. */
 data class BudgetFit(
@@ -218,7 +240,13 @@ data class BudgetFit(
     val nights: Int?,
     val rooms: Int = 1,
     val travellers: Int = 1,
-)
+) {
+    /** Options with no price in all three lists: never judged, so the planner says "cannot tell" for them. */
+    val unknown: Int get() = flights.unknown + hotels.unknown + activities.unknown
+
+    /** Judged options whose price was written by AI: with any, "fits" is by estimates (web `fitBasis`). */
+    val estimated: Int get() = flights.estimated + hotels.estimated + activities.estimated
+}
 
 /** Optional pool limits for the best-value package (from the budget planner). */
 data class PackageCaps(val hotel: ((Hotel) -> Boolean)? = null, val flight: ((Flight) -> Boolean)? = null)

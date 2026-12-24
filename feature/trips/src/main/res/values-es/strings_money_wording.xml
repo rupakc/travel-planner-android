@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_wording_wn_estimate">Estimación de la IA, no un precio en firme: %1$s–%2$s</string>
+    <plurals name="recap_wording_wn_covers">
+        <item quantity="one">Todo el viaje para %1$d viajero, vuelos incluidos.</item>
+        <item quantity="many">Todo el viaje para los %1$d viajeros juntos, vuelos incluidos.</item>
+        <item quantity="other">Todo el viaje para los %1$d viajeros juntos, vuelos incluidos.</item>
+    </plurals>
+</resources>

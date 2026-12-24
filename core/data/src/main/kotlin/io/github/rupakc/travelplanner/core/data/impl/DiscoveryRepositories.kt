@@ -14,6 +14,7 @@ import io.github.rupakc.travelplanner.core.data.repository.ImportRepository
 import io.github.rupakc.travelplanner.core.data.repository.LiveCheckRepository
 import io.github.rupakc.travelplanner.core.data.repository.NearbyRepository
 import io.github.rupakc.travelplanner.core.datastore.LastLocationStore
+import io.github.rupakc.travelplanner.core.domain.search.discoverForParty
 import io.github.rupakc.travelplanner.core.model.alerts.LiveCheckRequest
 import io.github.rupakc.travelplanner.core.model.alerts.LiveCheckResult
 import io.github.rupakc.travelplanner.core.model.health.Health
@@ -67,7 +68,9 @@ class CompareRepositoryImpl
 class DiscoverRepositoryImpl
     @Inject
     constructor(private val api: SearchApi) : DiscoverRepository {
-        override suspend fun discover(request: DiscoveryRequest): AppResult<DiscoveryResponse> = apiCall { api.discover(request) }
+        // One retry with an adult for a backend that still refuses a party without adults (see discoverForParty)
+        override suspend fun discover(request: DiscoveryRequest): AppResult<DiscoveryResponse> =
+            discoverForParty(request) { sent -> apiCall { api.discover(sent) } }
     }
 
 @Singleton
