@@ -156,6 +156,7 @@ internal fun AccountScreen(
     }
     state.nameDraft?.let { NameDialog(it, state.nameError, onEvent) }
     state.unlinking?.let { UnlinkDialog(it, onEvent) }
+    state.linkPassword?.let { LinkPasswordDialogView(it, onEvent) }
     state.delete?.let { DeleteDialogView(it, state.user?.hasPassword ?: true, onEvent) }
 }
 
@@ -500,6 +501,44 @@ private fun UnlinkDialog(provider: String, onEvent: (AccountEvent) -> Unit) {
         },
         dismissButton = {
             TpTextButton(onClick = { onEvent(AccountEvent.DismissUnlink) }, tid = "account.account_cancel_2") { Text(stringResource(R.string.account_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun LinkPasswordDialogView(dialog: LinkPasswordDialog, onEvent: (AccountEvent) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { if (!dialog.busy) onEvent(AccountEvent.DismissLinkPassword) },
+        title = { Text(stringResource(R.string.account_link_password_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+                Text(stringResource(R.string.account_link_password_message))
+                TpOutlinedTextField(
+                    value = dialog.input,
+                    onValueChange = { onEvent(AccountEvent.LinkPasswordInput(it)) },
+                    label = { Text(stringResource(R.string.account_link_password_label)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Password),
+                    isError = dialog.error != null,
+                    supportingText = { dialog.error?.let { Text(it.text()) } },
+                    tid = "account.account_link_password",
+                )
+            }
+        },
+        confirmButton = {
+            TpTextButton(
+                onClick = { onEvent(AccountEvent.ConfirmLinkPassword) },
+                enabled = !dialog.busy && dialog.input.isNotEmpty(),
+                tid = "account.account_link_password_confirm",
+            ) { Text(stringResource(R.string.account_link_password_confirm)) }
+        },
+        dismissButton = {
+            TpTextButton(
+                onClick = { onEvent(AccountEvent.DismissLinkPassword) },
+                enabled = !dialog.busy,
+                tid = "account.account_link_password_cancel",
+            ) { Text(stringResource(R.string.account_cancel)) }
         },
     )
 }

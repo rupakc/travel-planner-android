@@ -112,4 +112,11 @@
     <string name="settings_server_switch_title">सर्वर बदलें?</string>
     <string name="settings_server_switch_message">%1$s पर जाने से आप साइन आउट हो जाएँगे और इस डिवाइस की कैश की गई यात्राएँ और चैट मिट जाएँगी। आप नए सर्वर पर साइन इन करेंगे।</string>
     <string name="settings_server_switch_confirm">बदलें और साइन आउट करें</string>
+    <string name="settings_prefs_email_pending">हमने %1$s पर एक लिंक भेजा है। लिंक खोलने के बाद यह पता इस्तेमाल होगा।</string>
+    <string name="settings_prefs_email_sign_in_again">सुरक्षा के लिए, साइन आउट करके फिर से साइन इन करें, फिर यह बदलाव करें।</string>
+    <string name="settings_password_title">पुष्टि करें कि यह आप ही हैं</string>
+    <string name="settings_password_message">यह बदलाव करने के लिए अपना पासवर्ड डालें।</string>
+    <string name="settings_password_label">आपका Voyager पासवर्ड</string>
+    <string name="settings_password_incorrect">यह पासवर्ड गलत है।</string>
+    <string name="settings_password_confirm">पुष्टि करें</string>
 </resources>

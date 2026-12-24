@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.rupakc.travelplanner.core.designsystem.component.ErrorState
@@ -52,6 +54,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpInputChip
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
+import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.component.readsWithoutEmoji
 import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
 import io.github.rupakc.travelplanner.core.designsystem.component.tpSelectable
@@ -295,11 +298,13 @@ private fun EmailField(state: PreferencesUiState, onEvent: (PreferencesEvent) ->
         when {
             status == EmailStatus.Invalid -> stringResource(R.string.settings_prefs_email_invalid)
             status is EmailStatus.Failed -> status.error.message ?: stringResource(R.string.settings_prefs_email_failed)
+            status == EmailStatus.SignInAgain -> stringResource(R.string.settings_prefs_email_sign_in_again)
+            status is EmailStatus.Pending -> stringResource(R.string.settings_prefs_email_pending, status.address)
             status == EmailStatus.Saved -> stringResource(R.string.settings_prefs_email_saved)
             state.emailAlertsAvailable -> stringResource(R.string.settings_prefs_email_help)
             else -> stringResource(R.string.settings_prefs_email_unavailable)
         }
-    val isError = status == EmailStatus.Invalid || status is EmailStatus.Failed
+    val isError = status == EmailStatus.Invalid || status == EmailStatus.SignInAgain || status is EmailStatus.Failed
     Column(modifier, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         TpOutlinedTextField(
             value = state.email,
@@ -322,6 +327,47 @@ private fun EmailField(state: PreferencesUiState, onEvent: (PreferencesEvent) ->
             tid = "settings.settings_prefs_email_save",
         )
     }
+    state.emailPassword?.let { EmailPasswordDialog(it, onEvent) }
+}
+
+/** The server wants the password before a confirmed address is changed or removed. */
+@Composable
+private fun EmailPasswordDialog(dialog: EmailPassword, onEvent: (PreferencesEvent) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { if (!dialog.busy) onEvent(PreferencesEvent.DismissEmailPassword) },
+        title = { Text(stringResource(R.string.settings_password_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+                Text(stringResource(R.string.settings_password_message))
+                TpOutlinedTextField(
+                    value = dialog.input,
+                    onValueChange = { onEvent(PreferencesEvent.EmailPasswordChanged(it)) },
+                    label = { Text(stringResource(R.string.settings_password_label)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { onEvent(PreferencesEvent.ConfirmEmailPassword) }),
+                    isError = dialog.incorrect,
+                    supportingText = { if (dialog.incorrect) Text(stringResource(R.string.settings_password_incorrect)) },
+                    tid = "settings.settings_password",
+                )
+            }
+        },
+        confirmButton = {
+            TpTextButton(
+                onClick = { onEvent(PreferencesEvent.ConfirmEmailPassword) },
+                enabled = !dialog.busy && dialog.input.isNotEmpty(),
+                tid = "settings.settings_password_confirm",
+            ) { Text(stringResource(R.string.settings_password_confirm)) }
+        },
+        dismissButton = {
+            TpTextButton(
+                onClick = { onEvent(PreferencesEvent.DismissEmailPassword) },
+                enabled = !dialog.busy,
+                tid = "settings.settings_password_cancel",
+            ) { Text(stringResource(R.string.settings_cancel)) }
+        },
+    )
 }
 
 /** Web TagInput: chips + a field; Enter, comma or leaving the field adds, the chip's ✕ removes. Pending text lives in the ViewModel. */

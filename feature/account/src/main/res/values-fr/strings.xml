@@ -101,4 +101,9 @@
     <string name="account_link_coming_soon">La connexion avec %1$s arrive bientôt.</string>
     <string name="account_err_link_failed">Impossible de lancer l\'association. Réessayez.</string>
     <string name="account_link_done">Méthode de connexion associée.</string>
+    <string name="account_link_password_title">Confirmez votre identité</string>
+    <string name="account_link_password_message">Saisissez votre mot de passe pour effectuer cette modification.</string>
+    <string name="account_link_password_label">Votre mot de passe Voyager</string>
+    <string name="account_link_password_confirm">Confirmer</string>
+    <string name="account_err_fresh_login">Pour votre sécurité, déconnectez-vous, reconnectez-vous, puis effectuez cette modification.</string>
 </resources>

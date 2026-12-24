@@ -101,4 +101,9 @@
     <string name="account_link_coming_soon">El inicio de sesión con %1$s llegará pronto.</string>
     <string name="account_err_link_failed">No se pudo iniciar la vinculación. Inténtalo de nuevo.</string>
     <string name="account_link_done">Método de inicio de sesión vinculado.</string>
+    <string name="account_link_password_title">Confirma que eres tú</string>
+    <string name="account_link_password_message">Introduce tu contraseña para hacer este cambio.</string>
+    <string name="account_link_password_label">Tu contraseña de Voyager</string>
+    <string name="account_link_password_confirm">Confirmar</string>
+    <string name="account_err_fresh_login">Por seguridad, cierra sesión, vuelve a iniciarla y haz este cambio.</string>
 </resources>

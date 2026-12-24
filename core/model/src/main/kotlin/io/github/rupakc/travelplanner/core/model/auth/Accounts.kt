@@ -124,7 +124,7 @@ data class DeleteAccountRequest(
 
 /** `POST /auth/oauth/link-ticket`. */
 @Serializable
-data class LinkTicketRequest(val provider: String, val client: String? = null)
+data class LinkTicketRequest(val provider: String, val client: String? = null, val password: String? = null)
 
 /** `POST /auth/oauth/link-ticket` 200: a relative `start_url` (untrusted until checked). */
 @Serializable

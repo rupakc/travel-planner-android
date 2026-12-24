@@ -75,6 +75,29 @@ class AccountViewModelTest {
             assertEquals(listOf("linkTicket:github"), oauth.calls)
         }
 
+    @Test fun `linking asks for the password when the server wants it`() =
+        runTest(timeout = 30.seconds) {
+            repo.accountResult = account()
+            providers.map = mapOf("github" to AuthProviderInfo(configured = true, startUrl = "/api/auth/oauth/github/start"))
+            oauth.linkTicketResult = AppResult.Failure(AppError.Forbidden("x", "reauth_required"))
+            val vm = vm()
+            vm.onEvent(AccountEvent.LinkRequested("github"))
+            assertEquals(LinkPasswordDialog("github"), vm.state.value.linkPassword)
+            assertEquals(null, vm.state.value.message)
+
+            oauth.linkTicketResult = AppResult.Failure(AppError.Forbidden("x", "password_incorrect"))
+            vm.onEvent(AccountEvent.LinkPasswordInput("wrong"))
+            vm.onEvent(AccountEvent.ConfirmLinkPassword)
+            assertEquals(AccountMessage(R.string.account_err_password_incorrect), vm.state.value.linkPassword?.error)
+
+            oauth.linkTicketResult = AppResult.Success(LinkTicketResponse("http://h/api/auth/oauth/github/start?link=T"))
+            vm.onEvent(AccountEvent.LinkPasswordInput("right"))
+            vm.onEvent(AccountEvent.ConfirmLinkPassword)
+            assertEquals(AccountEffect.OpenLink("http://h/api/auth/oauth/github/start?link=T"), vm.effects.first())
+            assertEquals(null, vm.state.value.linkPassword)
+            assertEquals(listOf("linkTicket:github", "linkTicket:github:wrong", "linkTicket:github:right"), oauth.calls)
+        }
+
     @Test fun `a returning link code reloads the account`() =
         runTest(timeout = 30.seconds) {
             repo.accountResult = account()

@@ -28,6 +28,7 @@ internal fun AppError.toMessage(
             "email_unavailable" -> R.string.account_err_email_unavailable
             "last_sign_in_method" -> R.string.account_err_last_method
             "password_incorrect" -> R.string.account_err_password_incorrect
+            "fresh_login_required" -> R.string.account_err_fresh_login
             "confirmation_mismatch" -> R.string.account_err_confirmation
             "last_admin" -> R.string.account_err_last_admin
             "avatar_too_large" -> R.string.account_err_avatar_large

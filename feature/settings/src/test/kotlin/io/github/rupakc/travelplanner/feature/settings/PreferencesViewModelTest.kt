@@ -3,6 +3,7 @@ package io.github.rupakc.travelplanner.feature.settings
 import androidx.lifecycle.SavedStateHandle
 import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppResult
+import io.github.rupakc.travelplanner.core.model.auth.EmailResponse
 import io.github.rupakc.travelplanner.core.model.health.Health
 import io.github.rupakc.travelplanner.core.model.preferences.Preferences
 import io.github.rupakc.travelplanner.core.model.reference.Nationality
@@ -12,6 +13,7 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeAuthRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeHealthRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeSearchRepository
 import io.github.rupakc.travelplanner.core.testing.fake.TestUser
+import io.github.rupakc.travelplanner.feature.settings.preferences.EmailPassword
 import io.github.rupakc.travelplanner.feature.settings.preferences.EmailStatus
 import io.github.rupakc.travelplanner.feature.settings.preferences.PreferencesEvent
 import io.github.rupakc.travelplanner.feature.settings.preferences.PreferencesViewModel
@@ -118,12 +120,54 @@ class PreferencesViewModelTest {
         model.onEvent(PreferencesEvent.EmailChanged("not-an-email"))
         model.onEvent(PreferencesEvent.SaveEmail)
         assertEquals(EmailStatus.Invalid, model.state.value.emailStatus)
-        auth.emailResult = AppResult.Success("new@example.com")
+        auth.emailResult = AppResult.Success(EmailResponse("new@example.com"))
         model.onEvent(PreferencesEvent.EmailChanged("new@example.com"))
         model.onEvent(PreferencesEvent.SaveEmail)
         assertEquals(EmailStatus.Saved, model.state.value.emailStatus)
         assertEquals("new@example.com", model.state.value.email)
         assertTrue(repo.saved.isEmpty())
+    }
+
+    @Test
+    fun `a new address waits for its link`() {
+        val model = vm()
+        auth.emailResult = AppResult.Success(EmailResponse("old@example.com", true, "new@example.com", true))
+        model.onEvent(PreferencesEvent.EmailChanged("new@example.com"))
+        model.onEvent(PreferencesEvent.SaveEmail)
+        assertEquals(EmailStatus.Pending("new@example.com"), model.state.value.emailStatus)
+        assertEquals("new@example.com", model.state.value.email)
+    }
+
+    @Test
+    fun `the password is asked for when the server wants it`() {
+        val model = vm()
+        auth.emailResult = AppResult.Failure(AppError.Forbidden("x", "reauth_required"))
+        model.onEvent(PreferencesEvent.EmailChanged("new@example.com"))
+        model.onEvent(PreferencesEvent.SaveEmail)
+        assertEquals(EmailPassword(), model.state.value.emailPassword)
+        assertEquals(null, model.state.value.emailStatus)
+
+        auth.emailResult = AppResult.Failure(AppError.Forbidden("x", "password_incorrect"))
+        model.onEvent(PreferencesEvent.EmailPasswordChanged("wrong"))
+        model.onEvent(PreferencesEvent.ConfirmEmailPassword)
+        assertEquals(EmailPassword(incorrect = true), model.state.value.emailPassword)
+
+        auth.emailResult = AppResult.Success(EmailResponse("new@example.com"))
+        model.onEvent(PreferencesEvent.EmailPasswordChanged("right"))
+        model.onEvent(PreferencesEvent.ConfirmEmailPassword)
+        assertEquals(null, model.state.value.emailPassword)
+        assertEquals(EmailStatus.Saved, model.state.value.emailStatus)
+        assertEquals(listOf("new@example.com" to null, "new@example.com" to "wrong", "new@example.com" to "right"), auth.emailCalls)
+    }
+
+    @Test
+    fun `an account without a password is told to sign in again`() {
+        val model = vm()
+        auth.emailResult = AppResult.Failure(AppError.Forbidden("x", "fresh_login_required"))
+        model.onEvent(PreferencesEvent.EmailChanged("new@example.com"))
+        model.onEvent(PreferencesEvent.SaveEmail)
+        assertEquals(EmailStatus.SignInAgain, model.state.value.emailStatus)
+        assertEquals(null, model.state.value.emailPassword)
     }
 
     @Test

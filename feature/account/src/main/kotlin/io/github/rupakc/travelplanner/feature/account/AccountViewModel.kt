@@ -17,6 +17,7 @@ import io.github.rupakc.travelplanner.core.data.telemetry.Telemetry
 import io.github.rupakc.travelplanner.core.domain.auth.OauthCallback
 import io.github.rupakc.travelplanner.core.domain.telemetry.TelemetryEvents
 import io.github.rupakc.travelplanner.core.model.auth.AccountSettings
+import io.github.rupakc.travelplanner.core.model.auth.AuthErrorCodes
 import io.github.rupakc.travelplanner.core.model.auth.IdentityDto
 import io.github.rupakc.travelplanner.core.model.auth.OauthResultKind
 import io.github.rupakc.travelplanner.core.model.auth.QuotaDto
@@ -48,6 +49,14 @@ internal class CacheExportTarget
     }
 
 @Immutable
+internal data class LinkPasswordDialog(
+    val provider: String,
+    val input: String = "",
+    val busy: Boolean = false,
+    val error: AccountMessage? = null,
+)
+
+@Immutable
 internal data class DeleteDialog(val input: String = "", val busy: Boolean = false, val error: AccountMessage? = null)
 
 internal enum class AccountPhase { Loading, Error, Loaded }
@@ -68,6 +77,7 @@ internal data class AccountUiState(
     val nameError: AccountMessage? = null,
     val unlinking: String? = null,
     val delete: DeleteDialog? = null,
+    val linkPassword: LinkPasswordDialog? = null,
     val message: AccountMessage? = null,
 )
 
@@ -91,6 +101,12 @@ internal sealed interface AccountEvent {
 
     /** The user tapped "Link" for [provider]; the browser flow is started by the shell (hook). */
     data class LinkRequested(val provider: String) : AccountEvent
+
+    data class LinkPasswordInput(val text: String) : AccountEvent
+
+    data object ConfirmLinkPassword : AccountEvent
+
+    data object DismissLinkPassword : AccountEvent
 
     data class AskUnlink(val provider: String) : AccountEvent
 
@@ -158,6 +174,9 @@ internal class AccountViewModel
                 AccountEvent.RemoveAvatar -> removeAvatar()
                 AccountEvent.VerifyEmail -> verifyEmail()
                 is AccountEvent.LinkRequested -> link(event.provider)
+                is AccountEvent.LinkPasswordInput -> mutable.update { s -> s.copy(linkPassword = s.linkPassword?.copy(input = event.text, error = null)) }
+                AccountEvent.DismissLinkPassword -> mutable.update { it.copy(linkPassword = null) }
+                AccountEvent.ConfirmLinkPassword -> confirmLinkPassword()
                 is AccountEvent.AskUnlink -> mutable.update { it.copy(unlinking = event.provider) }
                 AccountEvent.DismissUnlink -> mutable.update { it.copy(unlinking = null) }
                 AccountEvent.ConfirmUnlink -> unlink()
@@ -305,18 +324,37 @@ internal class AccountViewModel
                     mutable.update { it.copy(message = AccountMessage(R.string.account_link_coming_soon, arg = label)) }
                     return@launch
                 }
-                when (val ticket = oauth.linkTicket(provider)) {
-                    is AppResult.Success -> {
-                        val url = ticket.value.startUrl
-                        if (url != null) {
-                            effectChannel.trySend(AccountEffect.OpenLink(url))
-                        } else {
-                            mutable.update { it.copy(message = AccountMessage(R.string.account_err_link_failed)) }
-                        }
-                    }
+                takeLinkTicket(provider, password = null)
+            }
+        }
 
-                    is AppResult.Failure -> {
-                        mutable.update { it.copy(message = ticket.error.toMessage(R.string.account_err_link_failed)) }
+        private fun confirmLinkPassword() {
+            val dialog = mutable.value.linkPassword?.takeIf { !it.busy && it.input.isNotEmpty() } ?: return
+            mutable.update { it.copy(linkPassword = dialog.copy(busy = true, error = null)) }
+            viewModelScope.launch { takeLinkTicket(dialog.provider, dialog.input) }
+        }
+
+        /** The server may want the password first; a wrong one keeps the dialog open. */
+        private suspend fun takeLinkTicket(provider: String, password: String?) {
+            when (val ticket = oauth.linkTicket(provider, password)) {
+                is AppResult.Success -> {
+                    mutable.update { it.copy(linkPassword = null) }
+                    val url = ticket.value.startUrl
+                    if (url != null) {
+                        effectChannel.trySend(AccountEffect.OpenLink(url))
+                    } else {
+                        mutable.update { it.copy(message = AccountMessage(R.string.account_err_link_failed)) }
+                    }
+                }
+
+                is AppResult.Failure -> {
+                    val message = ticket.error.toMessage(R.string.account_err_link_failed)
+                    mutable.update {
+                        when {
+                            AccountRules.codeOf(ticket.error) == AuthErrorCodes.REAUTH_REQUIRED -> it.copy(linkPassword = LinkPasswordDialog(provider))
+                            password != null -> it.copy(linkPassword = LinkPasswordDialog(provider, error = message))
+                            else -> it.copy(message = message)
+                        }
                     }
                 }
             }

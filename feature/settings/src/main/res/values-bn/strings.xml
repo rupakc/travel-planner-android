@@ -112,4 +112,11 @@
     <string name="settings_server_switch_title">সার্ভার বদলাবেন?</string>
     <string name="settings_server_switch_message">%1$s-এ গেলে আপনি সাইন আউট হবেন এবং এই ডিভাইসে ক্যাশ করা ভ্রমণ ও চ্যাট মুছে যাবে। নতুন সার্ভারে আপনাকে সাইন ইন করতে হবে।</string>
     <string name="settings_server_switch_confirm">বদলান ও সাইন আউট করুন</string>
+    <string name="settings_prefs_email_pending">আমরা %1$s-এ একটি লিংক পাঠিয়েছি। লিংকটি খুললে ঠিকানাটি ব্যবহার করা হবে।</string>
+    <string name="settings_prefs_email_sign_in_again">নিরাপত্তার জন্য সাইন আউট করে আবার সাইন ইন করুন, তারপর এই পরিবর্তন করুন।</string>
+    <string name="settings_password_title">নিশ্চিত করুন যে এটি আপনিই</string>
+    <string name="settings_password_message">এই পরিবর্তন করতে আপনার পাসওয়ার্ড দিন।</string>
+    <string name="settings_password_label">আপনার Voyager পাসওয়ার্ড</string>
+    <string name="settings_password_incorrect">এই পাসওয়ার্ডটি ভুল।</string>
+    <string name="settings_password_confirm">নিশ্চিত করুন</string>
 </resources>

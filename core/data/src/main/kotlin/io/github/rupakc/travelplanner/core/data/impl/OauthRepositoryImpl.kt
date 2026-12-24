@@ -54,11 +54,11 @@ class OauthRepositoryImpl
             return AppResult.Success(url)
         }
 
-        override suspend fun linkTicket(provider: String): AppResult<LinkTicketResponse> {
+        override suspend fun linkTicket(provider: String, password: String?): AppResult<LinkTicketResponse> {
             if (provider !in PROVIDERS) return AppResult.Failure(AppError.Unknown(null))
             val base = baseUrlProvider.current()?.toString() ?: return AppResult.Failure(AppError.NotConfigured())
             val response =
-                when (val result = apiCall { api.linkTicket(LinkTicketRequest(provider, CLIENT)) }) {
+                when (val result = apiCall { api.linkTicket(LinkTicketRequest(provider, CLIENT, password)) }) {
                     is AppResult.Failure -> return result
                     is AppResult.Success -> result.value
                 }

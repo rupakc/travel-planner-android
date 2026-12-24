@@ -172,4 +172,9 @@
     <string name="auth_verify_switch_body">Este enlace confirmó la cuenta %2$s, pero has iniciado sesión como %1$s. ¿Cambiar a %2$s?</string>
     <string name="auth_verify_switch_confirm">Cerrar sesión y cambiar</string>
     <string name="auth_verify_switch_cancel">Seguir con mi sesión</string>
+    <string name="auth_verify_password_title">Confirma que eres tú</string>
+    <string name="auth_verify_password_label">Tu contraseña de Voyager</string>
+    <string name="auth_err_password_incorrect">Esa contraseña es incorrecta.</string>
+    <string name="auth_err_confirm_password_required">Introduce tu contraseña de Voyager para confirmar esta dirección de correo.</string>
+    <string name="auth_err_confirm_sign_in_required">Inicia sesión en tu cuenta y vuelve a abrir este enlace.</string>
 </resources>

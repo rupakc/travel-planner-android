@@ -142,4 +142,9 @@
     <string name="auth_verify_switch_body">Ce lien a confirmé le compte %2$s, mais vous êtes connecté en tant que %1$s. Passer à %2$s ?</string>
     <string name="auth_verify_switch_confirm">Se déconnecter et changer</string>
     <string name="auth_verify_switch_cancel">Rester connecté</string>
+    <string name="auth_verify_password_title">Confirmez votre identité</string>
+    <string name="auth_verify_password_label">Votre mot de passe Voyager</string>
+    <string name="auth_err_password_incorrect">Ce mot de passe est incorrect.</string>
+    <string name="auth_err_confirm_password_required">Saisissez votre mot de passe Voyager pour confirmer cette adresse e-mail.</string>
+    <string name="auth_err_confirm_sign_in_required">Connectez-vous à votre compte, puis ouvrez de nouveau ce lien.</string>
 </resources>

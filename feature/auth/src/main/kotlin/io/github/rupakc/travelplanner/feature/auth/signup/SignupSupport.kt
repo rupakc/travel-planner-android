@@ -49,6 +49,9 @@ internal fun accountErrorCopy(code: String?): Int? =
         "rate_limited" -> R.string.auth_err_rate_limited
         "email_unverified" -> R.string.auth_err_email_unverified
         "account_pending" -> R.string.auth_err_account_pending
+        "password_incorrect" -> R.string.auth_err_password_incorrect
+        "confirm_password_required" -> R.string.auth_err_confirm_password_required
+        "confirm_sign_in_required" -> R.string.auth_err_confirm_sign_in_required
         else -> null
     }
 

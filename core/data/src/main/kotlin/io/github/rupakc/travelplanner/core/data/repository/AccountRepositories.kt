@@ -74,8 +74,11 @@ interface SignupRepository {
     /** Stores the session when the response carries one. */
     suspend fun verifyEmail(token: String): AppResult<VerifyEmailResponse>
 
-    /** Redeems the token but does not store a returned session: the caller decides with [storeSession] (e.g. another user is signed in). */
-    suspend fun redeemEmailToken(token: String): AppResult<VerifyEmailResponse>
+    /**
+     * Redeems the token but does not store a returned session: the caller decides with [storeSession] (e.g. another user
+     * is signed in). [password] only when the server asked for it; a refusal leaves the token usable.
+     */
+    suspend fun redeemEmailToken(token: String, password: String? = null): AppResult<VerifyEmailResponse>
 
     /** Stores the session of a [redeemEmailToken] response (clears local data first when it is another user) and forwards the game delta. */
     suspend fun storeSession(response: VerifyEmailResponse): AppResult<Unit>
@@ -98,7 +101,7 @@ interface OauthRepository {
     suspend fun complete(request: OauthCompleteRequest): AppResult<OauthResult>
 
     /** `POST /auth/oauth/link-ticket` for linking from the account area. */
-    suspend fun linkTicket(provider: String): AppResult<LinkTicketResponse>
+    suspend fun linkTicket(provider: String, password: String? = null): AppResult<LinkTicketResponse>
 
     /** True while an attempt waits for its callback. */
     fun hasPendingAttempt(): Boolean

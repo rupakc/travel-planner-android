@@ -113,4 +113,11 @@
     <string name="settings_server_switch_title">Changer de serveur ?</string>
     <string name="settings_server_switch_message">Passer à %1$s vous déconnecte et efface les voyages et les chats en cache sur cet appareil. Vous vous connecterez sur le nouveau serveur.</string>
     <string name="settings_server_switch_confirm">Changer et se déconnecter</string>
+    <string name="settings_prefs_email_pending">Nous avons envoyé un lien à %1$s. L\'adresse sera utilisée une fois le lien ouvert.</string>
+    <string name="settings_prefs_email_sign_in_again">Pour votre sécurité, déconnectez-vous, reconnectez-vous, puis effectuez cette modification.</string>
+    <string name="settings_password_title">Confirmez votre identité</string>
+    <string name="settings_password_message">Saisissez votre mot de passe pour effectuer cette modification.</string>
+    <string name="settings_password_label">Votre mot de passe Voyager</string>
+    <string name="settings_password_incorrect">Ce mot de passe est incorrect.</string>
+    <string name="settings_password_confirm">Confirmer</string>
 </resources>

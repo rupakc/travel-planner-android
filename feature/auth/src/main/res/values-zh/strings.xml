@@ -142,4 +142,9 @@
     <string name="auth_verify_switch_body">此链接确认的是账号 %2$s，但你当前以 %1$s 登录。要切换到 %2$s 吗？</string>
     <string name="auth_verify_switch_confirm">退出并切换</string>
     <string name="auth_verify_switch_cancel">保持登录</string>
+    <string name="auth_verify_password_title">确认是你本人</string>
+    <string name="auth_verify_password_label">你的 Voyager 密码</string>
+    <string name="auth_err_password_incorrect">密码不正确。</string>
+    <string name="auth_err_confirm_password_required">请输入你的 Voyager 密码以确认此邮箱地址。</string>
+    <string name="auth_err_confirm_sign_in_required">请先登录你的帐号，然后重新打开此链接。</string>
 </resources>

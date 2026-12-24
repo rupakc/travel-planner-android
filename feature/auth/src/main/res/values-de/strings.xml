@@ -142,4 +142,9 @@
     <string name="auth_verify_switch_body">Dieser Link hat das Konto %2$s bestätigt, du bist aber als %1$s angemeldet. Zu %2$s wechseln?</string>
     <string name="auth_verify_switch_confirm">Abmelden und wechseln</string>
     <string name="auth_verify_switch_cancel">Angemeldet bleiben</string>
+    <string name="auth_verify_password_title">Bestätige, dass du es bist</string>
+    <string name="auth_verify_password_label">Dein Voyager-Passwort</string>
+    <string name="auth_err_password_incorrect">Dieses Passwort ist falsch.</string>
+    <string name="auth_err_confirm_password_required">Gib dein Voyager-Passwort ein, um diese E-Mail-Adresse zu bestätigen.</string>
+    <string name="auth_err_confirm_sign_in_required">Melde dich bei deinem Konto an und öffne diesen Link dann erneut.</string>
 </resources>

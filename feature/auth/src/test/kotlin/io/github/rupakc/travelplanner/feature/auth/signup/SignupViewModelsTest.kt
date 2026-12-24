@@ -271,6 +271,40 @@ class SignupViewModelsTest {
     }
 
     @Test
+    fun `a link that needs the password asks for it and goes again with it`() =
+        runTest(timeout = 30.seconds) {
+            repo.verifyResult = AppResult.Failure(AppError.Forbidden("x", "confirm_password_required"))
+            val vm = verify("abc")
+            assertEquals(VerifyPhase.NeedsPassword, vm.state.value.phase)
+            assertEquals(null, vm.state.value.error)
+            assertFalse(vm.state.value.canSubmitPassword)
+            assertFalse(telemetry.events.any { it.first == "email_verify" })
+
+            repo.verifyResult = AppResult.Failure(AppError.Forbidden("x", "password_incorrect"))
+            vm.onEvent(VerifyEmailEvent.PasswordChanged("wrong"))
+            vm.onEvent(VerifyEmailEvent.SubmitPassword)
+            assertEquals(VerifyPhase.NeedsPassword, vm.state.value.phase)
+            assertEquals(AuthMessage.Local(R.string.auth_err_password_incorrect), vm.state.value.error)
+            assertEquals("", vm.state.value.password)
+
+            repo.verifyResult = AppResult.Success(VerifyEmailResponse("verified", session, GameDelta()))
+            vm.onEvent(VerifyEmailEvent.PasswordChanged("right"))
+            vm.onEvent(VerifyEmailEvent.SubmitPassword)
+            assertEquals(VerifyPhase.SignedIn, vm.state.value.phase)
+            assertEquals("", vm.state.value.password)
+            assertEquals(listOf("redeem:abc", "redeem:abc:wrong", "redeem:abc:right", "store:jane"), repo.calls)
+        }
+
+    @Test
+    fun `an account without a password is asked to sign in first`() {
+        repo.verifyResult = AppResult.Failure(AppError.Forbidden("x", "confirm_sign_in_required"))
+        val vm = verify("abc")
+        assertEquals(VerifyPhase.Failed, vm.state.value.phase)
+        assertEquals(AuthMessage.Local(R.string.auth_err_confirm_sign_in_required), vm.state.value.error)
+        assertFalse(vm.state.value.canResend)
+    }
+
+    @Test
     fun `expired link offers a resend for the typed address`() {
         repo.verifyResult = AppResult.Failure(AppError.Client(410, "x", "token_expired"))
         val vm = verify("abc")

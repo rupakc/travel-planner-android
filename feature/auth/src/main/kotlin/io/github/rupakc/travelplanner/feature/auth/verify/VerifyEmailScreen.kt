@@ -22,6 +22,7 @@ import io.github.rupakc.travelplanner.feature.auth.ui.AuthCardScaffold
 import io.github.rupakc.travelplanner.feature.auth.ui.AuthErrorBanner
 import io.github.rupakc.travelplanner.feature.auth.ui.AuthStatusText
 import io.github.rupakc.travelplanner.feature.auth.ui.AuthTextField
+import io.github.rupakc.travelplanner.feature.auth.ui.PasswordTextField
 
 /**
  * Verify route. The token is the route argument (deep link); without one the user pastes the link or code.
@@ -46,6 +47,7 @@ internal fun VerifyEmailScreen(
             VerifyPhase.SignedIn, VerifyPhase.Confirmed -> R.string.auth_verify_confirmed
             VerifyPhase.Working -> R.string.auth_verify_working
             VerifyPhase.ConfirmSwitch -> R.string.auth_verify_switch_title
+            VerifyPhase.NeedsPassword -> R.string.auth_verify_password_title
             else -> R.string.auth_verify_paste_title
         }
     AuthCardScaffold(title = stringResource(title), subtitle = null, modifier = modifier) {
@@ -72,6 +74,11 @@ internal fun VerifyEmailScreen(
                 )
             }
 
+            VerifyPhase.NeedsPassword -> {
+                PasswordBlock(state, onEvent)
+                BackToSignIn(onDone)
+            }
+
             VerifyPhase.SignedIn, VerifyPhase.Confirmed -> {
                 TpButton(stringResource(R.string.auth_verify_to_account), onDone, modifier = Modifier.fillMaxWidth(), tid = "verify.done")
             }
@@ -79,16 +86,43 @@ internal fun VerifyEmailScreen(
             VerifyPhase.NeedsToken, VerifyPhase.Failed -> {
                 if (state.canResend) ResendBlock(state, onEvent)
                 PasteBlock(state, onEvent)
-                TpButton(
-                    stringResource(R.string.auth_check_back),
-                    onDone,
-                    variant = TpButtonVariant.Text,
-                    modifier = Modifier.fillMaxWidth(),
-                    tid = "auth.auth_check_back",
-                )
+                BackToSignIn(onDone)
             }
         }
     }
+}
+
+@Composable
+private fun BackToSignIn(onDone: () -> Unit) {
+    TpButton(
+        stringResource(R.string.auth_check_back),
+        onDone,
+        variant = TpButtonVariant.Text,
+        modifier = Modifier.fillMaxWidth(),
+        tid = "auth.auth_check_back",
+    )
+}
+
+@Composable
+private fun PasswordBlock(state: VerifyEmailUiState, onEvent: (VerifyEmailEvent) -> Unit) {
+    AuthStatusText(stringResource(R.string.auth_err_confirm_password_required))
+    PasswordTextField(
+        value = state.password,
+        onValueChange = { onEvent(VerifyEmailEvent.PasswordChanged(it)) },
+        label = stringResource(R.string.auth_verify_password_label),
+        visible = state.passwordVisible,
+        onToggleVisible = { onEvent(VerifyEmailEvent.TogglePassword) },
+        enabled = true,
+        imeAction = ImeAction.Done,
+        onImeAction = { onEvent(VerifyEmailEvent.SubmitPassword) },
+    )
+    TpButton(
+        stringResource(R.string.auth_verify_confirm),
+        { onEvent(VerifyEmailEvent.SubmitPassword) },
+        enabled = state.canSubmitPassword,
+        modifier = Modifier.fillMaxWidth(),
+        tid = "verify.password_submit",
+    )
 }
 
 @Composable

@@ -115,7 +115,8 @@ class FakeSignupRepository : SignupRepository {
 
     override suspend fun verifyEmail(token: String) = verifyResult.also { calls += "verifyEmail:$token" }
 
-    override suspend fun redeemEmailToken(token: String) = verifyResult.also { calls += "redeem:$token" }
+    override suspend fun redeemEmailToken(token: String, password: String?) =
+        verifyResult.also { calls += if (password == null) "redeem:$token" else "redeem:$token:$password" }
 
     override suspend fun storeSession(response: VerifyEmailResponse): AppResult<Unit> {
         calls += "store:${response.session?.user?.username}"
@@ -149,7 +150,8 @@ class FakeOauthRepository : OauthRepository {
 
     override suspend fun complete(request: OauthCompleteRequest) = completeResult.also { calls += "complete:${request.username}" }
 
-    override suspend fun linkTicket(provider: String) = linkTicketResult.also { calls += "linkTicket:$provider" }
+    override suspend fun linkTicket(provider: String, password: String?) =
+        linkTicketResult.also { calls += if (password == null) "linkTicket:$provider" else "linkTicket:$provider:$password" }
 
     override fun hasPendingAttempt() = pending
 
