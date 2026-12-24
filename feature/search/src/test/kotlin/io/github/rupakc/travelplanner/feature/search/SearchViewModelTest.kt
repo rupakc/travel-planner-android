@@ -98,11 +98,23 @@ class SearchViewModelTest {
     fun `pre-fills the form from preferences`() {
         val form = vm().state.value.form
         assertEquals("Indian", form.nationality)
-        assertEquals("1000", form.budgetUsd)
+        // The saved spending style ("low") is a hint, never an amount: the budget stays empty.
+        assertEquals("", form.budgetUsd)
         assertEquals(listOf("food"), form.interests)
         assertEquals(TravellerCounts(adults = 2), form.travellers)
         assertEquals("2026-11-12", form.departureDate)
         assertEquals("2026-11-19", form.returnDate)
+    }
+
+    @Test
+    fun `the spending style hint is offered only when the backend passes the style on`() {
+        assertFalse(vm().state.value.spendingStyleEnabled)
+        journeyFlags.flags = JourneyFlags(trips = true, tripType = true, carbonAppetite = true, spendingStyle = true)
+        val state = vm().state.value
+        assertTrue(state.spendingStyleEnabled)
+        // The saved style ("low") is known to the screen, and the budget is still empty.
+        assertEquals("low", state.preferences?.budgetCategory)
+        assertEquals("", state.form.budgetUsd)
     }
 
     @Test
@@ -121,7 +133,11 @@ class SearchViewModelTest {
         runTest {
             val vm = vm()
             vm.effect.test {
-                vm.onEvent(SearchFormEvent.UpdateForm(vm.state.value.form.copy(origin = "JFK", destination = "HND", budgetUsd = "9000")))
+                vm.onEvent(
+                    SearchFormEvent.UpdateForm(
+                        vm.state.value.form.copy(origin = "JFK", destination = "HND", budgetUsd = "9000", travellers = TravellerCounts(adults = 3)),
+                    ),
+                )
                 vm.onEvent(SearchFormEvent.AddStop)
                 vm.onEvent(SearchFormEvent.UpdateStop(0, ExtraStop("Seoul", "2")))
                 vm.onEvent(SearchFormEvent.Submit)
@@ -131,7 +147,9 @@ class SearchViewModelTest {
             assertEquals(listOf("Seoul", "HND"), request.destinations)
             assertEquals(listOf(2, null), request.destinationNights)
             assertEquals(9000.0, request.budgetUsd)
-            assertEquals("high", prefs.current.value.budgetCategory)
+            // A budget typed for one trip never rewrites the saved spending style (9000 used to make it "high").
+            assertEquals("low", prefs.current.value.budgetCategory)
+            assertEquals(3, prefs.current.value.numTravelers)
             assertEquals("Pune", prefs.current.value.currentResidence)
             assertEquals("JFK", recent.recent.first().single().search.origin)
         }
@@ -147,7 +165,7 @@ class SearchViewModelTest {
                 assertEquals(SearchEffect.SearchStarted, awaitItem())
             }
             assertEquals(1500.5, search.started.single().budgetUsd)
-            assertEquals("medium", prefs.current.value.budgetCategory)
+            assertEquals("low", prefs.current.value.budgetCategory)
         }
 
     @Test

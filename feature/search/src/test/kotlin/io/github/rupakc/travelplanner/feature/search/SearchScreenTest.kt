@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -27,6 +28,7 @@ import io.github.rupakc.travelplanner.core.domain.search.CompareErrorReason
 import io.github.rupakc.travelplanner.core.domain.search.SearchForm
 import io.github.rupakc.travelplanner.core.domain.search.SearchFormIssue
 import io.github.rupakc.travelplanner.core.domain.search.describeRecentSearch
+import io.github.rupakc.travelplanner.core.model.preferences.Preferences
 import io.github.rupakc.travelplanner.core.model.preferences.RecentSearch
 import io.github.rupakc.travelplanner.core.model.preferences.RecentSearchIn
 import io.github.rupakc.travelplanner.core.model.reference.Airport
@@ -250,5 +252,62 @@ class SearchScreenTest {
         // The explainer sits below the slider, so bring it on-screen before asserting it shows.
         compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_carbon_explainer"))
         compose.onNodeWithTag("search_carbon_explainer").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the budget field says what the budget covers`() {
+        show(SearchUiState(today = TestToday))
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_budget_help"))
+        compose.onNodeWithTag("search_budget_help").assertTextEquals("For the whole trip and everyone travelling.")
+    }
+
+    @Test
+    fun `a chosen spending style is named as a hint while the budget is empty, never as an amount`() {
+        val saved = Preferences(budgetCategory = "high")
+        show(SearchUiState(today = TestToday, preferences = saved, spendingStyleEnabled = true))
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_budget_help"))
+        compose
+            .onNodeWithTag("search_budget_help")
+            .assertTextEquals(
+                "For the whole trip and everyone travelling. No budget set. Your saved spending style (Luxury) is used as a hint, not as a limit.",
+            )
+    }
+
+    @Test
+    fun `no spending style hint beside a typed budget, for the default style, or on an older backend`() {
+        val covers = "For the whole trip and everyone travelling."
+        var state by mutableStateOf(
+            SearchUiState(
+                today = TestToday,
+                form = SearchForm.initial(TestToday).copy(budgetUsd = "2500"),
+                preferences = Preferences(budgetCategory = "high"),
+                spendingStyleEnabled = true,
+            ),
+        )
+        compose.setContent {
+            TravelTheme {
+                SearchScreen(
+                    state = state,
+                    discover = DiscoverUiState(TestToday),
+                    compare = CompareUiState(TestToday),
+                    import = ImportUiState(TestToday),
+                    lookups = SearchLookups.None,
+                    onEvent = {},
+                    onDiscoverEvent = {},
+                    onCompareEvent = {},
+                    onImportEvent = {},
+                    onPlanDiscovered = {},
+                    onPlanCompared = {},
+                    onPickImages = {},
+                    wide = false,
+                )
+            }
+        }
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_budget_help"))
+        compose.onNodeWithTag("search_budget_help").assertTextEquals(covers)
+        state = SearchUiState(today = TestToday, preferences = Preferences(budgetCategory = "medium"), spendingStyleEnabled = true)
+        compose.onNodeWithTag("search_budget_help").assertTextEquals(covers)
+        state = SearchUiState(today = TestToday, preferences = Preferences(budgetCategory = "low"), spendingStyleEnabled = false)
+        compose.onNodeWithTag("search_budget_help").assertTextEquals(covers)
     }
 }

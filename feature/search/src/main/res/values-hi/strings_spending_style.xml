@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the Search form's budget covers, and the saved spending style as a hint (web search:form.budgetHelp, budgetStyleHint, styleLow, styleHigh). The style is never an amount of money. -->
+    <string name="search_budget_help">पूरी यात्रा और सभी यात्रियों के लिए।</string>
+    <string name="search_budget_style_hint">कोई बजट नहीं दिया गया। आपका सहेजा हुआ खर्च का तरीका (%1$s) एक संकेत के रूप में इस्तेमाल होता है, सीमा के रूप में नहीं।</string>
+    <string name="search_budget_help_with_style">%1$s %2$s</string>
+    <string name="search_style_low">बजट</string>
+    <string name="search_style_high">लग्ज़री</string>
+</resources>

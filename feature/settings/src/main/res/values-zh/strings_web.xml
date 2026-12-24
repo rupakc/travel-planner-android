@@ -31,7 +31,6 @@
     <string name="settings_notif_price">价格提醒</string>
     <string name="settings_notifications">通知</string>
     <string name="settings_prefs_access">无障碍需求</string>
-    <string name="settings_prefs_budget_label">预算类别</string>
     <string name="settings_prefs_email">票价提醒邮箱</string>
     <string name="settings_prefs_email_failed">无法保存你的邮箱，请重试。</string>
     <string name="settings_prefs_email_help">仅用于你选择通过邮件接收的票价提醒。留空即可删除。</string>
@@ -53,7 +52,6 @@
     <string name="settings_prefs_save_failed">保存失败</string>
     <string name="settings_prefs_saved">偏好已保存！</string>
     <string name="settings_prefs_saving">正在保存…</string>
-    <string name="settings_prefs_section_budget">旅行预算</string>
     <string name="settings_prefs_section_documents">证件</string>
     <string name="settings_prefs_section_identity">身份</string>
     <string name="settings_prefs_section_style">旅行风格</string>

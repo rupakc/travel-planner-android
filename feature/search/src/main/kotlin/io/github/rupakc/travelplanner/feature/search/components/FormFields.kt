@@ -52,6 +52,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -308,7 +309,10 @@ private fun DateBox(label: String, value: String, onClick: () -> Unit, modifier:
     }
 }
 
-/** Numeric budget field; [label]/[placeholder] differ per mode (web copy). */
+/**
+ * Numeric budget field; [label]/[placeholder] differ per mode (web copy). Under it, always, what the budget covers
+ * (the whole trip and everyone travelling), followed by [styleHint] when the saved spending style is used as a hint.
+ */
 @Composable
 internal fun BudgetField(
     value: String,
@@ -317,21 +321,32 @@ internal fun BudgetField(
     placeholder: String,
     modifier: Modifier = Modifier,
     errorText: String? = null,
+    styleHint: String? = null,
 ) {
-    TpOutlinedTextField(
-        value = value,
-        onValueChange = { onValueChange(it.filter { c -> c.isDigit() || c == '.' }) },
-        modifier = modifier.fillMaxWidth(),
-        label = { Text(label) },
-        placeholder = { Text(placeholder) },
-        prefix = { Text(stringResource(R.string.search_usd_prefix)) },
-        singleLine = true,
-        isError = errorText != null,
-        supportingText = errorText?.let { { Text(it) } },
-        shape = TravelShape.Input,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-        tid = "search.search_usd_prefix",
-    )
+    val covers = stringResource(R.string.search_budget_help)
+    val help = if (styleHint == null) covers else stringResource(R.string.search_budget_help_with_style, covers, styleHint)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        TpOutlinedTextField(
+            value = value,
+            onValueChange = { onValueChange(it.filter { c -> c.isDigit() || c == '.' }) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(label) },
+            placeholder = { Text(placeholder) },
+            prefix = { Text(stringResource(R.string.search_usd_prefix)) },
+            singleLine = true,
+            isError = errorText != null,
+            supportingText = errorText?.let { { Text(it) } },
+            shape = TravelShape.Input,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+            tid = "search.search_usd_prefix",
+        )
+        Text(
+            help,
+            style = TravelTheme.typography.bodySmall,
+            color = TravelTheme.colors.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().testTag("search_budget_help"),
+        )
+    }
 }
 
 @StringRes
