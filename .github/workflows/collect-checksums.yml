@@ -17,40 +17,12 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platform-tools platforms;android-36 platforms;android-37.0 build-tools;36.0.0"
-      - name: Wrapper checksums
-        run: |
-          v=$(sed -nE 's/.*gradle-([0-9.]+)-bin.zip/\1/p' gradle/wrapper/gradle-wrapper.properties)
-          echo "DIST $(curl -fsSL https://services.gradle.org/distributions/gradle-$v-bin.zip.sha256)"
-          echo "JAR $(curl -fsSL https://services.gradle.org/distributions/gradle-$v-wrapper.jar.sha256)"
-          sha256sum gradle/wrapper/gradle-wrapper.jar
       - name: Write metadata
         run: |
-          mkdir -p gradle
-          cat > gradle/verification-metadata.xml <<'X'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <verification-metadata xmlns="https://schema.gradle.org/dependency-verification" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
-             <configuration>
-                <verify-metadata>false</verify-metadata>
-                <verify-signatures>false</verify-signatures>
-                <trusted-artifacts>
-                   <trust file=".*-(sources|javadoc)[.]jar" regex="true"/>
-                </trusted-artifacts>
-             </configuration>
-             <components/>
-          </verification-metadata>
-          X
-          run() { ./gradlew --write-verification-metadata sha256 --no-configuration-cache --no-build-cache --continue \
-            spotlessCheck detekt lintLocalDebug testLocalDebugUnitTest assembleLocalDebug assembleProdRelease \
-            :app:verifyReleaseKeepRules :app:assembleLocalDebugAndroidTest :build-logic:convention:test; }
-          run || run
-      - name: Other systems' build tools
-        run: |
-          for v in $(sed -nE 's/.*group="com.android.tools.build" name="aapt2" version="([^"]+)".*/\1/p' gradle/verification-metadata.xml); do
-            for os in osx windows linux; do
-              echo "AAPT2 $v $os $(curl -fsSL "https://dl.google.com/android/maven2/com/android/tools/build/aapt2/$v/aapt2-$v-$os.jar" | sha256sum | cut -d' ' -f1)"
-            done
-          done
-          grep -nE 'artifact name="[^"]*(linux|osx|macos|darwin|windows|x86_64|aarch64)[^"]*"' gradle/verification-metadata.xml || true
+          cp gradle/verification-metadata.xml /tmp/before.xml
+          ./gradlew --write-verification-metadata sha256 --no-configuration-cache --dry-run :app:connectedLocalDebugAndroidTest | tail -5
+          scripts/add-aapt2-checksums.py gradle/verification-metadata.xml
+          diff /tmp/before.xml gradle/verification-metadata.xml | head -400 || true
       - name: Print
         run: |
           wc gradle/verification-metadata.xml
