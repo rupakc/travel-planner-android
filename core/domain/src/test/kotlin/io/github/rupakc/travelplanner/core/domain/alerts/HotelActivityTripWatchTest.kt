@@ -38,7 +38,7 @@ class HotelActivityTripWatchTest {
     private fun json(text: String) = TravelJson.parseToJsonElement(text) as JsonObject
 
     @Test
-    fun `hotel guests count every traveller, one room up to four`() {
+    fun `hotel guests count every traveller, one room per two`() {
         assertEquals(HotelGuests(2, 1), hotelGuests(search.copy(adults = 2)))
         // one room per two guests, the one room rule of the app
         assertEquals(HotelGuests(4, 2), hotelGuests(search.copy(adults = 2, children = 2)))
@@ -79,7 +79,8 @@ class HotelActivityTripWatchTest {
         assertEquals(410.0, spec.estimateTotal)
         assertEquals(360.0, hotelWatchSpec(Hotel(name = "X", pricePerNightUsd = 90.0), search, today)!!.estimateTotal)
         assertNull(hotelWatchSpec(Hotel(name = "X"), search, today)!!.estimateTotal)
-        assertEquals(820.0, hotelWatchSpec(hotel, search.copy(adults = 6), today)!!.estimateTotal)
+        // six guests = three rooms
+        assertEquals(1230.0, hotelWatchSpec(hotel, search.copy(adults = 6), today)!!.estimateTotal)
         assertNull(hotelWatchSpec(hotel.copy(name = " "), search, today))
     }
 

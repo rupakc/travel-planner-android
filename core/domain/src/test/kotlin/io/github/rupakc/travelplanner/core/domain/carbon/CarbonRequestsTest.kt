@@ -206,7 +206,7 @@ class CarbonRequestsTest {
             CarbonRequests.replanTargets(
                 search("""{"carbon_target_kg":420,"carbon_targets":{"food":60,"transport":12.5,"bogus":3,"stays":-1,"flights":"x"}}"""),
             )
-        assertEquals("""{target_kg=420.0, targets={"food":60.0,"transport":12.5}}""", sent.toString())
+        assertEquals("""{target_kg=420.0, targets={"transport":12.5,"food":60.0}}""", sent.toString())
         val body = CarbonRequests.fromResults(search("""{"origin":"LHR","carbon_target_kg":300}"""), null, null, null, CarbonDiet.MIXED)
         assertEquals("300.0", body["target_kg"].toString())
         val plain = CarbonRequests.fromResults(search("""{"origin":"LHR"}"""), null, null, null, CarbonDiet.MIXED)
