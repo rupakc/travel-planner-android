@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_wording_ai_estimate">KI-Schätzung, kein Angebot</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="one">Gesamte Reise für %1$d Reisenden, Flüge inklusive.</item>
+        <item quantity="other">Gesamte Reise für alle %1$d Reisenden zusammen, Flüge inklusive.</item>
+    </plurals>
+    <string name="search_wording_compare_under">Unter dem Budget, laut dieser Schätzung</string>
+    <string name="search_wording_compare_over">Über dem Budget, laut dieser Schätzung</string>
+    <plurals name="search_wording_compare_party_total">
+        <item quantity="one">Etwa %1$s für %2$d Reisenden</item>
+        <item quantity="other">Etwa %1$s für alle %2$d Reisenden</item>
+    </plurals>
+    <string name="search_wording_compare_note">Die geschätzten Reisekosten addieren den günstigsten gefundenen Flug und unsere Referenz-Tagesausgaben (Unterkunft inklusive) für jeden Reisetag. Das ist eine Schätzung, kein Angebot; ein als „Schätzung“ markierter Flugpreis wurde von der KI geschrieben. Dein Budget wird mit den Kosten für alle Reisenden verglichen.</string>
+</resources>

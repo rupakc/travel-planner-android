@@ -37,7 +37,6 @@
     <string name="search_compare_need_two">তুলনার জন্য অন্তত দুটি আলাদা গন্তব্য যোগ করুন।</string>
     <string name="search_compare_no_fee">কোনো ফি নেই</string>
     <string name="search_compare_nonstop">নন-স্টপ</string>
-    <string name="search_compare_over_budget">বাজেটের বেশি</string>
     <string name="search_compare_partial">আংশিক — কিছু খরচ অজানা</string>
     <string name="search_compare_per_day">%1$s / দিন</string>
     <string name="search_compare_poor_days">%2$s দিনের মধ্যে %1$s দিন খারাপ</string>
@@ -58,7 +57,6 @@
     </plurals>
     <string name="search_compare_submit">গন্তব্য তুলনা করুন</string>
     <string name="search_compare_unavailable">সার্ভিস পাওয়া যাচ্ছে না — আবার চেষ্টা করুন</string>
-    <string name="search_compare_under_budget">বাজেটের মধ্যে</string>
     <string name="search_compare_verified">যাচাইকৃত</string>
     <string name="search_dates_cancel">বাতিল</string>
     <string name="search_departure">যাত্রার তারিখ</string>
@@ -198,7 +196,6 @@
     <string name="search_residence_permits">🏠 বসবাসের অনুমতি (যদি থাকে)</string>
     <string name="search_residence_placeholder">শেনজেন, UK, UAE…</string>
     <string name="search_return">ফেরার তারিখ</string>
-    <string name="search_rough_estimate">মোটামুটি অনুমান</string>
     <string name="search_route_destination">আপনার গন্তব্য</string>
     <string name="search_route_origin">যাত্রাস্থল</string>
     <string name="search_route_stops">স্টপ</string>

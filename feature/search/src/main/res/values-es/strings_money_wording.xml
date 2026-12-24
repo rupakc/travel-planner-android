@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_wording_ai_estimate">estimación de la IA, no un precio en firme</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="one">Todo el viaje para %1$d viajero, vuelos incluidos.</item>
+        <item quantity="many">Todo el viaje para los %1$d viajeros juntos, vuelos incluidos.</item>
+        <item quantity="other">Todo el viaje para los %1$d viajeros juntos, vuelos incluidos.</item>
+    </plurals>
+    <string name="search_wording_compare_under">Dentro del presupuesto, según esta estimación</string>
+    <string name="search_wording_compare_over">Supera el presupuesto, según esta estimación</string>
+    <plurals name="search_wording_compare_party_total">
+        <item quantity="one">Unos %1$s para %2$d viajero</item>
+        <item quantity="many">Unos %1$s para los %2$d viajeros</item>
+        <item quantity="other">Unos %1$s para los %2$d viajeros</item>
+    </plurals>
+    <string name="search_wording_compare_note">El coste estimado del viaje suma el vuelo más barato encontrado y nuestro gasto diario de referencia (alojamiento incluido) por cada día del viaje. Es una estimación, no un presupuesto en firme; una tarifa marcada «estimación» la escribió la IA. Tu presupuesto se compara con el coste para todos los viajeros.</string>
+</resources>

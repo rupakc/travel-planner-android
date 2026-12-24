@@ -43,6 +43,13 @@ data class DiscoveredDestination(
     @SerialName("flight_duration_label") val flightDurationLabel: String? = null,
     @SerialName("match_reasons") val matchReasons: LenientStringList = emptyList(),
     val highlights: LenientStringList = emptyList(),
+    /**
+     * `party` when the cost range is the whole trip for all travellers together, flights included
+     * (set by the backend, never the model); absent on an older backend.
+     */
+    @SerialName("cost_covers") val costCovers: String? = null,
+    /** How many travellers the cost range is for; only meaningful with [costCovers] `party`. */
+    @SerialName("cost_travelers") val costTravelers: LenientInt = null,
 )
 
 /** `POST /api/compare/destination` response (`services/compare.py::summarize_destination`). */
@@ -118,8 +125,12 @@ data class CompareEstimate(
     @SerialName("included_in_daily") val includedInDaily: LenientBoolean = null,
     val nights: LenientInt = null,
     val partial: LenientBoolean = null,
-    /** over | under | null */
+    /** over | under | null: the whole party's cost ([partyTotalUsd]) against the budget. By this estimate only, never a fact. */
     @SerialName("budget_status") val budgetStatus: String? = null,
+    /** Travellers the estimate was multiplied by for the budget check; absent on an older backend. */
+    val travelers: LenientInt = null,
+    /** [totalUsd] for all [travelers] together: the amount the budget was compared with; absent on an older backend. */
+    @SerialName("party_total_usd") val partyTotalUsd: LenientDouble = null,
 )
 
 /** `POST /api/flights/fare-calendar` response. */

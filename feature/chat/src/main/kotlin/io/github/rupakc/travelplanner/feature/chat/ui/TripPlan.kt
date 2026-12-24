@@ -118,6 +118,7 @@ private fun RouteCard(tripMap: ChatTripMap, itinerary: ChatItinerary?, generatin
     val summary = itinerary?.tripSummary
     val context = LocalContext.current
     val nightsByCity = remember(summary) { summary?.cities.orEmpty().associate { it.name?.lowercase() to it.nights } }
+    val total = summary?.totalCostUsd?.takeIf { it > 0 }
     TpCard(size = TpCardSize.Large) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
@@ -128,12 +129,18 @@ private fun RouteCard(tripMap: ChatTripMap, itinerary: ChatItinerary?, generatin
                 )
                 TripFacts(tripMap, itinerary)
             }
-            summary?.totalCostUsd?.takeIf { it > 0 }?.let { total ->
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(localPrice(total), style = TravelTheme.typography.titleLarge, color = TravelTheme.colors.primary, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.chat_est_per_person), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
-                }
+            total?.let {
+                Text(localPrice(it), style = TravelTheme.typography.titleLarge, color = TravelTheme.colors.primary, fontWeight = FontWeight.Bold)
             }
+        }
+        // What the figure is and covers (the model's estimate per person, no flights or hotel): a sentence
+        // under the header, so its length never squeezes the route title
+        if (total != null) {
+            Text(
+                stringResource(R.string.chat_wording_est_per_person),
+                style = TravelTheme.typography.labelSmall,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
         }
         if (generating && itinerary == null) {
             Text(stringResource(R.string.chat_plotting), style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.primary)

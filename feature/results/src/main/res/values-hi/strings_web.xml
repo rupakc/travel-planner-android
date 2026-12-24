@@ -102,7 +102,6 @@
     <string name="itin_status_restored">%1$s वापस जोड़ा गया</string>
     <string name="itin_status_undo">आख़िरी बदलाव अनडू किया गया</string>
     <string name="itin_times_note">समय सामान्य अवधि और दूरी के आधार पर अनुमानित हैं।</string>
-    <string name="itin_total_cost">यात्रा कार्यक्रम का अनुमानित खर्च: %1$s</string>
     <string name="itin_undo">अनडू</string>
     <string name="packing_essential_footnote">* = ज़रूरी सामान</string>
     <string name="packing_save">प्लान में सेव करें</string>
@@ -114,7 +113,6 @@
     <string name="places_free_entry">मुफ़्त प्रवेश</string>
     <string name="results_activities_empty">कोई गतिविधि नहीं मिली — दूसरी रुचियाँ आज़माएँ या तारीख़ें बदलें</string>
     <string name="results_advisor_90d">90 दिन</string>
-    <string name="results_advisor_confidence">भरोसा: %1$s</string>
     <string name="results_advisor_now">अभी</string>
     <string name="results_advisor_window">सबसे अच्छा समय: %1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 परिवार</string>
@@ -124,13 +122,11 @@
         <item quantity="one">%1$d गतिविधि फिट (%2$s)</item>
         <item quantity="other">%1$d गतिविधियाँ फिट (%2$s)</item>
     </plurals>
-    <string name="results_budget_fits">आपके बजट में</string>
     <string name="results_budget_flights">फ़्लाइट</string>
     <string name="results_budget_label">बजट: %1$s</string>
     <string name="results_budget_other">बाकी सब कुछ</string>
     <string name="results_budget_other_hint">खाना, परिवहन, अतिरिक्त</string>
     <string name="results_budget_over_flight">आपके फ़्लाइट बजट से ज़्यादा</string>
-    <string name="results_budget_over_stay">आपके ठहरने के बजट से ज़्यादा</string>
     <string name="results_budget_planner_sub">अपना बजट बाँटें और देखें कौन से विकल्प फिट बैठते हैं</string>
     <string name="results_budget_slider_value">%2$s के लिए %1$s</string>
     <string name="results_budget_stay">ठहरना</string>
@@ -259,7 +255,6 @@
     <string name="results_price_watched_pending">हम जल्द ही लाइव कीमत लेंगे, फिर दिन में लगभग दो बार जाँचेंगे और सिर्फ़ काम की बात होने पर बताएँगे।</string>
     <string name="results_ready">आपका यात्रा प्लान तैयार है — अपना प्लान बनाने के लिए नीचे से चीज़ें चुनें</string>
     <string name="results_reason_best_reviewed">अपनी श्रेणी में सबसे अच्छी रेटिंग</string>
-    <string name="results_reason_cheaper_stay">आपके बजट में फिट होने वाला सस्ता ठहराव</string>
     <string name="results_reason_cheapest_fare">सबसे सस्ता किराया</string>
     <string name="results_reason_cheapest_plan">सबसे सस्ता प्लान</string>
     <string name="results_reason_covers_trip">आपकी %1$d दिन की यात्रा को कवर करता है</string>

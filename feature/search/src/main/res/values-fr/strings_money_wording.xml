@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_wording_ai_estimate">estimation de l’IA, pas un devis</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="one">Tout le voyage pour %1$d voyageur, vols compris.</item>
+        <item quantity="many">Tout le voyage pour les %1$d voyageurs ensemble, vols compris.</item>
+        <item quantity="other">Tout le voyage pour les %1$d voyageurs ensemble, vols compris.</item>
+    </plurals>
+    <string name="search_wording_compare_under">Sous le budget, d’après cette estimation</string>
+    <string name="search_wording_compare_over">Au-dessus du budget, d’après cette estimation</string>
+    <plurals name="search_wording_compare_party_total">
+        <item quantity="one">Environ %1$s pour %2$d voyageur</item>
+        <item quantity="many">Environ %1$s pour les %2$d voyageurs</item>
+        <item quantity="other">Environ %1$s pour les %2$d voyageurs</item>
+    </plurals>
+    <string name="search_wording_compare_note">Le coût estimé du voyage additionne le vol le moins cher trouvé et notre dépense quotidienne de référence (hébergement compris) pour chaque jour du voyage. C’est une estimation, pas un devis ; un tarif marqué « estimation » a été écrit par l’IA. Votre budget est comparé au coût pour tous les voyageurs.</string>
+</resources>

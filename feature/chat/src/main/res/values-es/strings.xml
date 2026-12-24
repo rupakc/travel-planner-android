@@ -114,7 +114,6 @@
         <item quantity="many">%d viajeros</item>
         <item quantity="other">%d viajeros</item>
     </plurals>
-    <string name="chat_est_per_person">est. por persona</string>
     <string name="chat_departure_city">Ciudad de salida</string>
     <string name="chat_open_in_maps">Abrir %1$s en Mapas</string>
     <string name="chat_getting_there">Cómo llegar</string>

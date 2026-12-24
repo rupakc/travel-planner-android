@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_wording_ai_estimate">AI का अनुमान, पक्का भाव नहीं</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="one">%1$d यात्री की पूरी यात्रा, उड़ानें शामिल।</item>
+        <item quantity="other">सभी %1$d यात्रियों की मिलाकर पूरी यात्रा, उड़ानें शामिल।</item>
+    </plurals>
+    <string name="search_wording_compare_under">इस अनुमान के हिसाब से बजट के भीतर</string>
+    <string name="search_wording_compare_over">इस अनुमान के हिसाब से बजट से ज़्यादा</string>
+    <plurals name="search_wording_compare_party_total">
+        <item quantity="one">%2$d यात्री के लिए लगभग %1$s</item>
+        <item quantity="other">सभी %2$d यात्रियों के लिए लगभग %1$s</item>
+    </plurals>
+    <string name="search_wording_compare_note">अनुमानित यात्रा खर्च में मिली सबसे सस्ती उड़ान और यात्रा के हर दिन का हमारा संदर्भ दैनिक खर्च (ठहरना शामिल) जोड़ा गया है। यह अनुमान है, पक्का भाव नहीं; जिस किराए पर “अनुमान” लिखा है वह AI ने लिखा है। आपके बजट की तुलना सभी यात्रियों के कुल खर्च से की जाती है।</string>
+</resources>

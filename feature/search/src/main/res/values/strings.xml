@@ -140,7 +140,6 @@
     <string name="search_discover_need_fields">Add where you\'re flying from and your nationality to get suggestions.</string>
     <string name="search_plan_this_trip">Plan this trip</string>
     <string name="search_plan_trip_to">Plan a trip to %1$s</string>
-    <string name="search_rough_estimate">rough estimate</string>
     <string name="search_cost_range">~%1$s–%2$s</string>
     <string name="search_visa_free">✓ Visa-free</string>
     <string name="search_visa_on_arrival">Visa on arrival</string>
@@ -175,8 +174,6 @@
     <string name="search_compare_row_english">English</string>
     <string name="search_compare_row_daily">Typical daily spend / person (incl. stay)</string>
     <string name="search_compare_estimate">estimate</string>
-    <string name="search_compare_under_budget">Under budget</string>
-    <string name="search_compare_over_budget">Over budget</string>
     <string name="search_compare_partial">partial — some costs unknown</string>
     <string name="search_compare_nonstop">Nonstop</string>
     <plurals name="search_compare_stops">

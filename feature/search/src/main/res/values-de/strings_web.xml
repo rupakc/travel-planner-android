@@ -37,7 +37,6 @@
     <string name="search_compare_need_two">Füge mindestens zwei verschiedene Ziele zum Vergleichen hinzu.</string>
     <string name="search_compare_no_fee">keine Gebühr</string>
     <string name="search_compare_nonstop">Nonstop</string>
-    <string name="search_compare_over_budget">Über Budget</string>
     <string name="search_compare_partial">unvollständig – einige Kosten unbekannt</string>
     <string name="search_compare_per_day">%1$s / Tag</string>
     <string name="search_compare_poor_days">%1$s von %2$s Tagen schlecht</string>
@@ -58,7 +57,6 @@
     </plurals>
     <string name="search_compare_submit">Ziele vergleichen</string>
     <string name="search_compare_unavailable">Dienst nicht verfügbar – versuche es erneut</string>
-    <string name="search_compare_under_budget">Unter Budget</string>
     <string name="search_compare_verified">Geprüft</string>
     <string name="search_dates_cancel">Abbrechen</string>
     <string name="search_departure">Hinflug</string>
@@ -198,7 +196,6 @@
     <string name="search_residence_permits">🏠 Aufenthaltstitel (falls vorhanden)</string>
     <string name="search_residence_placeholder">Schengen, UK, VAE…</string>
     <string name="search_return">Rückflug</string>
-    <string name="search_rough_estimate">grobe Schätzung</string>
     <string name="search_route_destination">dein Ziel</string>
     <string name="search_route_origin">Start</string>
     <string name="search_route_stops">Stopps</string>

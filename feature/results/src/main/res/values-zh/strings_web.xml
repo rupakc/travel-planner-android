@@ -101,7 +101,6 @@
     <string name="itin_status_restored">已恢复%1$s</string>
     <string name="itin_status_undo">已撤销上一项更改</string>
     <string name="itin_times_note">时间为根据常规时长和距离估算的结果。</string>
-    <string name="itin_total_cost">行程预计费用：%1$s</string>
     <string name="itin_undo">撤销</string>
     <string name="packing_essential_footnote">* = 必备物品</string>
     <string name="packing_save">存入计划</string>
@@ -113,7 +112,6 @@
     <string name="places_free_entry">免费入场</string>
     <string name="results_activities_empty">没有找到活动，请换个兴趣或调整日期</string>
     <string name="results_advisor_90d">90天</string>
-    <string name="results_advisor_confidence">可信度：%1$s</string>
     <string name="results_advisor_now">现在</string>
     <string name="results_advisor_window">最佳时段：%1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 亲子</string>
@@ -122,13 +120,11 @@
     <plurals name="results_budget_activities_fit">
         <item quantity="other">可安排 %1$d 项活动（%2$s）</item>
     </plurals>
-    <string name="results_budget_fits">符合预算</string>
     <string name="results_budget_flights">航班</string>
     <string name="results_budget_label">预算：%1$s</string>
     <string name="results_budget_other">其他开销</string>
     <string name="results_budget_other_hint">餐饮、交通、其他</string>
     <string name="results_budget_over_flight">超出机票预算</string>
-    <string name="results_budget_over_stay">超出住宿预算</string>
     <string name="results_budget_planner_sub">分配预算，看看哪些选项合适</string>
     <string name="results_budget_slider_value">%2$s：%1$s</string>
     <string name="results_budget_stay">住宿</string>
@@ -253,7 +249,6 @@
     <string name="results_price_watched_pending">我们稍后会获取实时价格，之后每天检查约两次，只在值得时通知你。</string>
     <string name="results_ready">你的旅行计划已就绪——从下方选择内容来安排行程</string>
     <string name="results_reason_best_reviewed">同档次中评价最高</string>
-    <string name="results_reason_cheaper_stay">更便宜的住宿，符合你的预算</string>
     <string name="results_reason_cheapest_fare">最低票价</string>
     <string name="results_reason_cheapest_plan">最便宜的套餐</string>
     <string name="results_reason_covers_trip">覆盖你的 %1$d 天行程</string>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Money wording that says what a figure is and what it covers (web: open decision 12 of
+     docs/Verification-Architecture.md). Hand-written in all 7 languages, same sentences as the web. No badge. -->
+<resources>
+    <string name="results_wording_advisor_footer">📊 An AI estimate from general knowledge of how fares tend to move. It is not this route\'s price history and not a live price.</string>
+    <string name="results_wording_advisor_chart_caption">AI sketch of how fares usually move before departure. Not this route\'s price history.</string>
+    <string name="results_wording_advisor_chart_a11y">AI sketch of the usual fare level over the weeks before departure, with today marked. Not measured prices.</string>
+    <string name="results_wording_advisor_above">AI estimate: above the usual level</string>
+    <string name="results_wording_advisor_below">AI estimate: below the usual level</string>
+    <string name="results_wording_advisor_average">AI estimate: about the usual level</string>
+    <string name="results_wording_advisor_book_now">✓ AI tip: book now</string>
+    <string name="results_wording_advisor_wait">⏳ AI tip: consider waiting</string>
+    <string name="results_wording_advisor_confidence">AI\'s own confidence: %1$s</string>
+    <string name="results_wording_fits_activities">Fits your activities budget, by estimates</string>
+    <string name="results_wording_over_flight_est">Over your flight budget, by estimates</string>
+    <string name="results_wording_over_stay">Over your stay budget, by estimates</string>
+    <plurals name="results_wording_budget_basis">
+        <item quantity="one">What fits is worked out for %1$d traveller from the prices in your results. Hotel and activity prices were written by AI, and so was any fare not marked live, so this is by estimates.</item>
+        <item quantity="other">What fits is worked out for all %1$d travellers together from the prices in your results. Hotel and activity prices were written by AI, and so was any fare not marked live, so this is by estimates.</item>
+    </plurals>
+    <plurals name="results_wording_budget_unpriced">
+        <item quantity="one">%1$d option has no price, so we cannot tell whether it fits.</item>
+        <item quantity="other">%1$d options have no price, so we cannot tell whether they fit.</item>
+    </plurals>
+    <string name="results_wording_reason_cheaper_stay">Cheaper stay, picked because the package was over your budget</string>
+    <string name="results_wording_itin_total_cost">Est. itinerary cost: %1$s per person (AI estimate: activities and meals, without flights or the hotel)</string>
+</resources>

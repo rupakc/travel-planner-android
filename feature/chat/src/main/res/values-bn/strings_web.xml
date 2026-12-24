@@ -19,7 +19,6 @@
     <string name="chat_disclaimer">AI ট্রাভেল অ্যাসিস্ট্যান্ট। গুরুত্বপূর্ণ তথ্য সরকারি সূত্রে যাচাই করে নিন।</string>
     <string name="chat_error_empty">দুঃখিত, কোনো উত্তর পাইনি। আবার জিজ্ঞেস করুন।</string>
     <string name="chat_error_stream">দুঃখিত, উত্তর দিতে গিয়ে কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
-    <string name="chat_est_per_person">আনুমানিক জনপ্রতি</string>
     <string name="chat_estimate_banner">দাম আনুমানিক — বুক করার আগে বুকিং সাইটে যাচাই করুন</string>
     <string name="chat_evening">সন্ধ্যা</string>
     <string name="chat_expand_all">সব খুলুন</string>

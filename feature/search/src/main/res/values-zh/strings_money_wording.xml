@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_wording_ai_estimate">AI 估算，非报价</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="other">全部 %1$d 位旅客合计的全程费用，含机票。</item>
+    </plurals>
+    <string name="search_wording_compare_under">按此估算，低于预算</string>
+    <string name="search_wording_compare_over">按此估算，超出预算</string>
+    <plurals name="search_wording_compare_party_total">
+        <item quantity="other">全部 %2$d 位旅客合计约 %1$s</item>
+    </plurals>
+    <string name="search_wording_compare_note">预计行程费用 = 找到的最便宜航班 + 我们的参考每日花费（含住宿）× 行程天数。这是估算，不是报价；标有“预估”的票价由 AI 撰写。您的预算是与全部旅客的费用相比较的。</string>
+</resources>

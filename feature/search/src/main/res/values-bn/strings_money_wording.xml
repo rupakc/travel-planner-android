@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_wording_ai_estimate">AI-এর অনুমান, দরপত্র নয়</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="one">%1$d জন যাত্রীর পুরো ভ্রমণ, ফ্লাইট সহ।</item>
+        <item quantity="other">মোট %1$d জন যাত্রীর একসঙ্গে পুরো ভ্রমণ, ফ্লাইট সহ।</item>
+    </plurals>
+    <string name="search_wording_compare_under">এই অনুমান অনুযায়ী বাজেটের মধ্যে</string>
+    <string name="search_wording_compare_over">এই অনুমান অনুযায়ী বাজেটের বেশি</string>
+    <plurals name="search_wording_compare_party_total">
+        <item quantity="one">%2$d জন যাত্রীর জন্য প্রায় %1$s</item>
+        <item quantity="other">মোট %2$d জন যাত্রীর জন্য প্রায় %1$s</item>
+    </plurals>
+    <string name="search_wording_compare_note">আনুমানিক ভ্রমণ খরচে পাওয়া সবচেয়ে সস্তা ফ্লাইট আর ভ্রমণের প্রতিদিনের জন্য আমাদের রেফারেন্স দৈনিক খরচ (থাকা সহ) যোগ করা হয়েছে। এটি অনুমান, দরপত্র নয়; “আনুমানিক” চিহ্নিত ভাড়া AI লিখেছে। আপনার বাজেটের তুলনা করা হয় সব যাত্রীর মোট খরচের সঙ্গে।</string>
+</resources>

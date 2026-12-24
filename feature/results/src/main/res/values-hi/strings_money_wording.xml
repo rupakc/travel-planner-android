@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_wording_advisor_footer">📊 यह AI का अनुमान है, जो किरायों के आम रुझान की सामान्य जानकारी पर आधारित है। यह इस रूट की कीमतों का इतिहास नहीं है और लाइव कीमत भी नहीं है।</string>
+    <string name="results_wording_advisor_chart_caption">AI का खाका: रवानगी से पहले किराए आम तौर पर कैसे बदलते हैं। यह इस रूट की कीमतों का इतिहास नहीं है।</string>
+    <string name="results_wording_advisor_chart_a11y">AI का खाका: रवानगी से पहले के हफ़्तों में किराए का आम स्तर, आज का दिन चिह्नित है। ये मापी गई कीमतें नहीं हैं।</string>
+    <string name="results_wording_advisor_above">AI का अनुमान: आम स्तर से ऊपर</string>
+    <string name="results_wording_advisor_below">AI का अनुमान: आम स्तर से नीचे</string>
+    <string name="results_wording_advisor_average">AI का अनुमान: लगभग आम स्तर पर</string>
+    <string name="results_wording_advisor_book_now">✓ AI की सलाह: अभी बुक करें</string>
+    <string name="results_wording_advisor_wait">⏳ AI की सलाह: इंतज़ार करने पर विचार करें</string>
+    <string name="results_wording_advisor_confidence">AI का अपना भरोसा: %1$s</string>
+    <string name="results_wording_fits_activities">अनुमानों के हिसाब से आपके गतिविधि बजट में</string>
+    <string name="results_wording_over_flight_est">अनुमानों के हिसाब से आपके फ़्लाइट बजट से ज़्यादा</string>
+    <string name="results_wording_over_stay">अनुमानों के हिसाब से आपके ठहरने के बजट से ज़्यादा</string>
+    <plurals name="results_wording_budget_basis">
+        <item quantity="one">क्या बजट में आता है, यह %1$d यात्री के लिए आपके नतीजों की कीमतों से निकाला गया है। होटल और गतिविधियों की कीमतें AI ने लिखी हैं, और जिस किराए पर लाइव नहीं लिखा वह भी: इसलिए यह अनुमानों के हिसाब से है।</item>
+        <item quantity="other">क्या बजट में आता है, यह सभी %1$d यात्रियों के लिए मिलाकर आपके नतीजों की कीमतों से निकाला गया है। होटल और गतिविधियों की कीमतें AI ने लिखी हैं, और जिस किराए पर लाइव नहीं लिखा वह भी: इसलिए यह अनुमानों के हिसाब से है।</item>
+    </plurals>
+    <plurals name="results_wording_budget_unpriced">
+        <item quantity="one">%1$d विकल्प की कीमत नहीं है, इसलिए हम नहीं बता सकते कि वह बजट में आता है या नहीं।</item>
+        <item quantity="other">%1$d विकल्पों की कीमत नहीं है, इसलिए हम नहीं बता सकते कि वे बजट में आते हैं या नहीं।</item>
+    </plurals>
+    <string name="results_wording_reason_cheaper_stay">सस्ता ठहराव, इसलिए चुना क्योंकि पैकेज आपके बजट से ऊपर था</string>
+    <string name="results_wording_itin_total_cost">यात्रा-कार्यक्रम का अनुमानित खर्च: %1$s प्रति व्यक्ति (AI का अनुमान: गतिविधियाँ और भोजन, उड़ानें और होटल शामिल नहीं)</string>
+</resources>

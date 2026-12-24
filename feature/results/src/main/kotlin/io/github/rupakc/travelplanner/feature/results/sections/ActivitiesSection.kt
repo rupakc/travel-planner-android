@@ -147,7 +147,8 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
                     subject = name,
                     linkVerified = activity.rawBool("link_verified") == true,
                 )
-                if (fits) Pill(stringResource(R.string.results_budget_fits), tone = PillTone.Positive)
+                // Within the planner's activities share, on an AI-written price: "by estimates", never a bare "fits your budget"
+                if (fits) Pill(stringResource(R.string.results_wording_fits_activities), tone = PillTone.Positive)
                 if (activity.hiddenGem == true) Pill(stringResource(R.string.results_badge_hidden_gem), tone = PillTone.Accent)
                 if (activity.familyFriendly == true) Pill(stringResource(R.string.results_badge_family), tone = PillTone.Info)
                 if (activity.accessibilityFeatures.isNotEmpty()) Pill(stringResource(R.string.results_badge_accessible), tone = PillTone.Info)

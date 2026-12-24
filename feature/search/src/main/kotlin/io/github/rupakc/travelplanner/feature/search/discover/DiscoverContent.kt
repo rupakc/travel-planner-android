@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -179,7 +180,21 @@ internal fun DestinationCard(dest: DiscoveredDestination, onPlan: () -> Unit, mo
                     }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
                     Text(range, style = TravelTheme.typography.titleSmall, color = TravelTheme.colors.primary, fontWeight = FontWeight.SemiBold)
-                    Text(stringResource(R.string.search_rough_estimate), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+                    // The range is written by the model: an AI estimate, never a quote
+                    Text(
+                        stringResource(R.string.search_wording_ai_estimate),
+                        style = TravelTheme.typography.bodySmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
+                }
+                // What it covers, only when the backend says so (an older backend does not: then nothing is claimed)
+                val travellers = dest.costTravelers
+                if (dest.costCovers == "party" && travellers != null && travellers >= 1) {
+                    Text(
+                        pluralStringResource(R.plurals.search_wording_discover_covers, travellers, travellers),
+                        style = TravelTheme.typography.bodySmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
                 }
             }
             dest.matchReasons.take(2).forEach { reason ->

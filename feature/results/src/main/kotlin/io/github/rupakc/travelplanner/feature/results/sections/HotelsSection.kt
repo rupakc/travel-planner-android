@@ -83,7 +83,8 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
     val destination = hotel.city ?: ctx.request?.destination
     val detailContent = hotelDetail(hotel)
     TpCard(modifier, selected = selected, accent = TravelTheme.sectionAccents[SectionId.HOTELS].bar, onClick = toggle) {
-        if (over) Pill(stringResource(R.string.results_budget_over_stay), tone = PillTone.Warning)
+        // A hotel rate is AI-written, so "over" is only true by estimates
+        if (over) Pill(stringResource(R.string.results_wording_over_stay), tone = PillTone.Warning)
         Column(Modifier.alpha(if (over && !selected) DIM else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             ItemHero(
                 image = hotel.image,

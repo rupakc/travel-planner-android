@@ -24,6 +24,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
+import io.github.rupakc.travelplanner.core.domain.plan.isPartyFare
 import io.github.rupakc.travelplanner.core.domain.results.airlineName
 import io.github.rupakc.travelplanner.core.domain.results.flightNo
 import io.github.rupakc.travelplanner.core.domain.results.outboundMinutes
@@ -163,7 +164,13 @@ internal fun FlightCard(
     var detail by remember { mutableStateOf<DetailContent?>(null) }
     val detailContent = flightDetail(flight, name, oneWay, booking)
     TpCard(modifier, selected = selected, accent = accent, onClick = onToggle) {
-        if (over) Pill(stringResource(R.string.results_budget_over_flight), tone = PillTone.Warning)
+        // A live fare is an observed price; any other fare was written by AI, so "over" is then only true by estimates
+        if (over) {
+            Pill(
+                stringResource(if (flight.isPartyFare()) R.string.results_budget_over_flight else R.string.results_wording_over_flight_est),
+                tone = PillTone.Warning,
+            )
+        }
         Column(Modifier.alpha(if (over && !selected) DIM_ALPHA else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Row(verticalAlignment = Alignment.Top) {
                 ChipRow(Modifier.weight(1f)) {

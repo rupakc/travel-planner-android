@@ -3,12 +3,7 @@
 <resources>
     <string name="results_activities_empty">No activities found — try different interests or adjusting dates</string>
     <string name="results_advisor_90d">90d</string>
-    <string name="results_advisor_book_now">✓ Book now</string>
-    <string name="results_advisor_confidence">%1$s confidence</string>
-    <string name="results_advisor_footer">📊 Historical pattern estimate — not live market data.</string>
     <string name="results_advisor_now">Now</string>
-    <string name="results_advisor_sparkline_a11y">Price trend over the 90 days before departure, with today marked</string>
-    <string name="results_advisor_wait">⏳ Consider waiting</string>
     <string name="results_advisor_why">Why?</string>
     <string name="results_advisor_window">Best window: %1$s</string>
     <string name="results_already_watching">You’re already watching this.</string>
@@ -22,13 +17,11 @@
     <string name="results_best_value_sub">Our picks for the best price-to-quality balance from your results</string>
     <string name="results_book_a11y">View and book %1$s</string>
     <string name="results_budget_activities">Activities</string>
-    <string name="results_budget_fits">Fits your budget</string>
     <string name="results_budget_flights">Flights</string>
     <string name="results_budget_label">Budget: %1$s</string>
     <string name="results_budget_other">Everything else</string>
     <string name="results_budget_other_hint">food, transport, extras</string>
     <string name="results_budget_over_flight">Over your flight budget</string>
-    <string name="results_budget_over_stay">Over your stay budget</string>
     <string name="results_budget_planner">Budget Planner</string>
     <string name="results_budget_planner_sub">Split your budget and see which options fit</string>
     <string name="results_budget_replan">Re-plan trip</string>
@@ -227,7 +220,6 @@
     <string name="results_rating_reviews">★ %1$s (%2$s)</string>
     <string name="results_ready">Your travel plan is ready — select items below to build your trip</string>
     <string name="results_reason_best_reviewed">Best-reviewed in its class</string>
-    <string name="results_reason_cheaper_stay">Cheaper stay to fit your budget</string>
     <string name="results_reason_cheapest_fare">Cheapest fare</string>
     <string name="results_reason_cheapest_plan">Cheapest plan</string>
     <string name="results_reason_covers_trip">Covers your %1$d-day trip</string>

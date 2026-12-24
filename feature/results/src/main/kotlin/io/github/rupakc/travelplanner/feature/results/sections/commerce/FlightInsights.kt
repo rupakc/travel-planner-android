@@ -71,8 +71,11 @@ private const val SPARK_DEFAULT_DAYS = 90
 
 /**
  * Pricing advisor (inside Flights): sparkline of `trend_data` with a "Now" marker,
- * status and recommendation pills, confidence, "Why?" details and the web's
- * "Historical pattern estimate" footer. Hidden without trend data (web parity).
+ * status and recommendation pills, confidence, "Why?" details and a footer. Everything
+ * here is the model's own estimate, never price history, and every line says so: the
+ * status is our wording for `price_status` (the model's free-text label could quote a
+ * figure nobody measured, so it is not shown), and the chart carries a caption.
+ * Hidden without trend data (web parity).
  */
 @Composable
 fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, modifier: Modifier = Modifier) {
@@ -89,13 +92,20 @@ fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, mod
     OutlinedCard(modifier.fillMaxWidth(), shape = TravelShape.ItemCard) {
         Column(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Sparkline(points.map { it.daysBefore!! to it.relativePrice!! }, daysUntilDeparture)
+            Text(
+                stringResource(R.string.results_wording_advisor_chart_caption),
+                style = TravelTheme.typography.labelSmall,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
             ChipRow {
-                data.priceStatusLabel?.let { Pill(it, tone = tone) }
+                Pill(stringResource(advisorStatusRes(data.priceStatus)), tone = tone)
                 Pill(
-                    stringResource(if (bookNow) R.string.results_advisor_book_now else R.string.results_advisor_wait),
+                    stringResource(if (bookNow) R.string.results_wording_advisor_book_now else R.string.results_wording_advisor_wait),
                     tone = if (bookNow) PillTone.Positive else PillTone.Warning,
                 )
-                data.confidence?.let { Text(stringResource(R.string.results_advisor_confidence, it), style = TravelTheme.typography.labelSmall) }
+                data.confidence?.let {
+                    Text(stringResource(R.string.results_wording_advisor_confidence, it), style = TravelTheme.typography.labelSmall)
+                }
             }
             if (expanded) {
                 data.recommendationDetail?.let { Text(it, style = TravelTheme.typography.bodySmall) }
@@ -106,7 +116,7 @@ fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, mod
             }
             HorizontalDivider(color = TravelTheme.colors.outlineVariant)
             Text(
-                listOfNotNull(stringResource(R.string.results_advisor_footer), data.disclaimer).joinToString(" "),
+                listOfNotNull(stringResource(R.string.results_wording_advisor_footer), data.disclaimer).joinToString(" "),
                 style = TravelTheme.typography.labelSmall,
                 color = TravelTheme.colors.onSurfaceVariant,
             )
@@ -114,12 +124,20 @@ fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, mod
     }
 }
 
+/** Our wording for the advisor's `price_status`; an unknown value reads as the neutral one (web `pricing.status.*`). */
+internal fun advisorStatusRes(priceStatus: String?): Int =
+    when (priceStatus) {
+        "above_average" -> R.string.results_wording_advisor_above
+        "below_average" -> R.string.results_wording_advisor_below
+        else -> R.string.results_wording_advisor_average
+    }
+
 /** Web `PricingSparkline`: x = days before departure (90 → now), y = relative price; "Now" = closest point. */
 @Composable
 private fun Sparkline(points: List<Pair<Int, Double>>, daysUntil: Long) {
     val sorted = remember(points) { points.sortedByDescending { it.first } }
     val line = TravelTheme.colors.secondary
-    val description = stringResource(R.string.results_advisor_sparkline_a11y)
+    val description = stringResource(R.string.results_wording_advisor_chart_a11y)
     Column {
         Canvas(Modifier.width(SPARK_WIDTH).height(SPARK_HEIGHT).semantics { contentDescription = description }) {
             val pad = SPARK_PAD.toPx()

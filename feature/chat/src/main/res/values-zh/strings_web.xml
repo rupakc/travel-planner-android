@@ -18,7 +18,6 @@
     <string name="chat_disclaimer">AI 旅行助手。重要信息请向官方渠道核实。</string>
     <string name="chat_error_empty">抱歉，没有收到回复，请再问一次。</string>
     <string name="chat_error_stream">抱歉，回答时出了点问题，请再试一次。</string>
-    <string name="chat_est_per_person">人均预估</string>
     <string name="chat_estimate_banner">价格为估算值，预订前请在订票网站核实</string>
     <string name="chat_evening">晚上</string>
     <string name="chat_expand_all">全部展开</string>

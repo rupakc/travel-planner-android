@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Money wording that says what a figure is and what it covers (web: open decision 12 of
+     docs/Verification-Architecture.md). Hand-written in all 7 languages, same sentences as the web. No badge. -->
+<resources>
+    <string name="chat_wording_est_per_person">AI estimate per person: activities and meals, without flights or the hotel</string>
+</resources>

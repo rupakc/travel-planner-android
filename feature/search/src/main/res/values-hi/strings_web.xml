@@ -37,7 +37,6 @@
     <string name="search_compare_need_two">तुलना के लिए कम से कम दो अलग मंज़िलें जोड़ें।</string>
     <string name="search_compare_no_fee">कोई शुल्क नहीं</string>
     <string name="search_compare_nonstop">नॉनस्टॉप</string>
-    <string name="search_compare_over_budget">बजट से ज़्यादा</string>
     <string name="search_compare_partial">आंशिक — कुछ खर्च अज्ञात</string>
     <string name="search_compare_per_day">%1$s / दिन</string>
     <string name="search_compare_poor_days">%2$s में से %1$s दिन ख़राब</string>
@@ -58,7 +57,6 @@
     </plurals>
     <string name="search_compare_submit">मंज़िलों की तुलना करें</string>
     <string name="search_compare_unavailable">सेवा उपलब्ध नहीं — फिर कोशिश करें</string>
-    <string name="search_compare_under_budget">बजट के भीतर</string>
     <string name="search_compare_verified">वेरिफ़ाइड</string>
     <string name="search_dates_cancel">रद्द करें</string>
     <string name="search_departure">रवानगी</string>
@@ -198,7 +196,6 @@
     <string name="search_residence_permits">🏠 निवास परमिट (अगर हों)</string>
     <string name="search_residence_placeholder">शेंगेन, UK, UAE…</string>
     <string name="search_return">वापसी</string>
-    <string name="search_rough_estimate">मोटा अनुमान</string>
     <string name="search_route_destination">आपकी मंज़िल</string>
     <string name="search_route_origin">शुरुआत</string>
     <string name="search_route_stops">पड़ाव</string>

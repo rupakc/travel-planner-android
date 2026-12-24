@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -404,11 +405,21 @@ private fun WhereNextPick(pick: DiscoveredDestination, onPlanThis: (String) -> U
         Text(place, style = TravelTheme.typography.titleMedium)
         pick.matchReasons.firstOrNull()?.let { Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
         if (low != null && high != null) {
+            // The range is written by the model: an AI estimate, never a quote
             Text(
-                stringResource(R.string.recap_wn_estimate, usd(low), usd(high)),
+                stringResource(R.string.recap_wording_wn_estimate, usd(low), usd(high)),
                 style = TravelTheme.typography.bodySmall,
                 color = TravelTheme.colors.onSurfaceVariant,
             )
+            // What it covers, only when the backend says so (an older backend does not: then nothing is claimed)
+            val travellers = pick.costTravelers
+            if (pick.costCovers == "party" && travellers != null && travellers >= 1) {
+                Text(
+                    pluralStringResource(R.plurals.recap_wording_wn_covers, travellers, travellers),
+                    style = TravelTheme.typography.bodySmall,
+                    color = TravelTheme.colors.onSurfaceVariant,
+                )
+            }
         }
         TpButton(stringResource(R.string.recap_wn_plan), { onPlanThis(place) }, variant = TpButtonVariant.Tonal, tid = "recap.where_next_plan")
     }
