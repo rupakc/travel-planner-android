@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.rupakc.travelplanner.core.domain.itinerary.ItineraryLayouts
 import io.github.rupakc.travelplanner.core.domain.itinerary.StressTestPayloads
+import io.github.rupakc.travelplanner.core.domain.results.WithinBudget
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
@@ -62,7 +63,7 @@ internal fun StressTestSectionContent(data: StressTestData, actions: SectionActi
                     flights = sections[SectionId.FLIGHTS]?.raw,
                     visa = sections[SectionId.VISA]?.raw,
                     weather = sections[SectionId.WEATHER]?.raw,
-                    hotels = sections[SectionId.HOTELS]?.raw,
+                    hotels = WithinBudget.hotelsJson(sections[SectionId.HOTELS]?.raw, request),
                 )
             controller.start(payload, StressTestPayloads.recheckFingerprint(itinerary, selections), base)
         },

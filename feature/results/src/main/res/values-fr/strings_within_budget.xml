@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Results within the budget: one plain sentence per section on what alone costs more than the whole trip
+     budget (never a badge), and the text buttons that show or hide those items. Hand-written, from the web's
+     results:budgetFit keys. -->
+<resources>
+    <plurals name="results_within_budget_hidden_flights">
+        <item quantity="one">%1$d vol coûte pour votre groupe plus que tout le budget du voyage (%2$s) et est masqué.</item>
+        <item quantity="many">%1$d vols coûtent pour votre groupe plus que tout le budget du voyage (%2$s) et sont masqués.</item>
+        <item quantity="other">%1$d vols coûtent pour votre groupe plus que tout le budget du voyage (%2$s) et sont masqués.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_hotels">
+        <item quantity="one">%1$d hôtel coûte pour tout le séjour plus que tout le budget du voyage (%2$s) et est masqué.</item>
+        <item quantity="many">%1$d hôtels coûtent pour tout le séjour plus que tout le budget du voyage (%2$s) et sont masqués.</item>
+        <item quantity="other">%1$d hôtels coûtent pour tout le séjour plus que tout le budget du voyage (%2$s) et sont masqués.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_activities">
+        <item quantity="one">%1$d activité coûte pour votre groupe plus que tout le budget du voyage (%2$s) et est masquée.</item>
+        <item quantity="many">%1$d activités coûtent pour votre groupe plus que tout le budget du voyage (%2$s) et sont masquées.</item>
+        <item quantity="other">%1$d activités coûtent pour votre groupe plus que tout le budget du voyage (%2$s) et sont masquées.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_places">
+        <item quantity="one">L\'entrée de %1$d lieu coûte pour votre groupe plus que tout le budget du voyage (%2$s) ; il est masqué.</item>
+        <item quantity="many">L\'entrée de %1$d lieux coûte pour votre groupe plus que tout le budget du voyage (%2$s) ; ils sont masqués.</item>
+        <item quantity="other">L\'entrée de %1$d lieux coûte pour votre groupe plus que tout le budget du voyage (%2$s) ; ils sont masqués.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_events">
+        <item quantity="one">%1$d événement coûte pour votre groupe plus que tout le budget du voyage (%2$s) et est masqué.</item>
+        <item quantity="many">%1$d événements coûtent pour votre groupe plus que tout le budget du voyage (%2$s) et sont masqués.</item>
+        <item quantity="other">%1$d événements coûtent pour votre groupe plus que tout le budget du voyage (%2$s) et sont masqués.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_flights">
+        <item quantity="one">%1$d vol de cette liste coûte pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="many">%1$d vols de cette liste coûtent pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="other">%1$d vols de cette liste coûtent pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_hotels">
+        <item quantity="one">%1$d hôtel de cette liste coûte pour tout le séjour plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="many">%1$d hôtels de cette liste coûtent pour tout le séjour plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="other">%1$d hôtels de cette liste coûtent pour tout le séjour plus que tout le budget du voyage (%2$s).</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_activities">
+        <item quantity="one">%1$d activité de cette liste coûte pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="many">%1$d activités de cette liste coûtent pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="other">%1$d activités de cette liste coûtent pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_places">
+        <item quantity="one">L\'entrée de %1$d lieu de cette liste coûte pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="many">L\'entrée de %1$d lieux de cette liste coûte pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="other">L\'entrée de %1$d lieux de cette liste coûte pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_events">
+        <item quantity="one">%1$d événement de cette liste coûte pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="many">%1$d événements de cette liste coûtent pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+        <item quantity="other">%1$d événements de cette liste coûtent pour votre groupe plus que tout le budget du voyage (%2$s).</item>
+    </plurals>
+    <string name="results_within_budget_none_fits_cheapest">Rien de ce qui a été trouvé ici ne tient dans tout le budget du voyage (%1$s). Voici les options les moins chères.</string>
+    <string name="results_within_budget_none_fits">Rien de ce qui a été trouvé ici ne tient dans tout le budget du voyage (%1$s).</string>
+    <string name="results_within_budget_show">Les afficher</string>
+    <string name="results_within_budget_show_all">Tout afficher</string>
+    <string name="results_within_budget_hide">Les masquer</string>
+</resources>

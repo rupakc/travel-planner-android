@@ -16,6 +16,8 @@ Flights, hotels and activities have server-side filter endpoints (`/api/flights|
 using `FlightFilters`, `HotelFilters`, `ActivityFilters`. Filtered sections carry the same `verification` object as streamed ones.
 The budget planner is client-side and checks already-loaded results; only "Find cheaper hotels" calls the API.
 
+**Results within the budget.** With a budget on the search, an item that alone costs the party more than the whole trip budget is left out of Flights, Hotels, Activities, Places to See and What's On by default (`core:domain` `results/WithinBudget.kt`, a mirror of the web's `utils/budgetFit.js`; shared cases in `core/domain/src/test/resources/budget_fit/cases.json`, a byte-identical copy of the web's). The verdict is the server's (`budget_fit` in the item's raw JSON) when it sent one, else worked out with the money ledger. `ResultsStateBuilder` applies it: `SectionUi.data` is the list as shown and `SectionUi.overBudget` (`OverBudgetNote`) feeds one plain sentence with a text button (`OverBudgetSentence`, `ResultsEvent.ShowOverBudget`); never a badge. Items without a price, items in My Plan and places imported from a link are always shown; when nothing fits, the three cheapest stay. The best-value package never picks a left-out item, and the Budget planner, the carbon estimate and the Health Check re-check read the lists as shown.
+
 ## Searching lists in the app
 
 All of these search the lists already on the device, so they work offline and never call the API:

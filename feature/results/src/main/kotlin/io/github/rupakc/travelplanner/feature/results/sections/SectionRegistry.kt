@@ -72,6 +72,8 @@ internal fun ResultsSectionCard(
     /** Header modifier for the end-of-section Back-to-top footer emitted as a separate item (batch-4 #5). */
     headerModifier: Modifier = Modifier,
     headerActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+    /** Show (true) or hide again (false) the items that alone cost more than the whole trip budget. */
+    onShowOverBudget: (Boolean) -> Unit = {},
 ) {
     val data = section.data
     SectionScaffold(
@@ -95,6 +97,11 @@ internal fun ResultsSectionCard(
             }
             if (section.activeFilterCount > 0) {
                 Pill(pluralStringResource(R.plurals.results_filters_active, section.activeFilterCount, section.activeFilterCount), tone = PillTone.Info)
+            }
+            val overBudget = section.overBudget
+            // The note exists only for a list that loaded (the state builder writes none for missing or failed data)
+            if (overBudget != null && !section.filterLoading && !section.notLoaded) {
+                OverBudgetSentence(section.id, overBudget, onShowOverBudget)
             }
             when {
                 section.notLoaded -> {
