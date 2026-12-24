@@ -16,8 +16,8 @@ import kotlinx.serialization.json.JsonObject
  * The backend sends it only when it found an actual image: the item page's
  * og:image ([source] `og`), a Wikimedia/Wikipedia page image (`wikimedia`, with
  * [license] and [attribution] that must be shown), a provider image
- * (`provider`) or a SerpAPI thumbnail (`serp`). No image → the field is absent
- * and clients draw a clearly labelled illustration instead (never a fake photo).
+ * (`provider`), a SerpAPI thumbnail (`serp`) or a checked web image-search result
+ * (`search`). No image → the field is absent (never a fake photo).
  */
 @Serializable
 data class ItemImage(
@@ -33,6 +33,10 @@ data class ItemImage(
      * link-back when [pageUrl] is absent. Older backends omit it.
      */
     @SerialName("source_url") val sourceUrl: String? = null,
+    /** The same photo at another address, for when [url] doesn't load. */
+    @SerialName("fallback_url") val fallbackUrl: String? = null,
+    /** Set when the photo is not of the item itself: what it shows ("Alfama, Lisbon"). Labelled "Illustrative photo". */
+    val depicts: String? = null,
 ) {
     /** The best page to link the credit back to: the item's own page, else the search result's source page. */
     val creditPageUrl: String? get() = pageUrl?.takeIf { it.isNotBlank() } ?: sourceUrl?.takeIf { it.isNotBlank() }

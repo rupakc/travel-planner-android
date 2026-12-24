@@ -13,4 +13,6 @@
     <string name="plan_collab_remove_a11y">Quitar colaborador %1$s</string>
     <string name="plan_collab_retry">Reintentar</string>
     <string name="plan_collab_load_failed">No se pudieron cargar los colaboradores.</string>
+    <string name="plan_collab_pending">Invitación enviada</string>
+    <string name="plan_collab_withdraw_a11y">Retirar invitación: %1$s</string>
 </resources>

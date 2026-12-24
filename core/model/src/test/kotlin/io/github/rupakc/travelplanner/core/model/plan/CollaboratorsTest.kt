@@ -29,4 +29,11 @@ class CollaboratorsTest {
     fun `the invite body is just the username`() {
         assertEquals("""{"username":"bob"}""", TravelJson.encodeToString(AddCollaboratorRequest.serializer(), AddCollaboratorRequest("bob")))
     }
+
+    @Test
+    fun `invitations decode and only a pending collaborator is pending`() {
+        val invites = TravelJson.decodeFromString(PlanInvites.serializer(), """{"invites":[{"plan_id":7,"plan_name":"Rome","invited_by":"alice"}]}""")
+        assertEquals(PlanInvite(7, "Rome", "alice"), invites.invites.single())
+        assertEquals(listOf(true, false, false), listOf("pending", "accepted", null).map { Collaborator("bob", status = it).isPending })
+    }
 }

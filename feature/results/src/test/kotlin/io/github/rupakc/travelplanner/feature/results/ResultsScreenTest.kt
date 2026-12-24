@@ -46,6 +46,7 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeFareCalendarReposito
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFareWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFeatureVisibility
 import io.github.rupakc.travelplanner.core.testing.fake.FakeHealthRepository
+import io.github.rupakc.travelplanner.core.testing.fake.FakeItemPhotosRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakePriceWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeProfileRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeSearchLauncher
@@ -115,7 +116,7 @@ class ResultsScreenTest {
         search.start(request)
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) {
-                ResultsRoute(onBack = {}, onOpenMyPlan = {}, onOpenAlerts = {}, viewModel = vm)
+                ResultsRoute(onBack = {}, onOpenMyPlan = {}, onOpenAlerts = {}, viewModel = vm, photoRepository = FakeItemPhotosRepository())
             }
         }
         compose.waitForIdle()

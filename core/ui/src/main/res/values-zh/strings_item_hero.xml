@@ -4,5 +4,6 @@
     <string name="core_ui_item_hero_illustration">插画</string>
     <string name="core_ui_item_hero_illustration_a11y">插画 — 暂无照片</string>
     <string name="core_ui_item_hero_credit">照片：%1$s</string>
+    <string name="core_ui_item_hero_illustrative">示意图片：%1$s</string>
     <string name="core_ui_item_hero_photo_alt">照片</string>
 </resources>

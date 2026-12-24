@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.model.trips.Phase
 import io.github.rupakc.travelplanner.core.model.trips.PrepSummary
@@ -71,5 +72,20 @@ class TripsScreenTest {
     fun `sheet shows a title error`() {
         show(TripsUiState(loading = false, sheet = NewTripSheet(error = NewTripError.Title)))
         compose.onNodeWithText("Please give your trip a title.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an invitation shows who asks and can be accepted or declined`() {
+        val invite = PlanInvite(7, "Rome", "alice")
+        val answers = mutableListOf<Boolean>()
+        compose.setContent {
+            TravelTheme(ThemeMode.LIGHT) {
+                TripsScreen(TripsUiState(loading = false), {}, invites = PlanInvitesUiState(listOf(invite)), onAnswerInvite = { _, yes -> answers += yes })
+            }
+        }
+        compose.onNodeWithText("alice invited you to edit “Rome” together.").assertIsDisplayed()
+        compose.onNodeWithText("Accept").performClick()
+        compose.onNodeWithText("Decline").performClick()
+        assertEquals(listOf(true, false), answers)
     }
 }

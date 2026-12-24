@@ -30,6 +30,7 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.section.Hotel
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotoSubject
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
@@ -84,7 +85,14 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
     TpCard(modifier, selected = selected, accent = TravelTheme.sectionAccents[SectionId.HOTELS].bar, onClick = toggle) {
         if (over) Pill(stringResource(R.string.results_budget_over_stay), tone = PillTone.Warning)
         Column(Modifier.alpha(if (over && !selected) DIM else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-            ItemHero(image = hotel.image, category = ItemHeroCategory.Hotel, title = name, destination = destination, modifier = Modifier.fillMaxWidth())
+            ItemHero(
+                image = hotel.image,
+                category = ItemHeroCategory.Hotel,
+                title = name,
+                destination = destination,
+                modifier = Modifier.fillMaxWidth(),
+                subject = ItemPhotoSubject(name, city = hotel.city, location = hotel.location, neighborhood = hotel.neighborhood),
+            )
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Text(name, style = TravelTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)

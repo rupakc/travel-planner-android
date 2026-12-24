@@ -4,5 +4,6 @@
     <string name="core_ui_item_hero_illustration">चित्रण</string>
     <string name="core_ui_item_hero_illustration_a11y">चित्रण — कोई फ़ोटो उपलब्ध नहीं</string>
     <string name="core_ui_item_hero_credit">फ़ोटो: %1$s</string>
+    <string name="core_ui_item_hero_illustrative">प्रतीकात्मक फ़ोटो: %1$s</string>
     <string name="core_ui_item_hero_photo_alt">फ़ोटो</string>
 </resources>

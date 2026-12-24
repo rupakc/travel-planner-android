@@ -13,4 +13,6 @@
     <string name="plan_collab_remove_a11y">Retirer le collaborateur %1$s</string>
     <string name="plan_collab_retry">Réessayer</string>
     <string name="plan_collab_load_failed">Impossible de charger les collaborateurs.</string>
+    <string name="plan_collab_pending">Invitation envoyée</string>
+    <string name="plan_collab_withdraw_a11y">Retirer l\'invitation: %1$s</string>
 </resources>

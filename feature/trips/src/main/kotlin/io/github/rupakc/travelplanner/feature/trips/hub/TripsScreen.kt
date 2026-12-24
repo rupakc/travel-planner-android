@@ -39,6 +39,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCardSize
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.model.trips.Phase
 import io.github.rupakc.travelplanner.core.model.trips.PrepSummary
@@ -53,8 +54,18 @@ import java.time.format.FormatStyle
 
 /** Trips hub (top-level: the shell draws the app bar). Leaves via [onOpenTrip] (a trip id) and [onPlanTrip] (the planner). */
 @Composable
-fun TripsHubRoute(onOpenTrip: (Long) -> Unit, onPlanTrip: () -> Unit, modifier: Modifier = Modifier, viewModel: TripsViewModel = hiltViewModel()) {
+fun TripsHubRoute(
+    onOpenTrip: (Long) -> Unit,
+    onPlanTrip: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: TripsViewModel = hiltViewModel(),
+    invitesViewModel: PlanInvitesViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val invites by invitesViewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(invitesViewModel) {
+        invitesViewModel.accepted.collect { viewModel.onEvent(TripsEvent.Refresh) }
+    }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect {
             when (it) {
@@ -63,16 +74,23 @@ fun TripsHubRoute(onOpenTrip: (Long) -> Unit, onPlanTrip: () -> Unit, modifier: 
             }
         }
     }
-    LifecycleResumeEffect(viewModel) {
+    LifecycleResumeEffect(viewModel, invitesViewModel) {
         viewModel.onEvent(TripsEvent.Resumed)
+        invitesViewModel.load()
         onPauseOrDispose { }
     }
-    TripsScreen(state, viewModel::onEvent, modifier)
+    TripsScreen(state, viewModel::onEvent, modifier, invites, invitesViewModel::answer)
 }
 
 /** Stateless hub. */
 @Composable
-fun TripsScreen(state: TripsUiState, onEvent: (TripsEvent) -> Unit, modifier: Modifier = Modifier) {
+fun TripsScreen(
+    state: TripsUiState,
+    onEvent: (TripsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    invites: PlanInvitesUiState = PlanInvitesUiState(),
+    onAnswerInvite: (PlanInvite, Boolean) -> Unit = { _, _ -> },
+) {
     Box(modifier.fillMaxSize()) {
         LazyColumn(
             contentPadding = PaddingValues(TravelTheme.spacing.gutter),
@@ -80,6 +98,7 @@ fun TripsScreen(state: TripsUiState, onEvent: (TripsEvent) -> Unit, modifier: Mo
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "header", contentType = "header") { Header(onNew = { onEvent(TripsEvent.OpenCreate) }) }
+            if (invites.isVisible) item(key = "invites", contentType = "invites") { PlanInvitesCard(invites, onAnswerInvite) }
             if (state.offline) item(key = "offline", contentType = "notice") { OfflineNotice() }
             when {
                 state.loading -> {

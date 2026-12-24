@@ -4,6 +4,7 @@ import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.common.map
 import io.github.rupakc.travelplanner.core.data.plan.CurrentPlanStore
+import io.github.rupakc.travelplanner.core.data.repository.ItemPhotosRepository
 import io.github.rupakc.travelplanner.core.data.repository.PlanNameRepository
 import io.github.rupakc.travelplanner.core.data.repository.PlansRepository
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
@@ -14,6 +15,7 @@ import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
+import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
@@ -21,6 +23,8 @@ import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.search.searchKey
+import io.github.rupakc.travelplanner.core.model.section.ItemImage
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotoSubject
 import kotlin.random.Random
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,6 +120,29 @@ class FakePlansRepository(initial: List<Plan> = emptyList()) : PlansRepository {
             collaboratorsByPlan[planId] = collaboratorsByPlan[planId].orEmpty().filterNot { it.username == username }
             removedCollaborators += planId to username
         }
+
+    /** Waiting invitations and the answers given (plan id to accepted). */
+    var waitingInvites: List<PlanInvite> = emptyList()
+    val answeredInvites = mutableListOf<Pair<Long, Boolean>>()
+
+    override suspend fun invites(): AppResult<List<PlanInvite>> = guard { waitingInvites }
+
+    override suspend fun answerInvite(planId: Long, accept: Boolean): AppResult<Unit> =
+        guard {
+            waitingInvites = waitingInvites.filterNot { it.planId == planId }
+            answeredInvites += planId to accept
+        }
+}
+
+/** Answers from [photos] by item name and records what was asked. */
+class FakeItemPhotosRepository : ItemPhotosRepository {
+    val photos = mutableMapOf<String, ItemImage>()
+    val asked = mutableListOf<Pair<String, ItemPhotoSubject>>()
+
+    override suspend fun find(section: String, destination: String, subject: ItemPhotoSubject, failedUrls: List<String>): ItemImage? {
+        asked += section to subject
+        return photos[subject.name]?.takeUnless { it.url in failedUrls }
+    }
 }
 
 /** In-memory CurrentPlanStore with the real selection rules, saving through [plans]. */

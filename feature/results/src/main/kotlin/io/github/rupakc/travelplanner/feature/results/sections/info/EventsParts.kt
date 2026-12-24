@@ -32,6 +32,7 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.section.EventsData
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotoSubject
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.TravelEvent
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -135,6 +136,14 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
                 title = event.name.orEmpty(),
                 destination = destination,
                 modifier = Modifier.fillMaxWidth(),
+                subject =
+                    ItemPhotoSubject(
+                        event.name.orEmpty(),
+                        city = cityOf(event.raw),
+                        location = event.location,
+                        venue = event.venue,
+                        category = event.category,
+                    ),
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),

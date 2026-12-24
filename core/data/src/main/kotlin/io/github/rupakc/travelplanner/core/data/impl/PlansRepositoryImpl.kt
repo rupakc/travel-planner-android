@@ -17,6 +17,7 @@ import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.CreatePlanRequest
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
+import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.plan.UpdatePlanRequest
@@ -117,6 +118,13 @@ class PlansRepositoryImpl
 
         override suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit> =
             apiCall { api.removeCollaborator(planId, username) }.map { }
+
+        override suspend fun invites(): AppResult<List<PlanInvite>> = apiCall { api.invites() }.map { it.invites }
+
+        override suspend fun answerInvite(planId: Long, accept: Boolean): AppResult<Unit> =
+            apiCall { if (accept) api.acceptInvite(planId) else api.declineInvite(planId) }.map { }.also { result ->
+                if (accept && result is AppResult.Success) refresh()
+            }
 
         /** Cached under the signed-in user: a plan shared with them is owned by someone else but is theirs to read and edit. */
         private suspend fun cache(plan: Plan) {

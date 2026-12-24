@@ -13,4 +13,6 @@
     <string name="plan_collab_remove_a11y">সহযোগী %1$s সরান</string>
     <string name="plan_collab_retry">আবার চেষ্টা করুন</string>
     <string name="plan_collab_load_failed">সহযোগীদের লোড করা যায়নি।</string>
+    <string name="plan_collab_pending">আমন্ত্রণ পাঠানো হয়েছে</string>
+    <string name="plan_collab_withdraw_a11y">আমন্ত্রণ ফিরিয়ে নিন: %1$s</string>
 </resources>

@@ -15,7 +15,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,6 +43,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.section.ItemImage
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotoSubject
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.R
 
@@ -47,6 +51,7 @@ import io.github.rupakc.travelplanner.core.ui.R
 object ItemHeroTags {
     const val PHOTO = "item_hero_photo"
     const val CREDIT = "item_hero_credit"
+    const val LOADING = "item_hero_loading"
 }
 
 /** Item kinds that get a hero image (contract A / C5). */
@@ -59,10 +64,23 @@ enum class ItemHeroCategory {
 
     /** The web's normalised category key (`hotel`, `activity`, `place`, `event`). */
     val key: String get() = name.lowercase()
+
+    /** The section the backend finds photos for. */
+    val section: String
+        get() =
+            when (this) {
+                Hotel -> "hotels"
+                Activity -> "activities"
+                Place -> "places_to_see"
+                Event -> "events"
+            }
 }
 
 private const val CARD_RATIO = 16f / 9f
 private const val LARGE_RATIO = 21f / 9f
+
+/** An answer that doesn't load either is asked for once more, not for ever. */
+private const val MAX_ASKS = 2
 
 /**
  * Hero / preview photo for a hotel, activity, place-to-see or event card (card: 16:9) or its detail
@@ -70,14 +88,17 @@ private const val LARGE_RATIO = 21f / 9f
  *
  * It shows only a REAL image: an http(s) [ItemImage.url] loaded with Coil behind a shimmer, cropped,
  * described by its alt text (else [title] when [large]), and credited ("Photo: author · licence") when the
- * source gives an attribution or licence (Wikimedia requires it). Without a usable image — none, an unsafe
- * scheme, or one that fails to load — it renders **nothing at all** (no box, no placeholder, no illustration):
- * never a generated or fake photo of the place (Constitution: never invent data).
+ * source gives an attribution or licence (Wikimedia requires it). A photo of the area instead of the item is
+ * labelled "Illustrative photo" and says what it shows ([ItemImage.depicts]).
+ *
+ * Every card should have a photo: when the item has none, or it doesn't load, its [ItemImage.fallbackUrl] is tried
+ * and then, where [LocalItemPhotos] is provided, the backend is asked for another one behind a shimmer ([subject]
+ * says what for). When even that finds nothing it renders **nothing at all** (no box, no placeholder): never a
+ * generated or fake photo of the place (Constitution: never invent data), and never a stock library's watermarked one.
  *
  * [onOpenSource], when given, makes the credit a link to the image's source page ([ItemImage.creditPageUrl],
  * http(s) only) — meant for pages that credit the licence back; cards leave it null so the whole card stays one target.
  */
-@Suppress("UnusedParameter") // category/destination are reserved below; see the note in the body.
 @Composable
 fun ItemHero(
     image: ItemImage?,
@@ -87,24 +108,48 @@ fun ItemHero(
     modifier: Modifier = Modifier,
     large: Boolean = false,
     onOpenSource: ((String) -> Unit)? = null,
+    subject: ItemPhotoSubject = ItemPhotoSubject(title),
 ) {
-    // [category] and [destination] are kept for call-site parity with the web and the previous illustration
-    // fallback; the real-photo-only hero no longer needs them to draw anything.
-    val url = remember(image?.url) { heroPhotoUrl(image) }
-    var failedUrl by remember { mutableStateOf<String?>(null) }
-    if (url == null || url == failedUrl) return
+    val photos = LocalItemPhotos.current
+    val hero = remember(category, destination, title) { HeroState() }
+    val shown = heroChoice(listOf(image, hero.found), hero.failed)
+    // Nothing (left) to show, and somewhere to ask: a photo is on its way
+    val wanted = shown == null && photos != null && title.isNotBlank() && hero.asks < MAX_ASKS && (hero.asks == 0 || hero.found != null)
+    if (photos != null && wanted && photos.ready) {
+        LaunchedEffect(hero, hero.asks, photos) {
+            hero.found = photos.find(category.section, destination.orEmpty(), subject, hero.failed)
+            hero.asks++
+        }
+    }
+    if (shown == null && !wanted) return
     val shape: Shape = if (large) TravelShape.ItemCard else TravelShape.Input
     val frame = modifier.fillMaxWidth().aspectRatio(if (large) LARGE_RATIO else CARD_RATIO).clip(shape)
+    if (shown == null) {
+        Box(frame.background(TravelTheme.extendedColors.skeletonBase).testTag(ItemHeroTags.LOADING)) { Box(Modifier.matchParentSize().shimmer()) }
+        return
+    }
     HeroPhoto(
-        url = url,
-        image = image,
+        url = shown.second,
+        image = shown.first,
         title = title,
         large = large,
-        onFailed = { failedUrl = url },
+        onFailed = { hero.failed += shown.second },
         onOpenSource = onOpenSource,
         modifier = frame,
     )
 }
+
+/** What one card knows about its photo: the backend's answer after [asks] requests, and the addresses that didn't load. */
+@Stable
+private class HeroState {
+    var found by mutableStateOf<ItemImage?>(null)
+    var asks by mutableIntStateOf(0)
+    var failed by mutableStateOf(emptyList<String>())
+}
+
+/** The first image and address of [images] that may still load. */
+internal fun heroChoice(images: List<ItemImage?>, failed: List<String>): Pair<ItemImage, String>? =
+    images.filterNotNull().firstNotNullOfOrNull { image -> heroPhotoUrls(image).firstOrNull { it !in failed }?.let { image to it } }
 
 @Composable
 private fun HeroPhoto(
@@ -142,14 +187,21 @@ private fun HeroPhoto(
         )
         heroCredit(image)?.let { credit ->
             val source = heroSafeUrl(image?.creditPageUrl)?.takeIf { onOpenSource != null }
-            CreditCaption(credit, large, source, onOpenSource, Modifier.align(Alignment.BottomStart))
+            CreditCaption(credit, image?.depicts?.isNotBlank() == true, large, source, onOpenSource, Modifier.align(Alignment.BottomStart))
         }
     }
 }
 
 @Composable
-private fun CreditCaption(credit: String, large: Boolean, source: String?, onOpenSource: ((String) -> Unit)?, modifier: Modifier) {
-    val label = stringResource(R.string.core_ui_item_hero_credit, credit)
+private fun CreditCaption(
+    credit: String,
+    illustrative: Boolean,
+    large: Boolean,
+    source: String?,
+    onOpenSource: ((String) -> Unit)?,
+    modifier: Modifier,
+) {
+    val label = stringResource(if (illustrative) R.string.core_ui_item_hero_illustrative else R.string.core_ui_item_hero_credit, credit)
     val link =
         if (source != null && onOpenSource != null) {
             Modifier
@@ -182,10 +234,17 @@ private fun CreditCaption(credit: String, large: Boolean, source: String?, onOpe
 
 /**
  * The image's URL when it is an absolute http(s) URL with a host (the web's `safeImageUrl`);
- * `javascript:`, `data:`, `file:`, `content:`, relative or malformed values → null, so the
+ * a stock library's (watermarked) picture, `javascript:`, `data:`, `file:`, `content:`, relative or malformed values → null, so the
  * hero renders nothing and never hands such a URL to the image loader.
  */
-fun heroPhotoUrl(image: ItemImage?): String? = heroSafeUrl(image?.url)
+fun heroPhotoUrl(image: ItemImage?): String? =
+    heroSafeUrl(image?.url)?.takeUnless { isStockPhotoUrl(it) || isStockPhotoUrl(image?.pageUrl) || isStockPhotoUrl(image?.sourceUrl) }
+
+/** [heroPhotoUrl], then the same photo's spare address. */
+internal fun heroPhotoUrls(image: ItemImage): List<String> {
+    val url = heroPhotoUrl(image) ?: return emptyList()
+    return listOfNotNull(url, heroSafeUrl(image.fallbackUrl)?.takeUnless { isStockPhotoUrl(it) }).distinct()
+}
 
 /** [value] when it is an absolute http(s) URL with a host (spaces percent-encoded), else null. */
 fun heroSafeUrl(value: String?): String? {

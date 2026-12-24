@@ -23,6 +23,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.readsWithoutEm
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotoSubject
 import io.github.rupakc.travelplanner.core.model.section.PlaceToSee
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
@@ -108,6 +109,13 @@ private fun PlaceCard(
                 title = place.name.orEmpty(),
                 destination = destination,
                 modifier = Modifier.fillMaxWidth(),
+                subject =
+                    ItemPhotoSubject(
+                        place.name.orEmpty(),
+                        city = cityOf(place.raw),
+                        neighbourhood = place.neighbourhood,
+                        category = place.category,
+                    ),
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),

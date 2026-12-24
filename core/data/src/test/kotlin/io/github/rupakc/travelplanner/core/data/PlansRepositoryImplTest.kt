@@ -192,4 +192,17 @@ class PlansRepositoryImplTest {
             assertEquals("Shared", repo.plan(9).first()?.name)
             assertEquals(TestUser.username, dao.get(9)?.username)
         }
+
+    @Test
+    fun `accepting an invitation posts and refreshes the plans, a withdrawn one is a 404`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().code(200).body("""{"success":true}""").build())
+            server.enqueue(MockResponse.Builder().code(200).body("[]").build())
+            assertTrue(repository().answerInvite(7, accept = true) is AppResult.Success)
+            assertEquals("POST /api/plan-invites/7/accept", server.takeRequest().let { "${it.method} ${it.target}" })
+            assertEquals("GET /api/plans", server.takeRequest().let { "${it.method} ${it.target}" })
+            server.enqueue(MockResponse.Builder().code(404).body("""{"detail":"No invitation"}""").build())
+            assertTrue((repository().answerInvite(7, accept = false) as AppResult.Failure).error is AppError.NotFound)
+            assertEquals("DELETE /api/plan-invites/7", server.takeRequest().let { "${it.method} ${it.target}" })
+        }
 }

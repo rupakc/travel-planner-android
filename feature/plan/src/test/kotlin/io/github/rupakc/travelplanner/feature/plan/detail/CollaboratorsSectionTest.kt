@@ -118,4 +118,13 @@ class CollaboratorsSectionTest {
         show(CollaboratorsUiState())
         compose.onNodeWithText("Loading…").assertExists()
     }
+
+    @Test
+    fun `someone who has not accepted yet is marked and can be withdrawn`() {
+        show(ready(me = "alice").copy(collaborators = listOf(Collaborator("bob", status = Collaborator.STATUS_PENDING), Collaborator("carol"))))
+        compose.onNodeWithText("Invited").assertExists()
+        compose.onNodeWithContentDescription("Withdraw invitation: bob").performClick()
+        assertEquals(CollaboratorsEvent.Remove("bob"), events.single())
+        compose.onNodeWithContentDescription("Remove collaborator carol").assertExists()
+    }
 }

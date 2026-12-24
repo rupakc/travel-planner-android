@@ -19,6 +19,7 @@ import io.github.rupakc.travelplanner.core.data.impl.FeedbackRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.HealthCacheStore
 import io.github.rupakc.travelplanner.core.data.impl.HealthRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.ImportRepositoryImpl
+import io.github.rupakc.travelplanner.core.data.impl.ItemPhotosRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.LiveCheckRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.NearbyRepositoryImpl
 import io.github.rupakc.travelplanner.core.data.impl.NotificationsRepositoryImpl
@@ -46,6 +47,7 @@ import io.github.rupakc.travelplanner.core.data.repository.FareWatchesRepository
 import io.github.rupakc.travelplanner.core.data.repository.FeedbackRepository
 import io.github.rupakc.travelplanner.core.data.repository.HealthRepository
 import io.github.rupakc.travelplanner.core.data.repository.ImportRepository
+import io.github.rupakc.travelplanner.core.data.repository.ItemPhotosRepository
 import io.github.rupakc.travelplanner.core.data.repository.LiveCheckRepository
 import io.github.rupakc.travelplanner.core.data.repository.NearbyRepository
 import io.github.rupakc.travelplanner.core.data.repository.NotificationsRepository
@@ -94,6 +96,8 @@ abstract class DataModule {
     @Binds abstract fun notifications(impl: NotificationsRepositoryImpl): NotificationsRepository
 
     @Binds abstract fun devices(impl: DevicesRepositoryImpl): DevicesRepository
+
+    @Binds abstract fun itemPhotos(impl: ItemPhotosRepositoryImpl): ItemPhotosRepository
 
     @Binds abstract fun nearby(impl: NearbyRepositoryImpl): NearbyRepository
 

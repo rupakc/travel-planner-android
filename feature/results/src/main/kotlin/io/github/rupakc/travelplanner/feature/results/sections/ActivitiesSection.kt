@@ -20,6 +20,7 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
 import io.github.rupakc.travelplanner.core.model.section.Activity
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotoSubject
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
@@ -87,7 +88,14 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
     val detailContent = activityDetail(activity)
     TpCard(modifier, selected = selected, accent = TravelTheme.sectionAccents[SectionId.ACTIVITIES].bar, onClick = toggle) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-            ItemHero(image = activity.image, category = ItemHeroCategory.Activity, title = name, destination = destination, modifier = Modifier.fillMaxWidth())
+            ItemHero(
+                image = activity.image,
+                category = ItemHeroCategory.Activity,
+                title = name,
+                destination = destination,
+                modifier = Modifier.fillMaxWidth(),
+                subject = ItemPhotoSubject(name, city = activity.city, location = activity.location, category = activity.category),
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ChipRow(Modifier.weight(1f)) {
                     activity.category?.let { Pill(it, tone = PillTone.Accent) }

@@ -13,4 +13,6 @@
     <string name="plan_collab_remove_a11y">移除协作者 %1$s</string>
     <string name="plan_collab_retry">重试</string>
     <string name="plan_collab_load_failed">无法加载协作者。</string>
+    <string name="plan_collab_pending">已邀请</string>
+    <string name="plan_collab_withdraw_a11y">撤回邀请: %1$s</string>
 </resources>

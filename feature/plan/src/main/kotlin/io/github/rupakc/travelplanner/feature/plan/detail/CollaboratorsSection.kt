@@ -91,7 +91,16 @@ private fun CollaboratorList(state: CollaboratorsUiState, onEvent: (Collaborator
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
         ) {
-            Text(name, style = TravelTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(name, style = TravelTheme.typography.bodyLarge)
+                if (collaborator.isPending) {
+                    Text(
+                        stringResource(R.string.plan_collab_pending),
+                        style = TravelTheme.typography.bodySmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
+                }
+            }
             if (state.canRemove(name)) {
                 if (state.isOwner) {
                     TpIconButton(
@@ -100,7 +109,11 @@ private fun CollaboratorList(state: CollaboratorsUiState, onEvent: (Collaborator
                         modifier = Modifier.size(TravelTheme.spacing.minTouchTarget).testTag("collaborator_remove_$name"),
                         tid = "plan.collaborator_remove",
                     ) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.plan_collab_remove_a11y, name))
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription =
+                                stringResource(if (collaborator.isPending) R.string.plan_collab_withdraw_a11y else R.string.plan_collab_remove_a11y, name),
+                        )
                     }
                 } else {
                     TpButton(
