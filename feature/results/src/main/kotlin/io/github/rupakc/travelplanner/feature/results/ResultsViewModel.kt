@@ -42,6 +42,7 @@ import io.github.rupakc.travelplanner.core.domain.results.FareCalendarRules
 import io.github.rupakc.travelplanner.core.domain.results.Remix
 import io.github.rupakc.travelplanner.core.domain.results.RemixPreset
 import io.github.rupakc.travelplanner.core.domain.results.WatchSpecs
+import io.github.rupakc.travelplanner.core.domain.results.WithinBudget
 import io.github.rupakc.travelplanner.core.model.alerts.ALERT_ANY_DROP
 import io.github.rupakc.travelplanner.core.model.alerts.ActivityWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.CreatePriceWatchRequest
@@ -195,7 +196,8 @@ class ResultsViewModel
             return CarbonRequests.fromResults(
                 search = TravelJson.encodeToJsonElement(TravelSearchRequest.serializer(), request) as? JsonObject,
                 flights = results.sections[SectionId.FLIGHTS]?.raw,
-                hotels = results.sections[SectionId.HOTELS]?.raw,
+                // The estimate reads the first hotel: never one that alone costs more than the whole budget
+                hotels = WithinBudget.hotelsJson(results.sections[SectionId.HOTELS]?.raw, request),
                 itinerary = results.sections[SectionId.ITINERARY]?.raw,
                 diet = CarbonDiet.MIXED,
             )
@@ -394,6 +396,12 @@ class ResultsViewModel
 
                 is ResultsEvent.ShowOnlyFits -> {
                     local.update { it.copy(showOnlyFits = event.on) }
+                }
+
+                is ResultsEvent.ShowOverBudget -> {
+                    local.update {
+                        it.copy(overBudgetShown = if (event.show) it.overBudgetShown + event.section else it.overBudgetShown - event.section)
+                    }
                 }
 
                 ResultsEvent.FindCheaperHotels -> {

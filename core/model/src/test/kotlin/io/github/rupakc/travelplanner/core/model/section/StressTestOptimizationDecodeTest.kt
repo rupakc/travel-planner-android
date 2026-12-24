@@ -1,6 +1,8 @@
 package io.github.rupakc.travelplanner.core.model.section
 
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
+import io.github.rupakc.travelplanner.core.model.stream.EventDecoder
+import io.github.rupakc.travelplanner.core.model.stream.SearchEvent
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -68,5 +70,60 @@ class StressTestOptimizationDecodeTest {
     fun `the loop fields round-trip`() {
         val data = TravelJson.decodeFromString(StressTestData.serializer(), loop)
         assertEquals(data, TravelJson.decodeFromString(StressTestData.serializer(), TravelJson.encodeToString(StressTestData.serializer(), data)))
+    }
+
+    private val reviewed =
+        """{"overall":"amber","score":52,
+           "findings":[
+             {"id":"timing-museum-closed","severity":"high","category":"timing","title":"Closed on Monday","unresolved":true,
+              "actionable_in_itinerary":true},
+             {"id":"visa-too-slow","severity":"high","category":"visa","title":"Visa takes 30 days","suggestion":"Apply today.",
+              "unresolved":true,"advisory":true,"actionable_in_itinerary":false}
+           ],
+           "mitigated":[{"id":"pacing-day-2","title":"Day 2 overloaded","severity":"high","resolution":"Moved “Louvre” from Day 2 to Day 3.",
+                         "fix":{"code":"moved","activity":"Louvre","from_day":2,"to_day":"3"}}],
+           "iterations":4,"revisions":2,"rounds":5,"max_rounds":5,"resolved":false,"stop_reason":"cap","fallback":true}"""
+
+    @Test
+    fun `the review loop's fields decode`() {
+        val data = SectionDecoder.decode(SectionId.STRESS_TEST, Json.parseToJsonElement(reviewed).jsonObject) as StressTestData
+        assertEquals(5, data.rounds)
+        assertEquals(5, data.maxRounds)
+        assertEquals(false, data.resolved)
+        val (openIssue, advisory) = data.findings
+        assertNull(openIssue.advisory)
+        assertEquals(true, openIssue.unresolved)
+        assertEquals(true, advisory.advisory)
+        assertEquals(MitigatedFix(code = "moved", activity = "Louvre", fromDay = 2, toDay = 3), data.mitigated!!.single().fix)
+    }
+
+    @Test
+    fun `a payload from before the review loop says nothing about how it ended`() {
+        val data = TravelJson.decodeFromString(StressTestData.serializer(), loop)
+        assertNull(data.rounds)
+        assertNull(data.maxRounds)
+        assertNull(data.resolved)
+        assertNull(data.findings.last().advisory)
+        assertNull(data.mitigated!!.single().fix)
+    }
+
+    @Test
+    fun `the review's progress decodes from agent_status, and an older event has none`() {
+        val event =
+            EventDecoder.decodeSearch(
+                """{"type":"agent_status","agent":"stress_test","status":"searching","phase":"revising","round":3,"max_rounds":5,"high":2}""",
+            )
+        assertEquals(SearchEvent.AgentStatus("stress_test", "searching", phase = "revising", round = 3, maxRounds = 5, high = 2), event)
+        assertEquals(
+            SearchEvent.AgentStatus("stress_test", "searching"),
+            EventDecoder.decodeSearch("""{"type":"agent_status","agent":"stress_test","status":"searching"}"""),
+        )
+        // numbers that are not whole numbers are left out, never guessed
+        assertEquals(
+            SearchEvent.AgentStatus("stress_test", "searching", phase = "checking"),
+            EventDecoder.decodeSearch(
+                """{"type":"agent_status","agent":"stress_test","status":"searching","phase":"checking","round":"two","max_rounds":null,"high":1.5}""",
+            ),
+        )
     }
 }

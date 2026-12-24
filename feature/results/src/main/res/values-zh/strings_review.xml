@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The itinerary review loop: its progress, advisories (what only the traveller can act on), open issues and
+         rule-based fixes (web sections:tripOptimization.review.*). Sentences only; no badge is added for any of it. -->
+    <string name="tripopt_review_progress_start">正在检查行程中的风险…</string>
+    <string name="tripopt_review_progress_checking">第 %1$d 轮审查（最多 %2$d 轮）：正在检查修改后的行程</string>
+    <string name="tripopt_review_progress_fallback">审查的最后一步：直接修正后再检查一次行程</string>
+    <string name="tripopt_review_open_note">我们的审查未能修复这一项。选中它并重新规划，或自行修改行程的这一部分后重新检查。</string>
+    <string name="tripopt_review_advisory_title">这些只能由您来处理</string>
+    <string name="tripopt_review_advisory_blurb">调整每日行程无法解决这些问题，因此我们的审查没有改动行程。请在预订前处理。</string>
+    <string name="tripopt_review_advisory_do">该怎么做： %1$s</string>
+    <string name="tripopt_review_plan_clear">行程本身已没有需要修复的地方。</string>
+    <string name="tripopt_review_fix_moved">已将“%1$s”从第 %2$d 天移到第 %3$d 天。</string>
+    <string name="tripopt_review_fix_swapped">已将“%1$s”（第 %2$d 天）与“%3$s”（第 %4$d 天）对调。</string>
+    <string name="tripopt_review_fix_removed">已将“%1$s”从第 %2$d 天移除。</string>
+    <plurals name="tripopt_review_progress_revising">
+        <item quantity="other">第 %1$d 轮审查（最多 %2$d 轮）：正在修复 %3$d 个高风险</item>
+    </plurals>
+    <plurals name="tripopt_review_open">
+        <item quantity="other">仍有 %1$d 个问题未解决：我们的审查无法在行程中修复。它们列在下方最前面。</item>
+    </plurals>
+</resources>

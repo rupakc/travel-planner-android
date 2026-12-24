@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Results within the budget: one plain sentence per section on what alone costs more than the whole trip
+     budget (never a badge), and the text buttons that show or hide those items. Hand-written, from the web's
+     results:budgetFit keys. -->
+<resources>
+    <plurals name="results_within_budget_hidden_flights">
+        <item quantity="one">%1$d उड़ान की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वह छिपी है।</item>
+        <item quantity="other">%1$d उड़ानों की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वे छिपी हैं।</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_hotels">
+        <item quantity="one">%1$d होटल में पूरे ठहराव की कीमत पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वह छिपा है।</item>
+        <item quantity="other">%1$d होटलों में पूरे ठहराव की कीमत पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वे छिपे हैं।</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_activities">
+        <item quantity="one">%1$d गतिविधि की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वह छिपी है।</item>
+        <item quantity="other">%1$d गतिविधियों की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वे छिपी हैं।</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_places">
+        <item quantity="one">%1$d जगह का प्रवेश शुल्क आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वह छिपी है।</item>
+        <item quantity="other">%1$d जगहों का प्रवेश शुल्क आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वे छिपी हैं।</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_events">
+        <item quantity="one">%1$d कार्यक्रम की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वह छिपा है।</item>
+        <item quantity="other">%1$d कार्यक्रमों की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है, इसलिए वे छिपे हैं।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_flights">
+        <item quantity="one">इस सूची की %1$d उड़ान की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+        <item quantity="other">इस सूची की %1$d उड़ानों की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_hotels">
+        <item quantity="one">इस सूची के %1$d होटल में पूरे ठहराव की कीमत पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+        <item quantity="other">इस सूची के %1$d होटलों में पूरे ठहराव की कीमत पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_activities">
+        <item quantity="one">इस सूची की %1$d गतिविधि की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+        <item quantity="other">इस सूची की %1$d गतिविधियों की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_places">
+        <item quantity="one">इस सूची की %1$d जगह का प्रवेश शुल्क आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+        <item quantity="other">इस सूची की %1$d जगहों का प्रवेश शुल्क आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_events">
+        <item quantity="one">इस सूची के %1$d कार्यक्रम की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+        <item quantity="other">इस सूची के %1$d कार्यक्रमों की कीमत आपके समूह के लिए पूरी यात्रा के बजट %2$s से ज़्यादा है।</item>
+    </plurals>
+    <string name="results_within_budget_none_fits_cheapest">यहाँ मिला कुछ भी पूरी यात्रा के बजट %1$s में नहीं आता। ये सबसे सस्ते विकल्प हैं।</string>
+    <string name="results_within_budget_none_fits">यहाँ मिला कुछ भी पूरी यात्रा के बजट %1$s में नहीं आता।</string>
+    <string name="results_within_budget_show">इन्हें दिखाएँ</string>
+    <string name="results_within_budget_show_all">सभी दिखाएँ</string>
+    <string name="results_within_budget_hide">इन्हें छिपाएँ</string>
+</resources>

@@ -27,8 +27,19 @@ sealed interface SearchEvent {
     /** Flights pricing advice; may never arrive. */
     data class PricingAdvisor(val data: PricingAdvisorData, val source: DataSource?) : SearchEvent
 
-    /** Optional progress hint: `{"agent":"flights","status":"searching"}`. */
-    data class AgentStatus(val agent: String, val status: String) : SearchEvent
+    /**
+     * Optional progress hint: `{"agent":"flights","status":"searching"}`. For `stress_test` the itinerary review
+     * also says what it is doing: [phase] (`revising`, `checking`, `fallback`), revision [round] of at most
+     * [maxRounds], and the number of [high] findings it is fixing. All null on an older backend.
+     */
+    data class AgentStatus(
+        val agent: String,
+        val status: String,
+        val phase: String? = null,
+        val round: Int? = null,
+        val maxRounds: Int? = null,
+        val high: Int? = null,
+    ) : SearchEvent
 
     /** Terminal event. */
     data object Done : SearchEvent

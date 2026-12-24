@@ -148,6 +148,9 @@ data class TripFacts(
     val faresFresh: Boolean = false,
     val budgetCovers: String? = COVERS_PARTY,
 ) {
+    /** True on a multi-city trip (two or more destinations); a plain flag for callers that only need the yes/no. */
+    val multiCity: Boolean get() = stops.size >= 2
+
     companion object {
         const val COVERS_PARTY = "party"
         const val COVERS_PERSON = "person"
@@ -477,3 +480,15 @@ fun computeTripCost(selections: PlanSelections?, facts: TripFacts): TripCost {
     }
     return ledger.result()
 }
+
+/**
+ * A price per person (an activity, an admission, a ticket) for the whole party in dollars, or null when it is
+ * no usable price. Free (0) is a price.
+ */
+fun perPersonForParty(price: Double?, travellers: Int): Double? {
+    val each = known(price) ?: return null
+    return usd(toCents(each) * max(1, travellers))
+}
+
+/** True when [cost] is more than [budget], compared in whole cents. */
+fun exceedsBudget(cost: Double, budget: Double): Boolean = toCents(cost) > toCents(budget)
