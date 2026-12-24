@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_wording_wn_estimate">KI-Schätzung, kein Angebot: %1$s–%2$s</string>
+    <plurals name="recap_wording_wn_covers">
+        <item quantity="one">Gesamte Reise für %1$d Reisenden, Flüge inklusive.</item>
+        <item quantity="other">Gesamte Reise für alle %1$d Reisenden zusammen, Flüge inklusive.</item>
+    </plurals>
+</resources>

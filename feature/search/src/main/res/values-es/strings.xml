@@ -143,7 +143,6 @@
     <string name="search_discover_need_fields">Indica desde dónde sales y tu nacionalidad para recibir sugerencias.</string>
     <string name="search_plan_this_trip">Planificar este viaje</string>
     <string name="search_plan_trip_to">Planificar un viaje a %1$s</string>
-    <string name="search_rough_estimate">estimación aproximada</string>
     <string name="search_cost_range">~%1$s–%2$s</string>
     <string name="search_visa_free">✓ Sin visado</string>
     <string name="search_visa_on_arrival">Visado a la llegada</string>

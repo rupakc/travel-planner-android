@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_wording_advisor_footer">📊 Une estimation de l’IA fondée sur ce qu’elle sait en général de l’évolution des tarifs. Ce n’est ni l’historique des prix de cette liaison ni un prix en direct.</string>
+    <string name="results_wording_advisor_chart_caption">Esquisse de l’IA sur l’évolution habituelle des tarifs avant le départ. Ce n’est pas l’historique des prix de cette liaison.</string>
+    <string name="results_wording_advisor_chart_a11y">Esquisse de l’IA du niveau habituel des tarifs dans les semaines précédant le départ, avec aujourd’hui indiqué. Ce ne sont pas des prix mesurés.</string>
+    <string name="results_wording_advisor_above">Estimation de l’IA : au-dessus du niveau habituel</string>
+    <string name="results_wording_advisor_below">Estimation de l’IA : en dessous du niveau habituel</string>
+    <string name="results_wording_advisor_average">Estimation de l’IA : à peu près le niveau habituel</string>
+    <string name="results_wording_advisor_book_now">✓ Conseil de l’IA : réservez maintenant</string>
+    <string name="results_wording_advisor_wait">⏳ Conseil de l’IA : attendre peut valoir la peine</string>
+    <string name="results_wording_advisor_confidence">Confiance de l’IA elle-même : %1$s</string>
+    <string name="results_wording_level_high">élevé</string>
+    <string name="results_wording_level_medium">moyen</string>
+    <string name="results_wording_level_low">faible</string>
+    <string name="results_wording_note_est">D’après des estimations : ce prix a été écrit par l’IA et n’est pas un prix en direct.</string>
+    <string name="results_wording_note_activity_fits">D’après des estimations : dans la part activités de votre budget. Les prix ont été écrits par l’IA.</string>
+    <plurals name="results_wording_budget_basis">
+        <item quantity="one">Ce qui rentre est calculé pour %1$d voyageur à partir des prix de vos résultats. Les prix des hôtels et des activités ont été écrits par l’IA, tout comme les tarifs non signalés comme en direct : c’est un calcul d’après des estimations.</item>
+        <item quantity="many">Ce qui rentre est calculé pour les %1$d voyageurs ensemble à partir des prix de vos résultats. Les prix des hôtels et des activités ont été écrits par l’IA, tout comme les tarifs non signalés comme en direct : c’est un calcul d’après des estimations.</item>
+        <item quantity="other">Ce qui rentre est calculé pour les %1$d voyageurs ensemble à partir des prix de vos résultats. Les prix des hôtels et des activités ont été écrits par l’IA, tout comme les tarifs non signalés comme en direct : c’est un calcul d’après des estimations.</item>
+    </plurals>
+    <plurals name="results_wording_budget_unpriced">
+        <item quantity="one">%1$d option n’a pas de prix : impossible de dire si elle rentre.</item>
+        <item quantity="many">%1$d options n’ont pas de prix : impossible de dire si elles rentrent.</item>
+        <item quantity="other">%1$d options n’ont pas de prix : impossible de dire si elles rentrent.</item>
+    </plurals>
+    <string name="results_wording_reason_cheaper_stay">Hébergement moins cher, choisi parce que le forfait dépassait votre budget d’après des estimations</string>
+    <string name="results_wording_itin_total_cost">Coût estimé de l’itinéraire : %1$s par personne (estimation de l’IA : activités et repas, sans les vols ni l’hôtel)</string>
+    <string name="results_wording_itin_total_cost_edited">Coût estimé de l’itinéraire : %1$s par personne (estimations de l’IA et coûts que vous avez saisis : activités et repas, sans les vols ni l’hôtel)</string>
+</resources>

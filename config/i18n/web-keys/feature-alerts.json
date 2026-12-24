@@ -59,7 +59,6 @@
     "alerts_hotel_taxes_in": "alerts:hotel.taxesIn",
     "alerts_hotel_taxes_out": "alerts:hotel.taxesOut",
     "alerts_keep": "alerts:ui.keep",
-    "alerts_leave_and_save": "alerts:card.leaveSave",
     "alerts_live_ai_limit": "misc:live.aiLimit",
     "alerts_live_check": "alerts:live.searchNow",
     "alerts_live_close": "alerts:dialog.close",

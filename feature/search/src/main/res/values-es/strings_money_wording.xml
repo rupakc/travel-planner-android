@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_wording_ai_estimate">estimación de la IA, no un precio en firme</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="one">Todo el viaje para %1$d viajero, vuelos incluidos.</item>
+        <item quantity="many">Todo el viaje para los %1$d viajeros juntos, vuelos incluidos.</item>
+        <item quantity="other">Todo el viaje para los %1$d viajeros juntos, vuelos incluidos.</item>
+    </plurals>
+    <string name="search_wording_compare_by_estimate">Presupuesto comparado según esta estimación, no es un hecho.</string>
+    <plurals name="search_wording_compare_by_estimate_party">
+        <item quantity="one">Presupuesto comparado según esta estimación, no es un hecho. Unos %1$s para %2$d viajero.</item>
+        <item quantity="many">Presupuesto comparado según esta estimación, no es un hecho. Unos %1$s para los %2$d viajeros.</item>
+        <item quantity="other">Presupuesto comparado según esta estimación, no es un hecho. Unos %1$s para los %2$d viajeros.</item>
+    </plurals>
+    <string name="search_wording_compare_note">El coste estimado del viaje es una estimación, no un precio en firme; cada columna indica qué suma. Una tarifa marcada «estimación» la escribió la IA. Tu presupuesto se compara con el coste para todos los viajeros.</string>
+    <string name="search_wording_made_flight_daily">Suma el precio del vuelo que se muestra abajo y nuestro gasto diario de referencia (alojamiento incluido) por cada día.</string>
+    <string name="search_wording_made_daily">Solo nuestro gasto diario de referencia (alojamiento incluido) por cada día. No se encontró precio de vuelo, así que el vuelo no está incluido.</string>
+    <string name="search_wording_made_flight_stay">Suma el precio del vuelo que se muestra abajo y una tarifa de hotel típica para la estancia. No incluye comida, transporte local ni actividades.</string>
+    <string name="search_wording_made_flight">Solo el precio del vuelo que se muestra abajo. No incluye alojamiento ni gastos diarios.</string>
+    <string name="search_wording_made_stay">Solo una tarifa de hotel típica para la estancia. No se encontró precio de vuelo; tampoco incluye comida, transporte local ni actividades.</string>
+</resources>

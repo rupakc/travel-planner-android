@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="results_advisor_book_now">✓ Jetzt buchen</string>
-    <string name="results_advisor_footer">📊 Schätzung auf Basis historischer Muster – keine Live-Marktdaten.</string>
-    <string name="results_advisor_sparkline_a11y">Preisverlauf in den 90 Tagen vor dem Abflug, heutiger Tag markiert</string>
-    <string name="results_advisor_wait">⏳ Lieber noch warten</string>
     <string name="results_advisor_why">Warum?</string>
     <string name="results_already_watching">Du beobachtest das bereits.</string>
     <string name="results_apply">Anwenden</string>

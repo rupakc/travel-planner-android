@@ -102,7 +102,6 @@
     <string name="itin_status_restored">%1$s wiederhergestellt</string>
     <string name="itin_status_undo">Letzte Änderung rückgängig gemacht</string>
     <string name="itin_times_note">Die Zeiten sind Schätzungen auf Basis üblicher Dauer und Entfernungen.</string>
-    <string name="itin_total_cost">Geschätzte Kosten des Reiseverlaufs: %1$s</string>
     <string name="itin_undo">Rückgängig</string>
     <string name="packing_essential_footnote">* = unverzichtbar</string>
     <string name="packing_save">Im Plan speichern</string>
@@ -114,7 +113,6 @@
     <string name="places_free_entry">Eintritt frei</string>
     <string name="results_activities_empty">Keine Aktivitäten gefunden – probiere andere Interessen oder ändere die Daten</string>
     <string name="results_advisor_90d">90 T</string>
-    <string name="results_advisor_confidence">Zuverlässigkeit: %1$s</string>
     <string name="results_advisor_now">Jetzt</string>
     <string name="results_advisor_window">Bester Zeitraum: %1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 Familie</string>
@@ -259,7 +257,6 @@
     <string name="results_price_watched_pending">Wir erfassen den Live-Preis in Kürze, prüfen dann etwa zweimal täglich und melden uns nur, wenn es sich lohnt.</string>
     <string name="results_ready">Dein Reiseplan ist fertig – wähle unten Punkte aus, um deine Reise zusammenzustellen</string>
     <string name="results_reason_best_reviewed">In seiner Klasse am besten bewertet</string>
-    <string name="results_reason_cheaper_stay">Günstigere Unterkunft, die zu deinem Budget passt</string>
     <string name="results_reason_cheapest_fare">Günstigster Preis</string>
     <string name="results_reason_cheapest_plan">Günstigster Tarif</string>
     <string name="results_reason_covers_trip">Deckt deine %1$d-tägige Reise ab</string>

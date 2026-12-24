@@ -92,7 +92,6 @@
     <string name="alerts_trip_estimates_fixed">Estimates are fixed and never trigger alerts.</string>
     <string name="alerts_replan_trip">Re-plan this trip</string>
     <string name="alerts_replan_fare">Re-plan with this fare</string>
-    <string name="alerts_leave_and_save">Leave %1$s and save %2$s</string>
     <string name="alerts_book_google_flights">Book on Google Flights</string>
     <string name="alerts_open_book">Book</string>
     <string name="alerts_open">Open</string>

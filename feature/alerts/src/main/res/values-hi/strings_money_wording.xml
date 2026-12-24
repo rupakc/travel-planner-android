@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_wording_leave_less">%1$s को निकलें: पिछली जाँच में लगभग %2$s कम</string>
+</resources>
