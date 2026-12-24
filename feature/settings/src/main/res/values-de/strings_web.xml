@@ -31,7 +31,6 @@
     <string name="settings_notif_price">Preisalarme</string>
     <string name="settings_notifications">Benachrichtigungen</string>
     <string name="settings_prefs_access">Barrierefreiheit</string>
-    <string name="settings_prefs_budget_label">Budgetkategorie</string>
     <string name="settings_prefs_email">E-Mail für Preisalarme</string>
     <string name="settings_prefs_email_failed">Deine E-Mail konnte nicht gespeichert werden. Versuch es nochmal.</string>
     <string name="settings_prefs_email_help">Wird nur für Preisbeobachtungen genutzt, die du per E-Mail erhalten möchtest. Leer lassen, um sie zu entfernen.</string>
@@ -53,7 +52,6 @@
     <string name="settings_prefs_save_failed">Speichern fehlgeschlagen</string>
     <string name="settings_prefs_saved">Vorlieben gespeichert!</string>
     <string name="settings_prefs_saving">Speichern…</string>
-    <string name="settings_prefs_section_budget">Reisebudget</string>
     <string name="settings_prefs_section_documents">Dokumente</string>
     <string name="settings_prefs_section_identity">Identität</string>
     <string name="settings_prefs_section_style">Reisestil</string>

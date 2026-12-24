@@ -96,6 +96,28 @@ class SettingsScreensTest {
     }
 
     @Test
+    fun `the saved budget setting is called a spending style and says it is a hint, not an amount`() {
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                PreferencesScreen(
+                    PreferencesUiState(loading = false, prefs = Preferences(adults = 1, budgetCategory = "high")),
+                    onEvent = {},
+                    onBack = {},
+                    onOpenTaste = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Your usual spending style").assertExists()
+        compose
+            .onNodeWithText(
+                "A hint for the kind of stays, food and activities we suggest. It is not an amount of money: " +
+                    "you set a budget on each search, for the whole trip and everyone travelling.",
+            ).assertExists()
+        compose.onNodeWithText("Budget Category").assertDoesNotExist()
+        compose.onNodeWithText("Travel Budget").assertDoesNotExist()
+    }
+
+    @Test
     fun `preferences save error path shows the backend detail`() {
         val events = mutableListOf<PreferencesEvent>()
         compose.setContent {

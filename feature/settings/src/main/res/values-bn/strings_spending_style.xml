@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Preferences: the saved spending style, a hint and never an amount of money (web account:prefs.budget.section, category, help) -->
+    <string name="settings_prefs_section_spending">খরচের ধরন</string>
+    <string name="settings_prefs_spending_label">আপনার সাধারণ খরচের ধরন</string>
+    <string name="settings_prefs_spending_help">আমরা কোন ধরনের থাকার জায়গা, খাবার ও কার্যকলাপের পরামর্শ দেব, তার একটি ইঙ্গিত। এটি কোনো টাকার অঙ্ক নয়: বাজেট আপনি প্রতিটি অনুসন্ধানে ঠিক করেন, পুরো ভ্রমণ ও সব যাত্রীর জন্য।</string>
+</resources>

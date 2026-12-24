@@ -31,7 +31,6 @@
     <string name="settings_notif_price">कीमत अलर्ट</string>
     <string name="settings_notifications">सूचनाएँ</string>
     <string name="settings_prefs_access">एक्सेसिबिलिटी की ज़रूरतें</string>
-    <string name="settings_prefs_budget_label">बजट श्रेणी</string>
     <string name="settings_prefs_email">किराया अलर्ट के लिए ईमेल</string>
     <string name="settings_prefs_email_failed">आपका ईमेल सेव नहीं हो सका। फिर कोशिश करें।</string>
     <string name="settings_prefs_email_help">सिर्फ़ उन किराया ट्रैकिंग के लिए जिन्हें आप ईमेल पर पाना चुनते हैं। हटाने के लिए खाली छोड़ें।</string>
@@ -53,7 +52,6 @@
     <string name="settings_prefs_save_failed">सेव नहीं हो सका</string>
     <string name="settings_prefs_saved">प्राथमिकताएँ सेव हो गईं!</string>
     <string name="settings_prefs_saving">सेव हो रहा है…</string>
-    <string name="settings_prefs_section_budget">यात्रा बजट</string>
     <string name="settings_prefs_section_documents">दस्तावेज़</string>
     <string name="settings_prefs_section_identity">पहचान</string>
     <string name="settings_prefs_section_style">यात्रा शैली</string>

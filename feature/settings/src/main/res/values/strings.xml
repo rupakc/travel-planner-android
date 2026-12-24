@@ -12,7 +12,7 @@
     <string name="settings_section_account">Account</string>
     <string name="settings_section_about">About</string>
     <string name="settings_travel_preferences">Travel Preferences</string>
-    <string name="settings_travel_preferences_sub">Budget, nationality, documents, travel group and interests</string>
+    <string name="settings_travel_preferences_sub">Spending style, nationality, documents, travel group and interests</string>
     <string name="settings_taste_title">Taste Graph</string>
     <string name="settings_taste_heading">What we\'ve learned about your travel taste</string>
     <string name="settings_taste_empty">Nothing learned yet — save a few trip plans and your future searches will be personalised automatically.</string>
@@ -114,8 +114,6 @@
     <string name="settings_prefs_subtitle">Set your defaults to pre-fill the search form and get personalized results.</string>
     <string name="settings_prefs_loading">Loading your preferences</string>
     <string name="settings_prefs_load_failed">Couldn\'t load your preferences.</string>
-    <string name="settings_prefs_section_budget">Travel Budget</string>
-    <string name="settings_prefs_budget_label">Budget Category</string>
     <string name="settings_budget_low">Budget</string>
     <string name="settings_budget_low_desc">Hostels, street food, public transport</string>
     <string name="settings_budget_medium">Mid-range</string>

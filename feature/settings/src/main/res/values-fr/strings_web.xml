@@ -31,7 +31,6 @@
     <string name="settings_notif_price">Alertes de prix</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_prefs_access">Besoins d’accessibilité</string>
-    <string name="settings_prefs_budget_label">Catégorie de budget</string>
     <string name="settings_prefs_email">E-mail pour les alertes de tarifs</string>
     <string name="settings_prefs_email_failed">Impossible d’enregistrer votre e-mail. Réessayez.</string>
     <string name="settings_prefs_email_help">Utilisé uniquement pour les surveillances de tarifs que vous choisissez de recevoir par e-mail. Laissez vide pour le supprimer.</string>
@@ -53,7 +52,6 @@
     <string name="settings_prefs_save_failed">Échec de l’enregistrement</string>
     <string name="settings_prefs_saved">Préférences enregistrées !</string>
     <string name="settings_prefs_saving">Enregistrement…</string>
-    <string name="settings_prefs_section_budget">Budget de voyage</string>
     <string name="settings_prefs_section_documents">Documents</string>
     <string name="settings_prefs_section_identity">Identité</string>
     <string name="settings_prefs_section_style">Style de voyage</string>

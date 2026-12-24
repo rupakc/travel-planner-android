@@ -56,6 +56,11 @@ data class JourneyFlags(
     val carbonAppetite: Boolean = false,
     /** Catchy LLM plan name (`features.plan_namer`, `POST /api/plan-name`); off falls back to the local generator. */
     val planNamer: Boolean = false,
+    /**
+     * The backend uses the saved spending style as a hint for a search without a budget (`features.spending_style`);
+     * off keeps the Search form silent about it, so we never say so to a backend that does not do it.
+     */
+    val spendingStyle: Boolean = false,
 ) {
     companion object {
         /** Everything off (config not loaded, or an older backend). */
@@ -86,6 +91,7 @@ data class JourneyFlags(
                 tripType = f.tripType == true,
                 carbonAppetite = f.carbonAppetite == true,
                 planNamer = f.planNamer == true,
+                spendingStyle = f.spendingStyle == true,
             )
         }
     }

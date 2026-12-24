@@ -19,7 +19,7 @@
     <string name="onboarding_opt_companions_family_kids">बच्चों वाला परिवार</string>
     <string name="onboarding_opt_companions_friends">दोस्तों का समूह</string>
     <string name="onboarding_opt_companions_work">काम के लिए</string>
-    <string name="onboarding_q_budget">आपका आम बजट क्या रहता है?</string>
+    <string name="onboarding_q_budget">आपका सामान्य खर्च का तरीका क्या है?</string>
     <string name="onboarding_opt_budget_shoestring">किफ़ायती</string>
     <string name="onboarding_opt_budget_comfort">आरामदायक</string>
     <string name="onboarding_q_interests">आपको क्या करना पसंद है?</string>
@@ -62,7 +62,7 @@
     <string name="onboarding_finish">पूरा करें</string>
     <string name="onboarding_save_changes">बदलाव सहेजें</string>
     <string name="onboarding_sync_failed_title">आपकी पसंद आपके खाते में सहेजी नहीं जा सकी</string>
-    <string name="onboarding_sync_failed_message">आपका यात्री प्रकार और सुविधाएँ इस डिवाइस पर सहेजी गई हैं। आपकी रुचियाँ, बजट और यात्रा समूह आपके खाते तक नहीं पहुँचे।</string>
+    <string name="onboarding_sync_failed_message">आपका यात्री प्रकार और सुविधाएँ इस डिवाइस पर सहेजी गई हैं। आपकी रुचियाँ, खर्च का तरीका और यात्रा समूह आपके खाते तक नहीं पहुँचे।</string>
     <string name="onboarding_continue_anyway">सिंक किए बिना जारी रखें</string>
     <string name="onboarding_notifications_title">अपनी यात्राओं पर नज़र रखें</string>
     <string name="onboarding_notifications_message">यात्रा रिमाइंडर और दाम घटने के अलर्ट पाएँ। आप हर एक को सेटिंग में बंद कर सकते हैं।</string>

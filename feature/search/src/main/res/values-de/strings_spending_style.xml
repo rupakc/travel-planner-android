@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the Search form's budget covers, and the saved spending style as a hint (web search:form.budgetHelp, budgetStyleHint, styleLow, styleHigh). The style is never an amount of money. -->
+    <string name="search_budget_help">Für die ganze Reise und alle Mitreisenden.</string>
+    <string name="search_budget_style_hint">Kein Budget angegeben. Dein gespeicherter Ausgabenstil (%1$s) dient als Hinweis, nicht als Grenze.</string>
+    <string name="search_budget_help_with_style">%1$s %2$s</string>
+    <string name="search_style_low">Günstig</string>
+    <string name="search_style_high">Luxus</string>
+</resources>

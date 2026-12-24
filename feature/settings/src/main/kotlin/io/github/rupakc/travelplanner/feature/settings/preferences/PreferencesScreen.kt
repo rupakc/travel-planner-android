@@ -150,7 +150,7 @@ private fun PreferenceItem(key: String, state: PreferencesUiState, onEvent: (Pre
         }
 
         "h_budget" -> {
-            SettingsHeading(stringResource(R.string.settings_prefs_section_budget))
+            SettingsHeading(stringResource(R.string.settings_prefs_section_spending))
         }
 
         SettingsEntry.BUDGET.key -> {
@@ -231,7 +231,13 @@ private fun PreferenceItem(key: String, state: PreferencesUiState, onEvent: (Pre
 @Composable
 private fun BudgetOptions(selected: String, onEvent: (PreferencesEvent) -> Unit, modifier: Modifier) {
     Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-        Text(stringResource(R.string.settings_prefs_budget_label), style = TravelTheme.typography.labelLarge)
+        Text(stringResource(R.string.settings_prefs_spending_label), style = TravelTheme.typography.labelLarge)
+        // A hint, never an amount of money: the budget is set on each search, for the whole trip and everyone travelling.
+        Text(
+            stringResource(R.string.settings_prefs_spending_help),
+            style = TravelTheme.typography.bodySmall,
+            color = TravelTheme.colors.onSurfaceVariant,
+        )
         BudgetCategories.forEach { category ->
             val isSelected = category == selected
             TpCard(

@@ -19,7 +19,7 @@
     <string name="onboarding_opt_companions_family_kids">En famille avec enfants</string>
     <string name="onboarding_opt_companions_friends">Entre amis</string>
     <string name="onboarding_opt_companions_work">Pour le travail</string>
-    <string name="onboarding_q_budget">Quel est votre budget habituel ?</string>
+    <string name="onboarding_q_budget">Quel est votre style de dépenses habituel ?</string>
     <string name="onboarding_opt_budget_shoestring">Petit budget</string>
     <string name="onboarding_opt_budget_comfort">Confort</string>
     <string name="onboarding_q_interests">Qu’aimez-vous faire ?</string>
@@ -63,7 +63,7 @@
     <string name="onboarding_finish">Terminer</string>
     <string name="onboarding_save_changes">Enregistrer les modifications</string>
     <string name="onboarding_sync_failed_title">Impossible d’enregistrer vos préférences dans votre compte</string>
-    <string name="onboarding_sync_failed_message">Votre profil de voyageur et vos fonctionnalités sont enregistrés sur cet appareil. Vos centres d’intérêt, votre budget et votre groupe de voyage n’ont pas atteint votre compte.</string>
+    <string name="onboarding_sync_failed_message">Votre profil de voyageur et vos fonctionnalités sont enregistrés sur cet appareil. Vos centres d’intérêt, votre style de dépenses et votre groupe de voyage n’ont pas atteint votre compte.</string>
     <string name="onboarding_continue_anyway">Continuer sans synchroniser</string>
     <string name="onboarding_notifications_title">Gardez vos voyages à l’œil</string>
     <string name="onboarding_notifications_message">Recevez des rappels de voyage et des alertes de baisse de prix. Vous pouvez désactiver chacun d\'eux dans les Réglages.</string>
