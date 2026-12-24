@@ -91,9 +91,9 @@ class PlanDetailViewModelTest {
         runTest {
             viewModel().state.test {
                 val c = expectMostRecentItem().content!!
-                assertEquals("Tokyo", c.summary.destination)
-                assertEquals(1280.0, c.summary.totalCostUsd, 0.0)
-                assertEquals(2, c.groups.size)
+                assertEquals("destination", "Tokyo", c.summary.destination)
+                assertEquals("total of ${c.cost}", 1280.0, c.summary.totalCostUsd, 0.0)
+                assertEquals("groups", 2, c.groups.size)
             }
         }
 
