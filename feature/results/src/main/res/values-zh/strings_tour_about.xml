@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Walking tour detail sheet: the plain sentence under the About (web results:detailAbout.aiNote / partialNote). Text only, never a badge. -->
+    <string name="detail_about_ai_note">由 AI 根据以上信息撰写；请以提供方页面为准。</string>
+    <string name="detail_about_partial_note">这只是提供方介绍的开头，其余内容请见其页面。</string>
+</resources>

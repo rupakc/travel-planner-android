@@ -163,6 +163,18 @@ class ItemVerificationModelTest {
     }
 
     @Test
+    fun `walking tour AI about and cut-off flag decode, and are absent on an older backend`() {
+        val json = """{"results":[{"name":"Old town","description":"Snippet.","about_truncated":true,"about_ai":"Written from the record."}]}"""
+        val tour = (decode(SectionId.WALKING_TOURS, json) as WalkingToursData).results.single()
+        assertEquals(true, tour.aboutTruncated)
+        assertEquals("Written from the record.", tour.aboutAi)
+        assertEquals("Snippet.", tour.description)
+        val old = (decode(SectionId.WALKING_TOURS, """{"results":[{"name":"Old town","description":"Snippet."}]}""") as WalkingToursData).results.single()
+        assertNull(old.aboutTruncated)
+        assertNull(old.aboutAi)
+    }
+
+    @Test
     fun `emergency verified_by becomes per-number verifications`() {
         val data =
             decode(

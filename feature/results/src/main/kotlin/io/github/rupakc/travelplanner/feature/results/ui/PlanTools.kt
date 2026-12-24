@@ -96,6 +96,7 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
+import io.github.rupakc.travelplanner.feature.results.sections.info.tourAboutRows
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -243,15 +244,16 @@ private fun PackageRow(entry: PackageItem, onOpenLink: (String) -> Unit, onEvent
 private fun packageDetail(entry: PackageItem): DetailContent {
     val (name, href, price) = describe(entry)
     val visit = entry.item is PlanItem.PlaceItem
+    val facts = detailFacts(listOf(stringResource(R.string.detail_f_price) to price))
+    // A walking tour shows the same complete About as its own section (provider text, then any labelled AI text).
+    val tour = (entry.item as? PlanItem.WalkingTourItem)?.tour
+    val about = if (tour != null) tourAboutRows(tour, summary = false) else emptyList()
+    val reason = DetailRow.Paragraph(null, reasonText(entry.reason))
     return DetailContent(
         title = name,
         subtitle = price,
         accent = TravelTheme.sectionAccents[entry.sectionId()].bar,
-        rows =
-            listOf(
-                detailFacts(listOf(stringResource(R.string.detail_f_price) to price)),
-                DetailRow.Paragraph(null, reasonText(entry.reason)),
-            ),
+        rows = listOf<DetailRow>(facts) + about + listOf(reason),
         bookingUrl = href,
         bookingLabel = stringResource(if (visit) R.string.detail_visit else R.string.detail_book),
     )

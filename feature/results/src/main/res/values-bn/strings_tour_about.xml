@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Walking tour detail sheet: the plain sentence under the About (web results:detailAbout.aiNote / partialNote). Text only, never a badge. -->
+    <string name="detail_about_ai_note">উপরের তথ্য থেকে AI লিখেছে; প্রদানকারীর পেজে মিলিয়ে নিন।</string>
+    <string name="detail_about_partial_note">এটি প্রদানকারীর বিবরণের শুরুর অংশ মাত্র। বাকিটা তাদের পেজে আছে।</string>
+</resources>

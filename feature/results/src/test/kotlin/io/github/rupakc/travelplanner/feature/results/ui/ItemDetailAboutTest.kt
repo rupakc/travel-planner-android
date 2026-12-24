@@ -2,6 +2,7 @@ package io.github.rupakc.travelplanner.feature.results.ui
 
 import android.app.Application
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
@@ -23,7 +24,11 @@ import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.items.ItemHeroTags
 import io.github.rupakc.travelplanner.feature.results.sections.info.EventsBody
 import io.github.rupakc.travelplanner.feature.results.sections.info.TourAbout
+import io.github.rupakc.travelplanner.feature.results.sections.info.TourAboutNote
+import io.github.rupakc.travelplanner.feature.results.sections.info.TourAboutParts
 import io.github.rupakc.travelplanner.feature.results.sections.info.tourAbout
+import io.github.rupakc.travelplanner.feature.results.sections.info.tourAboutParts
+import io.github.rupakc.travelplanner.feature.results.sections.info.tourAboutRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -51,6 +56,80 @@ class ItemDetailAboutTest {
         assertEquals(TourAbout("Desc", isSummary = false), tourAbout(WalkingTour(description = "Desc", reason = "Why")))
         assertEquals(TourAbout("Why", isSummary = true), tourAbout(WalkingTour(reason = "Why")))
         assertNull(tourAbout(WalkingTour()))
+    }
+
+    @Test
+    fun `tour about parts - provider text first, AI text apart, one sentence that fits`() {
+        val snippet = "Discover the Gothic Quarter on a relaxed stroll led by a local historian."
+        val ai = "A fuller text written from the record."
+        // An older backend's record (no new fields): the provider text alone, no sentence.
+        assertEquals(TourAboutParts(snippet, null, null), tourAboutParts(WalkingTour(description = snippet)))
+        // The tour page's full text wins over the listing description; complete text gets no sentence.
+        assertEquals(TourAboutParts(longText, null, null), tourAboutParts(WalkingTour(about = longText, description = snippet)))
+        // Cut-off provider text with an AI text: both shown, and the AI sentence (never the "beginning" one as well).
+        assertEquals(
+            TourAboutParts(snippet, ai, TourAboutNote.AI),
+            tourAboutParts(WalkingTour(description = snippet, aboutTruncated = true, aboutAi = ai)),
+        )
+        // The AI sentence shows only with the AI field.
+        assertEquals(TourAboutParts(snippet, null, TourAboutNote.PARTIAL), tourAboutParts(WalkingTour(description = snippet, aboutTruncated = true)))
+        assertEquals(TourAboutParts(snippet, null, null), tourAboutParts(WalkingTour(description = snippet, aboutTruncated = false, aboutAi = "   ")))
+        // A lone AI text is still labelled; nothing at all gives nothing.
+        assertEquals(TourAboutParts(null, ai, TourAboutNote.AI), tourAboutParts(WalkingTour(aboutAi = ai, aboutTruncated = true)))
+        assertEquals(TourAboutParts(null, null, null), tourAboutParts(WalkingTour(aboutTruncated = true, reason = "Why")))
+        // Never shortened.
+        assertEquals(longText, tourAboutParts(WalkingTour(about = longText)).provider)
+    }
+
+    @Test
+    fun `tour sheet shows the whole provider text, the AI text under it and the plain AI sentence`() {
+        val snippet = "Discover the Gothic Quarter on a relaxed stroll led by a local historian."
+        val ai = "A fuller text written from the record.\n\nIts second paragraph."
+        val tour = WalkingTour(name = "Gothic Quarter Free Tour", description = snippet, aboutTruncated = true, aboutAi = ai)
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                Column(Modifier.width(320.dp)) { tourAboutRows(tour).forEach { DetailRowView(it) } }
+            }
+        }
+        compose.onNodeWithText(snippet, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("A fuller text written from the record.", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Its second paragraph.", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Written by AI from the details above; check the provider's page.", useUnmergedTree = true).assertExists()
+        // One "About" heading (the AI block has none of its own) and no "beginning of" sentence beside the AI one.
+        assertEquals(1, compose.onAllNodesWithText("About", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(
+            0,
+            compose
+                .onAllNodesWithText("This is only the beginning of the provider's description. The rest is on their page.", useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .size,
+        )
+    }
+
+    @Test
+    fun `tour sheet without the AI field shows no AI sentence`() {
+        val snippet = "Discover the Gothic Quarter on a relaxed stroll led by a local historian."
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                Column(Modifier.width(320.dp)) {
+                    tourAboutRows(WalkingTour(description = snippet, aboutTruncated = true)).forEach { DetailRowView(it) }
+                    tourAboutRows(WalkingTour(about = longText)).forEach { DetailRowView(it) }
+                }
+            }
+        }
+        assertEquals(
+            0,
+            compose.onAllNodesWithText("Written by AI from the details above; check the provider's page.", useUnmergedTree = true).fetchSemanticsNodes().size,
+        )
+        // Only the cut-off one says where the rest is; the complete text has no sentence at all.
+        assertEquals(
+            1,
+            compose
+                .onAllNodesWithText("This is only the beginning of the provider's description. The rest is on their page.", useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .size,
+        )
+        compose.onNodeWithText(longText, useUnmergedTree = true).assertExists()
     }
 
     @Test
