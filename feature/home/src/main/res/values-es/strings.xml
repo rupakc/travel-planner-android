@@ -69,7 +69,7 @@
 
     <string name="home_setting_travel_preferences">Preferencias de viaje</string>
     <string name="home_setting_taste_graph">Taste Graph</string>
-    <string name="home_setting_budget">Categoría de presupuesto</string>
+    <string name="home_setting_budget">Estilo de gasto</string>
     <string name="home_setting_nationality">Nacionalidad</string>
     <string name="home_setting_residence">Residencia actual</string>
     <string name="home_setting_email">Correo para alertas de precio</string>

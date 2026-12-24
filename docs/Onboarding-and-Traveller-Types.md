@@ -72,7 +72,7 @@ once, and a single-choice question only counts its first valid answer.
 | | | `family_kids` | FAMILY 4 | adults 2, children 1, interest `family` |
 | | | `friends` | ADVENTURE 2, BUDGET_BACKPACKER 1 | adults 3, children 0 |
 | | | `work` | BUSINESS 4 | adults 1, children 0 |
-| 2 | `budget` (single) "What's your typical budget?" | `shoestring` | BUDGET_BACKPACKER 3 | budget_category `low` |
+| 2 | `budget` (single) "What's your usual spending style?" | `shoestring` | BUDGET_BACKPACKER 3 | budget_category `low` |
 | | | `mid_range` | CULTURE_FOODIE 1, FAMILY 1 | `medium` |
 | | | `comfort` | RELAXATION 1, BUSINESS 1 | `medium` |
 | | | `luxury` | LUXURY 4 | `high` |

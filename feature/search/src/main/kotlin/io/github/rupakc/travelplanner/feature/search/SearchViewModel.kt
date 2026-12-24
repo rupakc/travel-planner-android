@@ -102,6 +102,8 @@ data class SearchUiState(
     val tripTypeEnabled: Boolean = false,
     /** `features.carbon_appetite`: show the carbon footprint dial. */
     val carbonDialEnabled: Boolean = false,
+    /** `features.spending_style`: the backend uses the saved spending style as a hint for a search without a budget. */
+    val spendingStyleEnabled: Boolean = false,
 ) {
     val canAddStop: Boolean get() = stops.size < MAX_EXTRA_STOPS
 }
@@ -228,7 +230,9 @@ class SearchViewModel
                 // backend both flags are false, so the form keeps the legacy behaviour.
                 val f = runCatching { journeyFlags.flags() }.getOrNull()
                 if (f != null) {
-                    _state.update { it.copy(tripTypeEnabled = f.tripType, carbonDialEnabled = f.carbonAppetite) }
+                    _state.update {
+                        it.copy(tripTypeEnabled = f.tripType, carbonDialEnabled = f.carbonAppetite, spendingStyleEnabled = f.spendingStyle)
+                    }
                 }
             }
             _state
@@ -417,10 +421,10 @@ class SearchViewModel
             if (last != null && Duration.between(last, now) < DOUBLE_SUBMIT_WINDOW) return
             lastStartAt = now
             val prefs = _state.value.preferences
-            if (prefs != null && preferencesChanged(prefs, form, locale, preferenceInterests)) {
-                val updated = preferencesFromForm(prefs, form, locale, preferenceInterests)
+            if (prefs != null && preferencesChanged(prefs, form, preferenceInterests)) {
+                val updated = preferencesFromForm(prefs, form, preferenceInterests)
                 _state.update { it.copy(preferences = updated) }
-                viewModelScope.launch { preferencesRepository.update { preferencesFromForm(it, form, locale, preferenceInterests) } }
+                viewModelScope.launch { preferencesRepository.update { preferencesFromForm(it, form, preferenceInterests) } }
             }
             viewModelScope.launch { recentSearchesRepository.add(toRecentSearch(request)) }
             loadedRecent = false

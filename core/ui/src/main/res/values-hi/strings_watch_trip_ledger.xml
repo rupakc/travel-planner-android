@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trip price watch and the money ledger (web alerts:trip.reason.older). A reason in the sentence that says why a watched total is not the My Plan total. -->
+    <string name="watch_trip_reason_older">यह ट्रैकिंग तब शुरू हुई थी जब अनुमान पूरे समूह के लिए नहीं गिने जाते थे</string>
+</resources>

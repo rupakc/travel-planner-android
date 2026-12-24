@@ -2,6 +2,7 @@ package io.github.rupakc.travelplanner.core.domain.alerts
 
 import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppResult
+import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
 import io.github.rupakc.travelplanner.core.model.alerts.ALERT_ANY_DROP
 import io.github.rupakc.travelplanner.core.model.alerts.ALERT_BELOW_TARGET
 import io.github.rupakc.travelplanner.core.model.alerts.CreatePriceWatchRequest
@@ -122,6 +123,8 @@ data class PricePreview(
     val planTotal: Double? = null,
     /** Trip: parts as the watch will count them. */
     val parts: List<TripPart> = emptyList(),
+    /** Trip: My Plan's own cost the parts are read from (the money ledger): total, unpriced items, assumptions. */
+    val cost: PlanCostDetail? = null,
 )
 
 /** Hotel "Not this one?" swap in the done state (web `HotelDialogBody` Tracked). */

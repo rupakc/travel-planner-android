@@ -54,7 +54,7 @@
         <item quantity="other">%d টি ফলাফল</item>
     </plurals>
     <string name="home_setting_travel_preferences">ভ্রমণের পছন্দ</string>
-    <string name="home_setting_budget">বাজেটের বিভাগ</string>
+    <string name="home_setting_budget">খরচের ধরন</string>
     <string name="home_setting_residence">বর্তমান বাসস্থান</string>
     <string name="home_setting_documents">বসবাসের অনুমতি ও ভিসা</string>
     <string name="home_setting_travel_group">ডিফল্ট ভ্রমণ দল</string>

@@ -49,15 +49,22 @@ class SearchFormTest {
     }
 
     @Test
-    fun `budget categories map both ways like the web`() {
-        assertEquals("medium", usdToBudgetCategory("", Locale.US))
-        assertEquals("low", usdToBudgetCategory("1500", Locale.US))
-        assertEquals("medium", usdToBudgetCategory("5000", Locale.US))
-        assertEquals("high", usdToBudgetCategory("5001", Locale.US))
-        assertEquals("1000", budgetCategoryToUsd("low"))
-        assertEquals("3000", budgetCategoryToUsd("medium"))
-        assertEquals("8000", budgetCategoryToUsd("high"))
-        assertEquals("", budgetCategoryToUsd("weird"))
+    fun `the saved spending style is a hint only without a budget, only low or high, only when the backend does it`() {
+        val high = Preferences(budgetCategory = "high")
+        val low = Preferences(budgetCategory = "low")
+        assertEquals("high", spendingStyleHint(high, "", Locale.US, enabled = true))
+        assertEquals("low", spendingStyleHint(low, null, Locale.US, enabled = true))
+        assertEquals("low", spendingStyleHint(low, "0", Locale.US, enabled = true))
+        // A typed budget is the wish (and a half-typed one is not "no budget").
+        assertNull(spendingStyleHint(high, "2500", Locale.US, enabled = true))
+        assertNull(spendingStyleHint(high, "2.500", Locale.forLanguageTag("es-ES"), enabled = true))
+        assertNull(spendingStyleHint(high, "1.2.3", Locale.US, enabled = true))
+        // "medium" is also the stored default of someone who never chose.
+        assertNull(spendingStyleHint(Preferences(), "", Locale.US, enabled = true))
+        assertNull(spendingStyleHint(Preferences(budgetCategory = "weird"), "", Locale.US, enabled = true))
+        assertNull(spendingStyleHint(null, "", Locale.US, enabled = true))
+        // An older backend does not pass the style on.
+        assertNull(spendingStyleHint(high, "", Locale.US, enabled = false))
     }
 
     @Test
@@ -74,7 +81,12 @@ class SearchFormTest {
         val form = applyPreferences(filled.copy(existingVisas = listOf("US")), prefs)
         assertEquals("Indian", form.nationality)
         assertEquals(listOf("US"), form.existingVisas)
-        assertEquals("1000", form.budgetUsd)
+        // The spending style is never typed into the budget (it used to become 1000 / 3000 / 8000).
+        assertEquals("", form.budgetUsd)
+        assertEquals("2500", applyPreferences(filled.copy(budgetUsd = "2500"), prefs).budgetUsd)
+        for (style in listOf("low", "medium", "high")) {
+            assertEquals("", applyPreferences(filled, Preferences(budgetCategory = style)).budgetUsd)
+        }
         assertEquals(TravellerCounts(adults = 2, children = 1), form.travellers)
         assertEquals(listOf("wheelchair"), form.accessibilityNeeds)
         assertEquals("American", applyPreferences(filled, Preferences()).nationality)
@@ -82,17 +94,21 @@ class SearchFormTest {
 
     @Test
     fun `writes back the preference fields and keeps the others`() {
-        val current = Preferences(username = "alice", currentResidence = "Munich, Germany")
+        val current = Preferences(username = "alice", currentResidence = "Munich, Germany", budgetCategory = "low")
         val form = filled.copy(budgetUsd = "9000", interests = listOf("art"), travellers = TravellerCounts(adults = 1, seniors = 2))
-        val next = preferencesFromForm(current, form, Locale.US)
+        val next = preferencesFromForm(current, form)
         assertEquals("alice", next.username)
         assertEquals("Munich, Germany", next.currentResidence)
-        assertEquals("high", next.budgetCategory)
+        // A budget typed for one trip never rewrites the saved spending style (9000 used to make it "high").
+        assertEquals("low", next.budgetCategory)
+        assertEquals("high", preferencesFromForm(current.copy(budgetCategory = "high"), form.copy(budgetUsd = "")).budgetCategory)
         assertEquals(3, next.numTravelers)
         assertEquals(2, next.seniors)
         assertEquals(listOf("art"), next.interests)
-        assertTrue(preferencesChanged(current, form, Locale.US))
-        assertFalse(preferencesChanged(next, form, Locale.US))
+        assertTrue(preferencesChanged(current, form))
+        assertFalse(preferencesChanged(next, form))
+        // The budget alone changes nothing that is saved.
+        assertFalse(preferencesChanged(next, form.copy(budgetUsd = "100")))
     }
 
     @Test
@@ -167,8 +183,6 @@ class SearchFormTest {
         assertEquals(1500.5, buildSearchRequest(filled.copy(budgetUsd = "1.500,50"), emptyList(), es).budgetUsd)
         assertEquals(1500.5, buildSearchRequest(filled.copy(budgetUsd = "1,500.50"), emptyList(), Locale.US).budgetUsd)
         assertEquals(emptyList<SearchFormIssue>(), validateSearchForm(filled.copy(budgetUsd = "1500,50"), emptyList(), today, es))
-        assertEquals("medium", usdToBudgetCategory("1.600", es))
         assertEquals(1500.0, toDiscoveryRequest(filled.copy(budgetUsd = "1.500"), es).budgetUsd)
-        assertEquals("medium", preferencesFromForm(Preferences(), filled.copy(budgetUsd = "3.000"), es).budgetCategory)
     }
 }

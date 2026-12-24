@@ -54,7 +54,7 @@
         <item quantity="other">%d नतीजे</item>
     </plurals>
     <string name="home_setting_travel_preferences">यात्रा की पसंद</string>
-    <string name="home_setting_budget">बजट श्रेणी</string>
+    <string name="home_setting_budget">खर्च का तरीका</string>
     <string name="home_setting_residence">वर्तमान निवास</string>
     <string name="home_setting_documents">निवास परमिट और वीज़ा</string>
     <string name="home_setting_travel_group">डिफ़ॉल्ट यात्रा समूह</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Preferences: the saved spending style, a hint and never an amount of money (web account:prefs.budget.section, category, help) -->
+    <string name="settings_prefs_section_spending">消费风格</string>
+    <string name="settings_prefs_spending_label">你通常的消费风格</string>
+    <string name="settings_prefs_spending_help">这只是一个提示，说明我们该推荐哪类住宿、餐饮和活动。它不是金额：预算在每次搜索时设置，涵盖整个行程和所有出行者。</string>
+</resources>

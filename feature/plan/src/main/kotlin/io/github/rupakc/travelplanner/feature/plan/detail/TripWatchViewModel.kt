@@ -15,8 +15,8 @@ import io.github.rupakc.travelplanner.core.domain.alerts.PriceWatchDialogState
 import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchOutcome
 import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchSpecs
 import io.github.rupakc.travelplanner.core.domain.alerts.isWatchablePlan
-import io.github.rupakc.travelplanner.core.domain.alerts.tripPreviewParts
-import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
+import io.github.rupakc.travelplanner.core.domain.alerts.tripPreview
+import io.github.rupakc.travelplanner.core.domain.plan.tripFactsOf
 import io.github.rupakc.travelplanner.core.model.alerts.AlertSuggestion
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatchKinds
 import io.github.rupakc.travelplanner.core.model.alerts.TripWatchSpec
@@ -137,11 +137,15 @@ internal class TripWatchViewModel
 
         private fun openSheet(plan: Plan) {
             val spec = TravelJson.encodeToJsonElement(TripWatchSpec.serializer(), TripWatchSpec(plan.id)) as JsonObject
+            // My Plan's own cost (the money ledger, read as the plan screen reads it): the server prices
+            // the watch's estimates with the same arithmetic, so the two agree.
+            val counted = tripPreview(plan.selections, tripFactsOf(plan.searchData))
             val preview =
                 PricePreview(
                     title = plan.name,
-                    planTotal = computePlanCost(plan.selections, plan.searchRequest).takeIf { it > 0 },
-                    parts = tripPreviewParts(plan.selections, plan.searchRequest),
+                    planTotal = counted.cost.total.takeIf { it > 0 },
+                    parts = counted.parts,
+                    cost = counted.cost,
                 )
             val state = PriceWatchDialogState(PriceWatchKinds.TRIP, spec, preview, emailAvailable = health.capabilities.value?.emailAlertsAvailable == true)
             current.value = PriceWatchDialogController(state, { prices.create(it) }, { prices.delete(it) })

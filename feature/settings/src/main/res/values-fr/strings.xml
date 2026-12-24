@@ -10,7 +10,7 @@
     <string name="settings_section_app">Application</string>
     <string name="settings_section_account">Compte</string>
     <string name="settings_section_about">À propos</string>
-    <string name="settings_travel_preferences_sub">Budget, nationalité, documents, groupe de voyage et centres d’intérêt</string>
+    <string name="settings_travel_preferences_sub">Style de dépenses, nationalité, documents, groupe de voyage et centres d’intérêt</string>
     <string name="settings_taste_load_failed">Impossible de charger votre profil de goûts.</string>
     <string name="settings_taste_reset_failed">Impossible de réinitialiser votre profil de goûts. Réessayez.</string>
     <string name="settings_taste_value">%1$s ×%2$d</string>

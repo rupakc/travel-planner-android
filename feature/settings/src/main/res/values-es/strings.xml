@@ -12,7 +12,7 @@
     <string name="settings_section_account">Cuenta</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_travel_preferences">Preferencias de viaje</string>
-    <string name="settings_travel_preferences_sub">Presupuesto, nacionalidad, documentos, grupo de viaje e intereses</string>
+    <string name="settings_travel_preferences_sub">Estilo de gasto, nacionalidad, documentos, grupo de viaje e intereses</string>
     <string name="settings_taste_title">Taste Graph</string>
     <string name="settings_taste_heading">Lo que hemos aprendido de tus gustos de viaje</string>
     <string name="settings_taste_empty">Aún no hemos aprendido nada: guarda algunos planes de viaje y tus próximas búsquedas se personalizarán automáticamente.</string>
@@ -114,8 +114,6 @@
     <string name="settings_prefs_subtitle">Define tus valores por defecto para rellenar la búsqueda y obtener resultados personalizados.</string>
     <string name="settings_prefs_loading">Cargando tus preferencias</string>
     <string name="settings_prefs_load_failed">No se pudieron cargar tus preferencias.</string>
-    <string name="settings_prefs_section_budget">Presupuesto de viaje</string>
-    <string name="settings_prefs_budget_label">Categoría de presupuesto</string>
     <string name="settings_budget_low">Económico</string>
     <string name="settings_budget_low_desc">Albergues, comida callejera, transporte público</string>
     <string name="settings_budget_medium">Gama media</string>

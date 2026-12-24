@@ -64,7 +64,7 @@ class TripOptionsTest {
         val form = applyPreferences(filled, prefs)
         assertTrue(form.isOneWay)
         assertEquals(0.2, form.carbonAppetite, 0.0)
-        val written = preferencesFromForm(prefs, form.copy(tripType = TravelSearchRequest.TRIP_ROUND, carbonAppetite = 0.9), Locale.US)
+        val written = preferencesFromForm(prefs, form.copy(tripType = TravelSearchRequest.TRIP_ROUND, carbonAppetite = 0.9))
         assertEquals("round_trip", written.tripType)
         assertEquals(0.9, written.carbonAppetite!!, 0.0)
     }
@@ -75,9 +75,9 @@ class TripOptionsTest {
         val form = applyPreferences(filled.copy(tripType = TravelSearchRequest.TRIP_ONE_WAY), old)
         assertTrue(form.isOneWay)
         val atDefaults = applyPreferences(filled, old)
-        assertFalse(preferencesChanged(old, atDefaults.copy(budgetUsd = "3000"), Locale.US))
-        assertNull(preferencesFromForm(old, atDefaults, Locale.US).tripType)
-        assertEquals("one_way", preferencesFromForm(old, form, Locale.US).tripType)
+        assertFalse(preferencesChanged(old, atDefaults.copy(budgetUsd = "3000")))
+        assertNull(preferencesFromForm(old, atDefaults).tripType)
+        assertEquals("one_way", preferencesFromForm(old, form).tripType)
     }
 
     @Test
