@@ -2,8 +2,11 @@
 
 package io.github.rupakc.travelplanner.core.domain.results
 
+import io.github.rupakc.travelplanner.core.domain.plan.computeTripCost
+import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
 import io.github.rupakc.travelplanner.core.model.alerts.ActivityWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.HotelWatchSpec
+import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.Hotel
 import java.time.LocalDate
@@ -84,7 +87,8 @@ class WatchSpecsTest {
     @Test
     fun `hotelWatch - hotelWatchSpec - builds the spec the hotel source matches, with the AI total as an estimate`() {
         assertEquals(
-            HotelWatchSpec("Lumen Hotel", "Lisbon, Portugal", "2026-12-10", "2026-12-14", adults = 2, rooms = 1, estimateTotal = 410.0),
+            // 100 a night × 4 nights × 1 room, as My Plan counts the stay (not the stated 410)
+            HotelWatchSpec("Lumen Hotel", "Lisbon, Portugal", "2026-12-10", "2026-12-14", adults = 2, rooms = 1, estimateTotal = 400.0),
             WatchSpecs.hotelWatchSpec(hotel(), searchSd, today),
         )
     }
@@ -106,8 +110,36 @@ class WatchSpecsTest {
 
     @Test
     fun `hotelWatch - hotelWatchSpec - scales the one-room AI estimate to the rooms watched`() {
-        val spec = WatchSpecs.hotelWatchSpec(hotel(), searchSd.copy(adults = 6), today)!!
-        assertEquals(Triple(6, 3, 1230.0), Triple(spec.adults, spec.rooms, spec.estimateTotal))
+        val spec = WatchSpecs.hotelWatchSpec(hotel(), searchSd.copy(adults = 6, numTravelers = 6), today)!!
+        assertEquals(Triple(6, 3, 1200.0), Triple(spec.adults, spec.rooms, spec.estimateTotal))
+    }
+
+    @Test
+    fun `hotelWatch - hotelGuests - takes the party the money ledger takes, infants included, so the rooms are My Plan's`() {
+        // 2 adults and an infant: num_travelers is 3, and My Plan prices 2 rooms
+        val family = searchSd.copy(numTravelers = 3, adults = 2, infants = 1)
+        assertEquals(3 to 2, WatchSpecs.hotelGuests(family))
+        val parties =
+            listOf(
+                family,
+                searchSd.copy(numTravelers = 1, adults = 1),
+                searchSd.copy(numTravelers = 4, adults = 2, children = 1, infants = 1),
+                searchSd.copy(numTravelers = 7, adults = 4, seniors = 2, infants = 1),
+            )
+        for (sd in parties) {
+            val party = computeTripCost(PlanSelections(), sd.tripFacts()).party
+            assertEquals(party.travellers to party.rooms, WatchSpecs.hotelGuests(sd))
+        }
+    }
+
+    @Test
+    fun `hotelWatch - hotelWatchSpec - the estimate is My Plan's hotel line for the same stay`() {
+        val family = searchSd.copy(numTravelers = 3, adults = 2, infants = 1)
+        val h = hotel("price_per_night_usd" to 110, "total_price_usd" to UNDEFINED)
+        val spec = WatchSpecs.hotelWatchSpec(h, family, today)!!
+        // 110 a night × 4 nights × 2 rooms
+        assertEquals(Triple(3, 2, 880.0), Triple(spec.adults, spec.rooms, spec.estimateTotal))
+        assertEquals(computeTripCost(PlanSelections(hotel = h), family.tripFacts()).total, spec.estimateTotal)
     }
 
     @Test

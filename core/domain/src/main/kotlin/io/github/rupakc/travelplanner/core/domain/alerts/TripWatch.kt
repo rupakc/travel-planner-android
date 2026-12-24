@@ -1,12 +1,19 @@
 package io.github.rupakc.travelplanner.core.domain.alerts
 
+import io.github.rupakc.travelplanner.core.domain.plan.CostCategory
+import io.github.rupakc.travelplanner.core.domain.plan.CostKind
+import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
+import io.github.rupakc.travelplanner.core.domain.plan.TripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.UnknownCost
+import io.github.rupakc.travelplanner.core.domain.plan.UnknownReason
+import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
+import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.preferences.Preferences
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -141,45 +148,91 @@ fun tripReplanRequest(watch: PriceWatch, preferences: Preferences?): TravelSearc
 
 /** One line of "Your plan, as we'll count it". [note] says how it is counted. */
 data class TripPart(val key: Key, val amount: Double, val note: Note?, val travellers: Int = 1) {
-    enum class Key { FLIGHTS, HOTEL, ACTIVITIES, SIM }
+    enum class Key(val category: CostCategory) {
+        FLIGHTS(CostCategory.FLIGHTS),
+        HOTEL(CostCategory.HOTEL),
+        ACTIVITIES(CostCategory.ACTIVITIES),
+        SIM(CostCategory.SIM),
+    }
 
     enum class Note { CHEAPEST_FARE, PER_PERSON }
 }
 
-/** The plan's parts as a trip watch counts them before watching (web `tripPreviewParts`). */
-fun tripPreviewParts(selections: PlanSelections, request: TravelSearchRequest?): List<TripPart> {
-    val n = travellersFrom(request)
-    val dep = parseIsoDate(request?.departureDate)
-    val ret = parseIsoDate(request?.returnDate)
-    val nights = if (dep != null && ret != null) maxOf(1, ChronoUnit.DAYS.between(dep, ret).toInt()) else DEFAULT_NIGHTS
+/**
+ * The plan as a trip watch will count it before any live look (web `tripPreview`): [parts] in the
+ * watch's order and [cost], My Plan's own cost they are read from.
+ */
+data class TripPreview(val parts: List<TripPart>, val cost: PlanCostDetail)
 
-    fun pos(v: Double?) = v?.takeIf { it.isFinite() && it > 0 } ?: 0.0
-    val legs = selections.flights
-    val hotel = selections.hotel
+/**
+ * The plan as a trip watch will count it. It is My Plan's own cost ([planCostDetail], the money
+ * ledger), because the server prices a watch's estimates with the same ledger: one party, one room
+ * rule, an AI-written fare and an activity price × travellers, a live fare as read, a hotel rate ×
+ * nights × rooms. An item without a price is in `cost.unknown`: named, never counted as 0.
+ */
+fun tripPreview(selections: PlanSelections, facts: TripFacts): TripPreview {
+    val cost = planCostDetail(selections, facts)
+    val n = cost.party.travellers
     val parts =
-        listOf(
-            TripPart(
-                TripPart.Key.FLIGHTS,
-                pos(selections.flight?.priceUsd) + legs.sumOf { pos(it.priceUsd) },
-                TripPart.Note.CHEAPEST_FARE.takeIf { selections.flight != null && legs.isEmpty() },
-            ),
-            TripPart(
-                TripPart.Key.HOTEL,
-                if (hotel == null) 0.0 else pos(hotel.totalPriceUsd).takeIf { it > 0 } ?: (pos(hotel.pricePerNightUsd) * nights),
-                null,
-            ),
-            TripPart(TripPart.Key.ACTIVITIES, selections.activities.sumOf { pos(it.priceUsd) * n }, TripPart.Note.PER_PERSON, n),
-            TripPart(TripPart.Key.SIM, pos(selections.sim?.priceUsd), null),
-        )
-    return parts.filter { it.amount > 0 }
+        TripPart.Key.entries.mapNotNull { key ->
+            val amount = cost.parts.firstOrNull { it.category == key.category }?.amount ?: return@mapNotNull null
+            val note =
+                when (key) {
+                    TripPart.Key.FLIGHTS -> TripPart.Note.CHEAPEST_FARE.takeIf { selections.flight != null && selections.flights.isEmpty() }
+                    TripPart.Key.ACTIVITIES -> TripPart.Note.PER_PERSON.takeIf { n > 1 }
+                    else -> null
+                }
+            TripPart(key, amount, note, n)
+        }
+    return TripPreview(parts, cost)
 }
 
-/** Why the watched total isn't the My Plan total. */
-enum class DiffReason { CHEAPEST_FARE, LIVE_HOTEL, ACTIVITIES_PER_PERSON, LIVE_ACTIVITIES }
+/** [tripPreview] for a search request. */
+fun tripPreview(selections: PlanSelections, request: TravelSearchRequest?): TripPreview = tripPreview(selections, request.tripFacts())
+
+/** The preview's priced parts (web `tripPreviewParts`). */
+fun tripPreviewParts(selections: PlanSelections, request: TravelSearchRequest?): List<TripPart> = tripPreview(selections, request).parts
+
+/**
+ * The parts of a watched trip that are in no total because they have neither a live price nor an
+ * estimate (`subject.unpriced`, written by the server; web `tripUnpriced`). The label is the ledger's
+ * own name for the item; a flight, and the ledger's plain "Hotel" / "Activity" / "SIM" / "Flight",
+ * carry no label here, so the UI names them by category in the reader's language (web `unknownNames`).
+ * Empty for a watch made before the server listed them.
+ */
+fun tripUnpriced(watch: PriceWatch): List<UnknownCost> =
+    (watch.subject["unpriced"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { row ->
+        val kind =
+            when (row.string("type")) {
+                "flight" -> CostKind.FLIGHT
+                "hotel" -> CostKind.HOTEL
+                "other" -> CostKind.SIM
+                else -> CostKind.ACTIVITY
+            }
+        val reason = UnknownReason.entries.firstOrNull { it.key == row.string("reason") } ?: UnknownReason.NO_PRICE
+        UnknownCost(kind, row.string("label")?.takeIf { it.isNotBlank() && kind != CostKind.FLIGHT && it !in LEDGER_PLAIN_LABELS }, reason)
+    }
+
+/** The ledger's English fallback labels (backend `trip_cost`): shown as the category, in the reader's language. */
+private val LEDGER_PLAIN_LABELS = setOf("Hotel", "Activity", "SIM", "Flight")
+
+/** True when the watch's estimates were priced by the money ledger, as My Plan (`subject.ledger`). */
+fun usesLedger(watch: PriceWatch): Boolean = (watch.subject.int("ledger") ?: 0) >= 1
+
+/**
+ * Why the watched total isn't the My Plan total. [ACTIVITIES_PER_PERSON] is no longer given: My Plan
+ * counts activities per person too. [OLDER_ESTIMATES]: the watch was started before its fare and
+ * hotel estimates were counted for the whole party.
+ */
+enum class DiffReason { CHEAPEST_FARE, LIVE_HOTEL, ACTIVITIES_PER_PERSON, LIVE_ACTIVITIES, OLDER_ESTIMATES }
 
 data class TotalDifference(val watched: Double, val plan: Double, val delta: Double, val reasons: List<DiffReason>, val travellers: Int)
 
-/** Null when they agree (within $1) or there's nothing to compare (web `totalDifference`). */
+/**
+ * Null when they agree (within $1) or there's nothing to compare (web `totalDifference`). Estimates
+ * are counted exactly as My Plan counts them, so only a live price can differ, except in a watch
+ * started before that was so.
+ */
 fun totalDifference(watch: PriceWatch, planTotal: Double?): TotalDifference? {
     val watched = watch.baselinePrice ?: return null
     if (planTotal == null || planTotal <= 0) return null
@@ -190,14 +243,11 @@ fun totalDifference(watch: PriceWatch, planTotal: Double?): TotalDifference? {
     val reasons = mutableListOf<DiffReason>()
     if (rows.any { it.type == "flight" && it.live }) reasons += DiffReason.CHEAPEST_FARE
     if (rows.any { it.type == "hotel" && it.live }) reasons += DiffReason.LIVE_HOTEL
-    if (n > 1 && rows.any { it.type == "activity" }) {
-        reasons += DiffReason.ACTIVITIES_PER_PERSON
-    } else if (rows.any { it.type == "activity" && it.live }) {
-        reasons += DiffReason.LIVE_ACTIVITIES
-    }
+    if (rows.any { it.type == "activity" && it.live }) reasons += DiffReason.LIVE_ACTIVITIES
+    val olderEstimate = rows.any { !it.live && (it.type == "flight" || it.type == "hotel") }
+    if (olderEstimate && n > 1 && !usesLedger(watch)) reasons += DiffReason.OLDER_ESTIMATES
     return TotalDifference(watched, planTotal, delta, reasons, n)
 }
 
 private const val SLIVER = 0.005
 private const val HUNDRED = 100.0
-private const val DEFAULT_NIGHTS = 7

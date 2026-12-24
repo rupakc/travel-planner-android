@@ -31,7 +31,6 @@
     <string name="settings_notif_price">দামের অ্যালার্ট</string>
     <string name="settings_notifications">বিজ্ঞপ্তি</string>
     <string name="settings_prefs_access">অ্যাক্সেসিবিলিটির প্রয়োজন</string>
-    <string name="settings_prefs_budget_label">বাজেটের ধরন</string>
     <string name="settings_prefs_email">ভাড়ার অ্যালার্টের ইমেইল</string>
     <string name="settings_prefs_email_failed">আপনার ইমেইল সেভ করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="settings_prefs_email_help">শুধু সেই ভাড়ার ট্র্যাকিংয়ের জন্য, যেগুলো আপনি ইমেইলে পেতে চান। মুছতে ফাঁকা রাখুন।</string>
@@ -53,7 +52,6 @@
     <string name="settings_prefs_save_failed">সেভ ব্যর্থ হয়েছে</string>
     <string name="settings_prefs_saved">পছন্দ সেভ হয়েছে!</string>
     <string name="settings_prefs_saving">সেভ হচ্ছে…</string>
-    <string name="settings_prefs_section_budget">ভ্রমণের বাজেট</string>
     <string name="settings_prefs_section_documents">নথিপত্র</string>
     <string name="settings_prefs_section_identity">পরিচয়</string>
     <string name="settings_prefs_section_style">ভ্রমণের ধরন</string>

@@ -68,7 +68,7 @@
     <!-- Settings rows indexed by global search -->
     <string name="home_setting_travel_preferences">Travel preferences</string>
     <string name="home_setting_taste_graph">Taste Graph</string>
-    <string name="home_setting_budget">Budget category</string>
+    <string name="home_setting_budget">Spending style</string>
     <string name="home_setting_nationality">Nationality</string>
     <string name="home_setting_residence">Current residence</string>
     <string name="home_setting_email">Email for fare alerts</string>

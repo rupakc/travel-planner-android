@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.domain.alerts
 
 import io.github.rupakc.travelplanner.core.domain.plan.defaultRooms
+import io.github.rupakc.travelplanner.core.domain.plan.stayForParty
 import io.github.rupakc.travelplanner.core.model.alerts.ActivityWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.HotelWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
@@ -12,19 +13,26 @@ import java.text.Normalizer
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Locale
-import kotlin.math.roundToLong
 
 // Port of frontend/src/utils/hotelWatch.js and activityWatch.js.
 
-/** Google Hotels guests: every traveller is a guest; one room per 4 (web `hotelGuests`). */
+/**
+ * Google Hotels guests (web `hotelGuests`): every traveller, exactly as the money ledger counts the
+ * party (`num_travelers`, which includes children, seniors and infants), so the watch asks for the
+ * rooms My Plan prices: one room per two travellers, rounded up ([defaultRooms]). Google Hotels prices
+ * adults only, so each traveller is a guest; a whole-trip watch sends the same party. Only a search
+ * without `num_travelers` falls back to adults + seniors + children.
+ *
+ * A hotel watch stops at 16 guests (8 rooms), the server's limit; My Plan goes on to 20 travellers
+ * (10 rooms). For 17–20 travellers the watch is for 16 guests in 8 rooms and its estimate is for those
+ * 8 rooms, not My Plan's hotel line; the sheet's estimate text says the rooms it covers.
+ */
 data class HotelGuests(val adults: Int, val rooms: Int)
 
 fun hotelGuests(request: TravelSearchRequest?): HotelGuests {
-    val counted = (request?.adults ?: 0) + (request?.seniors ?: 0) + (request?.children ?: 0)
-    val guests = (counted.takeIf { it > 0 } ?: request?.numTravelers ?: 1).coerceIn(1, MAX_ADULTS)
-    // The one room rule of the app (one per two travellers), as My Plan's cost and the carbon footprint
-    val rooms = defaultRooms(guests)
-    return HotelGuests(guests, rooms)
+    val party = request?.numTravelers?.takeIf { it >= 1 } ?: ((request?.adults ?: 0) + (request?.seniors ?: 0) + (request?.children ?: 0))
+    val guests = party.coerceIn(1, MAX_ADULTS)
+    return HotelGuests(guests, defaultRooms(guests))
 }
 
 /** The stay a hotel card is for. */
@@ -57,19 +65,22 @@ fun hotelStay(hotel: Hotel?, request: TravelSearchRequest?, today: LocalDate): H
     return stay.takeIf { LocalDate.parse(it.checkIn).isAfter(today) }
 }
 
-/** The hotel agent prices one room: its whole-stay price, or null. */
-fun perRoomEstimate(hotel: Hotel?, nights: Int): Double? {
-    hotel?.totalPriceUsd?.takeIf { it > 0 }?.let { return it }
-    return hotel?.pricePerNightUsd?.takeIf { it > 0 }?.let { (it * nights).roundToLong().toDouble() }
-}
+/**
+ * The hotel's AI price for one room and the whole stay, or null: the money ledger's own reading
+ * ([stayForParty]: the nightly rate × nights, else the stated total).
+ */
+fun perRoomEstimate(hotel: Hotel?, nights: Int): Double? = stayForParty(hotel, nights, 1)
 
-/** `hotel` spec for a hotel card, or null if it can't be watched; `estimate_total` scales the AI estimate to the rooms. */
+/**
+ * `hotel` spec for a hotel card, or null if it can't be watched; `estimate_total` is the AI estimate
+ * for the rooms watched (rate × nights × rooms): My Plan's hotel line up to 16 travellers.
+ */
 fun hotelWatchSpec(hotel: Hotel?, request: TravelSearchRequest?, today: LocalDate): HotelWatchSpec? {
     val name = hotel?.name?.trim().orEmpty()
     if (name.isEmpty()) return null
     val stay = hotelStay(hotel, request, today) ?: return null
     val guests = hotelGuests(request)
-    val estimate = perRoomEstimate(hotel, stay.nights)?.let { it * guests.rooms }
+    val estimate = stayForParty(hotel, stay.nights, guests.rooms)
     return HotelWatchSpec(name, stay.city, stay.checkIn, stay.checkOut, guests.adults, guests.rooms, estimateTotal = estimate)
 }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the Search form's budget covers, and the saved spending style as a hint (web search:form.budgetHelp, budgetStyleHint, styleLow, styleHigh). The style is never an amount of money. -->
+    <string name="search_budget_help">涵盖整个行程和所有出行者。</string>
+    <string name="search_budget_style_hint">未设置预算。你保存的消费风格（%1$s）仅作为提示，而不是上限。</string>
+    <string name="search_budget_help_with_style">%1$s%2$s</string>
+    <string name="search_style_low">经济</string>
+    <string name="search_style_high">奢华</string>
+</resources>

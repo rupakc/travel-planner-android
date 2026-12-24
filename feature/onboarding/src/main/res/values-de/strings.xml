@@ -19,7 +19,7 @@
     <string name="onboarding_opt_companions_family_kids">Familie mit Kindern</string>
     <string name="onboarding_opt_companions_friends">Freundesgruppe</string>
     <string name="onboarding_opt_companions_work">Geschäftlich</string>
-    <string name="onboarding_q_budget">Wie hoch ist dein üblicher Budgetrahmen?</string>
+    <string name="onboarding_q_budget">Wie gibst du auf Reisen normalerweise Geld aus?</string>
     <string name="onboarding_opt_budget_shoestring">Sparsam</string>
     <string name="onboarding_opt_budget_comfort">Komfort</string>
     <string name="onboarding_q_interests">Was machst du gern?</string>
@@ -62,7 +62,7 @@
     <string name="onboarding_finish">Fertig</string>
     <string name="onboarding_save_changes">Änderungen speichern</string>
     <string name="onboarding_sync_failed_title">Einstellungen konnten nicht in deinem Konto gespeichert werden</string>
-    <string name="onboarding_sync_failed_message">Dein Reisetyp und deine Funktionen sind auf diesem Gerät gespeichert. Deine Interessen, dein Budget und deine Reisegruppe wurden nicht in dein Konto übertragen.</string>
+    <string name="onboarding_sync_failed_message">Dein Reisetyp und deine Funktionen sind auf diesem Gerät gespeichert. Deine Interessen, dein Ausgabenstil und deine Reisegruppe wurden nicht in dein Konto übertragen.</string>
     <string name="onboarding_continue_anyway">Ohne Synchronisierung fortfahren</string>
     <string name="onboarding_notifications_title">Behalte deine Reisen im Blick</string>
     <string name="onboarding_notifications_message">Erhalte Reiseerinnerungen und Preissenkungs-Alarme. Du kannst jede Mitteilung in den Einstellungen ausschalten.</string>

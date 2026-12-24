@@ -25,7 +25,7 @@
     <string name="onboarding_opt_companions_friends">Con amigos</string>
     <string name="onboarding_opt_companions_work">Por trabajo</string>
 
-    <string name="onboarding_q_budget">¿Cuál es tu presupuesto habitual?</string>
+    <string name="onboarding_q_budget">¿Cuál es tu estilo de gasto habitual?</string>
     <string name="onboarding_opt_budget_shoestring">Muy ajustado</string>
     <string name="onboarding_opt_budget_shoestring_hint">Albergues, comida callejera, transporte público</string>
     <string name="onboarding_opt_budget_mid_range">Intermedio</string>
@@ -85,7 +85,7 @@
     <string name="onboarding_save_changes">Guardar cambios</string>
     <string name="onboarding_saving">Guardando…</string>
     <string name="onboarding_sync_failed_title">No se pudieron guardar tus preferencias en tu cuenta</string>
-    <string name="onboarding_sync_failed_message">Tu tipo de viajero y tus funciones están guardados en este dispositivo. Tus intereses, presupuesto y grupo de viaje no llegaron a tu cuenta.</string>
+    <string name="onboarding_sync_failed_message">Tu tipo de viajero y tus funciones están guardados en este dispositivo. Tus intereses, estilo de gasto y grupo de viaje no llegaron a tu cuenta.</string>
     <string name="onboarding_retry">Reintentar</string>
     <string name="onboarding_continue_anyway">Continuar sin sincronizar</string>
 

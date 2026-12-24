@@ -28,7 +28,7 @@
     <string name="onboarding_opt_companions_friends">Friends group</string>
     <string name="onboarding_opt_companions_work">For work</string>
 
-    <string name="onboarding_q_budget">What\'s your typical budget?</string>
+    <string name="onboarding_q_budget">What\'s your usual spending style?</string>
     <string name="onboarding_opt_budget_shoestring">Shoestring</string>
     <string name="onboarding_opt_budget_shoestring_hint">Hostels, street food, public transport</string>
     <string name="onboarding_opt_budget_mid_range">Mid-range</string>
@@ -89,7 +89,7 @@
     <string name="onboarding_save_changes">Save changes</string>
     <string name="onboarding_saving">Saving…</string>
     <string name="onboarding_sync_failed_title">Couldn\'t save your preferences to your account</string>
-    <string name="onboarding_sync_failed_message">Your traveller type and features are saved on this device. Your interests, budget and travel group didn\'t reach your account.</string>
+    <string name="onboarding_sync_failed_message">Your traveller type and features are saved on this device. Your interests, spending style and travel group didn\'t reach your account.</string>
     <string name="onboarding_retry">Retry</string>
     <string name="onboarding_continue_anyway">Continue without syncing</string>
 

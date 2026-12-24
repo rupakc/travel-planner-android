@@ -92,6 +92,11 @@ data class FeaturesDto(
     @SerialName("optimization_replan") val optimizationReplan: LenientBoolean = false,
     /** `POST /api/plan-name` exists (batch-4 #7): clients may ask for a catchy LLM plan name; absent/false falls back locally. */
     @SerialName("plan_namer") val planNamer: LenientBoolean = false,
+    /**
+     * The backend passes the saved spending style (Preferences `budget_category`) to the agents as a hint when a search
+     * has no budget, and never turns it into an amount; absent (false) on older backends.
+     */
+    @SerialName("spending_style") val spendingStyle: LenientBoolean = false,
 )
 
 /** `auth` of `GET /api/config`. [signupMode] is `open` | `invite`. */
