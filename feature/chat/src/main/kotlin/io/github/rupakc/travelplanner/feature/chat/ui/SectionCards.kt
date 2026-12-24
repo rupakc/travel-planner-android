@@ -23,6 +23,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.itinerary.withoutPlaceholderCosts
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
@@ -354,7 +355,8 @@ private fun ColumnScope.ForexBody(data: ForexData) {
 @Composable
 private fun ColumnScope.ItineraryBody(data: ItineraryData, plan: PlanCallbacks) {
     if (data.days.isEmpty()) return Muted(stringResource(R.string.chat_no_itinerary))
-    data.days.forEachIndexed { index, day ->
+    // A template plan's filler costs are never shown or added to My Plan as costs
+    data.withoutPlaceholderCosts().days.forEachIndexed { index, day ->
         val dayNumber = day.dayNumber ?: (index + 1)
         Text(
             listOfNotNull(stringResource(R.string.chat_day, dayNumber), day.date, day.city).joinToString(" · "),

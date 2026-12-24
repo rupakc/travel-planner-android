@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_wording_leave_less">%1$s রওনা: শেষ যাচাইয়ে প্রায় %2$s কম</string>
+</resources>

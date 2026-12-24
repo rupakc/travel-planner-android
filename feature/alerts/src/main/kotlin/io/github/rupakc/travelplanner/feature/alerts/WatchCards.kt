@@ -602,7 +602,8 @@ private fun CardActions(
             TpButton(stringResource(R.string.alerts_replan_fare), { callbacks.onReplan(false) }, tid = "alerts.alerts_replan_fare")
             cheaperNearby(fare)?.let { c ->
                 TpButton(
-                    stringResource(R.string.alerts_leave_and_save, formatDay(c.departureDate, currentLocale()).orEmpty(), localUsd(c.saving)),
+                    // What is known: the difference between two fares seen at the last check, not a promised saving
+                    stringResource(R.string.alerts_wording_leave_less, formatDay(c.departureDate, currentLocale()).orEmpty(), localUsd(c.saving)),
                     { callbacks.onReplan(true) },
                     variant = TpButtonVariant.Tonal,
                     tid = "alerts.alerts_leave_and_save",

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_wording_leave_less">Partir %1$s : environ %2$s de moins au dernier relevé</string>
+</resources>

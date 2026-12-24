@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -147,7 +148,7 @@ internal fun DiscoverResults(state: DiscoverUiState, onRetry: () -> Unit, modifi
 
 /** Web DestinationCard: city, country, weather emoji, visa badge, weather, flight time, rough cost estimate, two match reasons. */
 @Composable
-internal fun DestinationCard(dest: DiscoveredDestination, onPlan: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DestinationCard(dest: DiscoveredDestination, onPlan: () -> Unit, modifier: Modifier = Modifier, askedFor: Int? = null) {
     val city = dest.city.orEmpty()
     val planLabel = stringResource(R.string.search_plan_trip_to, listOfNotNull(dest.city, dest.country).joinToString(", "))
     TpCard(modifier = modifier.fillMaxWidth()) {
@@ -177,9 +178,23 @@ internal fun DestinationCard(dest: DiscoveredDestination, onPlan: () -> Unit, mo
                     } else {
                         "~${fmtUsd(low, currentLocale())}"
                     }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
-                    Text(range, style = TravelTheme.typography.titleSmall, color = TravelTheme.colors.primary, fontWeight = FontWeight.SemiBold)
-                    Text(stringResource(R.string.search_rough_estimate), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+                // Stacked, so neither line is squeezed at a large font size or in a longer language
+                Text(range, style = TravelTheme.typography.titleSmall, color = TravelTheme.colors.primary, fontWeight = FontWeight.SemiBold)
+                // The range is written by the model: an AI estimate, never a quote
+                Text(
+                    stringResource(R.string.search_wording_ai_estimate),
+                    style = TravelTheme.typography.bodySmall,
+                    color = TravelTheme.colors.onSurfaceVariant,
+                )
+                // What it covers: only when the backend says so (an older backend does not) and only when its count is
+                // the party this search was sent for ([askedFor]). A count the traveller did not enter is never stated.
+                val travellers = dest.partyCovered(askedFor)
+                if (travellers != null) {
+                    Text(
+                        pluralStringResource(R.plurals.search_wording_discover_covers, travellers, travellers),
+                        style = TravelTheme.typography.bodySmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
                 }
             }
             dest.matchReasons.take(2).forEach { reason ->

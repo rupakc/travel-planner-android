@@ -56,6 +56,7 @@ import io.github.rupakc.travelplanner.core.model.search.CompareHotel
 import io.github.rupakc.travelplanner.core.model.search.CompareSummary
 import io.github.rupakc.travelplanner.core.model.search.CompareVisa
 import io.github.rupakc.travelplanner.core.model.search.CompareWeather
+import io.github.rupakc.travelplanner.core.ui.R as CoreUiR
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.search.R
 import io.github.rupakc.travelplanner.feature.search.components.AirportField
@@ -189,12 +190,19 @@ internal fun CompareTable(
     onRetry: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (wide) {
-        WideTable(columns, best, onPlan, onRetry, modifier)
-    } else {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+        if (wide) {
+            WideTable(columns, best, onPlan, onRetry, Modifier)
+        } else {
             columns.forEachIndexed { i, col -> CompareCard(i, col, best, onPlan, onRetry) }
         }
+        // What the cost row is made of, in one plain sentence (no badge)
+        Text(
+            stringResource(R.string.search_wording_compare_note),
+            style = TravelTheme.typography.bodySmall,
+            color = TravelTheme.colors.onSurfaceVariant,
+            modifier = Modifier.testTag("compare_estimate_note"),
+        )
     }
 }
 
@@ -410,11 +418,58 @@ private fun estimateValue(e: CompareEstimate?): CellValue? {
         fmtUsd(total, currentLocale()),
         listOfNotNull(
             Badge(stringResource(R.string.search_compare_estimate), Tone.NEUTRAL),
+            // The pills keep their short words; what the verdict rests on is the plain sentence below
             Badge(stringResource(R.string.search_compare_under_budget), Tone.GOOD).takeIf { e.budgetStatus == "under" },
             Badge(stringResource(R.string.search_compare_over_budget), Tone.BAD).takeIf { e.budgetStatus == "over" },
         ),
-        stringResource(R.string.search_compare_partial).takeIf { e.partial == true },
+        listOfNotNull(
+            stringResource(R.string.search_compare_partial).takeIf { e.partial == true },
+            // What THIS column's figure adds up: it differs by destination
+            compareMadeOf(e)?.let { stringResource(it) },
+            verdictBasisText(e),
+        ).joinToString("\n").ifEmpty { null },
     )
+}
+
+/**
+ * Which sentence says what one column's cost estimate adds up (web `madeOf`, server `compare.py` `_estimate`): the flight
+ * when one was priced, then either our reference daily spend, which includes the stay, or (for a place outside that
+ * table) the hotel agent's typical rate alone, with no food or transport. Null when nothing can be said.
+ */
+internal fun compareMadeOf(e: CompareEstimate): Int? {
+    val flight = e.flightUsd != null
+    return when (e.includedInDaily) {
+        true -> {
+            if (flight) R.string.search_wording_made_flight_daily else R.string.search_wording_made_daily
+        }
+
+        false -> {
+            when {
+                flight && e.stayUsd != null -> R.string.search_wording_made_flight_stay
+                flight -> R.string.search_wording_made_flight
+                e.stayUsd != null -> R.string.search_wording_made_stay
+                else -> null
+            }
+        }
+
+        null -> {
+            null
+        }
+    }
+}
+
+/**
+ * Under a budget pill: the verdict is by this estimate, and (newer backends, more than one traveller) the amount the
+ * budget was compared with, which is the whole party's while the figure above is per person.
+ */
+@Composable
+private fun verdictBasisText(e: CompareEstimate): String? {
+    if (e.budgetStatus != "under" && e.budgetStatus != "over") return null
+    val travellers = e.travelers?.takeIf { it > 1 }
+    val total = e.partyTotalUsd
+    if (travellers == null || total == null) return stringResource(R.string.search_wording_compare_by_estimate)
+    // One translated sentence: its punctuation belongs to the language
+    return pluralStringResource(R.plurals.search_wording_compare_by_estimate_party, travellers, fmtUsd(total, currentLocale()), travellers)
 }
 
 @Composable
@@ -433,7 +488,13 @@ private fun flightValue(f: CompareFlight?): CellValue? {
     return CellValue(
         fmtUsd(f.priceUsd, currentLocale()),
         listOfNotNull(Badge(stringResource(R.string.search_compare_estimate), Tone.WARN).takeIf { f.source == "estimate" }),
-        listOfNotNull(stops, fmtDuration(f.durationMinutes), f.airline).joinToString(" · ").ifEmpty { null },
+        // A live fare is for all travellers together, though the row is "per person": say so (web parity)
+        listOfNotNull(
+            stops,
+            fmtDuration(f.durationMinutes),
+            f.airline,
+            stringResource(CoreUiR.string.ui_money_how_flight_party).takeIf { f.priceCovers == "party" },
+        ).joinToString(" · ").ifEmpty { null },
     )
 }
 

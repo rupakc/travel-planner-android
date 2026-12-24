@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="results_advisor_book_now">✓ Réserver maintenant</string>
-    <string name="results_advisor_footer">📊 Estimation fondée sur l’historique — pas des données de marché en direct.</string>
-    <string name="results_advisor_sparkline_a11y">Évolution du prix sur les 90 jours précédant le départ, avec aujourd’hui repéré</string>
-    <string name="results_advisor_wait">⏳ Mieux vaut attendre</string>
     <string name="results_advisor_why">Pourquoi ?</string>
     <string name="results_already_watching">Vous surveillez déjà cet élément.</string>
     <string name="results_apply">Appliquer</string>

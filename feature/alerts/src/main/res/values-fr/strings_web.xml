@@ -70,7 +70,6 @@
         <item quantity="other">Total pour %1$d nuits à %2$s sur Google Hotels</item>
     </plurals>
     <string name="alerts_keep">Garder</string>
-    <string name="alerts_leave_and_save">Partez le %1$s et économisez %2$s</string>
     <string name="alerts_live_ai_limit">Limite d’IA atteinte pour ce mois-ci : réessayez le 1er.</string>
     <string name="alerts_live_check">Rechercher sur le web</string>
     <string name="alerts_live_close">Fermer</string>

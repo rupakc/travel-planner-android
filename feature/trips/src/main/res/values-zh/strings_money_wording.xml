@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_wording_wn_estimate">AI 估算，非报价：%1$s–%2$s</string>
+    <plurals name="recap_wording_wn_covers">
+        <item quantity="other">全部 %1$d 位旅客合计的全程费用，含机票。</item>
+    </plurals>
+</resources>

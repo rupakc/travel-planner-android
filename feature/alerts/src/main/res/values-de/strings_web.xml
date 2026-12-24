@@ -68,7 +68,6 @@
         <item quantity="other">Gesamtpreis für %1$d Nächte in %2$s bei Google Hotels</item>
     </plurals>
     <string name="alerts_keep">Behalten</string>
-    <string name="alerts_leave_and_save">Am %1$s abreisen und %2$s sparen</string>
     <string name="alerts_live_ai_limit">KI-Limit für diesen Monat erreicht – versuche es am 1. erneut.</string>
     <string name="alerts_live_check">Jetzt im Web suchen</string>
     <string name="alerts_live_close">Schließen</string>
