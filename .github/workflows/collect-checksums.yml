@@ -4,32 +4,90 @@ on:
     branches: ["claude/collect-checksums-1798110000"]
 permissions:
   contents: read
+
 jobs:
-  collect:
+  emulator-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+
+      # Hardware acceleration for the emulator (GitHub's Linux runners expose /dev/kvm).
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platform-tools platforms;android-36 platforms;android-37.0 build-tools;36.0.0"
-      - name: Write metadata
+
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          build-scan-terms-of-use-url: https://gradle.com/help/legal-terms-of-use
+          build-scan-terms-of-use-agree: "yes"
+
+      - name: Run smoke tests on an emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot
+          script: >
+            ./gradlew --write-verification-metadata sha256 --no-configuration-cache :app:connectedLocalDebugAndroidTest
+            -Pandroid.testInstrumentationRunnerArguments.package=io.github.rupakc.travelplanner.smoke
+            -Pandroid.testInstrumentationRunnerArguments.e2eScreenshots=true
+            --stacktrace
+
+      # A connectedAndroidTest run reports success even when its filters matched no tests; fail loudly on that so a
+      # green check always means the smoke tests actually executed. Prints the count for the log.
+      - name: Assert smoke tests executed
+        if: always()
         run: |
-          cp gradle/verification-metadata.xml /tmp/before.xml
-          ./gradlew --write-verification-metadata sha256 --no-configuration-cache --dry-run :app:connectedLocalDebugAndroidTest | tail -5
-          scripts/add-aapt2-checksums.py gradle/verification-metadata.xml
-          diff /tmp/before.xml gradle/verification-metadata.xml | head -400 || true
+          shopt -s globstar nullglob
+          files=(app/build/outputs/androidTest-results/**/*.xml)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::no androidTest result XML found — tests did not run"
+            exit 1
+          fi
+          total=0
+          for f in "${files[@]}"; do
+            n=$(grep -oE 'testsuite[^>]*tests="[0-9]+"' "$f" | grep -oE '[0-9]+' | head -1)
+            total=$((total + ${n:-0}))
+          done
+          echo "smoke tests executed: $total"
+          if [ "$total" -lt 1 ]; then
+            echo "::error::zero smoke tests executed — check the package filter"
+            exit 1
+          fi
+
+      - name: Upload screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: emulator-smoke-output
+          path: |
+            app/build/outputs/connected_android_test_additional_output/**
+            app/build/reports/androidTests/**
+            app/build/outputs/androidTest-results/**
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Print
+        if: always()
         run: |
-          wc gradle/verification-metadata.xml
+          git diff --stat
           echo BEGIN-META
           gzip -9c gradle/verification-metadata.xml | base64 -w 2000
           echo END-META
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: verification-metadata
-          path: gradle/verification-metadata.xml
