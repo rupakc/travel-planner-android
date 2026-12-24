@@ -8,6 +8,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.UnknownCost
 import io.github.rupakc.travelplanner.core.domain.plan.UnknownReason
 import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.wholeOrNull
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
@@ -187,18 +188,21 @@ fun tripPreview(selections: PlanSelections, facts: TripFacts): TripPreview {
     return TripPreview(parts, cost)
 }
 
-/** [tripPreview] for a search request. */
-fun tripPreview(selections: PlanSelections, request: TravelSearchRequest?): TripPreview = tripPreview(selections, request.tripFacts())
+/** [tripPreview] for a search request; [names] are the cities already looked up for airport codes (see `tripFacts`). */
+fun tripPreview(selections: PlanSelections, request: TravelSearchRequest?, names: Map<String, String> = emptyMap()): TripPreview =
+    tripPreview(selections, request.tripFacts(names))
 
 /** The preview's priced parts (web `tripPreviewParts`). */
-fun tripPreviewParts(selections: PlanSelections, request: TravelSearchRequest?): List<TripPart> = tripPreview(selections, request).parts
+fun tripPreviewParts(selections: PlanSelections, request: TravelSearchRequest?, names: Map<String, String> = emptyMap()): List<TripPart> =
+    tripPreview(selections, request, names).parts
 
 /**
  * The parts of a watched trip that are in no total because they have neither a live price nor an
  * estimate (`subject.unpriced`, written by the server; web `tripUnpriced`). The label is the ledger's
  * own name for the item; a flight, and the ledger's plain "Hotel" / "Activity" / "SIM" / "Flight",
  * carry no label here, so the UI names them by category in the reader's language (web `unknownNames`).
- * Empty for a watch made before the server listed them.
+ * Empty for a watch made before the server listed them. A reason this app does not know (an older watch's
+ * `multi_city`) reads as "no price".
  */
 fun tripUnpriced(watch: PriceWatch): List<UnknownCost> =
     (watch.subject["unpriced"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { row ->
@@ -210,7 +214,12 @@ fun tripUnpriced(watch: PriceWatch): List<UnknownCost> =
                 else -> CostKind.ACTIVITY
             }
         val reason = UnknownReason.entries.firstOrNull { it.key == row.string("reason") } ?: UnknownReason.NO_PRICE
-        UnknownCost(kind, row.string("label")?.takeIf { it.isNotBlank() && kind != CostKind.FLIGHT && it !in LEDGER_PLAIN_LABELS }, reason)
+        if (reason == UnknownReason.NO_HOTEL) {
+            // a city of a multi-city plan with no hotel: named by its city ("stay in Rome"), never by the server's English label
+            UnknownCost(kind, null, reason, city = row.string("city"), stop = wholeOrNull(row["stop"]), visit = wholeOrNull(row["visit"]))
+        } else {
+            UnknownCost(kind, row.string("label")?.takeIf { it.isNotBlank() && kind != CostKind.FLIGHT && it !in LEDGER_PLAIN_LABELS }, reason)
+        }
     }
 
 /** The ledger's English fallback labels (backend `trip_cost`): shown as the category, in the reader's language. */
