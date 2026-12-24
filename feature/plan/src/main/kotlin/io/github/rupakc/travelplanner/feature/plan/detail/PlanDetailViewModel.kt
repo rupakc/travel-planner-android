@@ -51,7 +51,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 /** A saved plan prepared for display (built off the main thread from the cached [Plan]). */
 @Immutable
@@ -435,5 +434,3 @@ internal class PlanDetailViewModel
 
 /** A share URL; [appOnly] = `travelplanner://` link that opens only in the app. */
 internal data class ShareLink(val url: String, val appOnly: Boolean)
-
-private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content

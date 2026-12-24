@@ -49,18 +49,21 @@ internal fun budgetCheckSentence(check: BudgetCheck?): String? {
 private fun number(params: JsonObject?, key: String): Double? =
     (params?.get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it.isFinite() }
 
+/** The total and the limit of a rule-based over-budget finding, or null for any other finding. */
+private fun overBudgetFigures(f: StressFinding): Pair<Double, Double>? {
+    if (f.origin != ENGINE || f.code != OVER_BUDGET) return null
+    val total = number(f.params, "total") ?: return null
+    val limit = number(f.params, "limit") ?: return null
+    return total to limit
+}
+
 /** Rule-based findings in the app language, written from their code and figures; agent findings pass through. */
 @Composable
 internal fun localizedFindings(findings: List<StressFinding>): List<StressFinding> =
     findings.map { f ->
-        val total = number(f.params, "total")
-        val limit = number(f.params, "limit")
-        if (f.origin != ENGINE || f.code != OVER_BUDGET || total == null || limit == null) {
-            f
-        } else {
-            val title =
-                stringResource(if (f.certainty == CLASHES) R.string.results_engine_over_budget_title_sure else R.string.results_engine_over_budget_title_maybe)
-            val detail = stringResource(R.string.results_engine_over_budget_detail, localUsd(total), localUsd(limit))
-            f.copy(title = title, detail = detail, issue = detail)
-        }
+        val (total, limit) = overBudgetFigures(f) ?: return@map f
+        val sure = f.certainty == CLASHES
+        val title = stringResource(if (sure) R.string.results_engine_over_budget_title_sure else R.string.results_engine_over_budget_title_maybe)
+        val detail = stringResource(R.string.results_engine_over_budget_detail, localUsd(total), localUsd(limit))
+        f.copy(title = title, detail = detail, issue = detail)
     }

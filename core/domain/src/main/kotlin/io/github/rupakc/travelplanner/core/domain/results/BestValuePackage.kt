@@ -292,6 +292,17 @@ object BestValuePackage {
 
     // ---- builder ----
 
+    /**
+     * A hotel's stay as the ledger prices it. On a multi-city trip the ledger cannot (one hotel, several cities),
+     * so hotels are then compared by their own stay price.
+     */
+    private fun stayCost(search: TravelSearchRequest?): (Hotel) -> Double {
+        val facts = search.tripFacts()
+        val rooms = defaultRooms(facts.travellers?.takeIf { it >= 1 } ?: 1)
+        val nights = tripNightsOrNull(facts.departureDate, facts.returnDate)
+        return { h -> computePlanCost(PlanSelections(hotel = h), search).takeIf { it > 0 } ?: stayForParty(h, nights, rooms) ?: 0.0 }
+    }
+
     /** Builds the package, or null without any flight or hotel. [caps] (budget planner) limit the hotel/flight pools. */
     fun build(results: TripResults, search: TravelSearchRequest?, caps: PackageCaps? = null): BestValue? {
         val (single, legs) = pickFlights(results.flights, caps?.flight)
@@ -321,14 +332,7 @@ object BestValuePackage {
 
         // Budget fit: only the hotel is ever swapped
         val budget = search?.budgetUsd.known()
-        // The stay as the ledger prices it; on a multi-city trip the ledger cannot (one hotel, several
-        // cities), so hotels are compared by their own stay price.
-        val facts = search.tripFacts()
-        val party = facts.travellers?.takeIf { it >= 1 } ?: 1
-        val nights = tripNightsOrNull(facts.departureDate, facts.returnDate)
-        val cost = { h: Hotel ->
-            computePlanCost(PlanSelections(hotel = h), search).takeIf { it > 0 } ?: stayForParty(h, nights, defaultRooms(party)) ?: 0.0
-        }
+        val cost = stayCost(search)
         val uncounted = hotel?.item?.takeIf { computePlanCost(PlanSelections(hotel = it), search) <= 0 }?.let(cost) ?: 0.0
         val overBudget = budget != null && budget > 0 && total + uncounted > budget
         if (hotel != null && overBudget) {
@@ -350,7 +354,7 @@ object BestValuePackage {
                 places.forEach { add(PackageItem(PackageItemType.PLACES_TO_SEE, PlanItem.PlaceItem(it.item), it.reason, placeCity(it.item))) }
                 sim?.let { add(PackageItem(PackageItemType.SIM, PlanItem.SimItem(it.item), it.reason)) }
             }
-        return BestValue(items, selections, total, planBudgetStatus(selections, facts))
+        return BestValue(items, selections, total, planBudgetStatus(selections, search.tripFacts()))
     }
 
     // ---- apply / compare ----

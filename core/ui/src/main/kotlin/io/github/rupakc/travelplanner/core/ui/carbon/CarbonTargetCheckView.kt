@@ -73,42 +73,43 @@ private fun leverName(lever: CarbonCheckLever): String {
 /** Whole kilograms of an overshoot, never "0 kg over" for a miss under half a kilogram. */
 private fun overKg(state: CarbonTargetState): Double = max(1.0, state.overKg ?: 0.0)
 
-/**
- * The verdict under the footprint: nothing without a target; else whether the total and each category target
- * were met, the smallest change that would reach a missed one (or that none can), and what the figure leaves out.
- */
+/** The verdict sentences: [strong] for met/missed targets, [notes] for the rest; [missed] when any target was missed. */
+private class CheckLines(val strong: List<String>, val notes: List<String>, val missed: Boolean)
+
+/** Whether the total and each category target were met. */
 @Composable
-internal fun CarbonTargetCheckView(check: CarbonTargetCheck?, modifier: Modifier = Modifier) {
-    check ?: return
-    val locale = currentCarbonLocale()
-
-    fun kg(value: Double?) = CarbonFormat.kg0(value ?: 0.0, locale)
-
+private fun verdictLines(check: CarbonTargetCheck, kg: (Double?) -> String): CheckLines {
     val strong = mutableListOf<String>()
     val notes = mutableListOf<String>()
-    var missed = false
-    check.total?.takeIf { it.targetKg != null }?.let { total ->
-        when (total.state) {
-            CarbonTargetState.MET -> {
-                strong += stringResource(R.string.ui_carbon_check_met, kg(total.targetKg), kg(total.actualKg))
-            }
+    val total = check.total?.takeIf { it.targetKg != null }
+    when (total?.state) {
+        null -> {
+            Unit
+        }
 
-            CarbonTargetState.MISSED -> {
-                missed = true
-                strong += stringResource(R.string.ui_carbon_check_missed, kg(total.targetKg), kg(total.actualKg), kg(overKg(total)))
-            }
+        CarbonTargetState.MET -> {
+            strong += stringResource(R.string.ui_carbon_check_met, kg(total.targetKg), kg(total.actualKg))
+        }
 
-            else -> {
-                notes += stringResource(R.string.ui_carbon_check_cannot_tell, kg(total.targetKg))
-            }
+        CarbonTargetState.MISSED -> {
+            strong += stringResource(R.string.ui_carbon_check_missed, kg(total.targetKg), kg(total.actualKg), kg(overKg(total)))
+        }
+
+        else -> {
+            notes += stringResource(R.string.ui_carbon_check_cannot_tell, kg(total.targetKg))
         }
     }
-    check.categories.filter { it.state == CarbonTargetState.MISSED && it.targetKg != null }.forEach { c ->
-        missed = true
+    val missedCategories = check.categories.filter { it.state == CarbonTargetState.MISSED && it.targetKg != null }
+    missedCategories.forEach { c ->
         strong += stringResource(R.string.ui_carbon_check_cat_missed, categoryLabel(c.key), kg(c.actualKg), kg(overKg(c)), kg(c.targetKg))
     }
-    if (strong.isEmpty() && notes.isEmpty()) return
+    return CheckLines(strong, notes, missed = total?.state == CarbonTargetState.MISSED || missedCategories.isNotEmpty())
+}
 
+/** The smallest change that would reach a missed target (or that none can), and what the figure leaves out. */
+@Composable
+private fun followUpNotes(check: CarbonTargetCheck, missed: Boolean, kg: (Double?) -> String): List<String> {
+    val notes = mutableListOf<String>()
     val levers = check.levers.orEmpty()
     if (missed && check.reachable == false) {
         check.floorKg?.let { notes += stringResource(R.string.ui_carbon_check_unreachable, kg(it)) }
@@ -123,6 +124,22 @@ internal fun CarbonTargetCheckView(check: CarbonTargetCheck?, modifier: Modifier
     }
     if (check.leftOut.isNotEmpty()) notes += stringResource(R.string.ui_carbon_check_left_out)
     if (check.flightMethods.size > 1) notes += stringResource(R.string.ui_carbon_check_mixed_flights)
+    return notes
+}
+
+/**
+ * The verdict under the footprint: nothing without a target; else whether the total and each category target
+ * were met, the smallest change that would reach a missed one (or that none can), and what the figure leaves out.
+ */
+@Composable
+internal fun CarbonTargetCheckView(check: CarbonTargetCheck?, modifier: Modifier = Modifier) {
+    check ?: return
+    val locale = currentCarbonLocale()
+    val kg: (Double?) -> String = { CarbonFormat.kg0(it ?: 0.0, locale) }
+    val lines = verdictLines(check, kg)
+    if (lines.strong.isEmpty() && lines.notes.isEmpty()) return
+    val strong = lines.strong
+    val notes = lines.notes + followUpNotes(check, lines.missed, kg)
 
     Surface(
         modifier.padding(top = TravelTheme.spacing.sm).fillMaxWidth().testTag("carbon_target_check").semantics { liveRegion = LiveRegionMode.Polite },

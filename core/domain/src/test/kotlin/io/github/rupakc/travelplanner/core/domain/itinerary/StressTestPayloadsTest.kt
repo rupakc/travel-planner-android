@@ -212,10 +212,8 @@ class StressTestPayloadsTest {
 
     @Test
     fun `hotels travel as prices only, for the server's budget check`() {
-        val hotels =
-            TravelJson.parseToJsonElement(
-                """{"results":[{"name":"H","price_per_night_usd":120,"total_price_usd":480,"description":"long","booking_url":"https://x"},7],"verification":{"level":"partial"}}""",
-            ).jsonObject
+        val hotel = """{"name":"H","price_per_night_usd":120,"total_price_usd":480,"description":"long","booking_url":"https://x"}"""
+        val hotels = TravelJson.parseToJsonElement("""{"results":[$hotel,7],"verification":{"level":"partial"}}""").jsonObject
         val p = StressTestPayloads.build(search, itin, PlanSelections.EMPTY, flights, visa, weather, hotels)
         assertEquals("""{"results":[{"name":"H","price_per_night_usd":120,"total_price_usd":480}]}""", p.hotels.toString())
         assertNull(StressTestPayloads.build(search, itin, PlanSelections.EMPTY).hotels)
