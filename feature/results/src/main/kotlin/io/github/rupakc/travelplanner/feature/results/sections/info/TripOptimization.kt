@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -44,6 +45,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.readsWithoutEm
 import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
 import io.github.rupakc.travelplanner.core.designsystem.component.tpToggleable
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.search.ReviewProgress
 import io.github.rupakc.travelplanner.core.model.search.SelectedOptimization
 import io.github.rupakc.travelplanner.core.model.section.MitigatedFinding
 import io.github.rupakc.travelplanner.core.model.section.StressFinding
@@ -86,7 +88,20 @@ internal data class OptimizationItem(val key: String, val finding: StressFinding
  * The findings the new backend streams (medium/low, plus unresolved highs) as selectable items, grouped
  * UNRESOLVED → MEDIUM → LOW, stable within a group. Keys are unique even when ids repeat or are missing.
  */
-internal fun optimizationItems(findings: List<StressFinding>): List<OptimizationItem> {
+internal fun optimizationItems(findings: List<StressFinding>): List<OptimizationItem> =
+    keyedItems(findings).filterNot { it.finding.isAdvisory }.sortedBy { it.group.ordinal }
+
+/**
+ * The advisories among the findings, in the server's order: what only the traveller can act on. Never selectable
+ * (a re-plan cannot change them) and never left out.
+ */
+internal fun advisoryItems(findings: List<StressFinding>): List<OptimizationItem> =
+    keyedItems(findings).filter { it.finding.isAdvisory && it.title != null }
+
+/** A high finding that no change to the itinerary fixes (`advisory: true`): a visa deadline, a storm season. */
+internal val StressFinding.isAdvisory: Boolean get() = severity == "high" && advisory == true
+
+private fun keyedItems(findings: List<StressFinding>): List<OptimizationItem> {
     val seen = HashSet<String>()
     return findings
         .mapIndexed { index, f ->
@@ -99,7 +114,72 @@ internal fun optimizationItems(findings: List<StressFinding>): List<Optimization
                     else -> OptimizationGroup.LOW
                 }
             OptimizationItem(key, f, group)
-        }.sortedBy { it.group.ordinal }
+        }
+}
+
+/** What the review loop is doing, as far as its last progress event says (web reviewProgressText). */
+internal enum class ReviewStep { START, REVISING, CHECKING, FALLBACK }
+
+/**
+ * The sentence to show for [progress]: a numbered round needs a round and a cap above zero, and "fixing N high
+ * risks" a count above zero; anything less (an older backend, a malformed event) is the general line.
+ */
+internal fun reviewStep(progress: ReviewProgress?): ReviewStep {
+    val numbered = (progress?.round ?: 0) > 0 && (progress?.maxRounds ?: 0) > 0
+    return when {
+        progress?.phase == "fallback" -> ReviewStep.FALLBACK
+        progress?.phase == "checking" && numbered -> ReviewStep.CHECKING
+        progress?.phase == "revising" && numbered && (progress?.high ?: 0) > 0 -> ReviewStep.REVISING
+        else -> ReviewStep.START
+    }
+}
+
+/** Shown while the itinerary review runs: what it is doing, in plain words, announced politely. */
+@Composable
+internal fun ReviewProgressLine(progress: ReviewProgress?, modifier: Modifier = Modifier) {
+    val round = progress?.round ?: 0
+    val max = progress?.maxRounds ?: 0
+    val high = progress?.high ?: 0
+    val text =
+        when (reviewStep(progress)) {
+            ReviewStep.FALLBACK -> stringResource(R.string.tripopt_review_progress_fallback)
+            ReviewStep.CHECKING -> stringResource(R.string.tripopt_review_progress_checking, round, max)
+            ReviewStep.REVISING -> pluralStringResource(R.plurals.tripopt_review_progress_revising, high, round, max, high)
+            ReviewStep.START -> stringResource(R.string.tripopt_review_progress_start)
+        }
+    Text(
+        text,
+        style = TravelTheme.typography.bodyMedium,
+        color = TravelTheme.colors.onSurfaceVariant,
+        modifier = modifier.testTag("review_progress").semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+/** Which rule-based change `mitigated[].fix` describes, when it carries all that its sentence needs; else null. */
+internal fun fixKind(m: MitigatedFinding): String? {
+    val fix = m.fix ?: return null
+    if (fix.activity.isNullOrBlank() || fix.fromDay == null) return null
+    return when (fix.code) {
+        "removed" -> "removed"
+        "moved" -> "moved".takeIf { fix.toDay != null }
+        "swapped" -> "swapped".takeIf { fix.toDay != null && !fix.withActivity.isNullOrBlank() }
+        else -> null
+    }
+}
+
+/** What changed, in the reader's language for a rule-based fix and as the server wrote it otherwise. */
+@Composable
+private fun resolutionText(m: MitigatedFinding): String? {
+    val fix = m.fix
+    val activity = fix?.activity?.trim().orEmpty()
+    val from = fix?.fromDay ?: 0
+    val to = fix?.toDay ?: 0
+    return when (fixKind(m)) {
+        "removed" -> stringResource(R.string.tripopt_review_fix_removed, activity, from)
+        "moved" -> stringResource(R.string.tripopt_review_fix_moved, activity, from, to)
+        "swapped" -> stringResource(R.string.tripopt_review_fix_swapped, activity, from, fix?.withActivity?.trim().orEmpty(), to)
+        else -> m.resolution?.takeIf { it.isNotBlank() }
+    }
 }
 
 /** The selected suggestions in screen order, capped at [MAX_REPLAN_OPTIMIZATIONS]; items without any text are skipped. */
@@ -114,7 +194,9 @@ private val SelectionSaver = Saver<Set<String>, ArrayList<String>>(save = { Arra
 
 /**
  * Trip Optimization on a backend with the adversarial itinerary loop (`stress_test.mitigated` present): only the
- * medium/low findings (+ unresolved highs, flagged), grouped by severity; while [replanEnabled]
+ * medium/low findings (+ unresolved highs, flagged), grouped by severity. With the review loop (`resolved` present)
+ * a high finding is either an advisory (a sentence with what to do, see [advisoryItems]) or an open issue the
+ * review could not fix (a plain sentence, listed first, still selectable): neither wears a "High" pill; while [replanEnabled]
  * (`features.optimization_replan`) each is selectable and "Re-plan with N selected" calls [onReplan] with the chosen
  * suggestions. The high-risk items the loop already fixed sit in a collapsed "Resolved automatically (N)" list.
  * The selection survives recomposition, scrolling away and rotation, and resets when the findings change.
@@ -129,6 +211,10 @@ internal fun TripOptimizationBody(
 ) {
     val findings = localizedFindings(data.findings)
     val items = remember(findings) { optimizationItems(findings) }
+    val advisories = remember(findings) { advisoryItems(findings) }
+    // The review loop's own account of how it ended; null on an older backend, which keeps its look.
+    val reviewed = data.resolved != null
+    val openCount = if (data.resolved == false) items.count { it.group == OptimizationGroup.UNRESOLVED } else 0
     val scope = remember(items) { items.joinToString("|") { it.key } }
     var selected by rememberSaveable(scope, stateSaver = SelectionSaver) { mutableStateOf(emptySet<String>()) }
     // Only keys of the findings on screen count (a stale key can never be sent).
@@ -142,11 +228,24 @@ internal fun TripOptimizationBody(
         data.iterations?.takeIf { it >= 2 }?.let {
             MetaText(pluralStringResource(R.plurals.tripopt_iterations, it, it), color = TravelTheme.colors.primary)
         }
+        if (openCount > 0) {
+            Text(
+                pluralStringResource(R.plurals.tripopt_review_open, openCount, openCount),
+                style = TravelTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("review_open"),
+            )
+        }
+        if (advisories.isNotEmpty()) AdvisoryNotes(advisories)
         if (items.isEmpty()) {
-            Text(stringResource(R.string.health_no_issues), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
+            // With an advisory on screen "no issues" would not be true: only the plan itself is clear.
+            Text(
+                stringResource(if (advisories.isNotEmpty()) R.string.tripopt_review_plan_clear else R.string.health_no_issues),
+                style = TravelTheme.typography.bodyMedium,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
         } else {
             if (replanEnabled) SelectionHeader(items, live) { selected = it }
-            OptimizationGroups(items, live, replanEnabled) { key, on -> selected = if (on) live + key else live - key }
+            OptimizationGroups(items, live, replanEnabled, reviewed) { key, on -> selected = if (on) live + key else live - key }
             if (replanEnabled) {
                 val count = live.size
                 TpButton(
@@ -160,6 +259,35 @@ internal fun TripOptimizationBody(
             }
         }
         data.mitigated?.takeIf { it.isNotEmpty() }?.let { ResolvedList(it, scope) }
+    }
+}
+
+/**
+ * What only the traveller can act on: sentences with what to do. No severity pill, no card per item and nothing to
+ * select, because a re-plan cannot change these.
+ */
+@Composable
+private fun AdvisoryNotes(advisories: List<OptimizationItem>) {
+    Column(Modifier.fillMaxWidth().testTag("review_advisories"), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        Text(
+            stringResource(R.string.tripopt_review_advisory_title),
+            style = TravelTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            stringResource(R.string.tripopt_review_advisory_blurb),
+            style = TravelTheme.typography.bodySmall,
+            color = TravelTheme.colors.onSurfaceVariant,
+        )
+        advisories.forEach { item ->
+            Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+                item.title?.let { Text(it, style = TravelTheme.typography.bodyMedium) }
+                item.detail?.let { Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
+                item.finding.suggestion?.trim()?.takeIf { it.isNotEmpty() && it != item.title }?.let {
+                    Text(stringResource(R.string.tripopt_review_advisory_do, it), style = TravelTheme.typography.bodyMedium)
+                }
+            }
+        }
     }
 }
 
@@ -184,14 +312,21 @@ private fun SelectionHeader(items: List<OptimizationItem>, selected: Set<String>
 }
 
 @Composable
-private fun OptimizationGroups(items: List<OptimizationItem>, selected: Set<String>, selectable: Boolean, onToggle: (String, Boolean) -> Unit) {
+private fun OptimizationGroups(
+    items: List<OptimizationItem>,
+    selected: Set<String>,
+    selectable: Boolean,
+    reviewed: Boolean,
+    onToggle: (String, Boolean) -> Unit,
+) {
     val full = selected.size >= MAX_REPLAN_OPTIMIZATIONS
     items.groupBy { it.group }.forEach { (group, inGroup) ->
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Text(
                 stringResource(group.heading),
                 style = TravelTheme.typography.titleSmall,
-                color = if (group == OptimizationGroup.UNRESOLVED) TravelTheme.colors.error else TravelTheme.colors.onSurface,
+                // With the review loop an open issue is said plainly, not painted as a danger (an older backend's keeps its look).
+                color = if (group == OptimizationGroup.UNRESOLVED && !reviewed) TravelTheme.colors.error else TravelTheme.colors.onSurface,
                 modifier = Modifier.semantics { heading() },
             )
             inGroup.forEach { item ->
@@ -201,6 +336,7 @@ private fun OptimizationGroups(items: List<OptimizationItem>, selected: Set<Stri
                     selectable = selectable && item.title != null,
                     checked = checked,
                     enabled = checked || !full,
+                    reviewed = reviewed,
                     onToggle = { onToggle(item.key, it) },
                 )
             }
@@ -209,7 +345,14 @@ private fun OptimizationGroups(items: List<OptimizationItem>, selected: Set<Stri
 }
 
 @Composable
-private fun OptimizationCard(item: OptimizationItem, selectable: Boolean, checked: Boolean, enabled: Boolean, onToggle: (Boolean) -> Unit) {
+private fun OptimizationCard(
+    item: OptimizationItem,
+    selectable: Boolean,
+    checked: Boolean,
+    enabled: Boolean,
+    reviewed: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
     val f = item.finding
     val toggle =
         if (selectable) {
@@ -237,7 +380,7 @@ private fun OptimizationCard(item: OptimizationItem, selectable: Boolean, checke
                 Modifier.weight(1f).padding(vertical = TravelTheme.spacing.xs).padding(start = if (selectable) 0.dp else TravelTheme.spacing.xs),
                 verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
             ) {
-                FindingMeta(item)
+                FindingMeta(item, reviewed)
                 item.title?.let { Text(it, style = TravelTheme.typography.titleSmall) }
                 item.detail?.let { Text(it, style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant) }
                 f.suggestion?.takeIf { it.isNotBlank() && it.trim() != item.title }?.let {
@@ -249,13 +392,20 @@ private fun OptimizationCard(item: OptimizationItem, selectable: Boolean, checke
 }
 
 @Composable
-private fun FindingMeta(item: OptimizationItem) {
+private fun FindingMeta(item: OptimizationItem, reviewed: Boolean) {
     val f = item.finding
+    val open = reviewed && item.group == OptimizationGroup.UNRESOLVED
+    if (open) {
+        // An open issue of the review loop: one plain sentence, no "High" pill.
+        Text(stringResource(R.string.tripopt_review_open_note), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), itemVerticalAlignment = Alignment.CenterVertically) {
         when (item.group) {
             OptimizationGroup.UNRESOLVED -> {
-                InfoPill(stringResource(R.string.health_high), tone = Tone.Danger)
-                InfoPill(stringResource(R.string.tripopt_unresolved), tone = Tone.Danger)
+                if (!open) {
+                    InfoPill(stringResource(R.string.health_high), tone = Tone.Danger)
+                    InfoPill(stringResource(R.string.tripopt_unresolved), tone = Tone.Danger)
+                }
             }
 
             OptimizationGroup.MEDIUM -> {
@@ -308,7 +458,7 @@ private fun ResolvedList(mitigated: List<MitigatedFinding>, scope: String) {
                         val label = "✅ $it"
                         Text(label, style = TravelTheme.typography.bodyMedium, modifier = Modifier.readsWithoutEmoji(label))
                     }
-                    m.resolution?.takeIf { it.isNotBlank() }?.let {
+                    resolutionText(m)?.let {
                         Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
                     }
                 }

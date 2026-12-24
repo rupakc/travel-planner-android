@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The itinerary review loop: its progress, advisories (what only the traveller can act on), open issues and
+         rule-based fixes (web sections:tripOptimization.review.*). Sentences only; no badge is added for any of it. -->
+    <string name="tripopt_review_progress_start">Examen des risques de votre itinéraire…</string>
+    <string name="tripopt_review_progress_checking">Tour de revue %1$d sur %2$d au plus : vérification du plan révisé</string>
+    <string name="tripopt_review_progress_fallback">Dernière étape de la revue : correction directe, puis nouvelle vérification du plan</string>
+    <string name="tripopt_review_open_note">Notre revue n\'a pas pu corriger ce point. Sélectionnez-le et replanifiez, ou modifiez vous-même cette partie du plan puis revérifiez.</string>
+    <string name="tripopt_review_advisory_title">Vous seul pouvez agir sur ces points</string>
+    <string name="tripopt_review_advisory_blurb">Aucun changement du plan quotidien ne les règle ; notre revue a donc laissé le plan tel quel. Occupez-vous-en avant de réserver.</string>
+    <string name="tripopt_review_advisory_do">Que faire : %1$s</string>
+    <string name="tripopt_review_plan_clear">Plus rien à corriger dans le plan lui-même.</string>
+    <string name="tripopt_review_fix_moved">« %1$s » déplacé du jour %2$d au jour %3$d.</string>
+    <string name="tripopt_review_fix_swapped">« %1$s » (jour %2$d) échangé avec « %3$s » (jour %4$d).</string>
+    <string name="tripopt_review_fix_removed">« %1$s » retiré du jour %2$d.</string>
+    <plurals name="tripopt_review_progress_revising">
+        <item quantity="one">Tour de revue %1$d sur %2$d au plus : correction de %3$d risque élevé</item>
+        <item quantity="many">Tour de revue %1$d sur %2$d au plus : correction de %3$d risques élevés</item>
+        <item quantity="other">Tour de revue %1$d sur %2$d au plus : correction de %3$d risques élevés</item>
+    </plurals>
+    <plurals name="tripopt_review_open">
+        <item quantity="one">%1$d problème reste ouvert : notre revue n\'a pas pu le corriger dans le plan. Il figure en premier ci-dessous.</item>
+        <item quantity="many">%1$d problèmes restent ouverts : notre revue n\'a pas pu les corriger dans le plan. Ils figurent en premier ci-dessous.</item>
+        <item quantity="other">%1$d problèmes restent ouverts : notre revue n\'a pas pu les corriger dans le plan. Ils figurent en premier ci-dessous.</item>
+    </plurals>
+</resources>

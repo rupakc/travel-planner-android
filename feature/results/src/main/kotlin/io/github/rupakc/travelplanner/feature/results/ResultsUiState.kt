@@ -97,10 +97,20 @@ data class SectionUi(
     val activeFilterCount: Int = 0,
     /** Stored/saved results without this section: "not loaded" with Run search, never "No results". */
     val notLoaded: Boolean = false,
+    /** Items of this section cost more than the whole trip budget; null when none does. [data] already leaves the hidden ones out. */
+    val overBudget: OverBudgetNote? = null,
 ) {
     val id: SectionId get() = section.id
     val verification: Verification? get() = data?.verification
 }
+
+/**
+ * What the default view of a section says about items that, each by itself, cost the party more than the whole
+ * trip budget ([budgetUsd]): [hidden] are left out of the list, [over] is how many there are in all, [allOver]
+ * means not one item fits (the cheapest few stay on screen), [revealed] that the traveller asked to see them.
+ */
+@Immutable
+data class OverBudgetNote(val hidden: Int, val over: Int, val allOver: Boolean, val revealed: Boolean, val budgetUsd: Double)
 
 /** A failed filter/retry; [message] is the backend detail when it sent one. */
 data class FilterError(val message: String?)
@@ -232,6 +242,9 @@ sealed interface ResultsEvent {
     data object BudgetReset : ResultsEvent
 
     data class ShowOnlyFits(val on: Boolean) : ResultsEvent
+
+    /** Show (or hide again) the items of [section] that alone cost more than the whole trip budget. */
+    data class ShowOverBudget(val section: SectionId, val show: Boolean) : ResultsEvent
 
     data object FindCheaperHotels : ResultsEvent
 

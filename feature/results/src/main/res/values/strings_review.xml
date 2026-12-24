@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The itinerary review loop: its progress, advisories (what only the traveller can act on), open issues and
+         rule-based fixes (web sections:tripOptimization.review.*). Sentences only; no badge is added for any of it. -->
+    <string name="tripopt_review_progress_start">Reviewing your itinerary for risks…</string>
+    <string name="tripopt_review_progress_checking">Review round %1$d of up to %2$d: checking the revised plan</string>
+    <string name="tripopt_review_progress_fallback">Last step of the review: making a direct fix and checking the plan once more</string>
+    <string name="tripopt_review_open_note">Our review could not fix this one. Select it and re-plan, or change this part of the plan yourself and re-check.</string>
+    <string name="tripopt_review_advisory_title">Only you can act on these</string>
+    <string name="tripopt_review_advisory_blurb">No change to the day plan fixes these, so our review left the plan as it is. Please deal with them before you book.</string>
+    <string name="tripopt_review_advisory_do">What to do: %1$s</string>
+    <string name="tripopt_review_plan_clear">Nothing left to fix in the plan itself.</string>
+    <string name="tripopt_review_fix_moved">Moved “%1$s” from Day %2$d to Day %3$d.</string>
+    <string name="tripopt_review_fix_swapped">Swapped “%1$s” (Day %2$d) with “%3$s” (Day %4$d).</string>
+    <string name="tripopt_review_fix_removed">Removed “%1$s” from Day %2$d.</string>
+    <plurals name="tripopt_review_progress_revising">
+        <item quantity="one">Review round %1$d of up to %2$d: fixing %3$d high risk</item>
+        <item quantity="other">Review round %1$d of up to %2$d: fixing %3$d high risks</item>
+    </plurals>
+    <plurals name="tripopt_review_open">
+        <item quantity="one">%1$d issue is still open: our review could not fix it in the plan. It is listed first below.</item>
+        <item quantity="other">%1$d issues are still open: our review could not fix them in the plan. They are listed first below.</item>
+    </plurals>
+</resources>

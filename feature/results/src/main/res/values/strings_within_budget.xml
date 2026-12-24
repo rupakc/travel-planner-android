@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Results within the budget: one plain sentence per section on what alone costs more than the whole trip
+     budget (never a badge), and the text buttons that show or hide those items. Hand-written, from the web's
+     results:budgetFit keys. -->
+<resources>
+    <plurals name="results_within_budget_hidden_flights">
+        <item quantity="one">%1$d flight costs more for your party than your whole trip budget of %2$s and is hidden.</item>
+        <item quantity="other">%1$d flights cost more for your party than your whole trip budget of %2$s and are hidden.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_hotels">
+        <item quantity="one">%1$d hotel costs more for the whole stay than your whole trip budget of %2$s and is hidden.</item>
+        <item quantity="other">%1$d hotels cost more for the whole stay than your whole trip budget of %2$s and are hidden.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_activities">
+        <item quantity="one">%1$d activity costs more for your party than your whole trip budget of %2$s and is hidden.</item>
+        <item quantity="other">%1$d activities cost more for your party than your whole trip budget of %2$s and are hidden.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_places">
+        <item quantity="one">%1$d place costs more to enter for your party than your whole trip budget of %2$s and is hidden.</item>
+        <item quantity="other">%1$d places cost more to enter for your party than your whole trip budget of %2$s and are hidden.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_events">
+        <item quantity="one">%1$d event costs more for your party than your whole trip budget of %2$s and is hidden.</item>
+        <item quantity="other">%1$d events cost more for your party than your whole trip budget of %2$s and are hidden.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_flights">
+        <item quantity="one">%1$d flight in this list costs more for your party than your whole trip budget of %2$s.</item>
+        <item quantity="other">%1$d flights in this list cost more for your party than your whole trip budget of %2$s.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_hotels">
+        <item quantity="one">%1$d hotel in this list costs more for the whole stay than your whole trip budget of %2$s.</item>
+        <item quantity="other">%1$d hotels in this list cost more for the whole stay than your whole trip budget of %2$s.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_activities">
+        <item quantity="one">%1$d activity in this list costs more for your party than your whole trip budget of %2$s.</item>
+        <item quantity="other">%1$d activities in this list cost more for your party than your whole trip budget of %2$s.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_places">
+        <item quantity="one">%1$d place in this list costs more to enter for your party than your whole trip budget of %2$s.</item>
+        <item quantity="other">%1$d places in this list cost more to enter for your party than your whole trip budget of %2$s.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_events">
+        <item quantity="one">%1$d event in this list costs more for your party than your whole trip budget of %2$s.</item>
+        <item quantity="other">%1$d events in this list cost more for your party than your whole trip budget of %2$s.</item>
+    </plurals>
+    <string name="results_within_budget_none_fits_cheapest">Nothing found here fits your whole trip budget of %1$s. These are the cheapest options.</string>
+    <string name="results_within_budget_none_fits">Nothing found here fits your whole trip budget of %1$s.</string>
+    <string name="results_within_budget_show">Show them</string>
+    <string name="results_within_budget_show_all">Show all</string>
+    <string name="results_within_budget_hide">Hide them</string>
+</resources>

@@ -14,6 +14,13 @@ data class SectionResult(val id: SectionId, val data: SectionData, val raw: Json
 enum class StreamPhase { IDLE, STREAMING, DONE, INTERRUPTED, FAILED, CANCELLED }
 
 /**
+ * One step of the itinerary review loop: [phase] is `revising` (the plan is being rewritten to fix [high] high
+ * findings), `checking` (the rewritten plan is being audited) or `fallback` (a last rule-based fix is being
+ * checked), in revision [round] of at most [maxRounds].
+ */
+data class ReviewProgress(val phase: String, val round: Int? = null, val maxRounds: Int? = null, val high: Int? = null)
+
+/**
  * The folded state of one `/api/search` run (web ResultsPage rules, api-contract §3.2):
  * replace-by-type, keep the previous good result when an AI event is an error,
  * statuses loading/waiting → enhancing/done, everything `done` at stream end.
@@ -29,6 +36,11 @@ data class SearchResultsState(
     val error: io.github.rupakc.travelplanner.core.common.AppError? = null,
     /** Number of automatic retries used (web: one retry when the stream ends without `done`). */
     val retries: Int = 0,
+    /**
+     * What the itinerary review is doing right now (the stream's `agent_status` for `stress_test`); null before
+     * its first round, once the health check has arrived or the stream ended, and on an older backend.
+     */
+    val reviewProgress: ReviewProgress? = null,
 ) {
     /** Ready sections among [SectionId.CORE] (an optional section never moves the progress count). */
     val readyCount: Int get() = statuses.count { !it.key.optional && (it.value == SectionStatus.DONE || it.value == SectionStatus.ENHANCING) }

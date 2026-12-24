@@ -207,6 +207,15 @@ data class StressTestData(
      * on the request, on an older backend, or when the checks are off.
      */
     @SerialName("budget_check") val budgetCheck: BudgetCheck? = null,
+    /** Revision rounds the review loop ran; null on an older backend. */
+    val rounds: LenientInt = null,
+    /** Revision rounds the review loop may run (`ITINERARY_MAX_REVISIONS`); null on an older backend. */
+    @SerialName("max_rounds") val maxRounds: LenientInt = null,
+    /**
+     * The review loop's own account of how it ended: true when no high finding the itinerary can fix is left
+     * (advisories may remain), false when one is still open. Null = an older backend, which says neither.
+     */
+    val resolved: LenientBoolean = null,
 ) : SectionData
 
 /**
@@ -244,6 +253,11 @@ data class StressFinding(
     val code: LenientString = null,
     val certainty: LenientString = null,
     val params: JsonObject? = null,
+    /**
+     * A high finding that no change to the itinerary fixes (a visa deadline, a storm season): only the traveller
+     * can act on it. Shown as a sentence with what to do, never as a risk in the plan; null/false otherwise.
+     */
+    val advisory: LenientBoolean = null,
 )
 
 /** A high finding fixed by the itinerary loop (`stress_test.mitigated[]`). */
@@ -254,6 +268,21 @@ data class MitigatedFinding(
     val severity: String? = null,
     /** One sentence: what changed in the plan. */
     val resolution: String? = null,
+    /** Set when a rule, not the model, made the change: the fields to say it in the reader's language. */
+    val fix: MitigatedFix? = null,
+)
+
+/**
+ * `stress_test.mitigated[].fix`: a rule-based change to the itinerary. [code] is `moved`, `swapped` or `removed`;
+ * [activity] left day [fromDay] (for [toDay], changing places with [withActivity] when swapped).
+ */
+@Serializable
+data class MitigatedFix(
+    val code: LenientString = null,
+    val activity: LenientString = null,
+    @SerialName("with_activity") val withActivity: LenientString = null,
+    @SerialName("from_day") val fromDay: LenientInt = null,
+    @SerialName("to_day") val toDay: LenientInt = null,
 )
 
 /** A section whose payload could not be decoded at all; the raw JSON is kept. */
