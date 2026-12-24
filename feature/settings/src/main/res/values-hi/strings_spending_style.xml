@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Preferences: the saved spending style, a hint and never an amount of money (web account:prefs.budget.section, category, help) -->
+    <string name="settings_prefs_section_spending">खर्च का तरीका</string>
+    <string name="settings_prefs_spending_label">आपका सामान्य खर्च का तरीका</string>
+    <string name="settings_prefs_spending_help">हम किस तरह के ठहरने, खाने और गतिविधियों के सुझाव दें, इसका एक संकेत। यह कोई रकम नहीं है: बजट आप हर खोज में तय करते हैं, पूरी यात्रा और सभी यात्रियों के लिए।</string>
+</resources>

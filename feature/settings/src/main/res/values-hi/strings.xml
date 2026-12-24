@@ -10,7 +10,7 @@
     <string name="settings_section_app">ऐप</string>
     <string name="settings_section_account">खाता</string>
     <string name="settings_section_about">ऐप के बारे में</string>
-    <string name="settings_travel_preferences_sub">बजट, राष्ट्रीयता, दस्तावेज़, यात्रा समूह और रुचियाँ</string>
+    <string name="settings_travel_preferences_sub">खर्च का तरीका, राष्ट्रीयता, दस्तावेज़, यात्रा समूह और रुचियाँ</string>
     <string name="settings_taste_load_failed">आपका पसंद का ग्राफ़ लोड नहीं हो सका।</string>
     <string name="settings_taste_reset_failed">आपका पसंद का ग्राफ़ रीसेट नहीं हो सका। फिर से कोशिश करें।</string>
     <string name="settings_taste_value">%1$s ×%2$d</string>

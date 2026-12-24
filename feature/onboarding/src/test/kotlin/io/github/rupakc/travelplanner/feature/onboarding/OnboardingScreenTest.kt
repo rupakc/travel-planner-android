@@ -76,7 +76,7 @@ class OnboardingScreenTest {
 
         click("For work")
         click("Next")
-        compose.onNodeWithText("What's your typical budget?").assertExists()
+        compose.onNodeWithText("What's your usual spending style?").assertExists()
         compose.onNode(hasContentDescription("Step 2 of 6")).assertExists()
 
         compose.onNodeWithContentDescription("Back").performClick()

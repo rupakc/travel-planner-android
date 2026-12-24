@@ -43,8 +43,11 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedText
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.search.ExtraStop
+import io.github.rupakc.travelplanner.core.domain.search.SPENDING_STYLE_LOW
 import io.github.rupakc.travelplanner.core.domain.search.SearchFormIssue
 import io.github.rupakc.travelplanner.core.domain.search.shortCity
+import io.github.rupakc.travelplanner.core.domain.search.spendingStyleHint
+import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.search.R
 import io.github.rupakc.travelplanner.feature.search.SearchFormEvent
 import io.github.rupakc.travelplanner.feature.search.SearchUiState
@@ -64,6 +67,17 @@ import io.github.rupakc.travelplanner.feature.search.components.TripDatesField
 import io.github.rupakc.travelplanner.feature.search.components.TripTypeSelector
 import io.github.rupakc.travelplanner.feature.search.components.issueMessage
 import io.github.rupakc.travelplanner.feature.search.components.messageRes
+
+/**
+ * "No budget set. Your saved spending style (Luxury) is used as a hint, not as a limit.", or null: only while the budget
+ * is empty, only for a chosen style, only when the backend passes it on (web `spendingStyleHint`). Never an amount.
+ */
+@Composable
+private fun spendingStyleSentence(state: SearchUiState): String? {
+    val style = spendingStyleHint(state.preferences, state.form.budgetUsd, currentLocale(), state.spendingStyleEnabled) ?: return null
+    val name = stringResource(if (style == SPENDING_STYLE_LOW) R.string.search_style_low else R.string.search_style_high)
+    return stringResource(R.string.search_budget_style_hint, name)
+}
 
 /** The known-destination form (web "I know where I'm going"). */
 @Composable
@@ -103,6 +117,7 @@ internal fun KnownSearchForm(state: SearchUiState, lookups: SearchLookups, onEve
                 label = stringResource(R.string.search_budget),
                 placeholder = stringResource(R.string.search_budget_placeholder),
                 errorText = issueMessage(state.issues, SearchFormIssue.BUDGET_INVALID),
+                styleHint = spendingStyleSentence(state),
             )
             TravellersField(
                 counts = form.travellers,

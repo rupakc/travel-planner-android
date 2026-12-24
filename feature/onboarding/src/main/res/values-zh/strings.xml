@@ -19,7 +19,7 @@
     <string name="onboarding_opt_companions_family_kids">带孩子的家庭</string>
     <string name="onboarding_opt_companions_friends">朋友结伴</string>
     <string name="onboarding_opt_companions_work">出差</string>
-    <string name="onboarding_q_budget">你通常的预算是多少？</string>
+    <string name="onboarding_q_budget">你通常的消费风格是什么？</string>
     <string name="onboarding_opt_budget_shoestring">经济</string>
     <string name="onboarding_opt_budget_comfort">舒适</string>
     <string name="onboarding_q_interests">你喜欢做什么？</string>
@@ -61,7 +61,7 @@
     <string name="onboarding_finish">完成</string>
     <string name="onboarding_save_changes">保存更改</string>
     <string name="onboarding_sync_failed_title">无法将偏好保存到你的账户</string>
-    <string name="onboarding_sync_failed_message">你的旅行者类型和功能已保存在此设备上。你的兴趣、预算和同行人员未能同步到你的账户。</string>
+    <string name="onboarding_sync_failed_message">你的旅行者类型和功能已保存在此设备上。你的兴趣、消费风格和同行人员未能同步到你的账户。</string>
     <string name="onboarding_continue_anyway">不同步，继续</string>
     <string name="onboarding_notifications_title">随时掌握你的行程</string>
     <string name="onboarding_notifications_message">获取行程提醒和降价提醒。你可以在设置中分别关闭。</string>

@@ -125,28 +125,21 @@ fun tripTypeForSaved(tripType: String?, returnDate: String?): String =
 fun effectiveTripType(form: SearchForm): String =
     if (form.isOneWay || form.returnDate.isBlank()) TravelSearchRequest.TRIP_ONE_WAY else TravelSearchRequest.TRIP_ROUND
 
-/** Web `BUDGET_TO_USD`: preference budget category → the USD the form starts with. */
-fun budgetCategoryToUsd(category: String?): String =
-    when (category) {
-        "low" -> "1000"
-        "medium" -> "3000"
-        "high" -> "8000"
-        else -> ""
-    }
+/** The saved spending styles (Preferences `budget_category`) an agent is told about; "medium" is also the stored default of someone who never chose. */
+const val SPENDING_STYLE_LOW = "low"
+const val SPENDING_STYLE_HIGH = "high"
 
-/** Web `USD_TO_BUDGET`: blank/unparseable → medium; ≤ 1500 low; ≤ 5000 medium; else high. [usd] is read in [locale]. */
-fun usdToBudgetCategory(usd: String?, locale: Locale): String {
-    val n = parseLocalizedAmount(usd, locale)
-    return when {
-        n == null -> "medium"
-        n <= LOW_BUDGET_MAX -> "low"
-        n <= MEDIUM_BUDGET_MAX -> "medium"
-        else -> "high"
-    }
+/**
+ * Web `spendingStyleHint`: the saved spending style the backend passes to the agents as a hint for this search
+ * ([SPENDING_STYLE_LOW] or [SPENDING_STYLE_HIGH]), else null. The style is never an amount of money: nothing turns it
+ * into a budget. It applies only when the backend does this at all ([enabled], `features.spending_style`) and only
+ * while the form has no budget ([budgetUsd] blank, or zero in [locale]): a typed budget is the wish.
+ */
+fun spendingStyleHint(prefs: Preferences?, budgetUsd: String?, locale: Locale, enabled: Boolean): String? {
+    val hasBudget = !budgetUsd.isNullOrBlank() && parseLocalizedAmount(budgetUsd, locale) != 0.0
+    if (!enabled || hasBudget) return null
+    return prefs?.budgetCategory?.takeIf { it == SPENDING_STYLE_LOW || it == SPENDING_STYLE_HIGH }
 }
-
-private const val LOW_BUDGET_MAX = 1500.0
-private const val MEDIUM_BUDGET_MAX = 5000.0
 
 /** Web `budget_usd ? parseFloat(budget_usd) : null` (negative or junk → null), read in [locale] ("1.500" is 1500 in Spanish). */
 fun parseBudget(text: String?, locale: Locale): Double? = parseLocalizedAmount(text, locale)?.takeIf { it > 0.0 }
@@ -193,16 +186,16 @@ fun buildSearchRequest(form: SearchForm, stops: List<ExtraStop>, locale: Locale)
 /**
  * Two-way binding (web `startSearch` → `updatePreferences`): the preference fields the search
  * writes back. [interests] defaults to the form's (the import flow writes the known form's instead).
- * Everything else in [current] (username, current residence) is kept: PUT replaces all fields.
+ * Everything else in [current] (username, current residence, the spending style) is kept: PUT replaces all fields.
+ * The spending style (`budget_category`) is chosen in Preferences only: a budget typed for one trip never rewrites it.
  */
-fun preferencesFromForm(current: Preferences, form: SearchForm, locale: Locale, interests: List<String> = form.interests): Preferences =
+fun preferencesFromForm(current: Preferences, form: SearchForm, interests: List<String> = form.interests): Preferences =
     current.copy(
         nationality = form.nationality.trim(),
         residencePermits = form.residencePermits,
         existingVisas = form.existingVisas,
         interests = interests,
         numTravelers = form.travellers.total.coerceAtLeast(1),
-        budgetCategory = usdToBudgetCategory(form.budgetUsd, locale),
         adults = form.travellers.adults,
         children = form.travellers.children,
         seniors = form.travellers.seniors,
@@ -220,12 +213,12 @@ fun preferencesFromForm(current: Preferences, form: SearchForm, locale: Locale, 
 private fun <T : Any> unlessUnknownDefault(current: T?, value: T, default: T): T? = if (current == null && value == default) null else value
 
 /** True when [preferencesFromForm] would change anything (skip the PUT otherwise). */
-fun preferencesChanged(current: Preferences, form: SearchForm, locale: Locale, interests: List<String> = form.interests): Boolean =
-    preferencesFromForm(current, form, locale, interests) != current
+fun preferencesChanged(current: Preferences, form: SearchForm, interests: List<String> = form.interests): Boolean =
+    preferencesFromForm(current, form, interests) != current
 
 /**
- * Web pre-fill from saved preferences: non-empty preference values replace the form's,
- * the budget comes from the category, traveller counts always come from preferences.
+ * Web pre-fill from saved preferences: non-empty preference values replace the form's, traveller counts always come
+ * from preferences. The budget is never pre-filled: the saved spending style is a hint, not an amount.
  */
 fun applyPreferences(form: SearchForm, prefs: Preferences): SearchForm =
     form.copy(
@@ -233,7 +226,6 @@ fun applyPreferences(form: SearchForm, prefs: Preferences): SearchForm =
         residencePermits = prefs.residencePermits.ifEmpty { form.residencePermits },
         existingVisas = prefs.existingVisas.ifEmpty { form.existingVisas },
         interests = prefs.interests.ifEmpty { form.interests },
-        budgetUsd = budgetCategoryToUsd(prefs.budgetCategory).ifEmpty { form.budgetUsd },
         travellers = TravellerCounts.of(prefs.adults, prefs.children, prefs.seniors, prefs.infants) ?: form.travellers,
         accessibilityNeeds = prefs.accessibilityNeeds.ifEmpty { form.accessibilityNeeds },
         // Null = an older backend that doesn't store them: keep the form's.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Preferences: the saved spending style, a hint and never an amount of money (web account:prefs.budget.section, category, help) -->
+    <string name="settings_prefs_section_spending">Style de dépenses</string>
+    <string name="settings_prefs_spending_label">Votre style de dépenses habituel</string>
+    <string name="settings_prefs_spending_help">Une indication sur le type d\'hébergements, de repas et d\'activités que nous suggérons. Ce n\'est pas un montant : vous fixez un budget à chaque recherche, pour tout le voyage et pour tous les voyageurs.</string>
+</resources>
