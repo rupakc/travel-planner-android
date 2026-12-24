@@ -49,6 +49,19 @@ class DeepLinkIntentsTest {
     }
 
     @Test
+    fun `the oauth return on the site's own address reaches the app`() {
+        val host = "voyager.example"
+        val ok = DeepLinkIntents.sanitize(Intent(Intent.ACTION_VIEW, Uri.parse("https://$host/auth/app?code=abc")), host)
+        assertEquals(
+            io.github.rupakc.travelplanner.core.domain.auth.OauthCallback.Code("abc"),
+            DeepLinkIntents.oauthCallback(ok, host),
+        )
+        assertNull(DeepLinkIntents.heldLink(ok))
+        val other = DeepLinkIntents.sanitize(Intent(Intent.ACTION_VIEW, Uri.parse("https://evil.example/auth/app?code=abc")), host)
+        assertNull(other.data)
+    }
+
+    @Test
     fun `only app-scheme VIEW links survive`() {
         val app = DeepLinkIntents.sanitize(Intent(Intent.ACTION_VIEW, Uri.parse("travelplanner://plan/7")))
         assertEquals("travelplanner://plan/7", app.dataString)
