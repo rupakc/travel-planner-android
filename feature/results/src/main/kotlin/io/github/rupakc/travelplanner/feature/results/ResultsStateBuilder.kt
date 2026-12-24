@@ -174,9 +174,11 @@ internal class ResultsStateBuilder {
                     status = if (id in local.loading) SectionStatus.LOADING else results.statuses[id] ?: SectionStatus.WAITING,
                     data = data,
                     relevant = arranged.relevant,
-                    // The itinerary's day cards live in this one section accordion, closed by default (web parity):
-                    // it is not auto-expanded by relevance, only when the user opens it or a text filter matches.
-                    expanded = local.expanded[id] ?: ((id != SectionId.ITINERARY && arranged.relevant) || (filtering && count > 0)),
+                    // Every section accordion is closed by default (web parity, constitution §9): a section opens
+                    // only when the user taps it, or when a text filter has matches to reveal. Collapsing the heavy
+                    // Itinerary Studio sections (timeline, trip optimization, budget planner) by default also keeps
+                    // scrolling smooth — their tall content is composed on demand, never eagerly during a fling.
+                    expanded = local.expanded[id] ?: (filtering && count > 0),
                     matchCount = if (entry == null && filtering) 0 else count,
                     filterLoading = id in local.loading,
                     notLoaded = stored && entry == null && id !in local.loading,

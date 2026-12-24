@@ -214,7 +214,7 @@ internal fun FlightCard(
 
 /** Builds the [DetailContent] for a flight's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun flightDetail(flight: Flight, name: String, oneWay: Boolean, booking: FlightBookingTargets): DetailContent {
+internal fun flightDetail(flight: Flight, name: String, oneWay: Boolean, booking: FlightBookingTargets): DetailContent {
     val leg = flight.outbound ?: flatLeg(flight)
     val price = localPrice(flight.priceUsd).ifEmpty { null }
     val duration = leg.durationMinutes?.let { stringResource(R.string.results_duration_hm, it / MINUTES_PER_HOUR, it % MINUTES_PER_HOUR) }

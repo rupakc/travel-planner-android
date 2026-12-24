@@ -63,6 +63,7 @@ import androidx.navigation.toRoute
 import io.github.rupakc.travelplanner.AuthGate
 import io.github.rupakc.travelplanner.R
 import io.github.rupakc.travelplanner.core.data.telemetry.ConsentPromptState
+import io.github.rupakc.travelplanner.core.designsystem.component.LocalContentBottomBarHeight
 import io.github.rupakc.travelplanner.core.designsystem.component.LocalUiEventSink
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.UiEventKind
@@ -606,6 +607,10 @@ fun TravelAppScaffold(
     content: @Composable () -> Unit,
 ) {
     val sink = LocalUiEventSink.current
+    // Shared holder for the current screen's own bottom-bar height (e.g. the results My Plan bar). The bar writes it,
+    // the floating launchers below read it to sit above the bar rather than over its content (item 7). One instance
+    // for the shell, provided around both the content and the launchers so the value reaches the launchers.
+    val contentBottomBarHeight = remember { mutableStateOf(0.dp) }
     val body: @Composable (Boolean) -> Unit = { liftedByBottomBar ->
         // Edge-to-edge: the system navigation bar sits behind the content. Where a bottom navigation bar already
         // lifts the body above those buttons, consume the navigation-bar inset for the whole body, so a bottom-anchored
@@ -613,30 +618,39 @@ fun TravelAppScaffold(
         // never padded twice; where there is no bottom bar (rail at expanded widths, or a full-screen route) the inset
         // survives and those controls clear the bar. This is what makes bottomBarInsets() safe to apply unconditionally.
         val consumeBottomInset = if (liftedByBottomBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier
-        Box(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().then(consumeBottomInset)) {
-                if (showNavigation && currentTopLevel != null && showTopBar) {
-                    TopAppBar(
-                        title = { Text(stringResource(currentTopLevel.labelRes), modifier = Modifier.semantics { heading() }) },
-                        actions = {
-                            TopBarAction(Icons.Filled.Search, stringResource(R.string.nav_global_search), "nav.global_search", onOpenSearch)
-                            bell()
-                            if (showSettingsAction) TopBarAction(Icons.Filled.Settings, stringResource(R.string.nav_settings), "nav.settings", onOpenSettings)
-                        },
-                        // Above the screen below it: a list item scrolled under the bar must not count as covering
-                        // the bar's 48 dp actions (accessibility services read the z-order, not the clip).
-                        modifier = Modifier.zIndex(1f),
-                    )
+        CompositionLocalProvider(LocalContentBottomBarHeight provides contentBottomBarHeight) {
+            Box(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().then(consumeBottomInset)) {
+                    if (showNavigation && currentTopLevel != null && showTopBar) {
+                        TopAppBar(
+                            title = { Text(stringResource(currentTopLevel.labelRes), modifier = Modifier.semantics { heading() }) },
+                            actions = {
+                                TopBarAction(Icons.Filled.Search, stringResource(R.string.nav_global_search), "nav.global_search", onOpenSearch)
+                                bell()
+                                if (showSettingsAction) {
+                                    TopBarAction(
+                                        Icons.Filled.Settings,
+                                        stringResource(R.string.nav_settings),
+                                        "nav.settings",
+                                        onOpenSettings,
+                                    )
+                                }
+                            },
+                            // Above the screen below it: a list item scrolled under the bar must not count as covering
+                            // the bar's 48 dp actions (accessibility services read the z-order, not the clip).
+                            modifier = Modifier.zIndex(1f),
+                        )
+                    }
+                    if (showNavigation && currentTopLevel != null && showTopBar) belowBar()
+                    content()
                 }
-                if (showNavigation && currentTopLevel != null && showTopBar) belowBar()
-                content()
+                // The launchers add navigation-bar inset padding (via bottomBarInsets) so they clear the system nav
+                // buttons; the same consume as the body keeps them from being padded twice when a bottom bar lifts them.
+                Box(Modifier.fillMaxSize().then(consumeBottomInset)) {
+                    fab()
+                }
+                SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
             }
-            // The launchers add navigation-bar inset padding (via bottomBarInsets) so they clear the system nav
-            // buttons; the same consume as the body keeps them from being padded twice when a bottom bar lifts them.
-            Box(Modifier.fillMaxSize().then(consumeBottomInset)) {
-                fab()
-            }
-            SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -790,14 +804,20 @@ private fun showFeedbackLauncher(gate: AuthGate, destination: NavDestination?): 
  */
 @Composable
 private fun BoxScope.FloatingLaunchers(showCoPilot: Boolean, showFeedback: Boolean) {
+    // A screen's own bottom bar (the results "My Plan" bar) publishes its height; the launchers then rest just above
+    // it instead of floating over its content, which was hiding the My Plan count/total (item 7). That height already
+    // clears the system navigation bar, so we lift by it INSTEAD of bottomBarInsets(); with no such bar (the usual
+    // case) we fall back to clearing the nav bar as before.
+    val contentBar = LocalContentBottomBarHeight.current.value
+    val liftAboveBottomBar: Modifier = if (contentBar > 0.dp) Modifier.padding(bottom = contentBar) else Modifier.bottomBarInsets()
     if (showCoPilot) {
         CoPilotLauncherFab(
-            Modifier.align(Alignment.BottomEnd).bottomBarInsets().padding(TravelTheme.spacing.gutter),
+            Modifier.align(Alignment.BottomEnd).then(liftAboveBottomBar).padding(TravelTheme.spacing.gutter),
         )
     }
     if (showFeedback) {
         FeedbackLauncherFab(
-            Modifier.align(Alignment.BottomStart).bottomBarInsets().padding(TravelTheme.spacing.gutter),
+            Modifier.align(Alignment.BottomStart).then(liftAboveBottomBar).padding(TravelTheme.spacing.gutter),
         )
     }
 }

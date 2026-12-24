@@ -52,6 +52,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpDropdownMenu
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTab
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTopBar
+import io.github.rupakc.travelplanner.core.designsystem.component.bottomBarInsets
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.itinerary.PlanItinerary
@@ -177,7 +178,11 @@ private fun Loaded(
             }
         }
         val selectTab = remember(onEvent) { { tab: TripTab -> onEvent(TripEvent.SelectTab(tab)) } }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        // The trip screen is a full-screen route (no bottom navigation bar lifts it), so its scrolling tab content
+        // must clear the system navigation bar itself — otherwise end-of-page items (Overview's "Open in planner",
+        // and the foot of every other tab) sit behind the device's navigation keys. This pads and consumes the
+        // navigation-bar inset for every tab at once; a tab that already applies it adds nothing (item 12).
+        Box(Modifier.weight(1f).fillMaxWidth().bottomBarInsets()) {
             CompositionLocalProvider(LocalTripTabSelector provides selectTab) {
                 when (tabs.selected) {
                     TripTab.Overview -> Overview(state, trip, onEvent)

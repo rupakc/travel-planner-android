@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -55,14 +54,10 @@ class ResultsPlaceNamesTest {
     }
 
     @Test
-    fun `the ready banner behaves like a toast — shows on completion then auto-hides`() {
-        compose.mainClock.autoAdvance = false
+    fun `the ready note is a screen-level toast, never an inline banner`() {
         show(ResultsUiState(request = request, phase = StreamPhase.DONE))
-        compose.mainClock.advanceTimeBy(100)
-        compose.onNodeWithText("Your travel plan is ready", substring = true).assertExists()
-        compose.onNodeWithContentDescription("Dismiss").assertExists()
-        // Past the toast interval it is gone (no longer a permanent banner).
-        compose.mainClock.advanceTimeBy(3_100)
+        // On completion StreamBanner shows nothing: the "plan is ready" note moved to a one-shot screen toast
+        // (ResultsScreen's snackbar), so scrolling the list can never replay or flicker it (web parity, item 9).
         compose.onNodeWithText("Your travel plan is ready", substring = true).assertDoesNotExist()
     }
 }

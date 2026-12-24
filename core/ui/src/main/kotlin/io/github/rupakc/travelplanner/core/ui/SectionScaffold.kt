@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.tpClickable
 import io.github.rupakc.travelplanner.core.designsystem.theme.SectionAccent
@@ -129,35 +129,28 @@ fun SectionScaffold(
                     .tpClickable(tid = "ui.section_scaffold_clickable", role = Role.Button, onClickLabel = stateText, onClick = onToggle)
                     .padding(horizontal = TravelTheme.spacing.md, vertical = TravelTheme.spacing.sm)
                     .semantics { stateDescription = stateText },
+                horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (icon != null) {
                     Icon(icon, contentDescription = null, tint = accent.icon, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(TravelTheme.spacing.sm))
                 }
+                // The title truncates (web `flex-1 min-w-0`) so the actions and verification badge share its line
+                // rather than wrapping onto one of their own: a single-row header (web parity), no longer bloated.
                 Text(
                     title,
                     style = TravelTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                Spacer(Modifier.width(TravelTheme.spacing.sm))
+                headerActions()
+                badge?.invoke()
                 SectionStatusIndicator(status)
                 Icon(
                     if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                 )
-            }
-            // Actions and the badge wrap on their own line under the title: in one row with the weighted title they
-            // left it a few dp wide on phones ("Flights" one letter per line). Empty = zero height.
-            FlowRow(
-                Modifier
-                    .fillMaxWidth()
-                    .background(accent.tint)
-                    .padding(horizontal = TravelTheme.spacing.md),
-                horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
-            ) {
-                headerActions()
-                badge?.invoke()
             }
             AnimatedVisibility(visible = expanded) {
                 Column(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg)) {

@@ -179,7 +179,7 @@ private fun PlaceCard(
 
 /** Builds the [DetailContent] for a place's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun placeDetail(place: PlaceToSee): DetailContent {
+internal fun placeDetail(place: PlaceToSee): DetailContent {
     val duration =
         place.visitDuration?.takeIf { it.isNotBlank() }
             ?: place.visitDurationHours?.takeIf { it > 0 }?.let { stringResource(R.string.places_duration, it.plain()) }

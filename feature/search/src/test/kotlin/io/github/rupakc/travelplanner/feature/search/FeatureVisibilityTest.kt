@@ -12,7 +12,7 @@ import org.junit.Test
 
 /** Search mode chips over the shared visibility rule (A1's `visibleFeatures`, bound once in core:data). */
 class FeatureVisibilityTest {
-    /** Business travellers get Compare by default; nobody gets Surprise me or From a link. */
+    /** Business travellers get Compare by default; From a link stays gated, but Surprise me is always offered (web parity). */
     private val catalogue =
         object : FeatureCatalogue {
             override val all = FeatureId.entries.map { FeatureDescriptor(it, it.id, "icon", emptySet()) }
@@ -40,7 +40,7 @@ class FeatureVisibilityTest {
         val profile = TravellerProfile(onboardingCompleted = true, primaryType = "BUSINESS")
         assertEquals(setOf(FeatureId.COMPARE, FeatureId.IMPORT_LINK), catalogue.visibleFeatures(profile, FeatureOverrides(enabled = setOf("import_link"))))
         assertEquals(
-            listOf(SearchMode.KNOWN, SearchMode.COMPARE),
+            listOf(SearchMode.KNOWN, SearchMode.SURPRISE, SearchMode.COMPARE),
             visibleModes(catalogue.visibleFeatures(profile, FeatureOverrides()), SearchMode.KNOWN),
         )
     }
