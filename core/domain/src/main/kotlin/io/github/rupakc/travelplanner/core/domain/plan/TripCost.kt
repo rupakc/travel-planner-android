@@ -123,8 +123,14 @@ fun TravelSearchRequest?.tripFacts(): TripFacts =
 /** The one room rule of the app: one room per two travellers, rounded up. */
 fun defaultRooms(travellers: Int): Int = max(1, ceil((travellers.takeIf { it in 1..MAX_COUNT } ?: 1) / 2.0).toInt())
 
+private val ISO_DAY = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+/** A plain `YYYY-MM-DD` day in ASCII digits from year 1 on, as the backend reads it. */
+private fun isIsoDay(value: String?): Boolean = value != null && ISO_DAY.matches(value) && !value.startsWith("0000")
+
 /** Whole nights from departure to return (at least 1), or null without usable dates. */
 fun tripNightsOrNull(departureDate: String?, returnDate: String?): Int? {
+    if (!isIsoDay(departureDate) || !isIsoDay(returnDate)) return null
     val days = daysBetween(departureDate, returnDate) ?: return null
     return if (days < 0) null else max(1L, days).toInt()
 }
@@ -253,6 +259,8 @@ private class Ledger(private val facts: TripFacts) {
         val covers = if (facts.budgetCovers == TripFacts.COVERS_PERSON) TripFacts.COVERS_PERSON else TripFacts.COVERS_PARTY
         if (facts.budgetCovers == null) assumptions += CostAssumption.BUDGET_COVERS_DEFAULT
         val limitCents = toCents(limit) * (if (covers == TripFacts.COVERS_PERSON) travellers else 1)
+        // A budget that rounds to no cents is no budget
+        if (limitCents <= 0) return null
         val verdict =
             when {
                 sureLo > limitCents -> BudgetVerdict.OVER
