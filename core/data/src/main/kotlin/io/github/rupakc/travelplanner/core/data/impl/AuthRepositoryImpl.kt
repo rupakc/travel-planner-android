@@ -5,13 +5,13 @@ import io.github.rupakc.travelplanner.core.common.AppClock
 import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppLogger
 import io.github.rupakc.travelplanner.core.common.AppResult
-import io.github.rupakc.travelplanner.core.common.map
 import io.github.rupakc.travelplanner.core.common.onSuccess
 import io.github.rupakc.travelplanner.core.data.repository.AuthRepository
 import io.github.rupakc.travelplanner.core.data.repository.PushTokenSource
 import io.github.rupakc.travelplanner.core.data.repository.SessionCleaner
 import io.github.rupakc.travelplanner.core.datastore.SessionStore
 import io.github.rupakc.travelplanner.core.model.auth.ChangePasswordRequest
+import io.github.rupakc.travelplanner.core.model.auth.EmailResponse
 import io.github.rupakc.travelplanner.core.model.auth.EmailUpdateRequest
 import io.github.rupakc.travelplanner.core.model.auth.LoginRequest
 import io.github.rupakc.travelplanner.core.model.auth.LogoutRequest
@@ -113,10 +113,13 @@ class AuthRepositoryImpl
 
         override suspend fun refreshUser(): AppResult<User> = apiCall { authApi.me() }.onSuccess { sessionStore.updateUser(it) }
 
-        override suspend fun updateEmail(email: String): AppResult<String?> =
-            apiCall { authApi.updateEmail(EmailUpdateRequest(email.trim())) }
-                .onSuccess { r -> sessionStore.current()?.user?.let { sessionStore.updateUser(it.copy(email = r.email)) } }
-                .map { it.email }
+        override suspend fun updateEmail(email: String, password: String?): AppResult<EmailResponse> =
+            apiCall { authApi.updateEmail(EmailUpdateRequest(email.trim(), password)) }
+                .onSuccess { r ->
+                    sessionStore.current()?.user?.let {
+                        sessionStore.updateUser(it.copy(email = r.email, emailVerified = r.emailVerified ?: it.emailVerified))
+                    }
+                }
 
         private fun expiryOf(expiresIn: Long?): Long? = expiresIn?.let { clock.now().toEpochMilli() + it * MILLIS }
 

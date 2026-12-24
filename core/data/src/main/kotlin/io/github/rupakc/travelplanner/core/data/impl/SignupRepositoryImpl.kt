@@ -52,8 +52,8 @@ class SignupRepositoryImpl
                 is AppResult.Success -> storeSession(redeemed.value).map { redeemed.value }
             }
 
-        override suspend fun redeemEmailToken(token: String): AppResult<VerifyEmailResponse> =
-            apiCall { api.verifyEmail(VerifyEmailRequest(token.trim(), CLIENT, deviceName())) }
+        override suspend fun redeemEmailToken(token: String, password: String?): AppResult<VerifyEmailResponse> =
+            apiCall { api.verifyEmail(VerifyEmailRequest(token.trim(), CLIENT, deviceName(), password)) }
 
         override suspend fun storeSession(response: VerifyEmailResponse): AppResult<Unit> {
             val session = response.session ?: return AppResult.Success(Unit)

@@ -74,6 +74,16 @@ class SignupRepositoryImplTest {
         }
 
     @Test
+    fun `redeeming sends the password only when given`() =
+        runTest {
+            val sent = mutableListOf<VerifyEmailRequest>()
+            coEvery { api.verifyEmail(capture(sent)) } returns VerifyEmailResponse(status = "verified", session = null)
+            repo.redeemEmailToken("tok")
+            repo.redeemEmailToken("tok", "secret")
+            assertEquals(listOf(null, "secret"), sent.map { it.password })
+        }
+
+    @Test
     fun `verify without a session stores nothing`() =
         runTest {
             coEvery { api.verifyEmail(any()) } returns VerifyEmailResponse(status = "verified", session = null)

@@ -101,4 +101,9 @@
     <string name="account_link_coming_soon">Die Anmeldung mit %1$s kommt bald.</string>
     <string name="account_err_link_failed">Das Verknüpfen konnte nicht gestartet werden. Bitte versuche es erneut.</string>
     <string name="account_link_done">Anmeldemethode verknüpft.</string>
+    <string name="account_link_password_title">Bestätige, dass du es bist</string>
+    <string name="account_link_password_message">Gib dein Passwort ein, um diese Änderung vorzunehmen.</string>
+    <string name="account_link_password_label">Dein Voyager-Passwort</string>
+    <string name="account_link_password_confirm">Bestätigen</string>
+    <string name="account_err_fresh_login">Melde dich zu deiner Sicherheit ab und wieder an und nimm die Änderung dann vor.</string>
 </resources>

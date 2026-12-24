@@ -12,6 +12,7 @@ import io.github.rupakc.travelplanner.core.model.alerts.NotificationsPage
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
 import io.github.rupakc.travelplanner.core.model.alerts.UpdateFareWatchRequest
 import io.github.rupakc.travelplanner.core.model.alerts.UpdatePriceWatchRequest
+import io.github.rupakc.travelplanner.core.model.auth.EmailResponse
 import io.github.rupakc.travelplanner.core.model.auth.User
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
 import io.github.rupakc.travelplanner.core.model.devices.Device
@@ -84,8 +85,8 @@ interface AuthRepository {
     /** `GET /api/auth/me`; updates the stored user. */
     suspend fun refreshUser(): AppResult<User>
 
-    /** `PUT /api/auth/email` (`""` clears); returns the stored email. */
-    suspend fun updateEmail(email: String): AppResult<String?>
+    /** `PUT /api/auth/email` (`""` clears). A new address may wait for its link; [password] only when the server asked for it. */
+    suspend fun updateEmail(email: String, password: String? = null): AppResult<EmailResponse>
 
     /**
      * Unregisters this device's push token (best effort, at most 5 s), clears the session and the user's

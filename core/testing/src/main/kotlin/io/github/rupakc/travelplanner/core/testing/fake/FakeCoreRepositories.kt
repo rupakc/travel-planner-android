@@ -9,6 +9,7 @@ import io.github.rupakc.travelplanner.core.data.repository.ChatRepository
 import io.github.rupakc.travelplanner.core.data.repository.ChatThread
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
 import io.github.rupakc.travelplanner.core.data.repository.StoredChatMessage
+import io.github.rupakc.travelplanner.core.model.auth.EmailResponse
 import io.github.rupakc.travelplanner.core.model.auth.User
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
@@ -58,7 +59,10 @@ class FakeAuthRepository(initial: Session? = null) : AuthRepository {
     var loginResult: AppResult<User> = AppResult.Success(TestUser)
     var changePasswordResult: AppResult<Unit> = AppResult.Success(Unit)
     var refreshResult: AppResult<User> = AppResult.Success(TestUser)
-    var emailResult: AppResult<String?> = AppResult.Success(null)
+    var emailResult: AppResult<EmailResponse> = AppResult.Success(EmailResponse())
+
+    /** Every `updateEmail` call: address to password. */
+    val emailCalls = mutableListOf<Pair<String, String?>>()
     var logoutCalls = 0
     var logoutAllCalls = 0
     var logoutAllResult: AppResult<Unit> = AppResult.Success(Unit)
@@ -76,7 +80,7 @@ class FakeAuthRepository(initial: Session? = null) : AuthRepository {
 
     override suspend fun refreshUser(): AppResult<User> = refreshResult
 
-    override suspend fun updateEmail(email: String): AppResult<String?> = emailResult
+    override suspend fun updateEmail(email: String, password: String?): AppResult<EmailResponse> = emailResult.also { emailCalls += email to password }
 
     override suspend fun logout() {
         logoutCalls++

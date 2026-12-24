@@ -198,4 +198,11 @@
     <string name="settings_privacy_switch_hint">Share usage data tied to a random ID, or to your account when signed in. Never what you type, your location or your email.</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_privacy_choices">Privacy choices</string>
+    <string name="settings_prefs_email_pending">We sent a link to %1$s. The address is used once you open it.</string>
+    <string name="settings_prefs_email_sign_in_again">For your security, sign out and sign in again, then make this change.</string>
+    <string name="settings_password_title">Confirm it’s you</string>
+    <string name="settings_password_message">Enter your password to make this change.</string>
+    <string name="settings_password_label">Your Voyager password</string>
+    <string name="settings_password_incorrect">That password is incorrect.</string>
+    <string name="settings_password_confirm">Confirm</string>
 </resources>

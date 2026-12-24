@@ -38,6 +38,8 @@ data class VerifyEmailRequest(
     val token: String,
     val client: String? = null,
     @SerialName("device_name") val deviceName: String? = null,
+    /** Only when the server asked for it (`403 confirm_password_required`). */
+    val password: String? = null,
 )
 
 /** 200 of verify-email. [session] is null when an email was confirmed on an already active account. */
@@ -76,4 +78,15 @@ object AuthErrorCodes {
     const val REFRESH_INVALID = "refresh_invalid"
     const val EMAIL_UNVERIFIED = "email_unverified"
     const val AI_DAILY_QUOTA = "ai_daily_quota"
+
+    /** A sensitive change needs the account's password: ask for it and send the same request with it. */
+    const val REAUTH_REQUIRED = "reauth_required"
+    const val PASSWORD_INCORRECT = "password_incorrect"
+
+    /** An account without a password needs a new sign-in before a sensitive change. */
+    const val FRESH_LOGIN_REQUIRED = "fresh_login_required"
+
+    /** The email link is good, but the account's password must come with it. */
+    const val CONFIRM_PASSWORD_REQUIRED = "confirm_password_required"
+    const val CONFIRM_SIGN_IN_REQUIRED = "confirm_sign_in_required"
 }

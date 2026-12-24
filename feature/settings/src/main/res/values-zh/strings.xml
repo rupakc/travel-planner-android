@@ -111,4 +111,11 @@
     <string name="settings_server_switch_title">切换服务器？</string>
     <string name="settings_server_switch_message">切换到 %1$s 会让你退出登录，并清除此设备上缓存的行程和聊天。你需要在新服务器上登录。</string>
     <string name="settings_server_switch_confirm">切换并退出登录</string>
+    <string name="settings_prefs_email_pending">我们已向 %1$s 发送链接。打开链接后将使用此地址。</string>
+    <string name="settings_prefs_email_sign_in_again">为了你的安全，请退出后重新登录，再进行此更改。</string>
+    <string name="settings_password_title">确认是你本人</string>
+    <string name="settings_password_message">请输入密码以进行此更改。</string>
+    <string name="settings_password_label">你的 Voyager 密码</string>
+    <string name="settings_password_incorrect">密码不正确。</string>
+    <string name="settings_password_confirm">确认</string>
 </resources>

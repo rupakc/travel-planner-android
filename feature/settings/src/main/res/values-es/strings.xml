@@ -199,4 +199,11 @@
     <string name="settings_privacy_switch_hint">Comparte datos de uso vinculados a un ID aleatorio o, con sesión iniciada, a tu cuenta. Nunca lo que escribes, tu ubicación ni tu correo.</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_privacy_choices">Opciones de privacidad</string>
+    <string name="settings_prefs_email_pending">Enviamos un enlace a %1$s. La dirección se usará cuando lo abras.</string>
+    <string name="settings_prefs_email_sign_in_again">Por seguridad, cierra sesión, vuelve a iniciarla y haz este cambio.</string>
+    <string name="settings_password_title">Confirma que eres tú</string>
+    <string name="settings_password_message">Introduce tu contraseña para hacer este cambio.</string>
+    <string name="settings_password_label">Tu contraseña de Voyager</string>
+    <string name="settings_password_incorrect">Esa contraseña es incorrecta.</string>
+    <string name="settings_password_confirm">Confirmar</string>
 </resources>

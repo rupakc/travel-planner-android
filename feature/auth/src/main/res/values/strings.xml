@@ -177,4 +177,9 @@
     <string name="auth_verify_switch_body">This link confirmed the account %2$s, but you are signed in as %1$s. Switch to %2$s?</string>
     <string name="auth_verify_switch_confirm">Sign out and switch</string>
     <string name="auth_verify_switch_cancel">Stay signed in</string>
+    <string name="auth_verify_password_title">Confirm it’s you</string>
+    <string name="auth_verify_password_label">Your Voyager password</string>
+    <string name="auth_err_password_incorrect">That password is incorrect.</string>
+    <string name="auth_err_confirm_password_required">Enter your Voyager password to confirm this email address.</string>
+    <string name="auth_err_confirm_sign_in_required">Sign in to your account, then open this link again.</string>
 </resources>

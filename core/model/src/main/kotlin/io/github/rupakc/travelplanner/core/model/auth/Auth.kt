@@ -59,10 +59,21 @@ data class TokenResponse(
 
 /** `PUT /api/auth/email` (`""` clears). */
 @Serializable
-data class EmailUpdateRequest(val email: String)
+data class EmailUpdateRequest(
+    val email: String,
+    /** Only when the server asked for it (`403 reauth_required`). */
+    val password: String? = null,
+)
 
 @Serializable
-data class EmailResponse(val email: String? = null)
+data class EmailResponse(
+    val email: String? = null,
+    /** Null from an older server. */
+    @SerialName("email_verified") val emailVerified: Boolean? = null,
+    /** A new address that becomes the account's once its link is opened. */
+    @SerialName("pending_email") val pendingEmail: String? = null,
+    @SerialName("verification_sent") val verificationSent: Boolean = false,
+)
 
 /** Minimum new-password length enforced by the backend (web `MIN_PASSWORD_LENGTH`, raised to 10). */
 const val MIN_PASSWORD_LENGTH = 10

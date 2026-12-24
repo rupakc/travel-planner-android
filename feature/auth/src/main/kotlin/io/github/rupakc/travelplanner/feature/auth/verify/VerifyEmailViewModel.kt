@@ -5,12 +5,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppLanguage
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.repository.AuthRepository
 import io.github.rupakc.travelplanner.core.data.repository.SignupRepository
 import io.github.rupakc.travelplanner.core.data.telemetry.Telemetry
 import io.github.rupakc.travelplanner.core.domain.telemetry.TelemetryEvents
+import io.github.rupakc.travelplanner.core.model.auth.AuthErrorCodes
 import io.github.rupakc.travelplanner.core.model.auth.VerifyEmailResponse
 import io.github.rupakc.travelplanner.feature.auth.AuthMessage
 import io.github.rupakc.travelplanner.feature.auth.R
@@ -39,6 +41,9 @@ enum class VerifyPhase {
     Confirmed,
     Failed,
 
+    /** The link is good, but the server wants the account's password with it. */
+    NeedsPassword,
+
     /** The link confirmed another account than the signed-in one: switching is the user's call. */
     ConfirmSwitch,
 }
@@ -58,7 +63,11 @@ data class VerifyEmailUiState(
     val currentUsername: String = "",
     /** The account the redeemed link belongs to, while [VerifyPhase.ConfirmSwitch] waits. */
     val newUsername: String = "",
+    /** Typed while [VerifyPhase.NeedsPassword]; never saved. */
+    val password: String = "",
+    val passwordVisible: Boolean = false,
 ) {
+    val canSubmitPassword: Boolean get() = password.isNotEmpty() && phase == VerifyPhase.NeedsPassword
     val canSubmitPaste: Boolean get() = pasted.isNotBlank() && phase != VerifyPhase.Working
     val canSendResend: Boolean get() = email.contains('@') && !sending && cooldownSeconds == 0
 }
@@ -67,6 +76,13 @@ sealed interface VerifyEmailEvent {
     data class PastedChanged(val value: String) : VerifyEmailEvent
 
     data object SubmitPasted : VerifyEmailEvent
+
+    data class PasswordChanged(val value: String) : VerifyEmailEvent
+
+    data object TogglePassword : VerifyEmailEvent
+
+    /** NeedsPassword: opens the same link again, with the password. */
+    data object SubmitPassword : VerifyEmailEvent
 
     data class EmailChanged(val value: String) : VerifyEmailEvent
 
@@ -101,6 +117,9 @@ class VerifyEmailViewModel
         /** A redeemed response for another user, waiting for the user to switch or stay. */
         private var held: VerifyEmailResponse? = null
 
+        /** The link's token while its password is asked for. */
+        private var waiting: String? = null
+
         init {
             LinkTokens.extract(savedState.get<String>("token"))?.let(::verify)
         }
@@ -113,6 +132,19 @@ class VerifyEmailViewModel
 
                 VerifyEmailEvent.SubmitPasted -> {
                     submitPasted()
+                }
+
+                is VerifyEmailEvent.PasswordChanged -> {
+                    mutableState.update { it.copy(password = event.value, error = null) }
+                }
+
+                VerifyEmailEvent.TogglePassword -> {
+                    mutableState.update { it.copy(passwordVisible = !it.passwordVisible) }
+                }
+
+                VerifyEmailEvent.SubmitPassword -> {
+                    val token = waiting
+                    if (token != null && mutableState.value.canSubmitPassword) verify(token, mutableState.value.password)
                 }
 
                 is VerifyEmailEvent.EmailChanged -> {
@@ -163,20 +195,32 @@ class VerifyEmailViewModel
          * Redeems [token] without storing a session. Signed out or the same user: the session is stored at once (nothing is
          * logged out, nothing is cleared). Another user: the choice is theirs, so the response waits ([VerifyPhase.ConfirmSwitch]).
          */
-        private fun verify(token: String) {
+        private fun verify(token: String, password: String? = null) {
             mutableState.update { it.copy(phase = VerifyPhase.Working, error = null, canResend = false) }
             viewModelScope.launch {
-                when (val result = signup.redeemEmailToken(token)) {
+                when (val result = signup.redeemEmailToken(token, password)) {
                     is AppResult.Success -> {
+                        waiting = null
+                        mutableState.update { it.copy(password = "", passwordVisible = false) }
                         onRedeemed(result.value)
                     }
 
                     is AppResult.Failure -> {
                         val error = result.error
+                        // The link still works after these: the same token goes again with the password.
+                        val wrong = password != null && error.errorCode() == AuthErrorCodes.PASSWORD_INCORRECT
+                        val transient = password != null && (error is AppError.Network || error is AppError.RateLimited)
+                        if (wrong || transient || error.errorCode() == AuthErrorCodes.CONFIRM_PASSWORD_REQUIRED) {
+                            waiting = token
+                            val shown = error.toAccountMessage().takeIf { wrong || transient }
+                            mutableState.update { it.copy(phase = VerifyPhase.NeedsPassword, error = shown, password = "") }
+                            return@launch
+                        }
+                        waiting = null
                         telemetry.emit(TelemetryEvents.EMAIL_VERIFY, mapOf("result" to error.verifyResult()))
                         val resendable = error.errorCode() in setOf("token_expired", "email_changed")
                         mutableState.update {
-                            it.copy(phase = VerifyPhase.Failed, error = error.toAccountMessage(), canResend = resendable)
+                            it.copy(phase = VerifyPhase.Failed, error = error.toAccountMessage(), canResend = resendable, password = "")
                         }
                     }
                 }

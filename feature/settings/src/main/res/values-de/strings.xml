@@ -112,4 +112,11 @@
     <string name="settings_server_switch_title">Server wechseln?</string>
     <string name="settings_server_switch_message">Beim Wechsel zu %1$s wirst du abgemeldet, und die zwischengespeicherten Reisen und Chats dieses Geräts werden gelöscht. Du meldest dich auf dem neuen Server an.</string>
     <string name="settings_server_switch_confirm">Wechseln und abmelden</string>
+    <string name="settings_prefs_email_pending">Wir haben einen Link an %1$s gesendet. Die Adresse wird verwendet, sobald du ihn öffnest.</string>
+    <string name="settings_prefs_email_sign_in_again">Melde dich zu deiner Sicherheit ab und wieder an und nimm die Änderung dann vor.</string>
+    <string name="settings_password_title">Bestätige, dass du es bist</string>
+    <string name="settings_password_message">Gib dein Passwort ein, um diese Änderung vorzunehmen.</string>
+    <string name="settings_password_label">Dein Voyager-Passwort</string>
+    <string name="settings_password_incorrect">Dieses Passwort ist falsch.</string>
+    <string name="settings_password_confirm">Bestätigen</string>
 </resources>

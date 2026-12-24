@@ -11,6 +11,8 @@ import io.github.rupakc.travelplanner.core.data.repository.AuthRepository
 import io.github.rupakc.travelplanner.core.data.repository.HealthRepository
 import io.github.rupakc.travelplanner.core.data.repository.PreferencesRepository
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
+import io.github.rupakc.travelplanner.core.model.auth.AuthErrorCodes
+import io.github.rupakc.travelplanner.core.model.auth.EmailResponse
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.preferences.Preferences
 import io.github.rupakc.travelplanner.core.model.reference.Nationality
@@ -35,10 +37,20 @@ sealed interface SaveStatus {
 sealed interface EmailStatus {
     data object Saved : EmailStatus
 
+    /** A link went to [address], which is used once the link is opened. */
+    data class Pending(val address: String) : EmailStatus
+
     data object Invalid : EmailStatus
+
+    /** An account without a password must sign in again first. */
+    data object SignInAgain : EmailStatus
 
     data class Failed(val error: AppError) : EmailStatus
 }
+
+/** The password dialog of an email change. */
+@Immutable
+data class EmailPassword(val input: String = "", val busy: Boolean = false, val incorrect: Boolean = false)
 
 @Immutable
 data class PreferencesUiState(
@@ -52,6 +64,8 @@ data class PreferencesUiState(
     val email: String = "",
     val emailSaving: Boolean = false,
     val emailStatus: EmailStatus? = null,
+    /** Non-null while the server wants the password for the email change (never saved). */
+    val emailPassword: EmailPassword? = null,
     /** `/health.email_alerts_available`. */
     val emailAlertsAvailable: Boolean = false,
     /** Text typed in the permits / visas fields but not yet turned into a tag (committed on Save too). */
@@ -97,6 +111,12 @@ sealed interface PreferencesEvent {
     data class EmailChanged(val text: String) : PreferencesEvent
 
     data object SaveEmail : PreferencesEvent
+
+    data class EmailPasswordChanged(val text: String) : PreferencesEvent
+
+    data object ConfirmEmailPassword : PreferencesEvent
+
+    data object DismissEmailPassword : PreferencesEvent
 }
 
 /** Settings → Travel preferences: the web PreferencesPage (`GET/PUT /api/preferences`, `PUT /api/auth/email`). */
@@ -187,6 +207,18 @@ class PreferencesViewModel
 
                 PreferencesEvent.SaveEmail -> {
                     saveEmail()
+                }
+
+                is PreferencesEvent.EmailPasswordChanged -> {
+                    mutableState.update { it.copy(emailPassword = it.emailPassword?.copy(input = event.text, incorrect = false)) }
+                }
+
+                PreferencesEvent.ConfirmEmailPassword -> {
+                    confirmEmailPassword()
+                }
+
+                PreferencesEvent.DismissEmailPassword -> {
+                    mutableState.update { it.copy(emailPassword = null) }
                 }
             }
         }
@@ -289,22 +321,51 @@ class PreferencesViewModel
             }
         }
 
-        private fun saveEmail() {
+        private fun confirmEmailPassword() {
+            val dialog = mutableState.value.emailPassword
+            if (dialog != null && !dialog.busy && dialog.input.isNotEmpty()) saveEmail(dialog.input)
+        }
+
+        private fun saveEmail(password: String? = null) {
             val email = mutableState.value.email.trim()
             if (email.isNotEmpty() && !PreferencesRules.isEmail(email)) {
                 mutableState.update { it.copy(emailStatus = EmailStatus.Invalid) }
                 return
             }
-            mutableState.update { it.copy(emailSaving = true, emailStatus = null) }
+            mutableState.update { it.copy(emailSaving = true, emailStatus = null, emailPassword = it.emailPassword?.copy(busy = true)) }
             viewModelScope.launch {
-                when (val result = authRepository.updateEmail(email)) {
-                    is AppResult.Success -> {
-                        savedStateHandle.remove<String>(KEY_EMAIL)
-                        mutableState.update { it.copy(emailSaving = false, email = result.value.orEmpty(), emailStatus = EmailStatus.Saved) }
+                when (val result = authRepository.updateEmail(email, password)) {
+                    is AppResult.Success -> onEmailSaved(result.value)
+                    is AppResult.Failure -> onEmailRefused(result.error, password != null)
+                }
+            }
+        }
+
+        private fun onEmailSaved(saved: EmailResponse) {
+            savedStateHandle.remove<String>(KEY_EMAIL)
+            val shown = saved.pendingEmail ?: saved.email.orEmpty()
+            val status = if (saved.verificationSent) EmailStatus.Pending(shown) else EmailStatus.Saved
+            mutableState.update { it.copy(emailSaving = false, email = shown, emailStatus = status, emailPassword = null) }
+        }
+
+        private fun onEmailRefused(error: AppError, withPassword: Boolean) {
+            val code = (error as? AppError.Forbidden)?.code
+            mutableState.update {
+                when {
+                    code == AuthErrorCodes.REAUTH_REQUIRED -> {
+                        it.copy(emailSaving = false, emailPassword = EmailPassword())
                     }
 
-                    is AppResult.Failure -> {
-                        mutableState.update { it.copy(emailSaving = false, emailStatus = EmailStatus.Failed(result.error)) }
+                    code == AuthErrorCodes.PASSWORD_INCORRECT && withPassword -> {
+                        it.copy(emailSaving = false, emailPassword = EmailPassword(incorrect = true))
+                    }
+
+                    code == AuthErrorCodes.FRESH_LOGIN_REQUIRED -> {
+                        it.copy(emailSaving = false, emailStatus = EmailStatus.SignInAgain, emailPassword = null)
+                    }
+
+                    else -> {
+                        it.copy(emailSaving = false, emailStatus = EmailStatus.Failed(error), emailPassword = null)
                     }
                 }
             }

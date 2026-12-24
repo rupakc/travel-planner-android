@@ -101,4 +101,9 @@
     <string name="account_link_coming_soon">%1$s से साइन-इन जल्द आ रहा है।</string>
     <string name="account_err_link_failed">लिंक करना शुरू नहीं हो सका। फिर से कोशिश करें।</string>
     <string name="account_link_done">साइन-इन तरीका लिंक हो गया।</string>
+    <string name="account_link_password_title">पुष्टि करें कि यह आप ही हैं</string>
+    <string name="account_link_password_message">यह बदलाव करने के लिए अपना पासवर्ड डालें।</string>
+    <string name="account_link_password_label">आपका Voyager पासवर्ड</string>
+    <string name="account_link_password_confirm">पुष्टि करें</string>
+    <string name="account_err_fresh_login">सुरक्षा के लिए, साइन आउट करके फिर से साइन इन करें, फिर यह बदलाव करें।</string>
 </resources>

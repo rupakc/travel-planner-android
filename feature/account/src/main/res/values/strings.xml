@@ -101,4 +101,9 @@
     <string name="account_link_coming_soon">%1$s sign-in is coming soon.</string>
     <string name="account_err_link_failed">Could not start linking. Please try again.</string>
     <string name="account_link_done">Sign-in method linked.</string>
+    <string name="account_link_password_title">Confirm it’s you</string>
+    <string name="account_link_password_message">Enter your password to make this change.</string>
+    <string name="account_link_password_label">Your Voyager password</string>
+    <string name="account_link_password_confirm">Confirm</string>
+    <string name="account_err_fresh_login">For your security, sign out and sign in again, then make this change.</string>
 </resources>
