@@ -165,6 +165,10 @@ data class WalkingTour(
     @SerialName("top_pick") val topPick: LenientBoolean = null,
     /** Full cleaned detail-page text (C4) when the crawler has it; [description] is the complete provider text. */
     val about: LenientString = null,
+    /** True when the provider's own text ([about], else [description]) reached the backend cut off (shown to its last full sentence). */
+    @SerialName("about_truncated") val aboutTruncated: LenientBoolean = null,
+    /** A fuller text the model wrote from this record for a cut-off provider text. Never the provider's words: always labelled as AI. */
+    @SerialName("about_ai") val aboutAi: LenientString = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<WalkingTour> {
     override fun withRaw(raw: JsonObject): WalkingTour = copy(raw = raw)

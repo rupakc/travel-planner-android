@@ -119,25 +119,25 @@ private fun TourCard(tour: WalkingTour, selected: Boolean, onToggle: () -> Unit,
 @Composable
 private fun tourDetail(tour: WalkingTour): DetailContent {
     val rating = tour.rating?.let { stringResource(R.string.info_rating, it.plain()) }
+    val facts =
+        detailFacts(
+            listOf(
+                stringResource(R.string.detail_f_duration) to tour.duration,
+                stringResource(R.string.detail_f_meeting_point) to tour.meetingPoint,
+                stringResource(R.string.detail_f_price) to tour.priceNote,
+            ),
+        )
+    val about = tourAboutRows(tour)
+    // With the provider's full text above, the AI reason follows as its own note; alone, it is the Summary.
+    val reason = DetailRow.Paragraph(null, if (tourAbout(tour)?.isSummary == false) tour.reason.orEmpty() else "")
+    val languages = DetailRow.Chips(stringResource(R.string.detail_t_languages), tour.languages)
+    val highlights = DetailRow.Bullets(stringResource(R.string.detail_t_highlights), tour.highlights)
     return DetailContent(
         title = tour.name.orEmpty(),
         subtitle = listOfNotNull(tour.provider, rating, tour.duration?.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { null },
         accent = TravelTheme.sectionAccents[SectionId.WALKING_TOURS].bar,
-        rows =
-            listOf(
-                detailFacts(
-                    listOf(
-                        stringResource(R.string.detail_f_duration) to tour.duration,
-                        stringResource(R.string.detail_f_meeting_point) to tour.meetingPoint,
-                        stringResource(R.string.detail_f_price) to tour.priceNote,
-                    ),
-                ),
-                tourAboutRow(tour),
-                // With the provider's full text above, the AI reason follows as its own note; alone, it is the Summary.
-                DetailRow.Paragraph(null, if (tourAbout(tour)?.isSummary == false) tour.reason.orEmpty() else ""),
-                DetailRow.Chips(stringResource(R.string.detail_t_languages), tour.languages),
-                DetailRow.Bullets(stringResource(R.string.detail_t_highlights), tour.highlights),
-            ),
+        rows = listOf<DetailRow>(facts) + about + listOf(reason, languages, highlights),
+        // The provider's own page is always one tap away (the full original text lives there).
         bookingUrl = tour.url,
         bookingLabel = stringResource(R.string.detail_book),
     )
@@ -154,11 +154,56 @@ internal fun tourAbout(tour: WalkingTour): TourAbout? =
     aboutText(tour.about, tour.description)?.let { TourAbout(it, isSummary = false) }
         ?: aboutText(tour.reason)?.let { TourAbout(it, isSummary = true) }
 
+/** Which plain sentence closes a tour's About (web `results:detailAbout.aiNote` / `detailAbout.partialNote`). */
+internal enum class TourAboutNote { AI, PARTIAL }
+
+/**
+ * A tour's About as the sheet shows it (web `utils/tourAbout.js`): the [provider]'s own complete text (`about`, else
+ * `description`), then, only when the backend sent `about_ai`, the fuller text the model wrote from the tour's record
+ * ([ai], its own block under the provider's words), and the one sentence [note] that follows: "written by AI" with an
+ * AI text, else "the rest is on the provider's page" when the provider text is flagged `about_truncated`.
+ */
+internal data class TourAboutParts(val provider: String?, val ai: String?, val note: TourAboutNote?)
+
+internal fun tourAboutParts(tour: WalkingTour): TourAboutParts {
+    val provider = aboutText(tour.about, tour.description)
+    val ai = aboutText(tour.aboutAi)
+    val note =
+        when {
+            ai != null -> TourAboutNote.AI
+            provider != null && tour.aboutTruncated == true -> TourAboutNote.PARTIAL
+            else -> null
+        }
+    return TourAboutParts(provider, ai, note)
+}
+
+/**
+ * The About rows of a walking tour's detail sheet, never clamped (see [TourAboutParts]). With no provider and no AI
+ * text, the short AI `reason` is shown titled "Why we picked it" unless [summary] is false (the caller shows it itself).
+ */
 @Composable
-private fun tourAboutRow(tour: WalkingTour): DetailRow.About {
-    val about = tourAbout(tour)
-    val title = stringResource(if (about?.isSummary == true) R.string.detail_summary else R.string.detail_about)
-    return DetailRow.About(title, about?.text.orEmpty())
+internal fun tourAboutRows(tour: WalkingTour, summary: Boolean = true): List<DetailRow> {
+    val parts = tourAboutParts(tour)
+    val provider = parts.provider
+    val ai = parts.ai
+    val aboutTitle = stringResource(R.string.detail_about)
+    val summaryTitle = stringResource(R.string.detail_summary)
+    val aiNote = stringResource(R.string.detail_about_ai_note)
+    val partialNote = stringResource(R.string.detail_about_partial_note)
+    val rows = mutableListOf<DetailRow>()
+    if (provider != null) {
+        rows.add(DetailRow.About(aboutTitle, provider))
+        // No AI text: say the rest is on the provider's page (plain sentence, below the text).
+        if (parts.note == TourAboutNote.PARTIAL) rows.add(DetailRow.Note(partialNote))
+    }
+    if (ai != null) {
+        // MIN4: the "written by AI" label comes ABOVE the AI text, so a top-down reader meets the label first.
+        rows.add(DetailRow.Note(aiNote))
+        rows.add(DetailRow.About(if (provider == null) aboutTitle else null, ai))
+    }
+    val reason = aboutText(tour.reason)
+    if (rows.isEmpty() && summary && reason != null) rows.add(DetailRow.About(summaryTitle, reason))
+    return rows
 }
 
 @Composable
