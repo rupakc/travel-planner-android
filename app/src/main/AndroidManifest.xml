@@ -45,7 +45,10 @@
                 <data android:host="chat" />
                 <data android:host="nearby" />
             </intent-filter>
-            <!-- Social sign-in return from the system browser: voyager://auth/callback?code=|error= -->
+            <!--
+              Social sign-in return from the site's /auth/app page: voyager://auth/callback?code=|error=. The page opens this
+              package only; the server never sends a code to this address itself, because any app can claim it.
+            -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -53,21 +56,23 @@
                 <data android:scheme="voyager" android:host="auth" android:path="/callback" />
             </intent-filter>
             <!--
-              Emailed links (R3): https://<web host>/verify?token= and /reset-password?token=. Not autoVerify (no assetlinks.json until
-              the release cert is known), so Android may show a chooser; the screens also take a pasted link or code.
+              Social sign-in return (/auth/app) and emailed links (R3): https://<web host>/verify?token= and /reset-password?token=.
+              autoVerify: the site's /.well-known/assetlinks.json names this package and the release certificate, so Android opens
+              them here and nowhere else. Builds with another certificate are not verified; the screens also take a pasted link.
             -->
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${webHost}" android:path="/auth/app" />
                 <data android:scheme="https" android:host="${webHost}" android:path="/verify" />
                 <data android:scheme="https" android:host="${webHost}" android:path="/reset-password" />
             </intent-filter>
             <!--
-              Share links (R6): https://<web host>/share/<token>. Not autoVerify either; DeepLinkIntents.sanitize accepts only the
+              Share links (R6): https://<web host>/share/<token>, verified the same way. DeepLinkIntents.sanitize accepts only the
               exact host and a single URL-safe token, and the Shared trip screen takes a pasted link as the fallback.
             -->
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />

@@ -33,6 +33,26 @@ class OauthCallbackLinkTest {
     }
 
     @Test
+    fun `the site's own return address is accepted for the exact host and path`() {
+        val host = "voyager.example"
+        assertEquals(OauthCallback.Code("abc"), OauthCallbackLink.parse("https://$host/auth/app?code=abc", host))
+        assertEquals(OauthCallback.Error("cancelled"), OauthCallbackLink.parse("https://$host/auth/app?error=cancelled", host))
+        assertEquals(OauthCallback.Code("abc"), OauthCallbackLink.parse("voyager://auth/callback?code=abc", host))
+        listOf(
+            "http://$host/auth/app?code=a",
+            "https://$host/auth/callback?code=a",
+            "https://$host/auth/app/x?code=a",
+            "https://$host:8443/auth/app?code=a",
+            "https://user@$host/auth/app?code=a",
+            "https://$host/auth/app?code=a#frag",
+            "https://$host.evil.example/auth/app?code=a",
+            "https://$host/auth/app",
+        ).forEach { assertNull(it, OauthCallbackLink.parse(it, host)) }
+        assertNull(OauthCallbackLink.parse("https://$host/auth/app?code=a"))
+        assertNull(OauthCallbackLink.parse("https:///auth/app?code=a"))
+    }
+
+    @Test
     fun `missing, empty, odd or oversized params are rejected`() {
         assertNull(OauthCallbackLink.parse("voyager://auth/callback"))
         assertNull(OauthCallbackLink.parse("voyager://auth/callback?state=x"))
