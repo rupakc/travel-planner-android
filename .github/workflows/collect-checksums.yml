@@ -39,9 +39,10 @@ jobs:
              <components/>
           </verification-metadata>
           X
-          ./gradlew --write-verification-metadata sha256 --no-configuration-cache --no-build-cache \
+          run() { ./gradlew --write-verification-metadata sha256 --no-configuration-cache --no-build-cache --continue \
             spotlessCheck detekt lintLocalDebug testLocalDebugUnitTest assembleLocalDebug assembleProdRelease \
-            :app:assembleLocalDebugAndroidTest :build-logic:convention:test --stacktrace
+            :app:verifyReleaseKeepRules :app:assembleLocalDebugAndroidTest :build-logic:convention:test; }
+          run || run
       - name: Other systems' build tools
         run: |
           for v in $(sed -nE 's/.*group="com.android.tools.build" name="aapt2" version="([^"]+)".*/\1/p' gradle/verification-metadata.xml); do
