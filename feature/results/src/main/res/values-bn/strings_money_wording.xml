@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_wording_advisor_footer">📊 এটি AI-এর অনুমান, ভাড়া সাধারণত কীভাবে ওঠানামা করে সেই সাধারণ ধারণা থেকে করা। এটি এই রুটের দামের ইতিহাস নয়, লাইভ দামও নয়।</string>
+    <string name="results_wording_advisor_chart_caption">AI-এর আঁকা ধারণা: যাত্রার আগে ভাড়া সাধারণত কীভাবে বদলায়। এটি এই রুটের দামের ইতিহাস নয়।</string>
+    <string name="results_wording_advisor_chart_a11y">AI-এর আঁকা ধারণা: যাত্রার আগের সপ্তাহগুলোতে ভাড়ার সাধারণ স্তর, আজকের দিন চিহ্নিত। এগুলো মাপা দাম নয়।</string>
+    <string name="results_wording_advisor_above">AI-এর অনুমান: সাধারণ স্তরের চেয়ে বেশি</string>
+    <string name="results_wording_advisor_below">AI-এর অনুমান: সাধারণ স্তরের চেয়ে কম</string>
+    <string name="results_wording_advisor_average">AI-এর অনুমান: প্রায় সাধারণ স্তরে</string>
+    <string name="results_wording_advisor_book_now">✓ AI-এর পরামর্শ: এখনই বুক করুন</string>
+    <string name="results_wording_advisor_wait">⏳ AI-এর পরামর্শ: অপেক্ষা করার কথা ভাবুন</string>
+    <string name="results_wording_advisor_confidence">AI-এর নিজের আস্থা: %1$s</string>
+    <string name="results_wording_level_high">উচ্চ</string>
+    <string name="results_wording_level_medium">মাঝারি</string>
+    <string name="results_wording_level_low">কম</string>
+    <string name="results_wording_note_est">অনুমান অনুযায়ী: এই দাম AI লিখেছে, এটি লাইভ দাম নয়।</string>
+    <string name="results_wording_note_activity_fits">অনুমান অনুযায়ী: আপনার বাজেটের অ্যাক্টিভিটি অংশের মধ্যে। দামগুলো AI লিখেছে।</string>
+    <plurals name="results_wording_budget_basis">
+        <item quantity="one">কী বাজেটে আঁটে তা %1$d জন যাত্রীর জন্য আপনার ফলাফলের দাম থেকে হিসাব করা। হোটেল ও অ্যাক্টিভিটির দাম AI লিখেছে, লাইভ চিহ্ন নেই এমন ভাড়াও তাই: তাই এটি অনুমান অনুযায়ী।</item>
+        <item quantity="other">কী বাজেটে আঁটে তা মোট %1$d জন যাত্রীর জন্য একসঙ্গে আপনার ফলাফলের দাম থেকে হিসাব করা। হোটেল ও অ্যাক্টিভিটির দাম AI লিখেছে, লাইভ চিহ্ন নেই এমন ভাড়াও তাই: তাই এটি অনুমান অনুযায়ী।</item>
+    </plurals>
+    <plurals name="results_wording_budget_unpriced">
+        <item quantity="one">%1$dটি বিকল্পের দাম নেই, তাই সেটি বাজেটে আঁটে কি না বলা যাচ্ছে না।</item>
+        <item quantity="other">%1$dটি বিকল্পের দাম নেই, তাই সেগুলো বাজেটে আঁটে কি না বলা যাচ্ছে না।</item>
+    </plurals>
+    <string name="results_wording_reason_cheaper_stay">সস্তা থাকার জায়গা, অনুমান অনুযায়ী প্যাকেজ আপনার বাজেটের বেশি হওয়ায় বেছে নেওয়া</string>
+    <string name="results_wording_itin_total_cost">ভ্রমণসূচির আনুমানিক খরচ: জনপ্রতি %1$s (AI-এর অনুমান: অ্যাক্টিভিটি ও খাবার, ফ্লাইট ও হোটেল ছাড়া)</string>
+    <string name="results_wording_itin_total_cost_edited">ভ্রমণসূচির আনুমানিক খরচ: জনপ্রতি %1$s (AI-এর অনুমান ও আপনার লেখা খরচ: অ্যাক্টিভিটি ও খাবার, ফ্লাইট ও হোটেল ছাড়া)</string>
+</resources>

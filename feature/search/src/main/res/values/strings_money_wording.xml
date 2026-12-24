@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Money wording that says what a figure is and what it covers (web: open decision 12 of
+     docs/Verification-Architecture.md). Hand-written in all 7 languages, same sentences as the web. No badge. -->
+<resources>
+    <string name="search_wording_ai_estimate">AI estimate, not a quote</string>
+    <plurals name="search_wording_discover_covers">
+        <item quantity="one">Whole trip for %1$d traveller, flights included.</item>
+        <item quantity="other">Whole trip for all %1$d travellers together, flights included.</item>
+    </plurals>
+    <string name="search_wording_compare_by_estimate">Budget compared by this estimate, not a fact.</string>
+    <plurals name="search_wording_compare_by_estimate_party">
+        <item quantity="one">Budget compared by this estimate, not a fact. About %1$s for %2$d traveller.</item>
+        <item quantity="other">Budget compared by this estimate, not a fact. About %1$s for all %2$d travellers.</item>
+    </plurals>
+    <string name="search_wording_compare_note">Est. trip cost is an estimate, not a quote; each column says what it adds up. A fare marked “estimate” was written by AI. Your budget is compared with the cost for all travellers.</string>
+    <string name="search_wording_made_flight_daily">Adds the flight price shown below and our reference daily spend (stay included) for each day.</string>
+    <string name="search_wording_made_daily">Our reference daily spend (stay included) for each day only. No flight price was found, so the flight is not in it.</string>
+    <string name="search_wording_made_flight_stay">Adds the flight price shown below and a typical hotel rate for the stay. Food, local transport and activities are not in it.</string>
+    <string name="search_wording_made_flight">The flight price shown below only. No stay or daily costs are in it.</string>
+    <string name="search_wording_made_stay">A typical hotel rate for the stay only. No flight price was found; food, local transport and activities are not in it either.</string>
+</resources>

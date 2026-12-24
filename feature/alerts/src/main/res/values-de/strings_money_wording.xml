@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_wording_leave_less">Abflug %1$s: etwa %2$s weniger bei der letzten Prüfung</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Money wording that says what a figure is and what it covers (web: open decision 12 of
+     docs/Verification-Architecture.md). Hand-written in all 7 languages, same sentences as the web. No badge. -->
+<resources>
+    <string name="alerts_wording_leave_less">Leave %1$s: about %2$s less at the last check</string>
+</resources>

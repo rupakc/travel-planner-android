@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_wording_wn_estimate">AI-এর অনুমান, চূড়ান্ত দাম নয়: %1$s–%2$s</string>
+    <plurals name="recap_wording_wn_covers">
+        <item quantity="one">%1$d জন যাত্রীর পুরো ভ্রমণ, ফ্লাইট সহ।</item>
+        <item quantity="other">মোট %1$d জন যাত্রীর একসঙ্গে পুরো ভ্রমণ, ফ্লাইট সহ।</item>
+    </plurals>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_wording_wn_estimate">Estimation de l’IA, pas un devis : %1$s–%2$s</string>
+    <plurals name="recap_wording_wn_covers">
+        <item quantity="one">Tout le voyage pour %1$d voyageur, vols compris.</item>
+        <item quantity="many">Tout le voyage pour les %1$d voyageurs ensemble, vols compris.</item>
+        <item quantity="other">Tout le voyage pour les %1$d voyageurs ensemble, vols compris.</item>
+    </plurals>
+</resources>

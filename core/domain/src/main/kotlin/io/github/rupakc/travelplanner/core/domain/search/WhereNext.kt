@@ -24,6 +24,7 @@ fun whereNextRequest(trip: TravelSearchRequest?, prefs: Preferences?, tripDays: 
     val nationality = trip?.nationality?.trim().orEmpty().ifEmpty { prefs?.nationality?.trim().orEmpty() }
     if (origin.isEmpty() || nationality.isEmpty()) return null
     val days = (tripDays ?: DEFAULT_TRIP_DAYS).coerceIn(MIN_TRIP_DAYS, MAX_TRIP_DAYS)
+    val party = whereNextTravellers(trip, prefs)
     val departure = today.plusDays(LEAD_DAYS)
     return DiscoveryRequest(
         origin = origin,
@@ -31,12 +32,26 @@ fun whereNextRequest(trip: TravelSearchRequest?, prefs: Preferences?, tripDays: 
         nationality = nationality,
         returnDate = departure.plusDays(days.toLong()).toString(),
         interests = trip?.interests?.takeIf { it.isNotEmpty() } ?: prefs?.interests.orEmpty(),
-        adults = (trip?.adults ?: prefs?.adults ?: 1).coerceAtLeast(1),
-        children = trip?.children ?: prefs?.children ?: 0,
-        seniors = trip?.seniors ?: prefs?.seniors ?: 0,
-        infants = trip?.infants ?: prefs?.infants ?: 0,
+        // The real party: the backend accepts one without adults. Only a party of nobody sends one adult,
+        // and then no suggestion states a party ([whereNextParty] is 0).
+        adults = if (party.sum() < 1) 1 else party[0],
+        children = party[1],
+        seniors = party[2],
+        infants = party[3],
     )
 }
+
+/** Adults, children, seniors and infants of the trip (preferences fill what it lacks), none below zero. */
+private fun whereNextTravellers(trip: TravelSearchRequest?, prefs: Preferences?): List<Int> =
+    listOf(
+        trip?.adults ?: prefs?.adults ?: 1,
+        trip?.children ?: prefs?.children ?: 0,
+        trip?.seniors ?: prefs?.seniors ?: 0,
+        trip?.infants ?: prefs?.infants ?: 0,
+    ).map { it.coerceAtLeast(0) }
+
+/** Everyone the "Where next" request speaks for; 0 when the trip has nobody. A suggestion may state only this party. */
+fun whereNextParty(trip: TravelSearchRequest?, prefs: Preferences?): Int = whereNextTravellers(trip, prefs).sum()
 
 /**
  * Up to [WHERE_NEXT_MAX] suggestions without a place the traveller just visited ([visited]: the trip's destination text and

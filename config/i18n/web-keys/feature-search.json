@@ -181,7 +181,6 @@
     "search_residence_permits": "search:form.permits",
     "search_residence_placeholder": "search:form.permitsPlaceholder",
     "search_return": "search:form.return",
-    "search_rough_estimate": "search:discover.roughEstimate",
     "search_route_destination": "search:stops.destinationFallback",
     "search_route_origin": "search:stops.originFallback",
     "search_route_stops": "search:stops.stopsFallback",

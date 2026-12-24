@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="results_advisor_book_now">✓ अभी बुक करें</string>
-    <string name="results_advisor_footer">📊 पिछले रुझानों पर आधारित अनुमान — लाइव बाज़ार डेटा नहीं।</string>
-    <string name="results_advisor_sparkline_a11y">प्रस्थान से पहले के 90 दिनों में कीमत का रुझान, आज का दिन चिह्नित</string>
-    <string name="results_advisor_wait">⏳ इंतज़ार करने पर विचार करें</string>
     <string name="results_advisor_why">क्यों?</string>
     <string name="results_already_watching">आप इसे पहले से ट्रैक कर रहे हैं।</string>
     <string name="results_apply">लागू करें</string>

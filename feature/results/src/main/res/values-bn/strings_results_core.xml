@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="results_advisor_book_now">✓ এখনই বুক করুন</string>
-    <string name="results_advisor_footer">📊 পুরনো প্যাটার্নের ভিত্তিতে অনুমান — লাইভ বাজারের তথ্য নয়।</string>
-    <string name="results_advisor_sparkline_a11y">যাত্রার আগের ৯০ দিনের দামের প্রবণতা, আজকের দিন চিহ্নিত</string>
-    <string name="results_advisor_wait">⏳ অপেক্ষা করার কথা ভাবুন</string>
     <string name="results_advisor_why">কেন?</string>
     <string name="results_already_watching">আপনি ইতিমধ্যে এটি ট্র্যাক করছেন।</string>
     <string name="results_apply">প্রয়োগ করুন</string>

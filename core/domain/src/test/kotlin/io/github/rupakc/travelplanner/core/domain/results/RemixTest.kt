@@ -97,6 +97,16 @@ class RemixTest {
         )
 
     @Test
+    fun `snapshotMetrics - never compares a template plan's filler total as an itinerary cost`() {
+        // "Itinerary cost 1,400 → 900" with a better or worse arrow, from sums of fixed fillers
+        for (marker in listOf("source" to "template", "price_basis" to "placeholder")) {
+            val marked = results(obj("itinerary" to mapOf("total_estimated_cost_usd" to 1400, marker)))
+            assertNull(Remix.snapshot(marked).itineraryTotalUsd)
+        }
+        assertEquals(1400.0, Remix.snapshot(results(obj("itinerary" to mapOf("total_estimated_cost_usd" to 1400)))).itineraryTotalUsd)
+    }
+
+    @Test
     fun `snapshotMetrics - extracts min flight, min hotel nightly, itinerary total and poor weather days`() {
         assertEquals(RemixMetrics(750.0, 95.0, 1400.0, 2.0), Remix.snapshot(snapshotResults))
     }

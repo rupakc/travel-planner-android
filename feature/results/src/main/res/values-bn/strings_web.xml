@@ -102,7 +102,6 @@
     <string name="itin_status_restored">%1$s ফিরিয়ে আনা হয়েছে</string>
     <string name="itin_status_undo">শেষ পরিবর্তনটি ফিরিয়ে নেওয়া হয়েছে</string>
     <string name="itin_times_note">সময়গুলো সাধারণ সময়কাল ও দূরত্বের ভিত্তিতে আনুমানিক।</string>
-    <string name="itin_total_cost">ভ্রমণসূচির আনুমানিক খরচ: %1$s</string>
     <string name="itin_undo">ফিরিয়ে নিন</string>
     <string name="packing_essential_footnote">* = অত্যাবশ্যক জিনিস</string>
     <string name="packing_save">প্ল্যানে সেভ করুন</string>
@@ -114,7 +113,6 @@
     <string name="places_free_entry">বিনামূল্যে প্রবেশ</string>
     <string name="results_activities_empty">কোনো অ্যাক্টিভিটি পাওয়া যায়নি — অন্য আগ্রহ বেছে নিন বা তারিখ বদলান</string>
     <string name="results_advisor_90d">৯০ দিন</string>
-    <string name="results_advisor_confidence">নির্ভরযোগ্যতা: %1$s</string>
     <string name="results_advisor_now">এখন</string>
     <string name="results_advisor_window">সেরা সময়: %1$s</string>
     <string name="results_badge_family">👨‍👩‍👧 পরিবার</string>
@@ -259,7 +257,6 @@
     <string name="results_price_watched_pending">আমরা শিগগিরই লাইভ দাম নেব, তারপর দিনে প্রায় দুবার দেখব এবং কাজের কিছু হলেই জানাব।</string>
     <string name="results_ready">আপনার ভ্রমণ প্ল্যান তৈরি — ভ্রমণ সাজাতে নিচ থেকে বেছে নিন</string>
     <string name="results_reason_best_reviewed">নিজ শ্রেণিতে সেরা রিভিউ</string>
-    <string name="results_reason_cheaper_stay">আপনার বাজেটে মানানসই সস্তা থাকার জায়গা</string>
     <string name="results_reason_cheapest_fare">সবচেয়ে কম ভাড়া</string>
     <string name="results_reason_cheapest_plan">সবচেয়ে সস্তা প্ল্যান</string>
     <string name="results_reason_covers_trip">আপনার %1$d দিনের ভ্রমণ কভার করে</string>

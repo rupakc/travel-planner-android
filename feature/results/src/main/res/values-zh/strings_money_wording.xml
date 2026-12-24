@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_wording_advisor_footer">📊 这是 AI 根据票价一般走势的常识作出的估计，不是这条航线的历史价格，也不是实时价格。</string>
+    <string name="results_wording_advisor_chart_caption">AI 勾勒的出发前票价一般走势，不是这条航线的历史价格。</string>
+    <string name="results_wording_advisor_chart_a11y">AI 勾勒的出发前数周的一般票价水平，已标出今天。并非实测价格。</string>
+    <string name="results_wording_advisor_above">AI 估计：高于一般水平</string>
+    <string name="results_wording_advisor_below">AI 估计：低于一般水平</string>
+    <string name="results_wording_advisor_average">AI 估计：与一般水平相当</string>
+    <string name="results_wording_advisor_book_now">✓ AI 建议：现在预订</string>
+    <string name="results_wording_advisor_wait">⏳ AI 建议：可以再等等</string>
+    <string name="results_wording_advisor_confidence">AI 自评把握：%1$s</string>
+    <string name="results_wording_level_high">高</string>
+    <string name="results_wording_level_medium">中</string>
+    <string name="results_wording_level_low">低</string>
+    <string name="results_wording_note_est">按估算：此价格由 AI 撰写，并非实时价格。</string>
+    <string name="results_wording_note_activity_fits">按估算：在预算的活动份额之内。价格由 AI 撰写。</string>
+    <plurals name="results_wording_budget_basis">
+        <item quantity="other">是否在预算内，是按全部 %1$d 位旅客合计、根据结果中的价格算出的。酒店和活动的价格由 AI 撰写，未标注为实时的票价也是如此，因此这是按估算得出的。</item>
+    </plurals>
+    <plurals name="results_wording_budget_unpriced">
+        <item quantity="other">有 %1$d 个选项没有价格，因此无法判断是否在预算内。</item>
+    </plurals>
+    <string name="results_wording_reason_cheaper_stay">更便宜的住宿：按估算套餐超出预算，因此选它</string>
+    <string name="results_wording_itin_total_cost">行程预计花费：每人 %1$s（AI 估算：活动和餐饮，不含机票和酒店）</string>
+    <string name="results_wording_itin_total_cost_edited">行程预计花费：每人 %1$s（AI 估算加上您填写的费用：活动和餐饮，不含机票和酒店）</string>
+</resources>

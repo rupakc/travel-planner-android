@@ -66,7 +66,6 @@
         <item quantity="other">Google Hotels 上 %2$s %1$d 晚总价</item>
     </plurals>
     <string name="alerts_keep">保留</string>
-    <string name="alerts_leave_and_save">%1$s出发，省 %2$s</string>
     <string name="alerts_live_ai_limit">本月 AI 额度已用完——请在 1 号再试。</string>
     <string name="alerts_live_check">立即搜索网络</string>
     <string name="alerts_live_close">关闭</string>
