@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_carbon_check_met">आपका लक्ष्य %1$s kg था। यह योजना %2$s kg की है: हमारे अनुमान से लक्ष्य पूरा हुआ।</string>
+    <string name="ui_carbon_check_missed">आपका लक्ष्य %1$s kg था। यह योजना %2$s kg की है: %3$s kg ज़्यादा।</string>
+    <string name="ui_carbon_check_cannot_tell">हम इस योजना को आपके %1$s kg के लक्ष्य से नाप नहीं सके।</string>
+    <string name="ui_carbon_check_cat_missed">%1$s: %2$s kg, अपने %4$s kg के लक्ष्य से %3$s kg ज़्यादा।</string>
+    <string name="ui_carbon_check_levers">सबसे छोटा बदलाव जिससे यह पूरा होगा: %1$s।</string>
+    <string name="ui_carbon_check_lever_item">%1$s (−%2$s kg)</string>
+    <string name="ui_carbon_check_unreachable">जिन बदलावों को हम नाप सकते हैं उनसे यह लक्ष्य पूरा नहीं हो सकता। सबसे कम जो हम नाप सकते हैं वह लगभग %1$s kg है।</string>
+    <string name="ui_carbon_check_left_out">यात्रा के कुछ हिस्से इस आँकड़े में गिने नहीं गए हैं।</string>
+    <string name="ui_carbon_check_mixed_flights">उड़ानें दो अलग तरीकों से नापी गई हैं, इसलिए उनका जोड़ मोटा-मोटा है।</string>
+    <string name="ui_carbon_lever_economy_cabin">इकॉनमी में उड़ें</string>
+    <string name="ui_carbon_lever_nonstop">बिना रुके उड़ें</string>
+    <string name="ui_carbon_lever_rail">उड़ान की जगह ट्रेन लें</string>
+    <string name="ui_carbon_lever_share_rooms">कमरे साझा करें</string>
+    <string name="ui_carbon_lever_public_transport">सार्वजनिक परिवहन लें</string>
+    <string name="ui_carbon_lever_walk_cycle">पैदल या साइकिल से चलें</string>
+    <string name="ui_carbon_lever_intercity_rail">शहरों के बीच ट्रेन से जाएँ</string>
+    <string name="ui_carbon_lever_diet">खाना: %1$s</string>
+    <string name="ui_carbon_lever_skip_motorised">नाव की सैर, बस टूर और ड्राइव छोड़ें</string>
+</resources>

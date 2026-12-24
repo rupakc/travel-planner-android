@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="ui_money_party">
+        <item quantity="one">Total pour %1$d voyageur.</item>
+        <item quantity="many">Total pour les %1$d voyageurs.</item>
+        <item quantity="other">Total pour les %1$d voyageurs.</item>
+    </plurals>
+    <string name="ui_money_per_person">%1$s par personne</string>
+    <string name="ui_money_by_estimates">Selon des estimations : ces prix ont été écrits par l’IA et ne sont pas des prix en direct.</string>
+    <plurals name="ui_money_unknown">
+        <item quantity="one">%1$d élément n’a pas de prix et n’est pas compté : %2$s.</item>
+        <item quantity="many">%1$d éléments n’ont pas de prix et ne sont pas comptés : %2$s.</item>
+        <item quantity="other">%1$d éléments n’ont pas de prix et ne sont pas comptés : %2$s.</item>
+    </plurals>
+    <plurals name="ui_money_assume_rooms">
+        <item quantity="one">Nous avons supposé %1$d chambre : une pour deux voyageurs.</item>
+        <item quantity="many">Nous avons supposé %1$d chambres : une pour deux voyageurs.</item>
+        <item quantity="other">Nous avons supposé %1$d chambres : une pour deux voyageurs.</item>
+    </plurals>
+    <string name="ui_money_assume_children">Les enfants sont comptés au plein tarif.</string>
+    <string name="ui_money_assume_live_adults">Le tarif en direct compte chaque voyageur comme un adulte.</string>
+    <string name="ui_money_assume_travellers">Nous ne savons pas combien de personnes voyagent ; les prix sont pour un voyageur.</string>
+    <string name="ui_money_not_included">Les repas et le transport local ne sont pas inclus.</string>
+    <string name="ui_money_how_flight_party">tarif en direct, déjà pour tous les voyageurs</string>
+    <string name="ui_money_how_per_person">prix par personne × %1$d</string>
+    <string name="ui_money_how_flight_mixed">tarifs en direct tels quels ; les autres par personne × voyageurs</string>
+    <string name="ui_money_how_hotel">prix par nuit × nuits (%1$d) × chambres (%2$d)</string>
+    <string name="ui_money_budget_under">%1$s sous le budget</string>
+    <string name="ui_money_budget_over">%1$s au-dessus du budget</string>
+    <string name="ui_money_budget_under_est">%1$s sous le budget, selon des estimations</string>
+    <string name="ui_money_budget_over_est">%1$s au-dessus du budget, selon des estimations</string>
+    <plurals name="ui_money_budget_unknown">
+        <item quantity="one">Budget : impossible à dire, %1$d élément n’a pas de prix</item>
+        <item quantity="many">Budget : impossible à dire, %1$d éléments n’ont pas de prix</item>
+        <item quantity="other">Budget : impossible à dire, %1$d éléments n’ont pas de prix</item>
+    </plurals>
+    <plurals name="ui_money_package_total">
+        <item quantity="one">Total pour %1$d voyageur. Les prix écrits par l’IA sont des estimations.</item>
+        <item quantity="many">Total pour les %1$d voyageurs. Les prix écrits par l’IA sont des estimations.</item>
+        <item quantity="other">Total pour les %1$d voyageurs. Les prix écrits par l’IA sont des estimations.</item>
+    </plurals>
+    <plurals name="ui_money_budget_for_party">
+        <item quantity="one">pour %1$d voyageur</item>
+        <item quantity="many">pour les %1$d voyageurs ensemble</item>
+        <item quantity="other">pour les %1$d voyageurs ensemble</item>
+    </plurals>
+    <string name="ui_money_fare_per_person">par personne</string>
+    <string name="ui_money_fare_round_trip_per_person">aller-retour / personne</string>
+    <plurals name="ui_money_fare_party_total">
+        <item quantity="one">total pour %1$d voyageur</item>
+        <item quantity="many">total pour %1$d voyageurs</item>
+        <item quantity="other">total pour %1$d voyageurs</item>
+    </plurals>
+    <plurals name="ui_money_fare_round_trip_party_total">
+        <item quantity="one">aller-retour, total pour %1$d voyageur</item>
+        <item quantity="many">aller-retour, total pour %1$d voyageurs</item>
+        <item quantity="other">aller-retour, total pour %1$d voyageurs</item>
+    </plurals>
+    <plurals name="ui_money_for_travellers">
+        <item quantity="one">pour %1$d voyageur</item>
+        <item quantity="many">pour %1$d voyageurs</item>
+        <item quantity="other">pour %1$d voyageurs</item>
+    </plurals>
+    <string name="ui_money_some_estimates">Certains de ces prix ont été écrits par l’IA et ne sont pas des prix en direct.</string>
+    <string name="ui_money_package_rows_note">Les prix de la liste sont tels qu’indiqués : par personne pour les vols et activités écrits par l’IA, déjà pour tous pour les tarifs en direct.</string>
+    <string name="ui_money_kind_flights">Vols</string>
+    <string name="ui_money_kind_hotel">Hôtel</string>
+    <string name="ui_money_kind_activities">Activités</string>
+    <string name="ui_money_kind_sim">SIM / eSIM</string>
+</resources>

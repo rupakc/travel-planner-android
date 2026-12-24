@@ -44,6 +44,8 @@ data class CarbonFootprint(
     @SerialName("targets_hint") @Serializable(with = CarbonTargetsHintOrNull::class) val targetsHint: CarbonTargetsHint? = null,
     /** The `carbon_appetite` a re-plan to the request's `target_kg` should use (0–1); only when `target_kg` was sent. */
     @SerialName("suggested_appetite") val suggestedAppetite: LenientDouble = null,
+    /** Whether this trip met the carbon targets it was re-planned for; only when the request carried targets. */
+    @SerialName("target_check") @Serializable(with = CarbonTargetCheckOrNull::class) val targetCheck: CarbonTargetCheck? = null,
 )
 
 /** One of `flights`, `stays`, `ground`, `food`, `activities` (always in that order); [share] is 0–1. */

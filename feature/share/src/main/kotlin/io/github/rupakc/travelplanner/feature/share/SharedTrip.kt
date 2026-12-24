@@ -7,7 +7,9 @@ import io.github.rupakc.travelplanner.core.domain.itinerary.SlotEdit
 import io.github.rupakc.travelplanner.core.domain.place.airportCodesIn
 import io.github.rupakc.travelplanner.core.domain.place.placeName
 import io.github.rupakc.travelplanner.core.domain.place.placeRoute
-import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
+import io.github.rupakc.travelplanner.core.domain.plan.TripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
+import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.section.Flight
@@ -64,6 +66,17 @@ internal data class SharedTrip(
             val sd = plan.searchData
             val sel = plan.selections
             val stops = sd.destinations.orEmpty()
+            // For the whole party; a shared plan that hides its traveller count is priced for one
+            val cost =
+                planCostDetail(
+                    sel,
+                    TripFacts(
+                        departureDate = sd.departureDate,
+                        returnDate = sd.returnDate,
+                        travellers = sd.numTravelers?.takeIf { it > 0 },
+                        multiCity = stops.size > 1,
+                    ),
+                )
             val full = sel.itinerarySnapshot?.get("days") is JsonArray && (sel.itinerarySnapshot?.get("days") as JsonArray).isNotEmpty()
             return SharedTrip(
                 name = plan.name,
@@ -73,11 +86,15 @@ internal data class SharedTrip(
                 endDate = sd.returnDate?.let(::date),
                 travellers = sd.numTravelers?.takeIf { it > 0 } ?: 1,
                 interests = sd.interests,
-                plannedUsd = computePlanCost(sel, sd.departureDate, sd.returnDate),
+                // For the whole party; a shared plan that hides its traveller count is priced for one
+                // "~$X planned" only when every selected item could be priced: a shared plan often hides its dates,
+                // and a total without the hotel would be silently short.
+                plannedUsd = cost.takeIf { it.unknown.isEmpty() }?.total ?: 0.0,
                 importTitle = sd.importSource?.title,
                 importUrl = sd.importSource?.url,
                 flights = flights(sel),
-                legsTotalUsd = sel.flights.takeIf { it.size > 1 }?.sumOf { it.priceUsd ?: 0.0 },
+                // Each leg's fare for the whole party (a live fare as read, an AI fare × travellers)
+                legsTotalUsd = sel.flights.takeIf { it.size > 1 }?.sumOf { fareForParty(it, cost.party.travellers) ?: 0.0 },
                 itinerary = PlanItinerary.days(sel),
                 fullItinerary = full,
                 itineraryEdits = SlotEdit.fromSelections(sel.itineraryEdits),

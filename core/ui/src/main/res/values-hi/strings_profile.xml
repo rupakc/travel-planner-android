@@ -19,7 +19,7 @@
     <string name="feature_deal_alerts_title">डील अलर्ट</string>
     <string name="feature_deal_alerts_description">फ़्लाइट, होटल, गतिविधियाँ और यात्राएँ ट्रैक करें, और कीमतें घटने पर जानें।</string>
     <string name="feature_best_value_description">सबसे अच्छी वैल्यू वाली फ़्लाइट, होटल और गतिविधियाँ एक टैप में अपने प्लान में जोड़ें।</string>
-    <string name="feature_budget_planner_description">अपना बजट प्रति व्यक्ति बाँटें और देखें कि आपके नतीजों में क्या फ़िट होता है।</string>
+    <string name="feature_budget_planner_description">अपना बजट बाँटें और देखें कि आपके नतीजों में क्या फ़िट होता है।</string>
     <string name="feature_compare_title">तुलना करें</string>
     <string name="feature_compare_description">2–3 मंज़िलों की आमने-सामने तुलना करें: खर्च, फ़्लाइट, होटल, मौसम और वीज़ा।</string>
     <string name="feature_surprise_me_title">मुझे चौंकाइए</string>

@@ -127,7 +127,8 @@ internal fun TripOptimizationBody(
     modifier: Modifier = Modifier,
     onStage: (List<SelectedOptimization>) -> Unit = {},
 ) {
-    val items = remember(data.findings) { optimizationItems(data.findings) }
+    val findings = localizedFindings(data.findings)
+    val items = remember(findings) { optimizationItems(findings) }
     val scope = remember(items) { items.joinToString("|") { it.key } }
     var selected by rememberSaveable(scope, stateSaver = SelectionSaver) { mutableStateOf(emptySet<String>()) }
     // Only keys of the findings on screen count (a stale key can never be sent).

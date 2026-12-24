@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_carbon_check_met">Votre objectif était de %1$s kg. Ce plan atteint %2$s kg : objectif tenu, selon nos estimations.</string>
+    <string name="ui_carbon_check_missed">Votre objectif était de %1$s kg. Ce plan atteint %2$s kg : %3$s kg de trop.</string>
+    <string name="ui_carbon_check_cannot_tell">Nous n’avons pas pu mesurer ce plan par rapport à votre objectif de %1$s kg.</string>
+    <string name="ui_carbon_check_cat_missed">%1$s : %2$s kg, soit %3$s kg au-dessus de son objectif de %4$s kg.</string>
+    <string name="ui_carbon_check_levers">Le plus petit changement qui l’atteindrait : %1$s.</string>
+    <string name="ui_carbon_check_lever_item">%1$s (−%2$s kg)</string>
+    <string name="ui_carbon_check_unreachable">Cet objectif ne peut pas être atteint avec les changements que nous savons mesurer. Le plus bas mesurable est d’environ %1$s kg.</string>
+    <string name="ui_carbon_check_left_out">Certaines parties du voyage ne sont pas comptées dans ce chiffre.</string>
+    <string name="ui_carbon_check_mixed_flights">Les vols sont mesurés de deux façons différentes ; leur total est donc approximatif.</string>
+    <string name="ui_carbon_lever_economy_cabin">Voyager en classe économique</string>
+    <string name="ui_carbon_lever_nonstop">Prendre un vol direct</string>
+    <string name="ui_carbon_lever_rail">Prendre le train plutôt que l’avion</string>
+    <string name="ui_carbon_lever_share_rooms">Partager les chambres</string>
+    <string name="ui_carbon_lever_public_transport">Utiliser les transports en commun</string>
+    <string name="ui_carbon_lever_walk_cycle">Marcher ou pédaler</string>
+    <string name="ui_carbon_lever_intercity_rail">Aller d’une ville à l’autre en train</string>
+    <string name="ui_carbon_lever_diet">Repas : %1$s</string>
+    <string name="ui_carbon_lever_skip_motorised">Renoncer aux sorties en bateau, en car et en voiture</string>
+</resources>

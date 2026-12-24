@@ -64,6 +64,7 @@ import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.itinerary.ItineraryDayCard
+import io.github.rupakc.travelplanner.core.ui.money.partyUnitLabel
 import io.github.rupakc.travelplanner.feature.share.open.ShareCardBody
 import io.github.rupakc.travelplanner.feature.share.open.UnknownShareBody
 import java.time.LocalDate
@@ -336,7 +337,12 @@ private fun FlightsCard(trip: SharedTrip) {
             FlightLine(tag, row.leg, row.route, row.date, row.priceUsd)
         }
         trip.legsTotalUsd?.let {
-            Text(stringResource(R.string.share_flights_total, localPrice(it)), style = TravelTheme.typography.labelLarge, color = TravelTheme.colors.primary)
+            val unit = partyUnitLabel(trip.travellers)?.let { u -> " $u" }.orEmpty()
+            Text(
+                stringResource(R.string.share_flights_total, localPrice(it)) + unit,
+                style = TravelTheme.typography.labelLarge,
+                color = TravelTheme.colors.primary,
+            )
         }
     }
 }

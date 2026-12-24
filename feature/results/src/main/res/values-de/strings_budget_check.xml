@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_budget_check_within">Budget-Prüfung: etwa %1$s für die ganze Gruppe, innerhalb deines Budgets von %2$s. Das sind Schätzungen.</string>
+    <string name="results_budget_check_depends">Budget-Prüfung: %1$s für die ganze Gruppe, je nach gewähltem Flug und Hotel. Dein Budget ist %2$s. Das sind Schätzungen.</string>
+    <string name="results_budget_check_may_be_over">Budget-Prüfung: Selbst die günstigsten Optionen kosten etwa %1$s für die ganze Gruppe. Dein Budget ist %2$s. Das sind Schätzungen.</string>
+    <string name="results_budget_check_over">Budget-Prüfung: Schon die Live-Tarife liegen über deinem Budget von %1$s. Die günstigsten Optionen kosten %2$s für die ganze Gruppe.</string>
+    <string name="results_budget_check_cannot_tell">Budget-Prüfung: Wir können nicht sagen, ob das in dein Budget von %1$s passt, weil ein Teil der Reise keinen Preis hat.</string>
+    <string name="results_engine_over_budget_title_sure">Die Reise kostet mehr als dein Budget</string>
+    <string name="results_engine_over_budget_title_maybe">Die Reise könnte mehr kosten als dein Budget</string>
+    <string name="results_engine_over_budget_detail">Selbst die günstigsten Optionen kosten etwa %1$s für die ganze Gruppe; dein Budget ist %2$s.</string>
+</resources>

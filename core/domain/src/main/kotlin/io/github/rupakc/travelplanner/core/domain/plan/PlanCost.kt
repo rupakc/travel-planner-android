@@ -1,28 +1,59 @@
 package io.github.rupakc.travelplanner.core.domain.plan
 
+import io.github.rupakc.travelplanner.core.model.json.lenientDouble
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
-import io.github.rupakc.travelplanner.core.model.section.Hotel
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.math.roundToLong
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /*
  * Port of `frontend/src/utils/planHelpers.js` (cost, budget status, plan name).
- * Prices are LLM output: anything not a finite positive number counts as 0.
+ * One arithmetic for every screen that shows what a plan costs: the money ledger ([computeTripCost]).
+ * Everything is for the whole party: a live fare as read, an AI-written fare and an activity price
+ * × travellers, a hotel rate × nights × rooms. A price we do not have is listed as unknown, never
+ * counted as 0.
  */
 
 /** Cost categories of [computePlanCostBreakdown] (web keys `flights`, `hotel`, `activities`, `sim`). */
 enum class CostCategory(val key: String) { FLIGHTS("flights"), HOTEL("hotel"), ACTIVITIES("activities"), SIM("sim") }
 
-/** One category's share of the plan cost (USD). Labels are resolved by the UI. */
+/** One category's share of the plan cost (USD, whole party). Labels are resolved by the UI. */
 data class CostPart(val category: CostCategory, val amount: Double)
 
-/** Hotels priced per night with unknown dates assume a week (web parity). */
-const val DEFAULT_TRIP_NIGHTS = 7
+/** How the flights part was priced: all live fares (party totals), all per person, or both. */
+enum class FlightsPricing { PARTY, PER_PERSON, MIXED }
 
-private fun price(value: Double?): Double = if (value != null && value.isFinite() && value > 0) value else 0.0
+/**
+ * Everything the cost views need, from one ledger (web `planCostDetail`). [parts] are the priced
+ * categories, biggest first. [byEstimates] is true when any counted price is AI-written.
+ * [perPerson] is null for one traveller or an empty total.
+ */
+data class PlanCostDetail(
+    val parts: List<CostPart>,
+    val total: Double,
+    val perPerson: Double?,
+    val unknown: List<UnknownCost>,
+    val byEstimates: Boolean,
+    /** Every counted price is AI-written (false when a live fare is among them). */
+    val allEstimates: Boolean,
+    val party: TripParty,
+    val assumptions: Set<CostAssumption>,
+    val budget: TripBudget?,
+    val flightsPricing: FlightsPricing?,
+)
+
+private fun categoryOf(kind: CostKind): CostCategory =
+    when (kind) {
+        CostKind.FLIGHT -> CostCategory.FLIGHTS
+        CostKind.HOTEL -> CostCategory.HOTEL
+        CostKind.ACTIVITY -> CostCategory.ACTIVITIES
+        CostKind.SIM -> CostCategory.SIM
+    }
 
 /** Whole days between two ISO dates, or null when either is missing/unparseable. */
 internal fun daysBetween(from: String?, to: String?): Long? {
@@ -32,51 +63,117 @@ internal fun daysBetween(from: String?, to: String?): Long? {
     return ChronoUnit.DAYS.between(start, end)
 }
 
-private fun hotelCost(hotel: Hotel?, search: TravelSearchRequest?): Double = hotelCost(hotel, search?.departureDate, search?.returnDate)
-
-private fun hotelCost(hotel: Hotel?, departureDate: String?, returnDate: String?): Double {
-    if (hotel == null) return 0.0
-    price(hotel.totalPriceUsd).takeIf { it > 0 }?.let { return it }
-    val hasDates = !returnDate.isNullOrBlank() && !departureDate.isNullOrBlank()
-    val nights =
-        if (hasDates) {
-            // Web: NaN for unparseable dates, which then drops the hotel from the breakdown.
-            daysBetween(departureDate, returnDate)?.coerceAtLeast(1) ?: return 0.0
-        } else {
-            DEFAULT_TRIP_NIGHTS.toLong()
+/** The plan's cost for the whole party, with who it is for, what is unknown and what was assumed. */
+fun planCostDetail(selections: PlanSelections?, facts: TripFacts): PlanCostDetail {
+    val ledger = computeTripCost(selections, facts)
+    val cents = linkedMapOf<CostCategory, Long>()
+    for (line in ledger.lines) {
+        val key = categoryOf(line.kind)
+        cents[key] = (cents[key] ?: 0L) + toCents(line.amount)
+    }
+    val parts = cents.filterValues { it > 0 }.map { (k, v) -> CostPart(k, v / CENTS) }.sortedByDescending { it.amount }
+    val total = ledger.total ?: 0.0
+    val flightLines = ledger.lines.filter { it.kind == CostKind.FLIGHT }
+    val live = flightLines.count { it.partyFare }
+    val flightsPricing =
+        when {
+            flightLines.isEmpty() -> null
+            live == flightLines.size -> FlightsPricing.PARTY
+            live == 0 -> FlightsPricing.PER_PERSON
+            else -> FlightsPricing.MIXED
         }
-    return price(hotel.pricePerNightUsd) * nights
+    return PlanCostDetail(
+        parts = parts,
+        total = total,
+        perPerson = if (ledger.party.travellers > 1 && total > 0) total / ledger.party.travellers else null,
+        unknown = ledger.unknown,
+        byEstimates = ledger.total != null && ledger.basis == CostBasis.AGENT,
+        allEstimates = ledger.lines.isNotEmpty() && ledger.lines.all { it.basis == CostBasis.AGENT },
+        party = ledger.party,
+        assumptions = ledger.assumptions,
+        budget = ledger.budget,
+        flightsPricing = flightsPricing,
+    )
 }
+
+private const val CENTS = 100.0
 
 /** Per-category split of the plan's cost, biggest first; only categories with a priced item. */
 fun computePlanCostBreakdown(selections: PlanSelections?, search: TravelSearchRequest? = null): List<CostPart> =
-    computePlanCostBreakdown(selections, search?.departureDate, search?.returnDate)
+    planCostDetail(selections, search.tripFacts()).parts
 
-/** [computePlanCostBreakdown] from the trip dates alone (saved / shared plans keep only `search_data` JSON). */
-fun computePlanCostBreakdown(selections: PlanSelections?, departureDate: String?, returnDate: String?): List<CostPart> {
-    if (selections == null) return emptyList()
-    val parts =
-        listOf(
-            CostPart(CostCategory.FLIGHTS, price(selections.flight?.priceUsd) + selections.flights.sumOf { price(it.priceUsd) }),
-            CostPart(CostCategory.HOTEL, hotelCost(selections.hotel, departureDate, returnDate)),
-            CostPart(CostCategory.ACTIVITIES, selections.activities.sumOf { price(it.priceUsd) }),
-            CostPart(CostCategory.SIM, price(selections.sim?.priceUsd)),
-        )
-    return parts.filter { it.amount > 0 }.sortedByDescending { it.amount }
-}
+/**
+ * [computePlanCostBreakdown] from the trip dates alone (a recap keeps only its dates). Without
+ * [travellers] prices are for one traveller.
+ */
+fun computePlanCostBreakdown(selections: PlanSelections?, departureDate: String?, returnDate: String?, travellers: Int? = null): List<CostPart> =
+    planCostDetail(selections, TripFacts(departureDate = departureDate, returnDate = returnDate, travellers = travellers)).parts
 
-/** Total estimated plan cost in USD (web `computePlanCost`). */
-fun computePlanCost(selections: PlanSelections?, search: TravelSearchRequest? = null): Double =
-    computePlanCostBreakdown(selections, search).sumOf { it.amount }
+/** Total plan cost in USD for the whole party (web `computePlanCost`). */
+fun computePlanCost(selections: PlanSelections?, search: TravelSearchRequest? = null): Double = planCostDetail(selections, search.tripFacts()).total
 
 /** [computePlanCost] from the trip dates alone. */
-fun computePlanCost(selections: PlanSelections?, departureDate: String?, returnDate: String?): Double =
-    computePlanCostBreakdown(selections, departureDate, returnDate).sumOf { it.amount }
+fun computePlanCost(selections: PlanSelections?, departureDate: String?, returnDate: String?, travellers: Int? = null): Double =
+    planCostDetail(selections, TripFacts(departureDate = departureDate, returnDate = returnDate, travellers = travellers)).total
 
-/** Web `getBudgetStatus`: [amount] is the rounded absolute difference. */
-data class BudgetStatus(val over: Boolean, val amount: Long)
+/** [computePlanCost] for a saved or shared plan, from its `search_data` JSON. */
+fun computePlanCost(selections: PlanSelections?, searchData: JsonObject?): Double = planCostDetail(selections, tripFactsOf(searchData)).total
 
-/** Null without a positive budget or a positive cost. */
+/**
+ * The trip facts in a plan's `search_data` JSON (saved and shared plans keep only that). A missing or
+ * unreadable traveller count stays unknown: prices are then for one traveller, as an assumption.
+ */
+fun tripFactsOf(searchData: JsonObject?): TripFacts {
+    if (searchData == null) return TripFacts()
+
+    fun text(key: String) = (searchData[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    fun whole(key: String) = (searchData[key] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
+
+    return TripFacts(
+        departureDate = text("departure_date"),
+        returnDate = text("return_date"),
+        travellers = whole("num_travelers"),
+        children = whole("children") ?: 0,
+        infants = whole("infants") ?: 0,
+        multiCity = ((searchData["destinations"] as? JsonArray)?.size ?: 0) > 1,
+        budgetUsd = lenientDouble(searchData["budget_usd"]),
+    )
+}
+
+/**
+ * How a plan stands against the budget (web `planBudgetStatus`). [amount] is the rounded absolute
+ * difference. [unknown] means an item has no price, so "under budget" cannot be claimed; a plan
+ * already above the budget is [over] whatever is missing. [byEstimates]: the total rests on
+ * AI-written prices.
+ */
+data class BudgetStatus(
+    val over: Boolean,
+    val amount: Long,
+    val unknown: Boolean = false,
+    val byEstimates: Boolean = false,
+    val unknownCount: Int = 0,
+)
+
+/** Null without a budget, or with nothing priced and nothing unknown. */
+fun planBudgetStatus(detail: PlanCostDetail): BudgetStatus? {
+    val budget = detail.budget ?: return null
+    if (detail.total <= 0 && detail.unknown.isEmpty()) return null
+    val amount = abs(budget.limit - detail.total).roundToLong()
+    return when (budget.verdict) {
+        BudgetVerdict.OVER, BudgetVerdict.MAY_BE_OVER -> BudgetStatus(over = true, amount = amount, byEstimates = budget.byEstimates)
+        BudgetVerdict.CANNOT_TELL -> BudgetStatus(over = false, amount = amount, unknown = true, unknownCount = detail.unknown.size)
+        else -> BudgetStatus(over = false, amount = amount, byEstimates = budget.byEstimates)
+    }
+}
+
+/** [planBudgetStatus] for a plan's selections and trip facts. */
+fun planBudgetStatus(selections: PlanSelections?, facts: TripFacts): BudgetStatus? = planBudgetStatus(planCostDetail(selections, facts))
+
+/**
+ * A bare total against a budget, when there is no plan to read. Prefer [planBudgetStatus]: this
+ * cannot know whether a price is missing. Null without a positive budget or a positive cost.
+ */
 fun getBudgetStatus(cost: Double, budgetUsd: Double?): BudgetStatus? {
     val budget = budgetUsd?.takeIf { it != 0.0 && it.isFinite() } ?: return null
     if (cost <= 0) return null

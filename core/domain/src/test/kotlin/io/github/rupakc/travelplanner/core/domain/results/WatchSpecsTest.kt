@@ -33,14 +33,14 @@ class WatchSpecsTest {
     private fun stay(h: Hotel, sd: io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest? = searchSd) = WatchSpecs.hotelStay(h, sd, today)
 
     @Test
-    fun `hotelWatch - hotelGuests - counts every traveller as a guest (Google Hotels takes adults only), one room up to 4`() {
+    fun `hotelWatch - hotelGuests - counts every traveller as a guest (Google Hotels takes adults only), one room per two`() {
         assertEquals(2 to 1, guests(adults = 2))
-        assertEquals(4 to 1, guests(adults = 2, children = 2))
+        assertEquals(4 to 2, guests(adults = 2, children = 2))
         assertEquals(1 to 1, guests(seniors = 1))
-        assertEquals(5 to 2, guests(travellers = 5))
-        assertEquals(9 to 3, guests(adults = 9))
+        assertEquals(5 to 3, guests(travellers = 5))
+        assertEquals(9 to 5, guests(adults = 9))
         assertEquals(1 to 1, guests())
-        assertEquals(16 to 4, guests(adults = 30))
+        assertEquals(16 to 8, guests(adults = 30))
     }
 
     @Test
@@ -107,7 +107,7 @@ class WatchSpecsTest {
     @Test
     fun `hotelWatch - hotelWatchSpec - scales the one-room AI estimate to the rooms watched`() {
         val spec = WatchSpecs.hotelWatchSpec(hotel(), searchSd.copy(adults = 6), today)!!
-        assertEquals(Triple(6, 2, 820.0), Triple(spec.adults, spec.rooms, spec.estimateTotal))
+        assertEquals(Triple(6, 3, 1230.0), Triple(spec.adults, spec.rooms, spec.estimateTotal))
     }
 
     @Test

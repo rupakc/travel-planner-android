@@ -128,8 +128,6 @@
     <string name="plan_confirm_new_message">Se perderán los cambios sin guardar de Mi plan.</string>
     <string name="plan_confirm_new">Empezar nuevo</string>
     <string name="plan_estimated_cost">Coste estimado</string>
-    <string name="plan_under_budget">%1$s por debajo del presupuesto</string>
-    <string name="plan_over_budget">%1$s por encima del presupuesto</string>
     <string name="plan_cost_breakdown">En qué se va el dinero</string>
     <string name="plan_cost_transport_note">El transporte local no está incluido: las tarifas varían según el viaje.</string>
     <string name="plan_cost_part_a11y">%1$s %2$s, %3$s</string>

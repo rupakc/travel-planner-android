@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_carbon_check_met">你的目标是 %1$s kg。此方案为 %2$s kg：按我们的估算，目标已达成。</string>
+    <string name="ui_carbon_check_missed">你的目标是 %1$s kg。此方案为 %2$s kg：超出 %3$s kg。</string>
+    <string name="ui_carbon_check_cannot_tell">我们无法按你的 %1$s kg 目标衡量此方案。</string>
+    <string name="ui_carbon_check_cat_missed">%1$s：%2$s kg，比 %4$s kg 的目标多 %3$s kg。</string>
+    <string name="ui_carbon_check_levers">能达成目标的最小改动：%1$s。</string>
+    <string name="ui_carbon_check_lever_item">%1$s（−%2$s kg）</string>
+    <string name="ui_carbon_check_unreachable">用我们能衡量的改动无法达成这个目标。我们能衡量的最低值约为 %1$s kg。</string>
+    <string name="ui_carbon_check_left_out">行程的某些部分未计入这个数字。</string>
+    <string name="ui_carbon_check_mixed_flights">航班用两种不同方法衡量，因此其合计为近似值。</string>
+    <string name="ui_carbon_lever_economy_cabin">乘坐经济舱</string>
+    <string name="ui_carbon_lever_nonstop">乘坐直飞航班</string>
+    <string name="ui_carbon_lever_rail">乘火车代替飞行</string>
+    <string name="ui_carbon_lever_share_rooms">合住房间</string>
+    <string name="ui_carbon_lever_public_transport">乘坐公共交通</string>
+    <string name="ui_carbon_lever_walk_cycle">步行或骑车</string>
+    <string name="ui_carbon_lever_intercity_rail">城市之间乘火车</string>
+    <string name="ui_carbon_lever_diet">餐饮：%1$s</string>
+    <string name="ui_carbon_lever_skip_motorised">不参加游船、大巴游和自驾</string>
+</resources>

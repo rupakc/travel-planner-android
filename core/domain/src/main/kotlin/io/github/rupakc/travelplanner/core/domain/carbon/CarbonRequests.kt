@@ -82,7 +82,26 @@ object CarbonRequests {
             )
             put("diet", diet.wire)
             trimItinerary(itinerary)?.let { put("itinerary", it) }
+            replanTargets(search).forEach { (key, value) -> put(key, value) }
         }
+    }
+
+    private val TARGET_KEYS = listOf("flights", "stays", "transport", "activities", "food")
+
+    private fun kg(element: JsonElement?): Double? = (element as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it.isFinite() && it >= 0 }
+
+    /**
+     * The carbon targets this search was re-planned for (the request's `carbon_target_kg` / `carbon_targets`), as
+     * the calculator wants them (web `replanTargets`). With them the answer carries `target_check`: whether the new
+     * plan met them. Empty for a search that was not a Carbon planner re-plan.
+     */
+    fun replanTargets(search: JsonObject?): Map<String, JsonElement> {
+        val out = linkedMapOf<String, JsonElement>()
+        kg(search?.get("carbon_target_kg"))?.let { out["target_kg"] = JsonPrimitive(it) }
+        val raw = search?.get("carbon_targets") as? JsonObject
+        val targets = TARGET_KEYS.mapNotNull { key -> kg(raw?.get(key))?.let { key to JsonPrimitive(it) } }
+        if (targets.isNotEmpty()) out["targets"] = JsonObject(targets.toMap())
+        return out
     }
 
     /** The card in My Plan: the plan's `selections` JSON (flight, flights, hotel, getting_around, activities). */

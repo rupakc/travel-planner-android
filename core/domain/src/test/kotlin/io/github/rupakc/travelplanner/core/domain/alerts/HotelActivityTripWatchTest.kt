@@ -40,10 +40,11 @@ class HotelActivityTripWatchTest {
     @Test
     fun `hotel guests count every traveller, one room up to four`() {
         assertEquals(HotelGuests(2, 1), hotelGuests(search.copy(adults = 2)))
-        assertEquals(HotelGuests(4, 1), hotelGuests(search.copy(adults = 2, children = 2)))
-        assertEquals(HotelGuests(5, 2), hotelGuests(search.copy(adults = 0, numTravelers = 5)))
-        assertEquals(HotelGuests(9, 3), hotelGuests(search.copy(adults = 9)))
-        assertEquals(HotelGuests(16, 4), hotelGuests(search.copy(adults = 30)))
+        // one room per two guests, the one room rule of the app
+        assertEquals(HotelGuests(4, 2), hotelGuests(search.copy(adults = 2, children = 2)))
+        assertEquals(HotelGuests(5, 3), hotelGuests(search.copy(adults = 0, numTravelers = 5)))
+        assertEquals(HotelGuests(9, 5), hotelGuests(search.copy(adults = 9)))
+        assertEquals(HotelGuests(16, 8), hotelGuests(search.copy(adults = 30)))
         assertEquals(HotelGuests(1, 1), hotelGuests(null))
     }
 

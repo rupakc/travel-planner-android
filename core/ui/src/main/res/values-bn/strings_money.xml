@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="ui_money_party">
+        <item quantity="one">%1$d জন যাত্রীর জন্য মোট।</item>
+        <item quantity="other">সব %1$d জন যাত্রীর জন্য মোট।</item>
+    </plurals>
+    <string name="ui_money_per_person">জনপ্রতি %1$s</string>
+    <string name="ui_money_by_estimates">অনুমান অনুযায়ী: এই দামগুলো AI লিখেছে, এগুলো লাইভ দাম নয়।</string>
+    <plurals name="ui_money_unknown">
+        <item quantity="one">%1$dটি জিনিসের দাম নেই, তাই গোনা হয়নি: %2$s।</item>
+        <item quantity="other">%1$dটি জিনিসের দাম নেই, তাই গোনা হয়নি: %2$s।</item>
+    </plurals>
+    <plurals name="ui_money_assume_rooms">
+        <item quantity="one">আমরা %1$dটি ঘর ধরেছি: প্রতি দুজন যাত্রীর জন্য একটি।</item>
+        <item quantity="other">আমরা %1$dটি ঘর ধরেছি: প্রতি দুজন যাত্রীর জন্য একটি।</item>
+    </plurals>
+    <string name="ui_money_assume_children">শিশুদের পুরো দামে গোনা হয়েছে।</string>
+    <string name="ui_money_assume_live_adults">লাইভ ভাড়ায় প্রত্যেক যাত্রীকে প্রাপ্তবয়স্ক ধরা হয়েছে।</string>
+    <string name="ui_money_assume_travellers">কতজন যাচ্ছেন তা আমরা জানি না, তাই দাম একজন যাত্রীর জন্য।</string>
+    <string name="ui_money_not_included">খাবার ও স্থানীয় যাতায়াত অন্তর্ভুক্ত নয়।</string>
+    <string name="ui_money_how_flight_party">লাইভ ভাড়া, সব যাত্রীর জন্য ধরা আছে</string>
+    <string name="ui_money_how_per_person">জনপ্রতি দাম × %1$d</string>
+    <string name="ui_money_how_flight_mixed">লাইভ ভাড়া যেমন আছে; বাকিগুলো জনপ্রতি × যাত্রী</string>
+    <string name="ui_money_how_hotel">প্রতি রাতের দাম × রাত (%1$d) × ঘর (%2$d)</string>
+    <string name="ui_money_budget_under">বাজেটের চেয়ে %1$s কম</string>
+    <string name="ui_money_budget_over">বাজেটের চেয়ে %1$s বেশি</string>
+    <string name="ui_money_budget_under_est">অনুমানে বাজেটের চেয়ে %1$s কম</string>
+    <string name="ui_money_budget_over_est">অনুমানে বাজেটের চেয়ে %1$s বেশি</string>
+    <plurals name="ui_money_budget_unknown">
+        <item quantity="one">বাজেট: এখনও বলা যাচ্ছে না, %1$dটি জিনিসের দাম নেই</item>
+        <item quantity="other">বাজেট: এখনও বলা যাচ্ছে না, %1$dটি জিনিসের দাম নেই</item>
+    </plurals>
+    <plurals name="ui_money_package_total">
+        <item quantity="one">%1$d জন যাত্রীর জন্য মোট। AI-এর লেখা দাম অনুমান।</item>
+        <item quantity="other">সব %1$d জন যাত্রীর জন্য মোট। AI-এর লেখা দাম অনুমান।</item>
+    </plurals>
+    <plurals name="ui_money_budget_for_party">
+        <item quantity="one">%1$d জন যাত্রীর জন্য</item>
+        <item quantity="other">সব %1$d জন যাত্রীর জন্য একসঙ্গে</item>
+    </plurals>
+    <string name="ui_money_fare_per_person">জনপ্রতি</string>
+    <string name="ui_money_fare_round_trip_per_person">রাউন্ড-ট্রিপ / জনপ্রতি</string>
+    <plurals name="ui_money_fare_party_total">
+        <item quantity="one">%1$d জন যাত্রীর মোট</item>
+        <item quantity="other">%1$d জন যাত্রীর মোট</item>
+    </plurals>
+    <plurals name="ui_money_fare_round_trip_party_total">
+        <item quantity="one">যাওয়া-আসা, %1$d জন যাত্রীর মোট</item>
+        <item quantity="other">যাওয়া-আসা, %1$d জন যাত্রীর মোট</item>
+    </plurals>
+    <plurals name="ui_money_for_travellers">
+        <item quantity="one">%1$d জন যাত্রীর জন্য</item>
+        <item quantity="other">%1$d জন যাত্রীর জন্য</item>
+    </plurals>
+    <string name="ui_money_some_estimates">এর কিছু দাম AI লিখেছে, সেগুলো লাইভ দাম নয়।</string>
+    <string name="ui_money_package_rows_note">তালিকার দাম যেমন লেখা তেমনই: AI-এর লেখা ফ্লাইট ও অ্যাক্টিভিটির জন্য জনপ্রতি, লাইভ ভাড়ায় সবার জন্য ধরা আছে।</string>
+    <string name="ui_money_kind_flights">ফ্লাইট</string>
+    <string name="ui_money_kind_hotel">হোটেল</string>
+    <string name="ui_money_kind_activities">অ্যাক্টিভিটি</string>
+    <string name="ui_money_kind_sim">সিম / eSIM</string>
+</resources>

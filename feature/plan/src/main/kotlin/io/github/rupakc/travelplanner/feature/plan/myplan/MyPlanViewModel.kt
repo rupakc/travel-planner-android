@@ -24,11 +24,13 @@ import io.github.rupakc.travelplanner.core.domain.place.placeName
 import io.github.rupakc.travelplanner.core.domain.place.placeRoute
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.CostPart
+import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.PlanTrust
-import io.github.rupakc.travelplanner.core.domain.plan.computePlanCostBreakdown
 import io.github.rupakc.travelplanner.core.domain.plan.computePlanTrust
 import io.github.rupakc.travelplanner.core.domain.plan.generatePlanName
-import io.github.rupakc.travelplanner.core.domain.plan.getBudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
+import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
@@ -83,6 +85,8 @@ internal data class MyPlanContent(
     val hasNotes: Boolean = false,
     /** Null unless `features.trips` is on (older backend: no meter). */
     val completeness: PlanCompleteness.Result? = null,
+    /** The plan's cost for the whole party with what is unknown and assumed (null in previews). */
+    val cost: PlanCostDetail? = null,
 ) {
     val isEmpty: Boolean get() = itemCount == 0 && itinerary.isEmpty() && !hasNotes
 }
@@ -270,8 +274,10 @@ internal class MyPlanViewModel
 
         private fun contentOf(draft: PlanDraft, names: Map<String, String>): MyPlanContent {
             val request = draft.searchRequest
-            val parts = computePlanCostBreakdown(draft.selections, request?.departureDate, request?.returnDate)
-            val total = parts.sumOf { it.amount }
+            // For the whole party (a live fare as read, AI prices × travellers, a hotel × nights × rooms)
+            val cost = planCostDetail(draft.selections, request.tripFacts())
+            val parts = cost.parts
+            val total = cost.total
             return MyPlanContent(
                 planId = draft.planId,
                 name = displayName(draft, names),
@@ -282,7 +288,8 @@ internal class MyPlanViewModel
                 itinerary = PlanItineraryUi.of(draft.selections, liveItinerary(draft)),
                 costParts = parts,
                 totalUsd = total,
-                budgetStatus = getBudgetStatus(total, request?.budgetUsd),
+                budgetStatus = planBudgetStatus(cost),
+                cost = cost,
                 trust = computePlanTrust(draft.selections, draft.searchData),
                 hasTransport = draft.selections.gettingAround.isNotEmpty(),
                 itemCount = draft.selections.count,

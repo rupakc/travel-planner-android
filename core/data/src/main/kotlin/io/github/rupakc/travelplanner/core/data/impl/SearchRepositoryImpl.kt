@@ -195,6 +195,7 @@ class SearchRepositoryImpl
                     payload.flights?.let { put("flights", it) }
                     payload.visa?.let { put("visa", it) }
                     payload.weather?.let { put("weather", it) }
+                    payload.hotels?.let { put("hotels", it) }
                 }
             return apiCall { searchApi.stressTest(body) }
                 .map { SectionDecoder.decode(SectionId.STRESS_TEST, it) as? StressTestData ?: StressTestData(error = "") }

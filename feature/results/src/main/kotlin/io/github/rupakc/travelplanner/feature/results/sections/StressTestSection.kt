@@ -62,6 +62,7 @@ internal fun StressTestSectionContent(data: StressTestData, actions: SectionActi
                     flights = sections[SectionId.FLIGHTS]?.raw,
                     visa = sections[SectionId.VISA]?.raw,
                     weather = sections[SectionId.WEATHER]?.raw,
+                    hotels = sections[SectionId.HOTELS]?.raw,
                 )
             controller.start(payload, StressTestPayloads.recheckFingerprint(itinerary, selections), base)
         },

@@ -18,10 +18,12 @@ import io.github.rupakc.travelplanner.core.domain.export.PlanExportInput
 import io.github.rupakc.travelplanner.core.domain.export.PlanIcs
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.CostPart
+import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.PlanTrust
-import io.github.rupakc.travelplanner.core.domain.plan.computePlanCostBreakdown
 import io.github.rupakc.travelplanner.core.domain.plan.computePlanTrust
-import io.github.rupakc.travelplanner.core.domain.plan.getBudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
+import io.github.rupakc.travelplanner.core.domain.plan.tripFactsOf
 import io.github.rupakc.travelplanner.core.model.navigation.DeepLinks
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionsSerializer
@@ -62,6 +64,8 @@ internal data class PlanDetailContent(
     /** Verified-badges trip trust rollup (web `computePlanTrust`); empty when nothing verifiable is selected. */
     val trust: PlanTrust,
     val hasTransport: Boolean,
+    /** The plan's cost for the whole party with what is unknown and assumed (null in previews). */
+    val cost: PlanCostDetail? = null,
 )
 
 /** Confirmation dialogs of the detail screen. */
@@ -269,13 +273,16 @@ internal class PlanDetailViewModel
         private fun contentOf(plan: Plan, names: Map<String, String> = placeNames.names.value): PlanDetailContent {
             val summary = TripSummary.from(plan, clock.today(), names)
             val sd = plan.searchData
-            val parts = computePlanCostBreakdown(plan.selections, sd.str("departure_date"), sd.str("return_date"))
+            // For the whole party: the saved search says how many travel (unknown = one, said as an assumption)
+            val cost = planCostDetail(plan.selections, tripFactsOf(sd))
+            val parts = cost.parts
             return PlanDetailContent(
                 summary = summary,
                 groups = SelectionGroups.of(plan.selections),
                 itinerary = PlanItineraryUi.of(plan.selections),
                 costParts = parts,
-                budgetStatus = getBudgetStatus(parts.sumOf { it.amount }, summary.budgetUsd),
+                budgetStatus = planBudgetStatus(cost),
+                cost = cost,
                 // Saved plans nest the section snapshot under `search_data.results` (web planPrint `searchData.results`);
                 // absent on slim saves, so official facts simply fall away then.
                 trust = computePlanTrust(plan.selections, sd["results"] as? JsonObject),

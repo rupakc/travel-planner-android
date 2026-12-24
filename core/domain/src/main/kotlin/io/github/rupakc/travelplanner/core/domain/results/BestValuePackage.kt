@@ -3,7 +3,11 @@ package io.github.rupakc.travelplanner.core.domain.results
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
 import io.github.rupakc.travelplanner.core.domain.plan.daysBetween
-import io.github.rupakc.travelplanner.core.domain.plan.getBudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.defaultRooms
+import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.stayForParty
+import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.tripNightsOrNull
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
@@ -317,9 +321,17 @@ object BestValuePackage {
 
         // Budget fit: only the hotel is ever swapped
         val budget = search?.budgetUsd.known()
-        val overBudget = budget != null && budget > 0 && total > budget
+        // The stay as the ledger prices it; on a multi-city trip the ledger cannot (one hotel, several
+        // cities), so hotels are compared by their own stay price.
+        val facts = search.tripFacts()
+        val party = facts.travellers?.takeIf { it >= 1 } ?: 1
+        val nights = tripNightsOrNull(facts.departureDate, facts.returnDate)
+        val cost = { h: Hotel ->
+            computePlanCost(PlanSelections(hotel = h), search).takeIf { it > 0 } ?: stayForParty(h, nights, defaultRooms(party)) ?: 0.0
+        }
+        val uncounted = hotel?.item?.takeIf { computePlanCost(PlanSelections(hotel = it), search) <= 0 }?.let(cost) ?: 0.0
+        val overBudget = budget != null && budget > 0 && total + uncounted > budget
         if (hotel != null && overBudget) {
-            val cost = { h: Hotel -> computePlanCost(PlanSelections(hotel = h), search) }
             val cheaper = hotelCands.filter { review(it) == null || review(it)!! >= MIN_CHEAP_HOTEL_REVIEW }.sortBy(asc { cost(it) }).firstOrNull()
             if (cheaper != null && cost(cheaper) < cost(hotel.item)) {
                 hotel = Pick(cheaper, PickReason.CheaperStay)
@@ -338,7 +350,7 @@ object BestValuePackage {
                 places.forEach { add(PackageItem(PackageItemType.PLACES_TO_SEE, PlanItem.PlaceItem(it.item), it.reason, placeCity(it.item))) }
                 sim?.let { add(PackageItem(PackageItemType.SIM, PlanItem.SimItem(it.item), it.reason)) }
             }
-        return BestValue(items, selections, total, getBudgetStatus(total, search?.budgetUsd))
+        return BestValue(items, selections, total, planBudgetStatus(selections, facts))
     }
 
     // ---- apply / compare ----

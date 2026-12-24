@@ -64,6 +64,10 @@ data class CompareSummary(
 @Serializable
 data class CompareFlight(
     @SerialName("price_usd") val priceUsd: LenientDouble = null,
+    /** `party` when [priceUsd] is a live fare for all travellers together, `person` otherwise; absent on an older backend. */
+    @SerialName("price_covers") val priceCovers: String? = null,
+    /** The fare per person whatever its source, for comparing columns; absent on an older backend. */
+    @SerialName("per_person_usd") val perPersonUsd: LenientDouble = null,
     val stops: LenientInt = null,
     @SerialName("duration_minutes") val durationMinutes: LenientInt = null,
     val airline: String? = null,
@@ -180,4 +184,6 @@ data class StressTestPayload(
     val flights: JsonObject? = null,
     val visa: JsonObject? = null,
     val weather: JsonObject? = null,
+    /** Hotel prices only (`{results: [{name, price_per_night_usd, total_price_usd}]}`), for the server's budget check. */
+    val hotels: JsonObject? = null,
 )

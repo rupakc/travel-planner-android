@@ -124,11 +124,8 @@
     <string name="results_flight_direct">Directo</string>
     <string name="results_flight_fallback_name">Vuelo</string>
     <string name="results_flight_one_way">Solo ida</string>
-    <string name="results_flight_per_person">por persona</string>
-    <string name="results_flight_prices_pp">Los precios de los vuelos son por persona</string>
     <string name="results_flight_return">Vuelta</string>
     <string name="results_flight_round_trip">Ida y vuelta</string>
-    <string name="results_flight_round_trip_pp">ida y vuelta / persona</string>
     <string name="results_flights_empty">No se encontraron vuelos: prueba a cambiar las fechas o quitar filtros</string>
     <string name="results_flights_leg">Tramo %1$d</string>
     <string name="results_flights_leg_empty">No hay vuelos para este tramo: mira trenes y autobuses en Cómo moverse</string>
@@ -213,13 +210,11 @@
     <string name="results_ok">Aceptar</string>
     <string name="results_open_link">Abrir</string>
     <string name="results_open_my_plan">Abrir mi plan</string>
-    <string name="results_over_budget">%1$s por encima del presupuesto</string>
     <string name="results_package_add">Añadir todo a Mi plan</string>
     <string name="results_package_added">Añadido a Mi plan</string>
     <string name="results_package_disabled">Hay un plan guardado abierto. Empieza un plan nuevo en Mi plan para añadir un paquete.</string>
     <string name="results_package_replaces">Sustituye tu %1$s actual.</string>
     <string name="results_package_total">Total del paquete</string>
-    <string name="results_per_person">por persona</string>
     <string name="results_plan_total">Total de Mi plan: %1$s</string>
     <string name="results_planning">Planificando tu viaje a %1$s</string>
     <string name="results_planning_sub_progress">¡Casi listo! Secciones preparadas: %1$d/%2$d</string>
@@ -279,7 +274,6 @@
     <string name="results_state_expanded">Expandido</string>
     <string name="results_state_off">Desactivado</string>
     <string name="results_state_on">Activado</string>
-    <string name="results_under_budget">%1$s por debajo del presupuesto</string>
     <string name="results_undo">Deshacer</string>
     <string name="results_usd_symbol">$</string>
     <string name="results_verification_title">Verificación de fuentes: %1$s</string>

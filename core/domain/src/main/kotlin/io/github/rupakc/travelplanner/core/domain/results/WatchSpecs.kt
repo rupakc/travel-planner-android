@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.core.domain.results
 
+import io.github.rupakc.travelplanner.core.domain.plan.defaultRooms
 import io.github.rupakc.travelplanner.core.model.alerts.ActivityWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.CreateFareWatchRequest
 import io.github.rupakc.travelplanner.core.model.alerts.HotelWatchSpec
@@ -11,7 +12,6 @@ import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import java.text.Normalizer
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToLong
@@ -24,7 +24,6 @@ import kotlin.math.roundToLong
  */
 object WatchSpecs {
     private const val MAX_ADULTS = 16
-    private const val GUESTS_PER_ROOM = 4
     private const val MAX_TRAVELLERS = 20
     private const val MIN_FUZZY_NAME = 6
 
@@ -92,7 +91,8 @@ object WatchSpecs {
         val counted = (search?.adults ?: 0) + (search?.seniors ?: 0) + (search?.children ?: 0)
         val base = if (counted > 0) counted else search?.numTravelers?.takeIf { it > 0 } ?: 1
         val guests = min(MAX_ADULTS, max(1, base))
-        val rooms = if (guests <= GUESTS_PER_ROOM) 1 else ceil(guests.toDouble() / GUESTS_PER_ROOM).toInt()
+        // The one room rule of the app (one per two travellers), as My Plan's cost and the carbon footprint
+        val rooms = defaultRooms(guests)
         return guests to rooms
     }
 

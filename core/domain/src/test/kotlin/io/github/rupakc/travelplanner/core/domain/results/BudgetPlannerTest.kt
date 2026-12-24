@@ -43,12 +43,12 @@ class BudgetPlannerTest {
     private fun allIntegers(x: BudgetAllocation) = listOf(x.flights, x.stay, x.activities, x.other).all { it == Math.floor(it) }
 
     @Test
-    fun `tripNights - counts nights from dates, minimum 1, default 7`() {
+    fun `tripNights - counts nights from dates, minimum 1, seven nights are never assumed`() {
         assertEquals(7, BudgetPlanner.tripNights(sd()))
         assertEquals(1, BudgetPlanner.tripNights(sd(returnDate = "2026-04-01")))
-        assertEquals(7, BudgetPlanner.tripNights(sd(returnDate = null)))
-        assertEquals(7, BudgetPlanner.tripNights(null))
-        assertEquals(7, BudgetPlanner.tripNights(sd(returnDate = "nope")))
+        assertNull(BudgetPlanner.tripNights(sd(returnDate = null)))
+        assertNull(BudgetPlanner.tripNights(null))
+        assertNull(BudgetPlanner.tripNights(sd(returnDate = "nope")))
     }
 
     @Test
@@ -334,7 +334,8 @@ class BudgetPlannerTest {
         assertEquals(0 to 0, fit.hotels.count to fit.hotels.total)
         assertEquals(0 to 0, fit.flights.count to fit.flights.total)
         assertEquals(0.0, fit.activities.spent, 0.0)
-        assertEquals(7, fit.nights)
+        assertNull(fit.nights)
+        assertEquals(1 to 1, fit.travellers to fit.rooms)
     }
 
     private val capped =

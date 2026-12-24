@@ -33,7 +33,7 @@
     <string name="share_return">Return</string>
     <string name="share_flight">Flight</string>
     <string name="share_leg">Leg %1$d</string>
-    <string name="share_flights_total">%1$s total flights / person</string>
+    <string name="share_flights_total">%1$s total flights</string>
     <string name="share_per_night">%1$s/night</string>
     <string name="share_total">%1$s total</string>
     <string name="share_stars">%1$d-star hotel</string>

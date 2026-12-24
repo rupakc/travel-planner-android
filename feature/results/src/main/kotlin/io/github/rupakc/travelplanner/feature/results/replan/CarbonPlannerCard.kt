@@ -73,7 +73,9 @@ fun CarbonPlannerCard(
     var chosen by rememberSaveable(footprint.totalKg, rows.size) { mutableStateOf(HashMap<String, Double>()) }
     // batch-4 #4: every slider move stages the current carbon patch so a Re-plan from any Studio section carries it,
     // even without pressing this card's own "Re-plan trip".
-    val patchOf = { next: Map<String, Double> -> CarbonPlanner.patch(rows, next, requestAppetite, footprint.suggestedAppetite) }
+    // The dial follows the sliders. The answer's `suggested_appetite` belongs to the target the request carried (the
+    // previous re-plan's, now that the request sends it for the target check), not to these sliders.
+    val patchOf = { next: Map<String, Double> -> CarbonPlanner.patch(rows, next, requestAppetite) }
     val body: @Composable () -> Unit = {
         PlannerBody(
             rows,
