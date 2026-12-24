@@ -46,7 +46,7 @@ internal data class SharedTrip(
     val importTitle: String?,
     val importUrl: String?,
     val flights: List<SharedFlightRow>,
-    /** Sum of leg prices when the plan has two or more legs. */
+    /** Sum of leg prices for the party when the plan has two or more legs and every leg has a price. */
     val legsTotalUsd: Double?,
     /** The arranged, scheduled itinerary (same days as My Plan and the .ics export). */
     val itinerary: List<ScheduledDay>,
@@ -57,6 +57,12 @@ internal data class SharedTrip(
     val selections: PlanSelections,
 ) {
     companion object {
+        private fun legsTotal(legs: List<Flight>, travellers: Int): Double? {
+            if (legs.size < 2) return null
+            val fares = legs.map { fareForParty(it, travellers) ?: return null }
+            return fares.sum()
+        }
+
         /** The airport codes among [plan]'s origin, destination and stops (for the shared city lookup). */
         fun places(plan: SharedPlan): List<String> =
             airportCodesIn(listOf(plan.searchData.origin, plan.searchData.destination) + plan.searchData.destinations.orEmpty())
@@ -93,8 +99,9 @@ internal data class SharedTrip(
                 importTitle = sd.importSource?.title,
                 importUrl = sd.importSource?.url,
                 flights = flights(sel),
-                // Each leg's fare for the whole party (a live fare as read, an AI fare × travellers)
-                legsTotalUsd = sel.flights.takeIf { it.size > 1 }?.sumOf { fareForParty(it, cost.party.travellers) ?: 0.0 },
+                // Each leg's fare for the whole party (a live fare as read, an AI fare × travellers); a sum that
+                // misses a leg is not the flights' total, so then there is none
+                legsTotalUsd = legsTotal(sel.flights, cost.party.travellers),
                 itinerary = PlanItinerary.days(sel),
                 fullItinerary = full,
                 itineraryEdits = SlotEdit.fromSelections(sel.itineraryEdits),
