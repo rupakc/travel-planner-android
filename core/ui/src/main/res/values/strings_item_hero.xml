@@ -4,5 +4,6 @@
     <string name="core_ui_item_hero_illustration">Illustration</string>
     <string name="core_ui_item_hero_illustration_a11y">Illustration — no photo available</string>
     <string name="core_ui_item_hero_credit">Photo: %1$s</string>
+    <string name="core_ui_item_hero_illustrative">Illustrative photo: %1$s</string>
     <string name="core_ui_item_hero_photo_alt">Photo</string>
 </resources>

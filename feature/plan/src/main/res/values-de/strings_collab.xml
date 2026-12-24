@@ -13,4 +13,6 @@
     <string name="plan_collab_remove_a11y">Mitbearbeitende Person %1$s entfernen</string>
     <string name="plan_collab_retry">Erneut versuchen</string>
     <string name="plan_collab_load_failed">Mitbearbeitende konnten nicht geladen werden.</string>
+    <string name="plan_collab_pending">Eingeladen</string>
+    <string name="plan_collab_withdraw_a11y">Einladung zurückziehen: %1$s</string>
 </resources>

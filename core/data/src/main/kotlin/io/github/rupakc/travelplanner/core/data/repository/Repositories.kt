@@ -29,6 +29,7 @@ import io.github.rupakc.travelplanner.core.model.nearby.NearbyResponse
 import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
+import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.preferences.Preferences
@@ -54,6 +55,8 @@ import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
+import io.github.rupakc.travelplanner.core.model.section.ItemImage
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotoSubject
 import io.github.rupakc.travelplanner.core.model.section.SectionData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
@@ -227,6 +230,21 @@ interface PlansRepository {
 
     /** Removes [username] (the owner: anyone; a collaborator: themselves = leave the plan). */
     suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit>
+
+    /** Invitations to co-edit other people's plans; a 404 means an older backend (none). */
+    suspend fun invites(): AppResult<List<PlanInvite>>
+
+    /** Joins (then refreshes the plans) or turns down the invitation to plan [planId]; 404 when it is gone. */
+    suspend fun answerInvite(planId: Long, accept: Boolean): AppResult<Unit>
+}
+
+/** Photos for result cards that have none, or whose photo didn't load (`POST /api/item-images`). */
+interface ItemPhotosRepository {
+    /**
+     * A photo for [subject] of [section] (`hotels`, `activities`, `places_to_see`, `events`), or null when there is
+     * none to be had now. Calls made together are sent as one request; answers are kept.
+     */
+    suspend fun find(section: String, destination: String, subject: ItemPhotoSubject, failedUrls: List<String> = emptyList()): ItemImage?
 }
 
 /** Server preferences (PUT replaces all fields) and the Taste Graph. */

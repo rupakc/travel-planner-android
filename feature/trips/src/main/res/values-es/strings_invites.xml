@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from the web `plan.collab.invites` catalogue. -->
+<resources>
+    <string name="trips_invites_title">Invitaciones a planes</string>
+    <string name="trips_invites_text">%1$s te ha invitado a editar «%2$s» en común.</string>
+    <string name="trips_invites_accept">Aceptar</string>
+    <string name="trips_invites_decline">Rechazar</string>
+    <string name="trips_invites_failed">No se pudo responder a la invitación. Puede que la hayan retirado.</string>
+</resources>

@@ -4,5 +4,6 @@
     <string name="core_ui_item_hero_illustration">চিত্রণ</string>
     <string name="core_ui_item_hero_illustration_a11y">চিত্রণ — কোনো ছবি নেই</string>
     <string name="core_ui_item_hero_credit">ছবি: %1$s</string>
+    <string name="core_ui_item_hero_illustrative">প্রতীকী ছবি: %1$s</string>
     <string name="core_ui_item_hero_photo_alt">ছবি</string>
 </resources>

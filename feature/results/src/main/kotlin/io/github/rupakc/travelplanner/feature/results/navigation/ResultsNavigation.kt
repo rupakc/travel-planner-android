@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -18,6 +19,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import io.github.rupakc.travelplanner.core.common.AppResult
+import io.github.rupakc.travelplanner.core.data.repository.ItemPhotosRepository
 import io.github.rupakc.travelplanner.core.domain.format.formatPrice
 import io.github.rupakc.travelplanner.core.model.navigation.ResultsRoute
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
@@ -28,10 +30,13 @@ import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.Hotel
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
+import io.github.rupakc.travelplanner.core.ui.items.ItemPhotos
+import io.github.rupakc.travelplanner.core.ui.items.LocalItemPhotos
 import io.github.rupakc.travelplanner.core.ui.itinerary.LocalCoPilotOpen
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 import io.github.rupakc.travelplanner.core.ui.watch.FareWatchSheet
 import io.github.rupakc.travelplanner.core.ui.watch.PriceWatchSheet
+import io.github.rupakc.travelplanner.feature.results.ItemPhotosViewModel
 import io.github.rupakc.travelplanner.feature.results.QuickBlock
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.ReplanPatch
@@ -80,6 +85,7 @@ internal fun ResultsRoute(
     coPilotAvailable: Boolean = false,
     optimizationReplan: Boolean = false,
     viewModel: ResultsViewModel = hiltViewModel(),
+    photoRepository: ItemPhotosRepository = hiltViewModel<ItemPhotosViewModel>().photos,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val open = rememberLinkOpener()
@@ -115,18 +121,21 @@ internal fun ResultsRoute(
     }
     // The co-pilot sheet is hosted app-wide (web `CoPilotProvider`); Results' top-bar launcher opens it through the shell.
     val openCoPilot = LocalCoPilotOpen.current
-    ResultsScreen(
-        state = state,
-        onEvent = viewModel::onEvent,
-        actions = actions,
-        onBack = onBack,
-        onOpenMyPlan = onOpenMyPlan,
-        snackbarHostState = snackbar,
-        coPilotAvailable = coPilotAvailable && openCoPilot != null,
-        onOpenCoPilot = openCoPilot ?: {},
-        // The same `features.workspace_v2` flag turns on the four-tab layout.
-        workspaceV2 = coPilotAvailable,
-    )
+    val photos = remember(photoRepository, state.isStreaming) { ItemPhotos(ready = !state.isStreaming, find = photoRepository::find) }
+    CompositionLocalProvider(LocalItemPhotos provides photos) {
+        ResultsScreen(
+            state = state,
+            onEvent = viewModel::onEvent,
+            actions = actions,
+            onBack = onBack,
+            onOpenMyPlan = onOpenMyPlan,
+            snackbarHostState = snackbar,
+            coPilotAvailable = coPilotAvailable && openCoPilot != null,
+            onOpenCoPilot = openCoPilot ?: {},
+            // The same `features.workspace_v2` flag turns on the four-tab layout.
+            workspaceV2 = coPilotAvailable,
+        )
+    }
     // Team G's watch sheets (web FareWatchDialog / PriceWatchDialog) instead of creating watches directly.
     val sheet by viewModel.watchSheet.collectAsStateWithLifecycle()
     val email by viewModel.userEmail.collectAsStateWithLifecycle()

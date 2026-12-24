@@ -54,4 +54,16 @@ class ItemImageDecodeTest {
         val encoded = TravelJson.encodeToJsonElement(Hotel.serializer(), built).jsonObject
         assertEquals("\"https://x.org/c\"", encoded["image"]!!.jsonObject["page_url"].toString())
     }
+
+    @Test
+    fun `the spare address and what an illustrative photo shows are read, and answers may be null`() {
+        val answer =
+            TravelJson.decodeFromString(
+                ItemPhotosResponse.serializer(),
+                """{"images":[null,{"url":"https://x.org/a.jpg","fallback_url":"https://y.org/a.jpg","depicts":"Alfama, Lisbon"}]}""",
+            )
+        assertNull(answer.images.first())
+        assertEquals("https://y.org/a.jpg", answer.images.last()?.fallbackUrl)
+        assertEquals("Alfama, Lisbon", answer.images.last()?.depicts)
+    }
 }

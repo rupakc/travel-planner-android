@@ -28,6 +28,7 @@ import io.github.rupakc.travelplanner.core.network.api.FareWatchApi
 import io.github.rupakc.travelplanner.core.network.api.FeedbackApi
 import io.github.rupakc.travelplanner.core.network.api.HealthApi
 import io.github.rupakc.travelplanner.core.network.api.ImportApi
+import io.github.rupakc.travelplanner.core.network.api.ItemPhotosApi
 import io.github.rupakc.travelplanner.core.network.api.LiveCheckApi
 import io.github.rupakc.travelplanner.core.network.api.NearbyApi
 import io.github.rupakc.travelplanner.core.network.api.NotificationCatalogApi
@@ -184,6 +185,11 @@ object NetworkModule {
     fun searchApi(
         @AiHttp r: Retrofit,
     ): SearchApi = r.create(SearchApi::class.java)
+
+    @Provides @Singleton
+    fun itemPhotosApi(
+        @AiHttp r: Retrofit,
+    ): ItemPhotosApi = r.create(ItemPhotosApi::class.java)
 
     @Provides @Singleton
     fun referenceApi(

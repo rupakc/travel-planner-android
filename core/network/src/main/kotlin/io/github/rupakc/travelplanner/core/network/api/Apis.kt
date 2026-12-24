@@ -47,6 +47,7 @@ import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.CreatePlanRequest
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
+import io.github.rupakc.travelplanner.core.model.plan.PlanInvites
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameResponse
 import io.github.rupakc.travelplanner.core.model.plan.ShareTokenResponse
@@ -68,6 +69,8 @@ import io.github.rupakc.travelplanner.core.model.search.FareCalendar
 import io.github.rupakc.travelplanner.core.model.search.LayoverPlan
 import io.github.rupakc.travelplanner.core.model.search.LayoverRequest
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotosRequest
+import io.github.rupakc.travelplanner.core.model.section.ItemPhotosResponse
 import kotlinx.serialization.json.JsonObject
 import retrofit2.Response
 import retrofit2.http.Body
@@ -211,6 +214,14 @@ interface SearchApi {
 }
 
 /** §2.3 typeaheads (no auth). */
+interface ItemPhotosApi {
+    /** Photos for cards without one, or whose photo didn't load; `404` on an older backend. */
+    @POST("api/item-images")
+    suspend fun find(
+        @Body body: ItemPhotosRequest,
+    ): ItemPhotosResponse
+}
+
 interface ReferenceApi {
     @GET("api/airports/search")
     suspend fun airports(
@@ -289,6 +300,21 @@ interface PlansApi {
     suspend fun removeCollaborator(
         @Path("id") id: Long,
         @Path("username") username: String,
+    ): SuccessResponse
+
+    /** Invitations waiting for the signed-in user; `404` on an older backend. */
+    @GET("api/plan-invites")
+    suspend fun invites(): PlanInvites
+
+    /** `404` when the invitation was withdrawn or already answered. */
+    @POST("api/plan-invites/{id}/accept")
+    suspend fun acceptInvite(
+        @Path("id") planId: Long,
+    ): SuccessResponse
+
+    @DELETE("api/plan-invites/{id}")
+    suspend fun declineInvite(
+        @Path("id") planId: Long,
     ): SuccessResponse
 
     /** Public (no auth). */

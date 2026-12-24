@@ -13,4 +13,6 @@
     <string name="plan_collab_remove_a11y">सहयोगी %1$s हटाएँ</string>
     <string name="plan_collab_retry">फिर कोशिश करें</string>
     <string name="plan_collab_load_failed">सहयोगी लोड नहीं हो सके।</string>
+    <string name="plan_collab_pending">आमंत्रण भेजा गया</string>
+    <string name="plan_collab_withdraw_a11y">आमंत्रण वापस लें: %1$s</string>
 </resources>
