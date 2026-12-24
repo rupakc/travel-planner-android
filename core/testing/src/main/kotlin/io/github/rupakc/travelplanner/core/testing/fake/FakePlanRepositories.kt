@@ -108,17 +108,30 @@ class FakePlansRepository(initial: List<Plan> = emptyList()) : PlansRepository {
     override suspend fun collaborators(planId: Long): AppResult<PlanCollaborators> =
         guard { PlanCollaborators(collaboratorOwner, collaboratorsByPlan[planId].orEmpty()) }
 
-    override suspend fun addCollaborator(planId: Long, username: String): AppResult<Collaborator> =
+    /** What the next removal answers: the plan's public link was replaced. */
+    var replacesShareLink = false
+
+    private fun role(viewOnly: Boolean) = if (viewOnly) Collaborator.ROLE_VIEWER else Collaborator.ROLE_EDITOR
+
+    override suspend fun addCollaborator(planId: Long, username: String, viewOnly: Boolean): AppResult<Collaborator> =
         guard {
-            Collaborator(username.trim(), invitedBy = collaboratorOwner).also { added ->
+            Collaborator(username.trim(), role(viewOnly), invitedBy = collaboratorOwner).also { added ->
                 collaboratorsByPlan[planId] = collaboratorsByPlan[planId].orEmpty() + added
             }
         }
 
-    override suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit> =
+    override suspend fun setCollaboratorRole(planId: Long, username: String, viewOnly: Boolean): AppResult<Collaborator> =
+        guard {
+            collaboratorsByPlan[planId] =
+                collaboratorsByPlan[planId].orEmpty().map { if (it.username == username) it.copy(role = role(viewOnly)) else it }
+            collaboratorsByPlan.getValue(planId).first { it.username == username }
+        }
+
+    override suspend fun removeCollaborator(planId: Long, username: String): AppResult<Boolean> =
         guard {
             collaboratorsByPlan[planId] = collaboratorsByPlan[planId].orEmpty().filterNot { it.username == username }
             removedCollaborators += planId to username
+            replacesShareLink
         }
 
     /** Waiting invitations and the answers given (plan id to accepted). */
@@ -178,7 +191,7 @@ class FakeCurrentPlanStore(private val plans: PlansRepository = FakePlansReposit
 
     override fun load(plan: Plan): PlanDraft =
         PlanDraft(
-            planId = plan.id,
+            planId = plan.id.takeUnless { plan.isViewOnly },
             name = plan.name,
             searchRequest = plan.searchRequest,
             selections = plan.selections,
@@ -190,19 +203,7 @@ class FakeCurrentPlanStore(private val plans: PlansRepository = FakePlansReposit
         state.value = PlanDraft()
     }
 
-    override suspend fun load(planId: Long): AppResult<PlanDraft> =
-        plans.get(planId).map {
-            PlanDraft(
-                planId = it.id,
-                name = it.name,
-                searchRequest = it.searchRequest,
-                selections = it.selections,
-                searchKey = it.searchRequest?.searchKey(),
-                loadedPlan = true,
-            ).also { d ->
-                state.value = d
-            }
-        }
+    override suspend fun load(planId: Long): AppResult<PlanDraft> = plans.get(planId).map { load(it) }
 
     override suspend fun save(name: String?): AppResult<Plan> {
         val d = state.value

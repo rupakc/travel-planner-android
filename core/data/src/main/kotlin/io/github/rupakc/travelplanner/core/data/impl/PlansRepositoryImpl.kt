@@ -14,6 +14,7 @@ import io.github.rupakc.travelplanner.core.datastore.SessionStore
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.AddCollaboratorRequest
 import io.github.rupakc.travelplanner.core.model.plan.Collaborator
+import io.github.rupakc.travelplanner.core.model.plan.CollaboratorRoleRequest
 import io.github.rupakc.travelplanner.core.model.plan.CreatePlanRequest
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
@@ -113,11 +114,19 @@ class PlansRepositoryImpl
 
         override suspend fun collaborators(planId: Long): AppResult<PlanCollaborators> = apiCall { api.collaborators(planId) }
 
-        override suspend fun addCollaborator(planId: Long, username: String): AppResult<Collaborator> =
-            apiCall { api.addCollaborator(planId, AddCollaboratorRequest(username.trim())) }
+        override suspend fun addCollaborator(planId: Long, username: String, viewOnly: Boolean): AppResult<Collaborator> =
+            apiCall { api.addCollaborator(planId, AddCollaboratorRequest(username.trim(), roleOf(viewOnly))) }
 
-        override suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit> =
-            apiCall { api.removeCollaborator(planId, username) }.map { }
+        override suspend fun setCollaboratorRole(planId: Long, username: String, viewOnly: Boolean): AppResult<Collaborator> =
+            apiCall { api.setCollaboratorRole(planId, username, CollaboratorRoleRequest(roleOf(viewOnly))) }
+
+        /** A replaced public link is read again, so the cached copy doesn't offer the old one offline. */
+        override suspend fun removeCollaborator(planId: Long, username: String): AppResult<Boolean> =
+            apiCall { api.removeCollaborator(planId, username) }
+                .map { it.shareLinkReplaced }
+                .onSuccess { replaced -> if (replaced) get(planId) }
+
+        private fun roleOf(viewOnly: Boolean) = if (viewOnly) Collaborator.ROLE_VIEWER else Collaborator.ROLE_EDITOR
 
         override suspend fun invites(): AppResult<List<PlanInvite>> = apiCall { api.invites() }.map { it.invites }
 

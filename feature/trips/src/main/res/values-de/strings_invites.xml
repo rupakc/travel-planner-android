@@ -3,6 +3,7 @@
 <resources>
     <string name="trips_invites_title">Einladungen zu Plänen</string>
     <string name="trips_invites_text">%1$s hat dich eingeladen, „%2$s“ gemeinsam zu bearbeiten.</string>
+    <string name="trips_invites_text_view">%1$s hat dich eingeladen, „%2$s“ anzusehen.</string>
     <string name="trips_invites_accept">Annehmen</string>
     <string name="trips_invites_decline">Ablehnen</string>
     <string name="trips_invites_failed">Die Einladung konnte nicht beantwortet werden. Vielleicht wurde sie zurückgezogen.</string>

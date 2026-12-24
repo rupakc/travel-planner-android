@@ -3,6 +3,7 @@
 <resources>
     <string name="trips_invites_title">行程邀请</string>
     <string name="trips_invites_text">%1$s 邀请你一起编辑“%2$s”。</string>
+    <string name="trips_invites_text_view">%1$s 邀请你查看“%2$s”。</string>
     <string name="trips_invites_accept">接受</string>
     <string name="trips_invites_decline">拒绝</string>
     <string name="trips_invites_failed">无法回复该邀请，它可能已被撤回。</string>

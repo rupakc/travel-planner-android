@@ -3,6 +3,7 @@
 <resources>
     <string name="trips_invites_title">योजना के आमंत्रण</string>
     <string name="trips_invites_text">%1$s ने आपको “%2$s” को साथ मिलकर संपादित करने के लिए आमंत्रित किया है।</string>
+    <string name="trips_invites_text_view">%1$s ने आपको “%2$s” देखने के लिए आमंत्रित किया है।</string>
     <string name="trips_invites_accept">स्वीकार करें</string>
     <string name="trips_invites_decline">अस्वीकार करें</string>
     <string name="trips_invites_failed">इस आमंत्रण का उत्तर नहीं दिया जा सका। हो सकता है इसे वापस ले लिया गया हो।</string>

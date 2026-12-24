@@ -44,12 +44,14 @@ import io.github.rupakc.travelplanner.core.model.nearby.NearbyRequest
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyResponse
 import io.github.rupakc.travelplanner.core.model.plan.AddCollaboratorRequest
 import io.github.rupakc.travelplanner.core.model.plan.Collaborator
+import io.github.rupakc.travelplanner.core.model.plan.CollaboratorRoleRequest
 import io.github.rupakc.travelplanner.core.model.plan.CreatePlanRequest
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanInvites
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameResponse
+import io.github.rupakc.travelplanner.core.model.plan.RemoveCollaboratorResponse
 import io.github.rupakc.travelplanner.core.model.plan.ShareTokenResponse
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.plan.SuccessResponse
@@ -288,11 +290,19 @@ interface PlansApi {
         @Path("id") id: Long,
     ): PlanCollaborators
 
-    /** Invite [body] as an editor (owner only; `409` past 10, `404` unknown user). */
+    /** Invite [body] to edit or view (owner only; `409` past 10, `404` unknown user). */
     @POST("api/plans/{id}/collaborators")
     suspend fun addCollaborator(
         @Path("id") id: Long,
         @Body body: AddCollaboratorRequest,
+    ): Collaborator
+
+    /** Let a collaborator edit or only view (owner only). */
+    @PUT("api/plans/{id}/collaborators/{username}")
+    suspend fun setCollaboratorRole(
+        @Path("id") id: Long,
+        @Path("username") username: String,
+        @Body body: CollaboratorRoleRequest,
     ): Collaborator
 
     /** The owner removes anyone; a collaborator removes themselves. */
@@ -300,7 +310,7 @@ interface PlansApi {
     suspend fun removeCollaborator(
         @Path("id") id: Long,
         @Path("username") username: String,
-    ): SuccessResponse
+    ): RemoveCollaboratorResponse
 
     /** Invitations waiting for the signed-in user; `404` on an older backend. */
     @GET("api/plan-invites")

@@ -15,4 +15,10 @@
     <string name="plan_collab_load_failed">Couldn\'t load collaborators.</string>
     <string name="plan_collab_pending">Invited</string>
     <string name="plan_collab_withdraw_a11y">Withdraw invitation: %1$s</string>
+    <string name="plan_collab_role_label">What they can do</string>
+    <string name="plan_collab_role_for">What %1$s can do</string>
+    <string name="plan_collab_role_editor">Can edit</string>
+    <string name="plan_collab_role_viewer">Can view</string>
+    <string name="plan_collab_role_failed">Couldn\'t change that. Please try again.</string>
+    <string name="plan_collab_link_replaced">This plan’s public link was replaced. The old link no longer works.</string>
 </resources>

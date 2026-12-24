@@ -15,4 +15,10 @@
     <string name="plan_collab_load_failed">Mitbearbeitende konnten nicht geladen werden.</string>
     <string name="plan_collab_pending">Eingeladen</string>
     <string name="plan_collab_withdraw_a11y">Einladung zurückziehen: %1$s</string>
+    <string name="plan_collab_role_label">Was die Person darf</string>
+    <string name="plan_collab_role_for">Was %1$s darf</string>
+    <string name="plan_collab_role_editor">Kann bearbeiten</string>
+    <string name="plan_collab_role_viewer">Kann ansehen</string>
+    <string name="plan_collab_role_failed">Das konnte nicht geändert werden. Bitte versuche es erneut.</string>
+    <string name="plan_collab_link_replaced">Der öffentliche Link dieses Plans wurde ersetzt. Der alte Link funktioniert nicht mehr.</string>
 </resources>

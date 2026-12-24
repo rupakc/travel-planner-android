@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -126,5 +127,23 @@ class CollaboratorsSectionTest {
         compose.onNodeWithContentDescription("Withdraw invitation: bob").performClick()
         assertEquals(CollaboratorsEvent.Remove("bob"), events.single())
         compose.onNodeWithContentDescription("Remove collaborator carol").assertExists()
+    }
+
+    @Test
+    fun `the owner chooses what each person can do`() {
+        show(ready(me = "alice").copy(collaborators = listOf(Collaborator("bob", Collaborator.ROLE_VIEWER))))
+        compose.onNodeWithContentDescription("What bob can do").assertExists()
+        compose.onNodeWithTag("collaborator_role_bob_viewer").assertIsSelected()
+        compose.onNodeWithTag("collaborator_role_bob_editor").performClick()
+        compose.onNodeWithTag("collab_invite_role_viewer").performClick()
+        assertEquals(listOf(CollaboratorsEvent.ChangeRole("bob", false), CollaboratorsEvent.InviteRoleChanged(true)), events)
+    }
+
+    @Test
+    fun `a collaborator sees who can only view, and a replaced link is announced`() {
+        show(ready(me = "bob").copy(collaborators = listOf(Collaborator("bob"), Collaborator("carol", Collaborator.ROLE_VIEWER)), linkReplaced = true))
+        compose.onNodeWithText("Can view").assertExists()
+        compose.onNodeWithText("Can edit").assertDoesNotExist()
+        compose.onNodeWithTag("collab_link_replaced").assertExists()
     }
 }

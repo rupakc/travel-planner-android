@@ -15,4 +15,10 @@
     <string name="plan_collab_load_failed">No se pudieron cargar los colaboradores.</string>
     <string name="plan_collab_pending">Invitación enviada</string>
     <string name="plan_collab_withdraw_a11y">Retirar invitación: %1$s</string>
+    <string name="plan_collab_role_label">Qué puede hacer</string>
+    <string name="plan_collab_role_for">Qué puede hacer %1$s</string>
+    <string name="plan_collab_role_editor">Puede editar</string>
+    <string name="plan_collab_role_viewer">Puede ver</string>
+    <string name="plan_collab_role_failed">No se pudo cambiar. Inténtalo de nuevo.</string>
+    <string name="plan_collab_link_replaced">El enlace público de este plan se ha sustituido. El enlace anterior ya no funciona.</string>
 </resources>

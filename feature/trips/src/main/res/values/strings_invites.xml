@@ -3,6 +3,7 @@
 <resources>
     <string name="trips_invites_title">Plan invitations</string>
     <string name="trips_invites_text">%1$s invited you to edit “%2$s” together.</string>
+    <string name="trips_invites_text_view">%1$s invited you to view “%2$s”.</string>
     <string name="trips_invites_accept">Accept</string>
     <string name="trips_invites_decline">Decline</string>
     <string name="trips_invites_failed">That invitation couldn\'t be answered. It may have been withdrawn.</string>

@@ -247,7 +247,7 @@ class TripViewModel
             _state.update { s -> s.edit?.let { s.copy(edit = it.change()) } ?: s }
 
         private fun openEditPlan() {
-            val plan = _state.value.plan ?: return
+            val plan = _state.value.plan?.takeUnless { it.isViewOnly } ?: return
             _state.update { it.copy(edit = TripEdit(original = plan, name = plan.name, selections = plan.selections), failure = null) }
             telemetry.emit(TelemetryEvents.TRIP_ACTION, mapOf("action" to "edit_plan"))
         }
