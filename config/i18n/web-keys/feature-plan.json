@@ -45,7 +45,6 @@
     "plan_my_plan_title": "chat:drawer.title",
     "plan_new": "chat:drawer.new",
     "plan_no_selections": "plan:modal.empty",
-    "plan_over_budget": "plan:util.budgetOver",
     "plan_planned_spend": "misc:share.planned",
     "plan_refresh": "misc:nearby.refresh",
     "plan_remove_a11y": "itinerary:tours.removeAria",
@@ -58,7 +57,6 @@
     "plan_time_afternoon": "itinerary:time.afternoon",
     "plan_time_evening": "itinerary:time.evening",
     "plan_time_morning": "itinerary:time.morning",
-    "plan_under_budget": "plan:util.budgetUnder",
     "plan_undo": "plan:best.undo",
     "plan_update": "chat:drawer.update",
     "plan_updated": "chat:drawer.msg.updated"

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_budget_check_within">Contrôle du budget : environ %1$s pour tout le groupe, dans votre budget de %2$s. Ce sont des estimations.</string>
+    <string name="results_budget_check_depends">Contrôle du budget : %1$s pour tout le groupe, selon le vol et l’hôtel choisis. Votre budget est de %2$s. Ce sont des estimations.</string>
+    <string name="results_budget_check_may_be_over">Contrôle du budget : même les options les moins chères reviennent à environ %1$s pour tout le groupe. Votre budget est de %2$s. Ce sont des estimations.</string>
+    <string name="results_budget_check_over">Contrôle du budget : les tarifs en direct dépassent à eux seuls votre budget de %1$s. Les options les moins chères coûtent %2$s pour tout le groupe.</string>
+    <string name="results_budget_check_cannot_tell">Contrôle du budget : impossible de dire si cela tient dans votre budget de %1$s, car une partie du voyage n’a pas de prix.</string>
+    <string name="results_engine_over_budget_title_sure">Le voyage coûte plus que votre budget</string>
+    <string name="results_engine_over_budget_title_maybe">Le voyage pourrait coûter plus que votre budget</string>
+    <string name="results_engine_over_budget_detail">Même les options les moins chères reviennent à environ %1$s pour tout le groupe ; votre budget est de %2$s.</string>
+</resources>

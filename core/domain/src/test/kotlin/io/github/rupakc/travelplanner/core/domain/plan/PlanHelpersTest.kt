@@ -118,8 +118,10 @@ class PlanHelpersTest {
     }
 
     @Test
-    fun `computePlanCostBreakdown - assumes 7 nights for a nightly-rate hotel when dates are unknown`() {
-        assertEquals(700.0, computePlanCostBreakdown(selectionsOf(obj("hotel" to mapOf("price_per_night_usd" to 100))))[0].amount, 0.0)
+    fun `computePlanCostBreakdown - never assumes seven nights, a nightly rate without dates has no price`() {
+        val sel = selectionsOf(obj("hotel" to mapOf("name" to "Lumen", "price_per_night_usd" to 100)))
+        assertEquals(emptyList<CostPart>(), computePlanCostBreakdown(sel))
+        assertEquals(listOf(UnknownCost(CostKind.HOTEL, "Lumen", UnknownReason.NO_DATES)), planCostDetail(sel, TripFacts()).unknown)
     }
 
     @Test
@@ -165,6 +167,9 @@ class PlanHelpersTest {
         val req = TravelSearchRequest(origin = "A", destination = "B", departureDate = "2027-04-01", returnDate = "2027-04-05", nationality = "X")
         assertEquals(computePlanCost(sel, req), computePlanCost(sel, "2027-04-01", "2027-04-05"), 0.0)
         assertEquals(400.0, computePlanCost(sel, "2027-04-01", "2027-04-05"), 0.0)
-        assertEquals(700.0, computePlanCost(sel, null, null), 0.0)
+        assertEquals(0.0, computePlanCost(sel, null, null), 0.0)
+        // for the whole party: two travellers need one room, four need two
+        assertEquals(400.0, computePlanCost(sel, "2027-04-01", "2027-04-05", travellers = 2), 0.0)
+        assertEquals(800.0, computePlanCost(sel, "2027-04-01", "2027-04-05", travellers = 4), 0.0)
     }
 }

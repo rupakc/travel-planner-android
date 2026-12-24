@@ -197,7 +197,26 @@ data class StressTestData(
     val iterations: LenientInt = null,
     /** Accepted revisions; null on an older backend. */
     val revisions: LenientInt = null,
+    /**
+     * The rule-based budget check (arithmetic on the server's money ledger, never the agent's); null without a budget
+     * on the request, on an older backend, or when the checks are off.
+     */
+    @SerialName("budget_check") val budgetCheck: BudgetCheck? = null,
 ) : SectionData
+
+/**
+ * `stress_test.budget_check`: how the plan stands against the budget, every amount for the whole party.
+ * [verdict] is `over`, `may_be_over`, `cannot_tell`, `within` or `depends`; [lo]..[hi] is the range from the
+ * cheapest to the dearest options (null when nothing has a price).
+ */
+@Serializable
+data class BudgetCheck(
+    val verdict: LenientString = null,
+    val limit: LenientDouble = null,
+    val lo: LenientDouble = null,
+    val hi: LenientDouble = null,
+    val unknown: LenientInt = null,
+)
 
 @Serializable
 data class StressFinding(
@@ -214,6 +233,12 @@ data class StressFinding(
     val detail: String? = null,
     /** A high finding the itinerary loop could not fix; null/false otherwise. */
     val unresolved: LenientBoolean = null,
+    /** `agent` (the reviewing agent) or `engine` (a rule-based check); null on an older backend. */
+    val origin: LenientString = null,
+    /** Stable code of a rule-based finding (`over_budget`), with [certainty] (`clashes` / `may_clash`) and [params]. */
+    val code: LenientString = null,
+    val certainty: LenientString = null,
+    val params: JsonObject? = null,
 )
 
 /** A high finding fixed by the itinerary loop (`stress_test.mitigated[]`). */

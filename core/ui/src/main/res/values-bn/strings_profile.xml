@@ -19,7 +19,7 @@
     <string name="feature_deal_alerts_title">ডিল অ্যালার্ট</string>
     <string name="feature_deal_alerts_description">ফ্লাইট, হোটেল, অ্যাক্টিভিটি ও ভ্রমণ ট্র্যাক করুন এবং দাম কমলে জানুন।</string>
     <string name="feature_best_value_description">এক ট্যাপে সেরা ভ্যালুর ফ্লাইট, হোটেল ও অ্যাক্টিভিটি আপনার প্ল্যানে যোগ করুন।</string>
-    <string name="feature_budget_planner_description">বাজেট জনপ্রতি ভাগ করুন এবং দেখুন ফলাফলের মধ্যে কী কী মানানসই।</string>
+    <string name="feature_budget_planner_description">বাজেট ভাগ করুন এবং দেখুন ফলাফলের মধ্যে কী কী মানানসই।</string>
     <string name="feature_compare_title">তুলনা</string>
     <string name="feature_compare_description">২–৩টি গন্তব্য পাশাপাশি তুলনা করুন: খরচ, ফ্লাইট, হোটেল, আবহাওয়া ও ভিসা।</string>
     <string name="feature_surprise_me_title">চমকে দিন</string>

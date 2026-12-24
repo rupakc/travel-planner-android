@@ -196,4 +196,20 @@ class CarbonRequestsTest {
         assertTrue(JourneyFlags(ClientConfigDto(features = FeaturesDto(carbon = 1))).carbon)
         assertFalse(JourneyFlags(null).carbon)
     }
+
+    @Test
+    fun `a re-planned search sends its carbon targets, an ordinary one sends none`() {
+        fun search(json: String) = Json.parseToJsonElement(json).jsonObject
+        assertEquals(emptyMap<String, Any>(), CarbonRequests.replanTargets(search("""{"origin":"LHR"}""")))
+        assertEquals(emptyMap<String, Any>(), CarbonRequests.replanTargets(null))
+        val sent =
+            CarbonRequests.replanTargets(
+                search("""{"carbon_target_kg":420,"carbon_targets":{"food":60,"transport":12.5,"bogus":3,"stays":-1,"flights":"x"}}"""),
+            )
+        assertEquals("""{target_kg=420.0, targets={"transport":12.5,"food":60.0}}""", sent.toString())
+        val body = CarbonRequests.fromResults(search("""{"origin":"LHR","carbon_target_kg":300}"""), null, null, null, CarbonDiet.MIXED)
+        assertEquals("300.0", body["target_kg"].toString())
+        val plain = CarbonRequests.fromResults(search("""{"origin":"LHR"}"""), null, null, null, CarbonDiet.MIXED)
+        assertTrue("target_kg" !in plain && "targets" !in plain)
+    }
 }

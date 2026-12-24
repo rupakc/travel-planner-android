@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The rule-based budget check of the Trip Health Check (web sections:tripOptimization.budget.*, .engine.*). -->
+    <string name="results_budget_check_within">Budget check: about %1$s for the whole party, within your %2$s budget. These are estimates.</string>
+    <string name="results_budget_check_depends">Budget check: %1$s for the whole party, depending on the flight and hotel you pick. Your budget is %2$s. These are estimates.</string>
+    <string name="results_budget_check_may_be_over">Budget check: even the cheapest options come to about %1$s for the whole party. Your budget is %2$s. These are estimates.</string>
+    <string name="results_budget_check_over">Budget check: the live fares alone come to more than your %1$s budget. The cheapest options cost %2$s for the whole party.</string>
+    <string name="results_budget_check_cannot_tell">Budget check: we cannot tell whether this fits your %1$s budget, because part of the trip has no price.</string>
+    <string name="results_engine_over_budget_title_sure">The trip costs more than your budget</string>
+    <string name="results_engine_over_budget_title_maybe">The trip may cost more than your budget</string>
+    <string name="results_engine_over_budget_detail">Even the cheapest options come to about %1$s for the whole party; your budget is %2$s.</string>
+</resources>

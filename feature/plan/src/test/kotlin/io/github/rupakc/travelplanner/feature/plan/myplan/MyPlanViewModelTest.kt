@@ -98,7 +98,8 @@ class MyPlanViewModelTest {
                 val c = expectMostRecentItem().content!!
                 assertEquals(listOf(PlanCategory.HOTEL, PlanCategory.ACTIVITIES), c.groups.map { it.category })
                 assertEquals(2080.0, c.totalUsd, 0.0)
-                assertEquals(BudgetStatus(over = false, amount = 920), c.budgetStatus)
+                // under the budget, on AI-written prices
+                assertEquals(BudgetStatus(over = false, amount = 920, byEstimates = true), c.budgetStatus)
                 assertTrue(c.name, c.name.startsWith("The ") && c.name.contains(" Tokyo "))
                 assertTrue(c.dirty)
             }

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Money sentences shared by My Plan, Results and saved plans (web plan:cost.*, plan:util.budget*, results:flights.*). Everything is for the whole party; no badge. -->
+    <plurals name="ui_money_party">
+        <item quantity="one">Total for %1$d traveller.</item>
+        <item quantity="other">Total for all %1$d travellers.</item>
+    </plurals>
+    <string name="ui_money_per_person">%1$s per person</string>
+    <string name="ui_money_by_estimates">By estimates: these prices were written by AI and are not live prices.</string>
+    <plurals name="ui_money_unknown">
+        <item quantity="one">%1$d item has no price and is not counted: %2$s.</item>
+        <item quantity="other">%1$d items have no price and are not counted: %2$s.</item>
+    </plurals>
+    <plurals name="ui_money_assume_rooms">
+        <item quantity="one">We assumed %1$d room: one for every two travellers.</item>
+        <item quantity="other">We assumed %1$d rooms: one for every two travellers.</item>
+    </plurals>
+    <string name="ui_money_assume_children">Children are counted at the full price.</string>
+    <string name="ui_money_assume_live_adults">The live fare prices every traveller as an adult.</string>
+    <string name="ui_money_assume_travellers">We do not know how many are travelling, so prices are for one traveller.</string>
+    <string name="ui_money_not_included">Meals and local transport are not included.</string>
+    <string name="ui_money_how_flight_party">live fare, already for all travellers</string>
+    <string name="ui_money_how_per_person">price per person × %1$d</string>
+    <string name="ui_money_how_flight_mixed">live fares as read; other fares per person × travellers</string>
+    <string name="ui_money_how_hotel">nightly rate × nights (%1$d) × rooms (%2$d)</string>
+    <string name="ui_money_budget_under">%1$s under budget</string>
+    <string name="ui_money_budget_over">%1$s over budget</string>
+    <string name="ui_money_budget_under_est">%1$s under budget, by estimates</string>
+    <string name="ui_money_budget_over_est">%1$s over budget, by estimates</string>
+    <plurals name="ui_money_budget_unknown">
+        <item quantity="one">Budget: cannot tell yet, %1$d item has no price</item>
+        <item quantity="other">Budget: cannot tell yet, %1$d items have no price</item>
+    </plurals>
+    <plurals name="ui_money_package_total">
+        <item quantity="one">Total for %1$d traveller. Prices written by AI are estimates.</item>
+        <item quantity="other">Total for all %1$d travellers. Prices written by AI are estimates.</item>
+    </plurals>
+    <plurals name="ui_money_budget_for_party">
+        <item quantity="one">for %1$d traveller</item>
+        <item quantity="other">for all %1$d travellers together</item>
+    </plurals>
+    <string name="ui_money_fare_per_person">per person</string>
+    <string name="ui_money_fare_round_trip_per_person">round-trip / person</string>
+    <plurals name="ui_money_fare_party_total">
+        <item quantity="one">total for %1$d traveller</item>
+        <item quantity="other">total for %1$d travellers</item>
+    </plurals>
+    <plurals name="ui_money_fare_round_trip_party_total">
+        <item quantity="one">round-trip, total for %1$d traveller</item>
+        <item quantity="other">round-trip, total for %1$d travellers</item>
+    </plurals>
+    <plurals name="ui_money_for_travellers">
+        <item quantity="one">for %1$d traveller</item>
+        <item quantity="other">for %1$d travellers</item>
+    </plurals>
+    <string name="ui_money_some_estimates">Some of these prices were written by AI and are not live prices.</string>
+    <string name="ui_money_package_rows_note">Prices in the list are as listed: per person for flights and activities written by AI, already for everyone for live fares.</string>
+    <string name="ui_money_kind_flights">Flights</string>
+    <string name="ui_money_kind_hotel">Hotel</string>
+    <string name="ui_money_kind_activities">Activities</string>
+    <string name="ui_money_kind_sim">SIM / eSIM</string>
+</resources>

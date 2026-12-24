@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -77,6 +78,7 @@ internal fun healthCategoryEmoji(category: String?): String =
         "weather" -> "🌧️"
         "budget" -> "💸"
         "logistics" -> "🧭"
+        "carbon" -> "🌱"
         else -> "🔎"
     }
 
@@ -131,12 +133,16 @@ internal fun HealthBody(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
                     InfoPill(stringResource(overall.label), tone = overall.tone())
                     data.summary?.takeIf { it.isNotBlank() }?.let { Text(it, style = TravelTheme.typography.bodyMedium) }
+                    // The rule-based budget check: a sentence, never a badge
+                    budgetCheckSentence(data.budgetCheck)?.let {
+                        Text(it, style = TravelTheme.typography.bodySmall, modifier = Modifier.testTag("budget_check"))
+                    }
                     MetaText(stringResource(R.string.health_caption))
                     RecheckLine(view, rechecking, onRecheck)
                 }
             }
         }
-        val findings = sortedFindings(data.findings)
+        val findings = sortedFindings(localizedFindings(data.findings))
         if (data.mitigated != null) {
             TripOptimizationBody(data, replanEnabled = replanEnabled, onReplan = onReplan, onStage = onStage)
         } else if (findings.isEmpty()) {

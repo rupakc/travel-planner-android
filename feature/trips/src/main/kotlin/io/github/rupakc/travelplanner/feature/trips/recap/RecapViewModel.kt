@@ -149,7 +149,7 @@ class RecapViewModel
                     return@launch
                 }
                 val cost =
-                    (plan as? AppResult.Success)?.value?.let { computePlanCost(it.selections, recap.startDate, recap.endDate) }?.takeIf { it > 0 }
+                    (plan as? AppResult.Success)?.value?.let { computePlanCost(it.selections, it.searchData) }?.takeIf { it > 0 }
                 _state.update {
                     it.copy(
                         loading = false,

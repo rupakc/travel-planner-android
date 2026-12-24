@@ -18,7 +18,8 @@ import kotlinx.serialization.json.buildJsonObject
 object StressTestPayloads {
     /**
      * Body for re-checking the edited itinerary. [flights]/[visa]/[weather] are the sections' raw JSON
-     * (verification is stripped); null when the section never arrived.
+     * (verification is stripped); null when the section never arrived. [hotels] travels as prices only,
+     * so the server's budget check can price the stay.
      */
     fun build(
         request: TravelSearchRequest,
@@ -27,6 +28,7 @@ object StressTestPayloads {
         flights: JsonObject? = null,
         visa: JsonObject? = null,
         weather: JsonObject? = null,
+        hotels: JsonObject? = null,
     ): StressTestPayload =
         StressTestPayload(
             request = request.copy(returnDate = request.returnDate?.ifEmpty { null }),
@@ -34,7 +36,17 @@ object StressTestPayloads {
             flights = flights?.withoutVerification(),
             visa = visa?.withoutVerification(),
             weather = weather?.withoutVerification(),
+            hotels = hotelPrices(hotels),
         )
+
+    private val HOTEL_PRICE_FIELDS = listOf("name", "price_per_night_usd", "total_price_usd")
+
+    /** Just the prices: the budget check reads nothing else from a hotel. Null for a missing or failed section. */
+    internal fun hotelPrices(section: JsonObject?): JsonObject? {
+        val results = section?.takeIf { it["error"] == null || it["error"] is JsonNull }?.get("results") as? JsonArray ?: return null
+        val trimmed = results.filterIsInstance<JsonObject>().map { h -> JsonObject(h.filterKeys { it in HOTEL_PRICE_FIELDS }) }
+        return JsonObject(mapOf("results" to JsonArray(trimmed)))
+    }
 
     /** Identifies the edited itinerary a re-check ran against (layout + edits). */
     fun recheckFingerprint(itinerary: ItineraryData, selections: PlanSelections): String = editedItinerary(itinerary, selections)["days"].toString()

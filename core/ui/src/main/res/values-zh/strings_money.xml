@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="ui_money_party">
+        <item quantity="other">全部 %1$d 位旅客的总价。</item>
+    </plurals>
+    <string name="ui_money_per_person">每人 %1$s</string>
+    <string name="ui_money_by_estimates">按估算：这些价格由 AI 写出，并非实时价格。</string>
+    <plurals name="ui_money_unknown">
+        <item quantity="other">%1$d 项没有价格，未计入：%2$s。</item>
+    </plurals>
+    <plurals name="ui_money_assume_rooms">
+        <item quantity="other">我们按 %1$d 间房计算：每两位旅客一间。</item>
+    </plurals>
+    <string name="ui_money_assume_children">儿童按全价计算。</string>
+    <string name="ui_money_assume_live_adults">实时票价把每位旅客都按成人计算。</string>
+    <string name="ui_money_assume_travellers">我们不知道出行人数，因此价格按一位旅客计算。</string>
+    <string name="ui_money_not_included">不含餐饮和当地交通。</string>
+    <string name="ui_money_how_flight_party">实时票价，已含全部旅客</string>
+    <string name="ui_money_how_per_person">每人价格 × %1$d</string>
+    <string name="ui_money_how_flight_mixed">实时票价按原价；其他票价为每人价格 × 人数</string>
+    <string name="ui_money_how_hotel">每晚价格 × 晚数（%1$d）× 房间数（%2$d）</string>
+    <string name="ui_money_budget_under">低于预算 %1$s</string>
+    <string name="ui_money_budget_over">超出预算 %1$s</string>
+    <string name="ui_money_budget_under_est">按估算低于预算 %1$s</string>
+    <string name="ui_money_budget_over_est">按估算超出预算 %1$s</string>
+    <plurals name="ui_money_budget_unknown">
+        <item quantity="other">预算：尚无法判断，有 %1$d 项没有价格</item>
+    </plurals>
+    <plurals name="ui_money_package_total">
+        <item quantity="other">全部 %1$d 位旅客的总价。AI 写出的价格为估算。</item>
+    </plurals>
+    <plurals name="ui_money_budget_for_party">
+        <item quantity="other">全部 %1$d 位旅客合计</item>
+    </plurals>
+    <string name="ui_money_fare_per_person">每人</string>
+    <string name="ui_money_fare_round_trip_per_person">往返 / 每人</string>
+    <plurals name="ui_money_fare_party_total">
+        <item quantity="other">%1$d 位旅客合计</item>
+    </plurals>
+    <plurals name="ui_money_fare_round_trip_party_total">
+        <item quantity="other">往返，%1$d 位旅客合计</item>
+    </plurals>
+    <plurals name="ui_money_for_travellers">
+        <item quantity="other">%1$d 位旅客</item>
+    </plurals>
+    <string name="ui_money_some_estimates">其中部分价格由 AI 写出，并非实时价格。</string>
+    <string name="ui_money_package_rows_note">列表中的价格按原样显示：AI 写出的航班和活动为每人价格，实时票价已含所有人。</string>
+    <string name="ui_money_kind_flights">航班</string>
+    <string name="ui_money_kind_hotel">酒店</string>
+    <string name="ui_money_kind_activities">活动</string>
+    <string name="ui_money_kind_sim">SIM / eSIM</string>
+</resources>

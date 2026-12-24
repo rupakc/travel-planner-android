@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.core.domain.alerts
 
+import io.github.rupakc.travelplanner.core.domain.plan.defaultRooms
 import io.github.rupakc.travelplanner.core.model.alerts.ActivityWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.HotelWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
@@ -11,7 +12,6 @@ import java.text.Normalizer
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Locale
-import kotlin.math.ceil
 import kotlin.math.roundToLong
 
 // Port of frontend/src/utils/hotelWatch.js and activityWatch.js.
@@ -22,7 +22,8 @@ data class HotelGuests(val adults: Int, val rooms: Int)
 fun hotelGuests(request: TravelSearchRequest?): HotelGuests {
     val counted = (request?.adults ?: 0) + (request?.seniors ?: 0) + (request?.children ?: 0)
     val guests = (counted.takeIf { it > 0 } ?: request?.numTravelers ?: 1).coerceIn(1, MAX_ADULTS)
-    val rooms = if (guests <= GUESTS_PER_ROOM) 1 else ceil(guests / GUESTS_PER_ROOM.toDouble()).toInt()
+    // The one room rule of the app (one per two travellers), as My Plan's cost and the carbon footprint
+    val rooms = defaultRooms(guests)
     return HotelGuests(guests, rooms)
 }
 
@@ -176,7 +177,6 @@ internal fun allocateDays(n: Int, totalDays: Int, nights: List<Int?>?): List<Int
 }
 
 private const val MAX_ADULTS = 16
-private const val GUESTS_PER_ROOM = 4
 private const val MAX_TRAVELLERS = 20
 private const val MIN_CONTAINED = 6
 private val ISO_DAY = Regex("^\\d{4}-\\d{2}-\\d{2}$")

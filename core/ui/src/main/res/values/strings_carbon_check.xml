@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Did the re-planned trip meet its carbon targets? (web results:carbon.check.*) -->
+    <string name="ui_carbon_check_met">Your target was %1$s kg. This plan comes to %2$s kg: target met, by our estimates.</string>
+    <string name="ui_carbon_check_missed">Your target was %1$s kg. This plan comes to %2$s kg: %3$s kg over.</string>
+    <string name="ui_carbon_check_cannot_tell">We could not measure this plan against your %1$s kg target.</string>
+    <string name="ui_carbon_check_cat_missed">%1$s: %2$s kg, %3$s kg over its %4$s kg target.</string>
+    <string name="ui_carbon_check_levers">The smallest change that would reach it: %1$s.</string>
+    <string name="ui_carbon_check_lever_item">%1$s (−%2$s kg)</string>
+    <string name="ui_carbon_check_unreachable">This target cannot be reached with the changes we can measure. The lowest we can measure is about %1$s kg.</string>
+    <string name="ui_carbon_check_left_out">Some parts of the trip are not counted in this figure.</string>
+    <string name="ui_carbon_check_mixed_flights">The flights are measured in two different ways, so their total is approximate.</string>
+    <string name="ui_carbon_lever_economy_cabin">Fly economy</string>
+    <string name="ui_carbon_lever_nonstop">Fly non-stop</string>
+    <string name="ui_carbon_lever_rail">Take the train instead of flying</string>
+    <string name="ui_carbon_lever_share_rooms">Share rooms</string>
+    <string name="ui_carbon_lever_public_transport">Use public transport</string>
+    <string name="ui_carbon_lever_walk_cycle">Walk or cycle</string>
+    <string name="ui_carbon_lever_intercity_rail">Go between cities by train</string>
+    <string name="ui_carbon_lever_diet">Meals: %1$s</string>
+    <string name="ui_carbon_lever_skip_motorised">Skip boat trips, coach tours and drives</string>
+</resources>

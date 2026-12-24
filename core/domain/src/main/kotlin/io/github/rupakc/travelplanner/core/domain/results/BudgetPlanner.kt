@@ -1,7 +1,9 @@
 package io.github.rupakc.travelplanner.core.domain.results
 
-import io.github.rupakc.travelplanner.core.domain.plan.DEFAULT_TRIP_NIGHTS
-import io.github.rupakc.travelplanner.core.domain.plan.daysBetween
+import io.github.rupakc.travelplanner.core.domain.plan.defaultRooms
+import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
+import io.github.rupakc.travelplanner.core.domain.plan.stayForParty
+import io.github.rupakc.travelplanner.core.domain.plan.tripNightsOrNull
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
@@ -15,8 +17,10 @@ import kotlin.math.roundToLong
 /**
  * Port of `frontend/src/utils/budgetPlanner.js`: splits the trip budget into
  * Flights / Stay / Activities / Everything else and checks the loaded results
- * against each share. Units follow My Plan: flight `price_usd` per person, hotel
- * nightly × nights, activity `price_usd`. Unknown prices never fit and are never "over".
+ * against each share. The budget and every share are for the WHOLE PARTY, and so is every
+ * price compared with them (the money ledger, `plan/TripCost.kt`): a live fare as read, an
+ * AI-written fare and an activity price × travellers, a hotel rate × nights × rooms.
+ * Unknown prices never fit and are never "over".
  */
 object BudgetPlanner {
     private const val ACTIVITY_SHARE = 0.15
@@ -34,9 +38,10 @@ object BudgetPlanner {
 
     private fun positive(v: Double?): Double? = v?.takeIf { it.isFinite() && it > 0 }
 
-    /** Nights between the trip dates (min 1), default 7. */
-    fun tripNights(search: TravelSearchRequest?): Int =
-        daysBetween(search?.departureDate, search?.returnDate)?.let { max(1L, it).toInt() } ?: DEFAULT_TRIP_NIGHTS
+    /** Nights between the trip dates (min 1), or null without usable dates: seven nights are never assumed. */
+    fun tripNights(search: TravelSearchRequest?): Int? = tripNightsOrNull(search?.departureDate, search?.returnDate)
+
+    private fun travellers(search: TravelSearchRequest?): Int = search?.numTravelers?.takeIf { it >= 1 } ?: 1
 
     /** One flight leg's fares; a one-way/round-trip search is one leg. */
     private fun flightLegs(section: FlightsData?): List<List<Flight>> {
@@ -45,7 +50,8 @@ object BudgetPlanner {
         return listOf(section.results)
     }
 
-    private fun cheapestFare(fares: List<Flight>): Double? = fares.mapNotNull { positive(it.priceUsd) }.minOrNull()
+    /** The cheapest fare of a leg for the whole party. */
+    private fun cheapestFare(fares: List<Flight>, travellers: Int): Double? = fares.mapNotNull { fareForParty(it, travellers) }.minOrNull()
 
     private fun defaultsWithin(flights: Double, stay: Double, activities: Double, total: Double): BudgetAllocation {
         val f = min(flights, total)
@@ -58,10 +64,11 @@ object BudgetPlanner {
     fun defaultAllocation(search: TravelSearchRequest?, results: TripResults): BudgetAllocation? {
         val budget = positive(search?.budgetUsd) ?: return null
         val total = jsRound(budget)
-        val legCheapest = flightLegs(results.flights).mapNotNull(::cheapestFare)
+        val party = travellers(search)
+        val legCheapest = flightLegs(results.flights).mapNotNull { cheapestFare(it, party) }
         val flights = if (legCheapest.isNotEmpty()) ceilStep(legCheapest.sum()) else 0.0
-        val nightlies = results.hotels.okResults.mapNotNull { positive(it.pricePerNightUsd) }
-        val stay = if (nightlies.isNotEmpty()) ceilStep(median(nightlies) * tripNights(search)) else 0.0
+        val stays = results.hotels.okResults.mapNotNull { stayForParty(it, tripNights(search), defaultRooms(party)) }
+        val stay = if (stays.isNotEmpty()) ceilStep(median(stays)) else 0.0
         return defaultsWithin(flights, stay, roundStep(total * ACTIVITY_SHARE), total)
     }
 
@@ -86,41 +93,42 @@ object BudgetPlanner {
         return BudgetAllocation(f, s, a, t - (f + s + a))
     }
 
-    private fun fitFlights(section: FlightsData?, share: Double): FitSet {
+    private fun fitFlights(section: FlightsData?, share: Double, travellers: Int): FitSet {
         val fits = linkedSetOf<String>()
         val over = linkedSetOf<String>()
         val legs = flightLegs(section)
         val multi = section?.legs?.isNotEmpty() == true
-        val cheapest = legs.map(::cheapestFare)
+        val cheapest = legs.map { cheapestFare(it, travellers) }
         val cheapestTotal = cheapest.sumOf { it ?: 0.0 }
         legs.forEachIndexed { i, fares ->
             val legCheapest = cheapest[i] ?: return@forEachIndexed
             val cap = if (multi) share * legCheapest / cheapestTotal else share
             for (f in fares) {
-                val p = positive(f.priceUsd) ?: continue
+                val p = fareForParty(f, travellers) ?: continue
                 (if (fitsWithin(p, cap)) fits else over).add(flightKey(f))
             }
         }
         return FitSet(fits, over)
     }
 
-    private fun fitHotels(hotels: List<Hotel>, share: Double, nights: Int): FitSet {
+    private fun fitHotels(hotels: List<Hotel>, share: Double, nights: Int?, rooms: Int): FitSet {
         val fits = linkedSetOf<String>()
         val over = linkedSetOf<String>()
         for (h in hotels) {
             val name = h.name?.takeIf(String::isNotEmpty)
-            val nightly = positive(h.pricePerNightUsd)
-            if (name != null && nightly != null) (if (fitsWithin(nightly * nights, share)) fits else over).add(name)
+            val stay = stayForParty(h, nights, rooms)
+            if (name != null && stay != null) (if (fitsWithin(stay, share)) fits else over).add(name)
         }
         return FitSet(fits, over)
     }
 
-    private fun pickActivities(results: TripResults, share: Double): ActivityFit {
+    private fun pickActivities(results: TripResults, share: Double, travellers: Int): ActivityFit {
         data class Priced(val name: String, val index: Int, val price: Double, val score: Double?)
         val priced =
             results.activities.okResults.mapIndexedNotNull { i, a ->
                 val name = a.name?.takeIf(String::isNotEmpty) ?: return@mapIndexedNotNull null
-                val p = a.priceUsd?.takeIf { it.isFinite() && it >= 0 } ?: return@mapIndexedNotNull null
+                // An activity price is per person: the party pays it once for each traveller
+                val p = a.priceUsd?.takeIf { it.isFinite() && it >= 0 }?.let { it * travellers } ?: return@mapIndexedNotNull null
                 Priced(name, i, p, a.similarityScore?.takeIf { it.isFinite() })
             }
         val sorted =
@@ -148,11 +156,15 @@ object BudgetPlanner {
     /** Which loaded flights, hotels and activities fit [allocation]. */
     fun fitResults(results: TripResults, allocation: BudgetAllocation, search: TravelSearchRequest?): BudgetFit {
         val nights = tripNights(search)
+        val party = travellers(search)
+        val rooms = defaultRooms(party)
         return BudgetFit(
-            hotels = fitHotels(results.hotels.okResults, allocation.stay, nights),
-            flights = fitFlights(results.flights, allocation.flights),
-            activities = pickActivities(results, allocation.activities),
+            hotels = fitHotels(results.hotels.okResults, allocation.stay, nights, rooms),
+            flights = fitFlights(results.flights, allocation.flights, party),
+            activities = pickActivities(results, allocation.activities, party),
             nights = nights,
+            rooms = rooms,
+            travellers = party,
         )
     }
 
@@ -168,7 +180,7 @@ private const val HALF = 0.5
 
 enum class BudgetCategory { FLIGHTS, STAY, ACTIVITIES }
 
-/** A budget split in USD per person; [total] = sum of all four. */
+/** A budget split in USD for the whole party; [total] = sum of all four. */
 data class BudgetAllocation(val flights: Double, val stay: Double, val activities: Double, val other: Double) {
     val total: Double get() = flights + stay + activities + other
 
@@ -198,7 +210,15 @@ data class FitSet(val fits: Set<String>, val over: Set<String>) {
 
 data class ActivityFit(val picked: Set<String>, val spent: Double)
 
-data class BudgetFit(val hotels: FitSet, val flights: FitSet, val activities: ActivityFit, val nights: Int)
+/** [nights] is null without usable trip dates; [rooms] follows the one room rule; prices were compared for [travellers]. */
+data class BudgetFit(
+    val hotels: FitSet,
+    val flights: FitSet,
+    val activities: ActivityFit,
+    val nights: Int?,
+    val rooms: Int = 1,
+    val travellers: Int = 1,
+)
 
 /** Optional pool limits for the best-value package (from the budget planner). */
 data class PackageCaps(val hotel: ((Hotel) -> Boolean)? = null, val flight: ((Flight) -> Boolean)? = null)

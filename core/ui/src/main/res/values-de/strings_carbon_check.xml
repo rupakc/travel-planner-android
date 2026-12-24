@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_carbon_check_met">Dein Ziel war %1$s kg. Dieser Plan kommt auf %2$s kg: Ziel erreicht, nach unseren Schätzungen.</string>
+    <string name="ui_carbon_check_missed">Dein Ziel war %1$s kg. Dieser Plan kommt auf %2$s kg: %3$s kg zu viel.</string>
+    <string name="ui_carbon_check_cannot_tell">Wir konnten diesen Plan nicht an deinem Ziel von %1$s kg messen.</string>
+    <string name="ui_carbon_check_cat_missed">%1$s: %2$s kg, %3$s kg über dem Ziel von %4$s kg.</string>
+    <string name="ui_carbon_check_levers">Die kleinste Änderung, die es erreichen würde: %1$s.</string>
+    <string name="ui_carbon_check_lever_item">%1$s (−%2$s kg)</string>
+    <string name="ui_carbon_check_unreachable">Dieses Ziel ist mit den Änderungen, die wir messen können, nicht erreichbar. Der niedrigste messbare Wert liegt bei etwa %1$s kg.</string>
+    <string name="ui_carbon_check_left_out">Einige Teile der Reise sind in dieser Zahl nicht enthalten.</string>
+    <string name="ui_carbon_check_mixed_flights">Die Flüge werden auf zwei verschiedene Arten gemessen, ihre Summe ist daher ungefähr.</string>
+    <string name="ui_carbon_lever_economy_cabin">Economy fliegen</string>
+    <string name="ui_carbon_lever_nonstop">Nonstop fliegen</string>
+    <string name="ui_carbon_lever_rail">Zug statt Flug nehmen</string>
+    <string name="ui_carbon_lever_share_rooms">Zimmer teilen</string>
+    <string name="ui_carbon_lever_public_transport">Öffentliche Verkehrsmittel nutzen</string>
+    <string name="ui_carbon_lever_walk_cycle">Zu Fuß gehen oder Rad fahren</string>
+    <string name="ui_carbon_lever_intercity_rail">Zwischen Städten mit dem Zug fahren</string>
+    <string name="ui_carbon_lever_diet">Mahlzeiten: %1$s</string>
+    <string name="ui_carbon_lever_skip_motorised">Bootsfahrten, Bustouren und Autofahrten weglassen</string>
+</resources>

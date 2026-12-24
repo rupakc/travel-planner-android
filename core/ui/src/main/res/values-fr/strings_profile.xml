@@ -19,7 +19,7 @@
     <string name="feature_deal_alerts_title">Alertes de prix</string>
     <string name="feature_deal_alerts_description">Surveillez vols, hôtels, activités et voyages, et soyez prévenu quand les prix baissent.</string>
     <string name="feature_best_value_description">Ajoutez à votre plan le vol, l’hôtel et les activités au meilleur rapport qualité-prix en un geste.</string>
-    <string name="feature_budget_planner_description">Répartissez votre budget par personne et voyez ce qui rentre dans vos résultats.</string>
+    <string name="feature_budget_planner_description">Répartissez votre budget et voyez ce qui rentre dans vos résultats.</string>
     <string name="feature_compare_title">Comparer</string>
     <string name="feature_compare_description">Comparez 2 à 3 destinations côte à côte : coût, vol, hôtel, météo et visa.</string>
     <string name="feature_surprise_me_title">Surprenez-moi</string>

@@ -22,7 +22,7 @@
     <string name="feature_best_value_title">Paquete con mejor relación calidad-precio</string>
     <string name="feature_best_value_description">Añade a tu plan el vuelo, el hotel y las actividades con mejor relación calidad-precio en un toque.</string>
     <string name="feature_budget_planner_title">Planificador de presupuesto</string>
-    <string name="feature_budget_planner_description">Divide tu presupuesto por persona y mira qué encaja en tus resultados.</string>
+    <string name="feature_budget_planner_description">Divide tu presupuesto y mira qué encaja en tus resultados.</string>
     <string name="feature_compare_title">Comparar</string>
     <string name="feature_compare_description">Compara 2–3 destinos: coste, vuelo, hotel, tiempo y visado.</string>
     <string name="feature_surprise_me_title">Sorpréndeme</string>

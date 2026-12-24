@@ -1,0 +1,169 @@
+package io.github.rupakc.travelplanner.core.ui.money
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.CostAssumption
+import io.github.rupakc.travelplanner.core.domain.plan.CostCategory
+import io.github.rupakc.travelplanner.core.domain.plan.CostKind
+import io.github.rupakc.travelplanner.core.domain.plan.FlightsPricing
+import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
+import io.github.rupakc.travelplanner.core.domain.plan.UnknownCost
+import io.github.rupakc.travelplanner.core.domain.plan.isPartyFare
+import io.github.rupakc.travelplanner.core.model.section.Flight
+import io.github.rupakc.travelplanner.core.ui.R
+import io.github.rupakc.travelplanner.core.ui.format.localPrice
+
+/*
+ * Money said in sentences, the same on every screen (web `utils/planHelpers.js`, `utils/fareLabel.js`,
+ * `components/CostBreakdown.jsx`). Everything is for the whole party. Nothing here is a badge.
+ */
+
+/**
+ * How a plan stands against the budget: "$200 over budget, by estimates", "$1,000 under budget", or
+ * "Budget: cannot tell yet, 1 item has no price" when a price is missing ("under" is then never claimed).
+ */
+@Composable
+fun budgetStatusLabel(status: BudgetStatus): String {
+    if (status.unknown) return pluralStringResource(R.plurals.ui_money_budget_unknown, status.unknownCount, status.unknownCount)
+    val amount = localPrice(status.amount.toDouble())
+    val id =
+        when {
+            status.over && status.byEstimates -> R.string.ui_money_budget_over_est
+            status.over -> R.string.ui_money_budget_over
+            status.byEstimates -> R.string.ui_money_budget_under_est
+            else -> R.string.ui_money_budget_under
+        }
+    return stringResource(id, amount)
+}
+
+/**
+ * What a fare's price covers: "per person", or "total for 2 travellers" for a live fare of a party
+ * (a live fare is already the total for all travellers; an AI-written fare is per person).
+ */
+@Composable
+fun fareUnitLabel(fare: Flight, travellers: Int, roundTrip: Boolean = false): String {
+    val n = travellers.coerceAtLeast(1)
+    return when {
+        fare.isPartyFare() && n > 1 && roundTrip -> pluralStringResource(R.plurals.ui_money_fare_round_trip_party_total, n, n)
+        fare.isPartyFare() && n > 1 -> pluralStringResource(R.plurals.ui_money_fare_party_total, n, n)
+        roundTrip -> stringResource(R.string.ui_money_fare_round_trip_per_person)
+        else -> stringResource(R.string.ui_money_fare_per_person)
+    }
+}
+
+/** "for 2 travellers": the unit of a party total; null for one traveller. */
+@Composable
+fun partyUnitLabel(travellers: Int): String? = if (travellers > 1) pluralStringResource(R.plurals.ui_money_for_travellers, travellers, travellers) else null
+
+/** "Total for all 2 travellers. Prices written by AI are estimates." (under a package total). */
+@Composable
+fun packageTotalNote(travellers: Int): String {
+    val n = travellers.coerceAtLeast(1)
+    return pluralStringResource(R.plurals.ui_money_package_total, n, n)
+}
+
+/** "for all 2 travellers together · $1,500 per person" (beside a budget total). */
+@Composable
+fun budgetCoversLabel(travellers: Int, total: Double): String {
+    val n = travellers.coerceAtLeast(1)
+    val party = pluralStringResource(R.plurals.ui_money_budget_for_party, n, n)
+    return if (n > 1 && total > 0) "$party · ${stringResource(R.string.ui_money_per_person, localPrice(total / n))}" else party
+}
+
+/** How one category of the cost was worked out ("price per person × 2"), or null when there is nothing to add. */
+@Composable
+fun costHowLabel(category: CostCategory, detail: PlanCostDetail): String? {
+    val n = detail.party.travellers
+    val nights = detail.party.nights
+    return when (category) {
+        CostCategory.FLIGHTS -> {
+            when (detail.flightsPricing) {
+                FlightsPricing.PARTY -> stringResource(R.string.ui_money_how_flight_party)
+                FlightsPricing.MIXED -> stringResource(R.string.ui_money_how_flight_mixed)
+                FlightsPricing.PER_PERSON -> if (n > 1) stringResource(R.string.ui_money_how_per_person, n) else null
+                null -> null
+            }
+        }
+
+        CostCategory.HOTEL -> {
+            if (nights != null) stringResource(R.string.ui_money_how_hotel, nights, detail.party.rooms) else null
+        }
+
+        CostCategory.ACTIVITIES -> {
+            if (n > 1) stringResource(R.string.ui_money_how_per_person, n) else null
+        }
+
+        CostCategory.SIM -> {
+            null
+        }
+    }
+}
+
+@Composable
+private fun kindLabel(kind: CostKind): String =
+    stringResource(
+        when (kind) {
+            CostKind.FLIGHT -> R.string.ui_money_kind_flights
+            CostKind.HOTEL -> R.string.ui_money_kind_hotel
+            CostKind.ACTIVITY -> R.string.ui_money_kind_activities
+            CostKind.SIM -> R.string.ui_money_kind_sim
+        },
+    )
+
+/** "1 item has no price and is not counted: Hotel." for a list of unpriced items (a package, a plan). */
+@Composable
+fun unknownCostsNote(unknown: List<UnknownCost>): String {
+    val names = unknown.map { it.label ?: kindLabel(it.kind) }.distinct()
+    return pluralStringResource(R.plurals.ui_money_unknown, unknown.size, unknown.size, names.joinToString(", "))
+}
+
+/** "Prices in the list are as listed: per person for …" under a package whose rows show each item's own price. */
+@Composable
+fun packageRowsNote(): String = stringResource(R.string.ui_money_package_rows_note)
+
+/**
+ * The plain sentences under a cost breakdown: who the total is for, that AI-written prices are
+ * estimates, which items have no price (they are not counted, and never shown as $0), what was
+ * assumed and what is left out. [flightsLabel] names a flight that has no route to show.
+ */
+@Composable
+fun CostNotes(detail: PlanCostDetail, flightsLabel: String, modifier: Modifier = Modifier) {
+    val style = TravelTheme.typography.bodySmall
+    val muted = TravelTheme.colors.onSurfaceVariant
+    Column(modifier.testTag("cost_notes"), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+        if (detail.parts.isNotEmpty()) {
+            val party = pluralStringResource(R.plurals.ui_money_party, detail.party.travellers, detail.party.travellers)
+            val each = detail.perPerson?.let { " · " + stringResource(R.string.ui_money_per_person, localPrice(it)) }.orEmpty()
+            Text(party + each, style = style, color = muted)
+        }
+        if (detail.byEstimates) {
+            val id = if (detail.allEstimates) R.string.ui_money_by_estimates else R.string.ui_money_some_estimates
+            Text(stringResource(id), style = style, color = muted)
+        }
+        if (detail.unknown.isNotEmpty()) {
+            // The item's own name, else its category; each name once
+            val names = detail.unknown.map { if (it.kind == CostKind.FLIGHT) flightsLabel else it.label ?: kindLabel(it.kind) }.distinct()
+            Text(
+                pluralStringResource(R.plurals.ui_money_unknown, detail.unknown.size, detail.unknown.size, names.joinToString(", ")),
+                modifier = Modifier.testTag("cost_unknown"),
+                style = style,
+                color = TravelTheme.colors.onSurface,
+            )
+        }
+        if (CostAssumption.ROOMS_DEFAULT in detail.assumptions) {
+            Text(pluralStringResource(R.plurals.ui_money_assume_rooms, detail.party.rooms, detail.party.rooms), style = style, color = muted)
+        }
+        if (CostAssumption.CHILDREN_FULL_PRICE in detail.assumptions) Text(stringResource(R.string.ui_money_assume_children), style = style, color = muted)
+        if (CostAssumption.LIVE_FARE_ALL_ADULTS in detail.assumptions) Text(stringResource(R.string.ui_money_assume_live_adults), style = style, color = muted)
+        if (CostAssumption.TRAVELLERS_DEFAULT in detail.assumptions) Text(stringResource(R.string.ui_money_assume_travellers), style = style, color = muted)
+        Text(stringResource(R.string.ui_money_not_included), style = style, color = muted)
+    }
+}

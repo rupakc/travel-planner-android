@@ -126,11 +126,8 @@
     <string name="results_flight_direct">Direct</string>
     <string name="results_flight_fallback_name">Flight</string>
     <string name="results_flight_one_way">One-way</string>
-    <string name="results_flight_per_person">per person</string>
-    <string name="results_flight_prices_pp">Flight prices are per person</string>
     <string name="results_flight_return">Return</string>
     <string name="results_flight_round_trip">Round-trip</string>
-    <string name="results_flight_round_trip_pp">round-trip / person</string>
     <string name="results_flights_empty">No flights found — try adjusting your dates or clearing filters</string>
     <string name="results_flights_leg">Leg %1$d</string>
     <string name="results_flights_leg_empty">No flights found for this leg — check trains/buses in Getting Around</string>
@@ -215,13 +212,11 @@
     <string name="results_ok">OK</string>
     <string name="results_open_link">Open</string>
     <string name="results_open_my_plan">Open My Plan</string>
-    <string name="results_over_budget">%1$s over budget</string>
     <string name="results_package_add">Add all to My Plan</string>
     <string name="results_package_added">Added to My Plan</string>
     <string name="results_package_disabled">A saved plan is open. Start a new plan in My Plan to add a package.</string>
     <string name="results_package_replaces">Replaces your current %1$s.</string>
     <string name="results_package_total">Package total</string>
-    <string name="results_per_person">per person</string>
     <string name="results_plan_total">My Plan total: %1$s</string>
     <string name="results_planning">Planning your trip to %1$s</string>
     <string name="results_planning_sub_progress">Almost there! Sections ready: %1$d/%2$d</string>
@@ -281,7 +276,6 @@
     <string name="results_state_expanded">Expanded</string>
     <string name="results_state_off">Off</string>
     <string name="results_state_on">On</string>
-    <string name="results_under_budget">%1$s under budget</string>
     <string name="results_undo">Undo</string>
     <string name="results_usd_symbol">$</string>
     <string name="results_verification_title">Source verification: %1$s</string>

@@ -124,8 +124,6 @@
     <string name="plan_confirm_new_message">Your unsaved changes in My Plan will be lost.</string>
     <string name="plan_confirm_new">Start new</string>
     <string name="plan_estimated_cost">Estimated cost</string>
-    <string name="plan_under_budget">%1$s under budget</string>
-    <string name="plan_over_budget">%1$s over budget</string>
     <string name="plan_cost_breakdown">Where the money goes</string>
     <string name="plan_cost_transport_note">Local transport isn\'t included — fares vary by trip.</string>
     <string name="plan_cost_part_a11y">%1$s %2$s, %3$s</string>

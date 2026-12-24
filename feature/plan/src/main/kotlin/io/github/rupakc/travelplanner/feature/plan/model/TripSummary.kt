@@ -63,7 +63,8 @@ internal data class TripSummary(
                 shareToken = plan.shareToken,
                 updatedAt = plan.updatedAt?.let { runCatching { LocalDateTime.parse(it, SQLITE_TIME) }.getOrNull() },
                 itemCount = plan.selections.count,
-                totalCostUsd = computePlanCost(plan.selections, sd.string("departure_date"), sd.string("return_date")),
+                // For the whole party, as the saved search says how many travel
+                totalCostUsd = computePlanCost(plan.selections, sd),
                 timing = timing(start, end, today),
             )
         }

@@ -78,6 +78,11 @@ import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
+import io.github.rupakc.travelplanner.core.ui.money.budgetCoversLabel
+import io.github.rupakc.travelplanner.core.ui.money.budgetStatusLabel
+import io.github.rupakc.travelplanner.core.ui.money.packageRowsNote
+import io.github.rupakc.travelplanner.core.ui.money.packageTotalNote
+import io.github.rupakc.travelplanner.core.ui.money.unknownCostsNote
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
 import io.github.rupakc.travelplanner.feature.results.BestValueUi
 import io.github.rupakc.travelplanner.feature.results.BudgetUi
@@ -125,17 +130,16 @@ internal fun BestValueCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Text(stringResource(R.string.results_package_total), style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant)
             Text(localPrice(pkg.total), style = TravelTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            pkg.budget?.let { b ->
-                Pill(
-                    stringResource(if (b.over) R.string.results_over_budget else R.string.results_under_budget, localPrice(b.amount.toDouble())),
-                    tone = if (b.over) PillTone.Warning else PillTone.Positive,
-                )
+            pkg.budget?.takeIf { !it.unknown }?.let { b ->
+                Pill(budgetStatusLabel(b), tone = if (b.over) PillTone.Warning else PillTone.Positive)
             }
         }
+        // An item without a price: "cannot tell" is a sentence, never a pill
+        pkg.budget?.takeIf { it.unknown }?.let { Text(budgetStatusLabel(it), style = TravelTheme.typography.bodySmall) }
         ui.planTotal?.let { Text(stringResource(R.string.results_plan_total, localPrice(it)), style = TravelTheme.typography.bodySmall) }
-        if (pkg.items.any { it.type == PackageItemType.FLIGHT || it.type == PackageItemType.FLIGHTS }) {
-            Text(stringResource(R.string.results_flight_prices_pp), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
-        }
+        Text(packageTotalNote(ui.travellers), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
+        if (ui.unknown.isNotEmpty()) Text(unknownCostsNote(ui.unknown), style = TravelTheme.typography.labelSmall)
+        if (ui.travellers > 1) Text(packageRowsNote(), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
         ChipRow(Modifier.padding(top = TravelTheme.spacing.sm)) {
             TpButton(
                 text = stringResource(if (ui.applied) R.string.results_package_added else R.string.results_package_add),
@@ -395,7 +399,12 @@ internal fun BudgetPlannerCard(
     // Embedded in a CollapsibleCard: the wrapper owns collapsing and the title, so the body is
     // always shown and our own header/toggle is used only in the standalone (non-embedded) card.
     val body: @Composable () -> Unit = {
-        TotalField(total.roundToLong(), onCommit = { onEvent(ResultsEvent.BudgetTotal(it)) }, onReset = { onEvent(ResultsEvent.BudgetReset) })
+        TotalField(
+            total.roundToLong(),
+            travellers = ui.fit.travellers,
+            onCommit = { onEvent(ResultsEvent.BudgetTotal(it)) },
+            onReset = { onEvent(ResultsEvent.BudgetReset) },
+        )
         StackedBar(ui)
         BudgetCategory.entries.forEach { category ->
             val value = a[category]
@@ -494,7 +503,7 @@ internal fun BudgetPlannerCard(
 }
 
 @Composable
-private fun TotalField(total: Long, onCommit: (Double) -> Unit, onReset: () -> Unit) {
+private fun TotalField(total: Long, travellers: Int, onCommit: (Double) -> Unit, onReset: () -> Unit) {
     var draft by rememberSaveable(total) { mutableStateOf(total.toString()) }
     val commit = {
         draft.trim().toDoubleOrNull()?.takeIf { it > 0 && Math.round(it) != total }?.let(onCommit)
@@ -509,7 +518,8 @@ private fun TotalField(total: Long, onCommit: (Double) -> Unit, onReset: () -> U
             shape = TravelShape.Input,
             label = { Text(stringResource(R.string.results_budget_total)) },
             prefix = { Text(stringResource(R.string.results_usd_symbol)) },
-            supportingText = { Text(stringResource(R.string.results_per_person)) },
+            // The budget is for the whole party, with a per-person figure beside it
+            supportingText = { Text(budgetCoversLabel(travellers, total.toDouble())) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { commit() }),
             tid = "results.results_budget_total",
@@ -701,7 +711,7 @@ private fun MetricTile(row: MetricDiff) {
 internal fun PlanBar(plan: PlanSummary, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val count = pluralStringResource(R.plurals.results_plan_items, plan.count, plan.count)
     val budget =
-        plan.budget?.let { stringResource(if (it.over) R.string.results_over_budget else R.string.results_under_budget, localPrice(it.amount.toDouble())) }
+        plan.budget?.let { budgetStatusLabel(it) }
     val colors = TravelTheme.colors
     Surface(modifier.fillMaxWidth(), color = colors.inverseSurface, contentColor = colors.inverseOnSurface, tonalElevation = TravelTheme.spacing.xs) {
         Row(

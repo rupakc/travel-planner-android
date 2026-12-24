@@ -7,7 +7,9 @@ import io.github.rupakc.travelplanner.core.domain.itinerary.SlotEdit
 import io.github.rupakc.travelplanner.core.domain.place.airportCodesIn
 import io.github.rupakc.travelplanner.core.domain.place.placeName
 import io.github.rupakc.travelplanner.core.domain.place.placeRoute
-import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
+import io.github.rupakc.travelplanner.core.domain.plan.TripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
+import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.section.Flight
@@ -44,7 +46,7 @@ internal data class SharedTrip(
     val importTitle: String?,
     val importUrl: String?,
     val flights: List<SharedFlightRow>,
-    /** Sum of leg prices when the plan has two or more legs. */
+    /** Sum of leg prices for the party when the plan has two or more legs and every leg has a price. */
     val legsTotalUsd: Double?,
     /** The arranged, scheduled itinerary (same days as My Plan and the .ics export). */
     val itinerary: List<ScheduledDay>,
@@ -55,6 +57,12 @@ internal data class SharedTrip(
     val selections: PlanSelections,
 ) {
     companion object {
+        private fun legsTotal(legs: List<Flight>, travellers: Int): Double? {
+            if (legs.size < 2) return null
+            val fares = legs.map { fareForParty(it, travellers) ?: return null }
+            return fares.sum()
+        }
+
         /** The airport codes among [plan]'s origin, destination and stops (for the shared city lookup). */
         fun places(plan: SharedPlan): List<String> =
             airportCodesIn(listOf(plan.searchData.origin, plan.searchData.destination) + plan.searchData.destinations.orEmpty())
@@ -64,6 +72,17 @@ internal data class SharedTrip(
             val sd = plan.searchData
             val sel = plan.selections
             val stops = sd.destinations.orEmpty()
+            // For the whole party; a shared plan that hides its traveller count is priced for one
+            val cost =
+                planCostDetail(
+                    sel,
+                    TripFacts(
+                        departureDate = sd.departureDate,
+                        returnDate = sd.returnDate,
+                        travellers = sd.numTravelers?.takeIf { it > 0 },
+                        multiCity = stops.size > 1,
+                    ),
+                )
             val full = sel.itinerarySnapshot?.get("days") is JsonArray && (sel.itinerarySnapshot?.get("days") as JsonArray).isNotEmpty()
             return SharedTrip(
                 name = plan.name,
@@ -73,11 +92,16 @@ internal data class SharedTrip(
                 endDate = sd.returnDate?.let(::date),
                 travellers = sd.numTravelers?.takeIf { it > 0 } ?: 1,
                 interests = sd.interests,
-                plannedUsd = computePlanCost(sel, sd.departureDate, sd.returnDate),
+                // For the whole party; a shared plan that hides its traveller count is priced for one
+                // "~$X planned" only when every selected item could be priced: a shared plan often hides its dates,
+                // and a total without the hotel would be silently short.
+                plannedUsd = cost.takeIf { it.unknown.isEmpty() }?.total ?: 0.0,
                 importTitle = sd.importSource?.title,
                 importUrl = sd.importSource?.url,
                 flights = flights(sel),
-                legsTotalUsd = sel.flights.takeIf { it.size > 1 }?.sumOf { it.priceUsd ?: 0.0 },
+                // Each leg's fare for the whole party (a live fare as read, an AI fare × travellers); a sum that
+                // misses a leg is not the flights' total, so then there is none
+                legsTotalUsd = legsTotal(sel.flights, cost.party.travellers),
                 itinerary = PlanItinerary.days(sel),
                 fullItinerary = full,
                 itineraryEdits = SlotEdit.fromSelections(sel.itineraryEdits),

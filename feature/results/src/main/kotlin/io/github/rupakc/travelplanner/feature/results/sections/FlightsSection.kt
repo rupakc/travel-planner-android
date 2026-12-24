@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
 import io.github.rupakc.travelplanner.core.domain.results.airlineName
 import io.github.rupakc.travelplanner.core.domain.results.flightNo
 import io.github.rupakc.travelplanner.core.domain.results.outboundMinutes
@@ -39,6 +40,8 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.carbon.EmissionsChip
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
+import io.github.rupakc.travelplanner.core.ui.money.fareUnitLabel
+import io.github.rupakc.travelplanner.core.ui.money.partyUnitLabel
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
@@ -113,9 +116,14 @@ internal fun FlightsLead(data: FlightsData, actions: SectionActions) {
 private fun MultiCityBanner(legs: List<FlightLegGroup>, actions: SectionActions) {
     val selections = currentSelections(actions)
     val chosen = selections.flights.filter { f -> legs.any { leg -> leg.results.any { sameFlight(it, f) } } }
-    val total = chosen.sumOf { it.priceUsd?.takeIf(Double::isFinite) ?: 0.0 }
+    // Each leg's fare for the whole party (a live fare as read, an AI fare × travellers)
+    val travellers = LocalCommerceContext.current.request?.numTravelers?.coerceAtLeast(1) ?: 1
+    val total = chosen.sumOf { fareForParty(it, travellers) ?: 0.0 }
     Pill(text = stringResource(R.string.results_flights_multi_banner, chosen.size, legs.size), tone = PillTone.Info)
-    if (total > 0) Text(stringResource(R.string.results_flights_multi_total, localPrice(total)), style = TravelTheme.typography.titleSmall)
+    if (total > 0) {
+        val unit = partyUnitLabel(travellers)?.let { " $it" }.orEmpty()
+        Text(stringResource(R.string.results_flights_multi_total, localPrice(total)) + unit, style = TravelTheme.typography.titleSmall)
+    }
 }
 
 /** "Leg N" + "From → To · date" heading of a multi-city leg. */
@@ -145,6 +153,7 @@ internal fun FlightCard(
     onToggle: () -> Unit,
     onLayover: (io.github.rupakc.travelplanner.core.model.section.FlightLayover) -> Unit,
     modifier: Modifier = Modifier,
+    travellers: Int = 1,
 ) {
     val accent = TravelTheme.sectionAccents[SectionId.FLIGHTS].bar
     val oneWay = flight.isOneWay
@@ -170,7 +179,8 @@ internal fun FlightCard(
                         color = TravelTheme.colors.primary,
                     )
                     Text(
-                        stringResource(if (oneWay || perLeg) R.string.results_flight_per_person else R.string.results_flight_round_trip_pp),
+                        // A live fare is the total for all travellers; an AI-written fare is per person
+                        fareUnitLabel(flight, travellers, roundTrip = !(oneWay || perLeg)),
                         style = TravelTheme.typography.labelSmall,
                         color = TravelTheme.colors.onSurfaceVariant,
                     )

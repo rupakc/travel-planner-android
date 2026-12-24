@@ -176,6 +176,8 @@ private fun ReadyBody(footprint: CarbonFootprint, compact: Boolean) {
     }
     LiveSources(CarbonView.liveSources(footprint))
     CarbonView.bestHint(footprint)?.let { RailHint(it) }
+    // Did this (re-planned) trip meet the carbon targets it was planned for? Nothing without targets.
+    CarbonTargetCheckView(footprint.targetCheck)
 }
 
 @Composable

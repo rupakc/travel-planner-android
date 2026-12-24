@@ -146,7 +146,13 @@ private fun PlanBody(
             }
         }
         item(key = "cost", contentType = "cost") {
-            CostCard(content.costParts, content.budgetStatus, content.hasTransport, Modifier.padding(top = TravelTheme.spacing.md))
+            CostCard(
+                content.costParts,
+                content.budgetStatus,
+                content.hasTransport,
+                cost = content.cost,
+                modifier = Modifier.padding(top = TravelTheme.spacing.md),
+            )
         }
         if (content.trust.total > 0) {
             item(key = "trust", contentType = "trust") {

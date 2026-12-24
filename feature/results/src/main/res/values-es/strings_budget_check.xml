@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_budget_check_within">Control de presupuesto: unos %1$s para todo el grupo, dentro de tu presupuesto de %2$s. Son estimaciones.</string>
+    <string name="results_budget_check_depends">Control de presupuesto: %1$s para todo el grupo, según el vuelo y el hotel que elijas. Tu presupuesto es %2$s. Son estimaciones.</string>
+    <string name="results_budget_check_may_be_over">Control de presupuesto: incluso las opciones más baratas suman unos %1$s para todo el grupo. Tu presupuesto es %2$s. Son estimaciones.</string>
+    <string name="results_budget_check_over">Control de presupuesto: solo las tarifas en vivo ya superan tu presupuesto de %1$s. Las opciones más baratas cuestan %2$s para todo el grupo.</string>
+    <string name="results_budget_check_cannot_tell">Control de presupuesto: no podemos saber si esto cabe en tu presupuesto de %1$s, porque una parte del viaje no tiene precio.</string>
+    <string name="results_engine_over_budget_title_sure">El viaje cuesta más que tu presupuesto</string>
+    <string name="results_engine_over_budget_title_maybe">El viaje puede costar más que tu presupuesto</string>
+    <string name="results_engine_over_budget_detail">Incluso las opciones más baratas suman unos %1$s para todo el grupo; tu presupuesto es %2$s.</string>
+</resources>

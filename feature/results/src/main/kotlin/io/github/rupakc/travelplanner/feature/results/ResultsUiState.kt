@@ -3,6 +3,7 @@ package io.github.rupakc.travelplanner.feature.results
 import androidx.compose.runtime.Immutable
 import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.UnknownCost
 import io.github.rupakc.travelplanner.core.domain.results.BestValue
 import io.github.rupakc.travelplanner.core.domain.results.BudgetAllocation
 import io.github.rupakc.travelplanner.core.domain.results.BudgetCategory
@@ -115,6 +116,10 @@ data class BestValueUi(
     val disabled: Boolean,
     /** My Plan total when it differs from the package total after applying. */
     val planTotal: Double?,
+    /** How many travel: the package total is for all of them. */
+    val travellers: Int = 1,
+    /** What the package total does not count (an item without a price is never $0). */
+    val unknown: List<UnknownCost> = emptyList(),
 )
 
 data class BudgetUi(
@@ -125,7 +130,8 @@ data class BudgetUi(
     val cardsReact: Boolean,
     val findingCheaperHotels: Boolean,
 ) {
-    val maxNightly: Long get() = if (fit.nights > 0) (allocation.stay / fit.nights).toLong() else 0
+    /** The nightly rate per room that still fits the stay share (0 without trip dates). */
+    val maxNightly: Long get() = fit.nights?.takeIf { it > 0 }?.let { (allocation.stay / (it * fit.rooms.coerceAtLeast(1))).toLong() } ?: 0
 
     /** Web: offer when fewer than 3 hotels fit and at least $1/night is available. */
     val offerCheaperHotels: Boolean get() = fit.hotels.count < MIN_HOTELS_FITTING && maxNightly >= 1

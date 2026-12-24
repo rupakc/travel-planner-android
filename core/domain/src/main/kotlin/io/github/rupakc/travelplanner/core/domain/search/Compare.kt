@@ -45,13 +45,22 @@ enum class CompareRow(val direction: Direction?) {
     fun value(summary: CompareSummary): Double? =
         when (this) {
             ESTIMATE -> summary.estimate?.takeUnless { it.partial == true }?.totalUsd
-            FLIGHT -> summary.flight?.priceUsd
+
+            // Per person in every column: a live fare is the party's total (older backend: the price as sent)
+            FLIGHT -> summary.flight?.perPersonUsd ?: summary.flight?.priceUsd
+
             HOTEL -> summary.hotel?.typicalNightlyUsd
+
             WEATHER -> summary.weather?.poorDays?.toDouble()
+
             VISA -> null
+
             EASE -> summary.ease?.total?.toDouble()
+
             SAFETY -> summary.ease?.safety?.toDouble()
+
             ENGLISH -> summary.ease?.english?.toDouble()
+
             DAILY -> summary.dailyCostUsd
         }?.takeIf { it.isFinite() }
 }

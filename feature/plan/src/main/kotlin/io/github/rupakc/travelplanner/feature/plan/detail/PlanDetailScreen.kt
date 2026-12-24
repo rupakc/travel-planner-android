@@ -198,9 +198,15 @@ private fun DetailBody(
         collaboratorsSlot?.let { slot ->
             item(key = "collaborators", contentType = "collaborators") { Box(Modifier.padding(top = TravelTheme.spacing.lg)) { slot() } }
         }
-        if (content.costParts.isNotEmpty()) {
+        if (content.costParts.isNotEmpty() || content.cost?.unknown?.isNotEmpty() == true) {
             item(key = "cost", contentType = "cost") {
-                CostCard(content.costParts, content.budgetStatus, content.hasTransport, Modifier.padding(top = TravelTheme.spacing.lg))
+                CostCard(
+                    content.costParts,
+                    content.budgetStatus,
+                    content.hasTransport,
+                    cost = content.cost,
+                    modifier = Modifier.padding(top = TravelTheme.spacing.lg),
+                )
             }
         }
         if (content.trust.total > 0) {

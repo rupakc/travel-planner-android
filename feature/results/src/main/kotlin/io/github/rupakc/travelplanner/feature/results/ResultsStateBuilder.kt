@@ -3,7 +3,9 @@ package io.github.rupakc.travelplanner.feature.results
 import io.github.rupakc.travelplanner.core.domain.facts.PlaceFactsView
 import io.github.rupakc.travelplanner.core.domain.feature.FeatureId
 import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
-import io.github.rupakc.travelplanner.core.domain.plan.getBudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
+import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
+import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
 import io.github.rupakc.travelplanner.core.domain.results.BestValuePackage
 import io.github.rupakc.travelplanner.core.domain.results.BudgetAllocation
 import io.github.rupakc.travelplanner.core.domain.results.BudgetPlanner
@@ -199,7 +201,7 @@ internal class ResultsStateBuilder {
             query = query,
             hiddenByQuery = sections.size - visibleSections.size,
             selections = selections,
-            plan = PlanSummary(selections.count, total, getBudgetStatus(total, request?.budgetUsd), savedPlanOpen = draft.loadedPlan),
+            plan = PlanSummary(selections.count, total, planBudgetStatus(selections, request.tripFacts()), savedPlanOpen = draft.loadedPlan),
             bestValue = if (done) bestValue(trip, request, draft, local) else null,
             budget = if (done) budget(trip, request, local) else null,
             remix = local.remix?.let { (preset, before) -> RemixUi(preset, if (done) Remix.diff(before, Remix.snapshot(trip)) else null) },
@@ -276,6 +278,8 @@ internal class ResultsStateBuilder {
             canUndo = local.packageUndo != null,
             disabled = draft.loadedPlan,
             planTotal = planTotal?.takeIf { Math.round(it) != Math.round(pkg.total) },
+            travellers = request?.numTravelers?.takeIf { it >= 1 } ?: 1,
+            unknown = planCostDetail(pkg.selections, request.tripFacts()).unknown,
         )
     }
 

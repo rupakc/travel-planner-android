@@ -19,7 +19,7 @@
     <string name="feature_deal_alerts_title">价格提醒</string>
     <string name="feature_deal_alerts_description">关注航班、酒店、活动和行程，降价时第一时间知道。</string>
     <string name="feature_best_value_description">一键将超值的航班、酒店和活动加入你的计划。</string>
-    <string name="feature_budget_planner_description">按人头拆分预算，看看结果里哪些在预算之内。</string>
+    <string name="feature_budget_planner_description">拆分预算，看看结果里哪些在预算之内。</string>
     <string name="feature_compare_title">对比</string>
     <string name="feature_compare_description">并排对比 2–3 个目的地：费用、航班、酒店、天气和签证。</string>
     <string name="feature_surprise_me_title">给我惊喜</string>

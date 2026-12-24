@@ -7,6 +7,7 @@ import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.reference.Airport
+import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.settings.Session
 import io.github.rupakc.travelplanner.core.testing.MainDispatcherRule
 import io.github.rupakc.travelplanner.core.testing.TestAppDispatchers
@@ -58,11 +59,15 @@ class ShareLogicTest {
         val trip = SharedTrip.from(sharedFixture)
         assertEquals("Tokyo", trip.destination)
         assertEquals(2, trip.travellers)
-        // 300 + 120 flights + 100 x 4 nights
-        assertEquals(820.0, trip.plannedUsd, 0.0)
+        // two travellers: (300 + 120) x 2 for the AI-written fares + 100 x 4 nights x one room
+        assertEquals(1240.0, trip.plannedUsd, 0.0)
         assertEquals(listOf(FlightTag.Leg(1), FlightTag.Leg(2)), trip.flights.map { it.tag })
         assertEquals("New York → Seoul", trip.flights[0].route)
-        assertEquals(420.0, trip.legsTotalUsd!!, 0.0)
+        assertEquals(840.0, trip.legsTotalUsd!!, 0.0)
+        // a leg without a price: no flights total and no planned total
+        val oneLegUnpriced = sharedFixture.copy(selections = sharedFixture.selections.copy(flights = sharedFixture.selections.flights.dropLast(1) + Flight()))
+        assertNull(SharedTrip.from(oneLegUnpriced).legsTotalUsd)
+        assertEquals(0.0, SharedTrip.from(oneLegUnpriced).plannedUsd, 0.0)
         assertTrue(trip.fullItinerary)
         val slot = trip.itinerary.single().slots.single()
         assertEquals("09:00", slot.startTime)

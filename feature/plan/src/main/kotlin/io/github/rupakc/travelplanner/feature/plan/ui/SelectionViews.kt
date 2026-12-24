@@ -40,10 +40,14 @@ import io.github.rupakc.travelplanner.core.domain.export.safeUrl
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.CostCategory
 import io.github.rupakc.travelplanner.core.domain.plan.CostPart
+import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.ui.PriceText
 import io.github.rupakc.travelplanner.core.ui.facts.SelectedPlaceFact
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
+import io.github.rupakc.travelplanner.core.ui.money.CostNotes
+import io.github.rupakc.travelplanner.core.ui.money.budgetStatusLabel
+import io.github.rupakc.travelplanner.core.ui.money.costHowLabel
 import io.github.rupakc.travelplanner.feature.plan.R
 import io.github.rupakc.travelplanner.feature.plan.model.PlanCategory
 import io.github.rupakc.travelplanner.feature.plan.model.Removal
@@ -242,18 +246,33 @@ internal fun CostCard(
     budgetStatus: BudgetStatus?,
     hasTransport: Boolean,
     modifier: Modifier = Modifier,
+    cost: PlanCostDetail? = null,
 ) {
-    if (parts.isEmpty()) return
+    // Nothing priced, but an item without a price: say so instead of showing nothing (never $0).
+    if (parts.isEmpty()) {
+        if (cost != null && cost.unknown.isNotEmpty()) {
+            TpCard(modifier.fillMaxWidth()) {
+                SectionTitle(stringResource(R.string.plan_cost_breakdown))
+                Spacer(Modifier.height(TravelTheme.spacing.sm))
+                CostNotes(cost, flightsLabel = stringResource(R.string.plan_cost_flights))
+            }
+        }
+        return
+    }
     val total = parts.sumOf { it.amount }
     TpCard(modifier.fillMaxWidth()) {
         Text(stringResource(R.string.plan_estimated_cost), style = TravelTheme.typography.labelLarge, color = TravelTheme.colors.onSurfaceVariant)
         Text(localPrice(total), style = TravelTheme.typography.headlineMedium)
         budgetStatus?.let { status ->
-            val amount = localPrice(status.amount.toDouble())
             Text(
-                stringResource(if (status.over) R.string.plan_over_budget else R.string.plan_under_budget, amount),
+                budgetStatusLabel(status),
                 style = TravelTheme.typography.labelLarge,
-                color = if (status.over) TravelTheme.extendedColors.warning else TravelTheme.extendedColors.success,
+                color =
+                    when {
+                        status.unknown -> TravelTheme.colors.onSurfaceVariant
+                        status.over -> TravelTheme.extendedColors.warning
+                        else -> TravelTheme.extendedColors.success
+                    },
             )
         }
         Spacer(Modifier.height(TravelTheme.spacing.md))
@@ -279,9 +298,16 @@ internal fun CostCard(
             described.forEach { (p, color, _) -> Box(Modifier.weight(p.amount.toFloat()).fillMaxHeight().background(color)) }
         }
         Spacer(Modifier.height(TravelTheme.spacing.sm))
-        described.forEach { (p, color, pct) -> LegendRow(p.category.label(), color, localPrice(p.amount), pct) }
-        if (hasTransport) {
-            Spacer(Modifier.height(TravelTheme.spacing.xs))
+        described.forEach { (p, color, pct) ->
+            LegendRow(p.category.label(), color, localPrice(p.amount), pct)
+            cost?.let { costHowLabel(p.category, it) }?.let { how ->
+                Text(how, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.height(TravelTheme.spacing.xs))
+        if (cost != null) {
+            CostNotes(cost, flightsLabel = stringResource(R.string.plan_cost_flights))
+        } else if (hasTransport) {
             Text(stringResource(R.string.plan_cost_transport_note), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
         }
     }
