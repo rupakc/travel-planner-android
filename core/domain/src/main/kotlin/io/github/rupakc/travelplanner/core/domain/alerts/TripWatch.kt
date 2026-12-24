@@ -195,8 +195,10 @@ fun tripPreviewParts(selections: PlanSelections, request: TravelSearchRequest?):
 
 /**
  * The parts of a watched trip that are in no total because they have neither a live price nor an
- * estimate (`subject.unpriced`, written by the server; web `tripUnpriced`). A flight carries no label,
- * so it is named by its category. Empty for a watch made before the server listed them.
+ * estimate (`subject.unpriced`, written by the server; web `tripUnpriced`). The label is the ledger's
+ * own name for the item; a flight, and the ledger's plain "Hotel" / "Activity" / "SIM" / "Flight",
+ * carry no label here, so the UI names them by category in the reader's language (web `unknownNames`).
+ * Empty for a watch made before the server listed them.
  */
 fun tripUnpriced(watch: PriceWatch): List<UnknownCost> =
     (watch.subject["unpriced"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { row ->
@@ -208,8 +210,11 @@ fun tripUnpriced(watch: PriceWatch): List<UnknownCost> =
                 else -> CostKind.ACTIVITY
             }
         val reason = UnknownReason.entries.firstOrNull { it.key == row.string("reason") } ?: UnknownReason.NO_PRICE
-        UnknownCost(kind, row.string("label")?.takeIf { it.isNotBlank() && kind != CostKind.FLIGHT }, reason)
+        UnknownCost(kind, row.string("label")?.takeIf { it.isNotBlank() && kind != CostKind.FLIGHT && it !in LEDGER_PLAIN_LABELS }, reason)
     }
+
+/** The ledger's English fallback labels (backend `trip_cost`): shown as the category, in the reader's language. */
+private val LEDGER_PLAIN_LABELS = setOf("Hotel", "Activity", "SIM", "Flight")
 
 /** True when the watch's estimates were priced by the money ledger, as My Plan (`subject.ledger`). */
 fun usesLedger(watch: PriceWatch): Boolean = (watch.subject.int("ledger") ?: 0) >= 1

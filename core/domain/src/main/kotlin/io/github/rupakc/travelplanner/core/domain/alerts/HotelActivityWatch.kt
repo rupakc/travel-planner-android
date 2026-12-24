@@ -22,6 +22,10 @@ import java.util.Locale
  * rooms My Plan prices: one room per two travellers, rounded up ([defaultRooms]). Google Hotels prices
  * adults only, so each traveller is a guest; a whole-trip watch sends the same party. Only a search
  * without `num_travelers` falls back to adults + seniors + children.
+ *
+ * A hotel watch stops at 16 guests (8 rooms), the server's limit; My Plan goes on to 20 travellers
+ * (10 rooms). For 17–20 travellers the watch is for 16 guests in 8 rooms and its estimate is for those
+ * 8 rooms, not My Plan's hotel line; the sheet's estimate text says the rooms it covers.
  */
 data class HotelGuests(val adults: Int, val rooms: Int)
 
@@ -69,7 +73,7 @@ fun perRoomEstimate(hotel: Hotel?, nights: Int): Double? = stayForParty(hotel, n
 
 /**
  * `hotel` spec for a hotel card, or null if it can't be watched; `estimate_total` is the AI estimate
- * for the rooms watched (rate × nights × rooms), as My Plan counts the stay.
+ * for the rooms watched (rate × nights × rooms): My Plan's hotel line up to 16 travellers.
  */
 fun hotelWatchSpec(hotel: Hotel?, request: TravelSearchRequest?, today: LocalDate): HotelWatchSpec? {
     val name = hotel?.name?.trim().orEmpty()

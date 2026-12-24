@@ -106,6 +106,11 @@ class HotelActivityTripWatchTest {
         assertNull(hotelWatchSpec(Hotel(name = "X"), search, today)!!.estimateTotal)
         // six guests = three rooms
         assertEquals(1200.0, hotelWatchSpec(hotel, search.copy(numTravelers = 6, adults = 6), today)!!.estimateTotal)
+        // 18 travellers: the watch stops at 16 guests in 8 rooms (100 × 4 × 8), while My Plan prices 9 rooms
+        val big = search.copy(numTravelers = 18, adults = 18)
+        val capped = hotelWatchSpec(Hotel(name = "X", pricePerNightUsd = 100.0), big, today)!!
+        assertEquals(Triple(16, 8, 3200.0), Triple(capped.adults, capped.rooms, capped.estimateTotal))
+        assertEquals(3600.0, computeTripCost(PlanSelections(hotel = Hotel(name = "X", pricePerNightUsd = 100.0)), big.tripFacts()).total)
         // only a stated total: it is for one room
         assertEquals(820.0, hotelWatchSpec(Hotel(name = "X", totalPriceUsd = 410.0), search.copy(numTravelers = 3), today)!!.estimateTotal)
         assertNull(hotelWatchSpec(hotel.copy(name = " "), search, today))
@@ -266,14 +271,23 @@ class HotelActivityTripWatchTest {
             """{"ledger":1,"unpriced":[{"id":"activity-2","type":"activity","group":"activities","label":"Fado night","reason":"no_price"},""" +
                 """{"id":"flight","type":"flight","group":"flights","label":"Flight","reason":"no_price"},""" +
                 """{"id":"hotel","type":"hotel","group":"stay","label":"Lumen Hotel","reason":"no_dates"},""" +
-                """{"id":"sim","type":"other","group":"other","label":"SIM / eSIM","reason":"no_price"}]}"""
+                """{"id":"sim","type":"other","group":"other","label":"Airalo Europe 5 GB","reason":"no_price"},""" +
+                """{"id":"flight-1","type":"flight","group":"flights","label":"Flight CDG–LIS","reason":"no_price"},""" +
+                """{"id":"sim","type":"other","group":"other","label":"SIM","reason":"no_price"},""" +
+                """{"id":"hotel","type":"hotel","group":"stay","label":"Hotel","reason":"multi_city"},""" +
+                """{"id":"activity-0","type":"activity","group":"activities","label":"Activity","reason":"no_price"}]}"""
         val watch = PriceWatch(id = 1, subject = json(subject))
         assertEquals(
             listOf(
                 UnknownCost(CostKind.ACTIVITY, "Fado night", UnknownReason.NO_PRICE),
                 UnknownCost(CostKind.FLIGHT, null, UnknownReason.NO_PRICE),
                 UnknownCost(CostKind.HOTEL, "Lumen Hotel", UnknownReason.NO_DATES),
-                UnknownCost(CostKind.SIM, "SIM / eSIM", UnknownReason.NO_PRICE),
+                UnknownCost(CostKind.SIM, "Airalo Europe 5 GB", UnknownReason.NO_PRICE),
+                // a leg, and the ledger's plain words, carry no label: the UI names the category in the reader's language
+                UnknownCost(CostKind.FLIGHT, null, UnknownReason.NO_PRICE),
+                UnknownCost(CostKind.SIM, null, UnknownReason.NO_PRICE),
+                UnknownCost(CostKind.HOTEL, null, UnknownReason.MULTI_CITY),
+                UnknownCost(CostKind.ACTIVITY, null, UnknownReason.NO_PRICE),
             ),
             tripUnpriced(watch),
         )

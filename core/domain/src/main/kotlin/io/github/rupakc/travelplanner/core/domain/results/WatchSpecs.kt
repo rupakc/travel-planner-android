@@ -90,6 +90,8 @@ object WatchSpecs {
      * Google Hotels guests and rooms (web `hotelGuests`): every traveller, exactly as the money ledger
      * counts the party (`num_travelers`, infants included), so the rooms are My Plan's: one per two
      * travellers ([defaultRooms]). Only a search without `num_travelers` falls back to adults + seniors + children.
+     * A hotel watch stops at 16 guests (8 rooms), the server's limit, while My Plan goes on to 20 travellers:
+     * above 16 the watch and its estimate are for 16 guests in 8 rooms, not My Plan's figure.
      */
     fun hotelGuests(search: TravelSearchRequest?): Pair<Int, Int> {
         val party = search?.numTravelers?.takeIf { it >= 1 } ?: ((search?.adults ?: 0) + (search?.seniors ?: 0) + (search?.children ?: 0))
