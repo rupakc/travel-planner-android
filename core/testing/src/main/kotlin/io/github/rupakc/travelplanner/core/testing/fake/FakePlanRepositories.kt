@@ -191,7 +191,7 @@ class FakeCurrentPlanStore(private val plans: PlansRepository = FakePlansReposit
 
     override fun load(plan: Plan): PlanDraft =
         PlanDraft(
-            planId = plan.id,
+            planId = plan.id.takeUnless { plan.isViewOnly },
             name = plan.name,
             searchRequest = plan.searchRequest,
             selections = plan.selections,
@@ -203,19 +203,7 @@ class FakeCurrentPlanStore(private val plans: PlansRepository = FakePlansReposit
         state.value = PlanDraft()
     }
 
-    override suspend fun load(planId: Long): AppResult<PlanDraft> =
-        plans.get(planId).map {
-            PlanDraft(
-                planId = it.id.takeUnless { _ -> it.isViewOnly },
-                name = it.name,
-                searchRequest = it.searchRequest,
-                selections = it.selections,
-                searchKey = it.searchRequest?.searchKey(),
-                loadedPlan = true,
-            ).also { d ->
-                state.value = d
-            }
-        }
+    override suspend fun load(planId: Long): AppResult<PlanDraft> = plans.get(planId).map { load(it) }
 
     override suspend fun save(name: String?): AppResult<Plan> {
         val d = state.value
