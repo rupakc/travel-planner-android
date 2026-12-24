@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -80,6 +81,7 @@ import io.github.rupakc.travelplanner.core.domain.alerts.timeAgo
 import io.github.rupakc.travelplanner.core.domain.alerts.timeUntil
 import io.github.rupakc.travelplanner.core.domain.alerts.tripReplanRequest
 import io.github.rupakc.travelplanner.core.domain.alerts.tripRows
+import io.github.rupakc.travelplanner.core.domain.alerts.tripUnpriced
 import io.github.rupakc.travelplanner.core.domain.alerts.watchCurrency
 import io.github.rupakc.travelplanner.core.domain.alerts.watchStatus
 import io.github.rupakc.travelplanner.core.domain.alerts.whatChanged
@@ -89,6 +91,7 @@ import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatchKinds
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.format.localUsd
+import io.github.rupakc.travelplanner.core.ui.money.unknownCostsNote
 import io.github.rupakc.travelplanner.core.ui.watch.AlertModeGroup
 import io.github.rupakc.travelplanner.core.ui.watch.EmailOption
 import io.github.rupakc.travelplanner.core.ui.watch.FlexibleOption
@@ -547,6 +550,16 @@ private fun TripDetails(watch: PriceWatch, past: Boolean, callbacks: CardCallbac
         }
         rows.forEach { TripRowLine(it) }
         if (rows.any { !it.live }) Muted(stringResource(R.string.alerts_trip_estimates_fixed))
+        // Parts with neither a live price nor an estimate: named, never counted as 0 (web TripWatchCard)
+        val unpriced = tripUnpriced(watch)
+        if (unpriced.isNotEmpty()) {
+            Text(
+                unknownCostsNote(unpriced),
+                modifier = Modifier.testTag("alerts_trip_unpriced"),
+                style = TravelTheme.typography.bodySmall,
+                color = TravelTheme.colors.onSurface,
+            )
+        }
         whatChanged(watch)?.let { Muted(tripChangeText(it)) }
         // Only when the watch has a live flight route to search again (web `tripReplanFare`).
         val replannable = !past && tripReplanRequest(watch, null) != null

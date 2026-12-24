@@ -4,11 +4,17 @@ import io.github.rupakc.travelplanner.core.common.AppClock
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.alerts.PlanWatchOffers
 import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchOutcome
+import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatchKinds
 import io.github.rupakc.travelplanner.core.model.alerts.QuickWatchResponse
 import io.github.rupakc.travelplanner.core.model.health.Health
+import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.Plan
+import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
+import io.github.rupakc.travelplanner.core.model.section.Activity
+import io.github.rupakc.travelplanner.core.model.section.Flight
+import io.github.rupakc.travelplanner.core.model.section.Hotel
 import io.github.rupakc.travelplanner.core.model.settings.Session
 import io.github.rupakc.travelplanner.core.testing.MainDispatcherRule
 import io.github.rupakc.travelplanner.core.testing.fake.FakeAuthRepository
@@ -94,6 +100,41 @@ class TripWatchViewModelTest {
             assertEquals("7", state.spec["plan_id"]?.jsonPrimitive?.content)
             vm.dismiss()
             assertNull(vm.sheet.value)
+        }
+
+    @Test
+    fun `the sheet counts the plan exactly as My Plan does`() =
+        runTest {
+            // 3 travellers (2 adults and an infant), 4 nights, 2 rooms: flight 450 × 3 = 1,350; hotel 110 × 4 × 2 = 880;
+            // activity 30 × 3 = 90; "Sumo morning" has no price and is not counted.
+            val search =
+                TravelSearchRequest(
+                    origin = "NYC",
+                    destination = "Tokyo",
+                    departureDate = "2026-12-01",
+                    returnDate = "2026-12-05",
+                    nationality = "American",
+                    numTravelers = 3,
+                    adults = 2,
+                    infants = 1,
+                )
+            val plan =
+                upcoming.copy(
+                    searchData = TravelJson.encodeToJsonElement(TravelSearchRequest.serializer(), search) as JsonObject,
+                    selections =
+                        PlanSelections(
+                            flight = Flight(priceUsd = 450.0),
+                            hotel = Hotel(name = "Park Hotel", pricePerNightUsd = 110.0),
+                            activities = listOf(Activity(name = "Tea ceremony", priceUsd = 30.0), Activity(name = "Sumo morning")),
+                        ),
+                )
+            val vm = vm()
+            vm.open(plan)
+            val preview = vm.sheet.value!!.state.value.preview
+            assertEquals(2320.0, preview.planTotal!!, 0.0)
+            assertEquals(computePlanCost(plan.selections, plan.searchData), preview.cost!!.total, 0.0)
+            assertEquals(listOf(1350.0, 880.0, 90.0), preview.parts.map { it.amount })
+            assertEquals(listOf("Sumo morning"), preview.cost!!.unknown.map { it.label })
         }
 
     @Test
