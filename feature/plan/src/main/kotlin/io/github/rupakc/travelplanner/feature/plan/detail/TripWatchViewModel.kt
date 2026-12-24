@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.rupakc.travelplanner.core.common.AppClock
 import io.github.rupakc.travelplanner.core.data.alerts.PlanWatchOffers
 import io.github.rupakc.travelplanner.core.data.alerts.QuickWatcher
+import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.data.repository.AuthRepository
 import io.github.rupakc.travelplanner.core.data.repository.HealthRepository
 import io.github.rupakc.travelplanner.core.data.repository.PriceWatchesRepository
@@ -17,6 +18,7 @@ import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchSpecs
 import io.github.rupakc.travelplanner.core.domain.alerts.isWatchablePlan
 import io.github.rupakc.travelplanner.core.domain.alerts.tripPreview
 import io.github.rupakc.travelplanner.core.domain.plan.tripFactsOf
+import io.github.rupakc.travelplanner.core.domain.plan.withCityNames
 import io.github.rupakc.travelplanner.core.model.alerts.AlertSuggestion
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatchKinds
 import io.github.rupakc.travelplanner.core.model.alerts.TripWatchSpec
@@ -52,6 +54,7 @@ internal class TripWatchViewModel
         private val clock: AppClock,
         private val quickWatcher: QuickWatcher,
         private val offers: PlanWatchOffers,
+        private val placeNames: PlaceNameLookup,
     ) : ViewModel() {
         private val outcomes = Channel<QuickWatchOutcome>(Channel.BUFFERED)
 
@@ -139,7 +142,11 @@ internal class TripWatchViewModel
             val spec = TravelJson.encodeToJsonElement(TripWatchSpec.serializer(), TripWatchSpec(plan.id)) as JsonObject
             // My Plan's own cost (the money ledger, read as the plan screen reads it): the server prices
             // the watch's estimates with the same arithmetic, so the two agree.
-            val counted = tripPreview(plan.selections, tripFactsOf(plan.searchData))
+            // The cities already looked up for the plan's stops (airport codes) let the ledger place a hotel by
+            // its city, and name a city of a multi-city trip that has no hotel.
+            val names = placeNames.names.value
+            val facts = tripFactsOf(plan.searchData, names)
+            val counted = tripPreview(plan.selections, facts).let { it.copy(cost = it.cost.withCityNames(names)) }
             val preview =
                 PricePreview(
                     title = plan.name,

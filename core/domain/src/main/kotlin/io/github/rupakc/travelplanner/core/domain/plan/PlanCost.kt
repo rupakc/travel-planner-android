@@ -1,5 +1,7 @@
 package io.github.rupakc.travelplanner.core.domain.plan
 
+import io.github.rupakc.travelplanner.core.domain.place.placeName
+import io.github.rupakc.travelplanner.core.domain.search.shortCity
 import io.github.rupakc.travelplanner.core.model.json.lenientDouble
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
@@ -31,7 +33,10 @@ enum class FlightsPricing { PARTY, PER_PERSON, MIXED }
 /**
  * Everything the cost views need, from one ledger (web `planCostDetail`). [parts] are the priced
  * categories, biggest first. [byEstimates] is true when any counted price is AI-written.
- * [perPerson] is null for one traveller or an empty total.
+ * [perPerson] is null for one traveller or an empty total. [hotelNights] are the nights the hotel's nightly
+ * rate was multiplied by (null when it was priced another way, or not at all); on a multi-city trip they are
+ * the nights of [hotelCity] only, and [hotelStopNumber] (from 1) is set when the trip comes to that city more
+ * than once, to say which of its stays this is.
  */
 data class PlanCostDetail(
     val parts: List<CostPart>,
@@ -45,7 +50,23 @@ data class PlanCostDetail(
     val assumptions: Set<CostAssumption>,
     val budget: TripBudget?,
     val flightsPricing: FlightsPricing?,
+    val hotelNights: Int? = party.nights,
+    val hotelCity: String? = null,
+    val hotelStopNumber: Int? = null,
 )
+
+/** A stop of the trip as people say it: the city [names] holds for an airport code, and "Rome" for "Rome, Italy". */
+private fun stopName(city: String?, names: Map<String, String>): String? = city?.let { shortCity(placeName(it, names)) }
+
+/**
+ * [this] with the cities of a multi-city trip's stays named for the screen: an airport code [names] knows
+ * becomes its city, "Rome, Italy" becomes "Rome". A code the lookup does not know stays as it is.
+ */
+fun List<UnknownCost>.withCityNames(names: Map<String, String>): List<UnknownCost> = map { it.copy(city = stopName(it.city, names)) }
+
+/** [this] with its stays' cities named for the screen (see [List.withCityNames]). */
+fun PlanCostDetail.withCityNames(names: Map<String, String>): PlanCostDetail =
+    copy(unknown = unknown.withCityNames(names), hotelCity = stopName(hotelCity, names))
 
 private fun categoryOf(kind: CostKind): CostCategory =
     when (kind) {
@@ -73,6 +94,7 @@ fun planCostDetail(selections: PlanSelections?, facts: TripFacts): PlanCostDetai
     }
     val parts = cents.filterValues { it > 0 }.map { (k, v) -> CostPart(k, v / CENTS) }.sortedByDescending { it.amount }
     val total = ledger.total ?: 0.0
+    val hotelLine = ledger.lines.firstOrNull { it.kind == CostKind.HOTEL }
     val flightLines = ledger.lines.filter { it.kind == CostKind.FLIGHT }
     val live = flightLines.count { it.partyFare }
     val flightsPricing =
@@ -93,14 +115,17 @@ fun planCostDetail(selections: PlanSelections?, facts: TripFacts): PlanCostDetai
         assumptions = ledger.assumptions,
         budget = ledger.budget,
         flightsPricing = flightsPricing,
+        hotelNights = hotelLine?.nights,
+        hotelCity = hotelLine?.city,
+        hotelStopNumber = hotelLine?.takeIf { it.visit != null }?.stop?.plus(1),
     )
 }
 
 private const val CENTS = 100.0
 
 /** Per-category split of the plan's cost, biggest first; only categories with a priced item. */
-fun computePlanCostBreakdown(selections: PlanSelections?, search: TravelSearchRequest? = null): List<CostPart> =
-    planCostDetail(selections, search.tripFacts()).parts
+fun computePlanCostBreakdown(selections: PlanSelections?, search: TravelSearchRequest? = null, names: Map<String, String> = emptyMap()): List<CostPart> =
+    planCostDetail(selections, search.tripFacts(names)).parts
 
 /**
  * [computePlanCostBreakdown] from the trip dates alone (a recap keeps only its dates). Without
@@ -109,34 +134,42 @@ fun computePlanCostBreakdown(selections: PlanSelections?, search: TravelSearchRe
 fun computePlanCostBreakdown(selections: PlanSelections?, departureDate: String?, returnDate: String?, travellers: Int? = null): List<CostPart> =
     planCostDetail(selections, TripFacts(departureDate = departureDate, returnDate = returnDate, travellers = travellers)).parts
 
-/** Total plan cost in USD for the whole party (web `computePlanCost`). */
-fun computePlanCost(selections: PlanSelections?, search: TravelSearchRequest? = null): Double = planCostDetail(selections, search.tripFacts()).total
+/**
+ * Total plan cost in USD for the whole party (web `computePlanCost`). [names] are the cities already looked up
+ * for airport codes, so a hotel can be placed by its city when the stops are codes.
+ */
+fun computePlanCost(selections: PlanSelections?, search: TravelSearchRequest? = null, names: Map<String, String> = emptyMap()): Double =
+    planCostDetail(selections, search.tripFacts(names)).total
 
 /** [computePlanCost] from the trip dates alone. */
 fun computePlanCost(selections: PlanSelections?, departureDate: String?, returnDate: String?, travellers: Int? = null): Double =
     planCostDetail(selections, TripFacts(departureDate = departureDate, returnDate = returnDate, travellers = travellers)).total
 
 /** [computePlanCost] for a saved or shared plan, from its `search_data` JSON. */
-fun computePlanCost(selections: PlanSelections?, searchData: JsonObject?): Double = planCostDetail(selections, tripFactsOf(searchData)).total
+fun computePlanCost(selections: PlanSelections?, searchData: JsonObject?, names: Map<String, String> = emptyMap()): Double =
+    planCostDetail(selections, tripFactsOf(searchData, names)).total
 
 /**
  * The trip facts in a plan's `search_data` JSON (saved and shared plans keep only that). A missing or
- * unreadable traveller count stays unknown: prices are then for one traveller, as an assumption.
+ * unreadable traveller count stays unknown: prices are then for one traveller, as an assumption. Counts are
+ * whole numbers however written (2 or 2.0; never "2" or 2.5), as in the other two ledgers. [names] are the
+ * cities already looked up for airport codes.
  */
-fun tripFactsOf(searchData: JsonObject?): TripFacts {
+fun tripFactsOf(searchData: JsonObject?, names: Map<String, String> = emptyMap()): TripFacts {
     if (searchData == null) return TripFacts()
 
     fun text(key: String) = (searchData[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    fun whole(key: String) = (searchData[key] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
-
+    val stops = (searchData["destinations"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content.orEmpty() }
     return TripFacts(
         departureDate = text("departure_date"),
         returnDate = text("return_date"),
-        travellers = whole("num_travelers"),
-        children = whole("children") ?: 0,
-        infants = whole("infants") ?: 0,
-        multiCity = ((searchData["destinations"] as? JsonArray)?.size ?: 0) > 1,
+        travellers = wholeOrNull(searchData["num_travelers"]),
+        children = wholeOrNull(searchData["children"]) ?: 0,
+        infants = wholeOrNull(searchData["infants"]) ?: 0,
+        stops = stops,
+        stopNights = (searchData["destination_nights"] as? JsonArray)?.map(::nightsAskedOrNull),
+        stopNames = stopNamesOf(stops, names),
         budgetUsd = lenientDouble(searchData["budget_usd"]),
     )
 }

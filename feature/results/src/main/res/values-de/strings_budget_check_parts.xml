@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The budget check names the parts of the trip that have no price (web sections:tripOptimization.budget.cannotTellParts, .part.*); %2$s is the one part or the list of parts, e.g. "the stay in Rome". Two strings, not a plural: the count is not shown. -->
+    <string name="results_budget_check_cannot_tell_part">Budget-Prüfung: Wir können nicht sagen, ob das in dein Budget von %1$s passt, weil dieser Teil der Reise keinen Preis hat: %2$s.</string>
+    <string name="results_budget_check_cannot_tell_parts">Budget-Prüfung: Wir können nicht sagen, ob das in dein Budget von %1$s passt, weil diese Teile der Reise keinen Preis haben: %2$s.</string>
+    <string name="results_budget_part_flights">die Flüge</string>
+    <string name="results_budget_part_hotel">das Hotel</string>
+    <string name="results_budget_part_stay_in">die Unterkunft in %1$s</string>
+    <string name="results_budget_part_activities">Aktivitäten und Mahlzeiten</string>
+    <string name="results_budget_part_stay_in_stop">die Unterkunft in %1$s (Stopp %2$d der Reise)</string>
+</resources>

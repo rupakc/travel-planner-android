@@ -794,10 +794,19 @@ class ResultsViewModel
             val name = hotel.name ?: return
             setHotelWatch(name, WatchState(busy = true))
             viewModelScope.launch {
-                val spec = WatchSpecs.hotelWatchSpec(hotel.copy(city = cityName(hotel.city)), withCityNames(req), clock.today())
+                val named = hotel.copy(city = cityName(hotel.city))
+                val namedReq = withCityNames(req)
+                val spec = WatchSpecs.hotelWatchSpec(named, namedReq, clock.today())
                 if (spec == null) {
                     setHotelWatch(name, null)
                     messageChannel.trySend(ResultsMessage.WatchUnavailable)
+                    return@launch
+                }
+                // A watch made before the app split a multi-city trip like the server has the stay a day off: it
+                // is still this card's watch, so it is shown as watched and no second one is made.
+                val older = WatchSpecs.legacyHotelWatchSpec(named, namedReq, clock.today())?.let { existingHotelWatch(it) }
+                if (older != null) {
+                    setHotelWatch(name, WatchState(watchId = older.id, price = older.baselinePrice ?: older.lastPrice, currency = older.currency))
                     return@launch
                 }
                 val body = TravelJson.encodeToJsonElement(HotelWatchSpec.serializer(), spec) as JsonObject
@@ -809,6 +818,13 @@ class ResultsViewModel
                 }
                 openPriceSheet(PriceWatchKinds.HOTEL, name, body, PricePreview(title = name, estimate = spec.estimateTotal))
             }
+        }
+
+        /** The user's live hotel watch for [spec], or null (none, expired, or the look-up failed). */
+        private suspend fun existingHotelWatch(spec: HotelWatchSpec): PriceWatch? {
+            val body = TravelJson.encodeToJsonElement(HotelWatchSpec.serializer(), spec) as JsonObject
+            val found = (priceWatches.match(PriceWatchKinds.HOTEL, body) as? AppResult.Success)?.value
+            return found?.takeIf { it.status != "expired" }
         }
 
         private fun watchActivity(activity: Activity) {

@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
 import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.withCityNames
 import io.github.rupakc.travelplanner.core.domain.results.BestValuePackage
 import io.github.rupakc.travelplanner.core.domain.results.BudgetAllocation
 import io.github.rupakc.travelplanner.core.domain.results.BudgetPlanner
@@ -202,7 +203,8 @@ internal class ResultsStateBuilder {
                 )
             }
         val visibleSections = if (query.isBlank()) sections else sections.filter { it.matchCount > 0 }
-        val total = computePlanCost(selections, request)
+        // Stops are kept as airport codes: the cities already looked up let the ledger place a hotel by its city
+        val total = computePlanCost(selections, request, local.placeNames)
         return ResultsUiState(
             request = request,
             phase = if (fromSnapshot) StreamPhase.DONE else results.phase,
@@ -217,7 +219,7 @@ internal class ResultsStateBuilder {
             query = query,
             hiddenByQuery = sections.size - visibleSections.size,
             selections = selections,
-            plan = PlanSummary(selections.count, total, planBudgetStatus(selections, request.tripFacts()), savedPlanOpen = draft.loadedPlan),
+            plan = PlanSummary(selections.count, total, planBudgetStatus(selections, request.tripFacts(local.placeNames)), savedPlanOpen = draft.loadedPlan),
             bestValue = if (done) bestValue(pickable, affordable, request, draft, local) else null,
             budget = if (done) budget(affordable, request, local) else null,
             remix = local.remix?.let { (preset, before) -> RemixUi(preset, if (done) Remix.diff(before, Remix.snapshot(trip)) else null) },
@@ -291,9 +293,9 @@ internal class ResultsStateBuilder {
             } else {
                 null
             }
-        val pkg = BestValuePackage.build(pickable, request, caps) ?: return null
+        val pkg = BestValuePackage.build(pickable, request, caps, local.placeNames) ?: return null
         val applied = BestValuePackage.isApplied(draft.selections, pkg)
-        val planTotal = if (applied) computePlanCost(draft.selections, request) else null
+        val planTotal = if (applied) computePlanCost(draft.selections, request, local.placeNames) else null
         return BestValueUi(
             pkg = pkg,
             applied = applied,
@@ -302,7 +304,7 @@ internal class ResultsStateBuilder {
             disabled = draft.loadedPlan,
             planTotal = planTotal?.takeIf { Math.round(it) != Math.round(pkg.total) },
             travellers = request?.numTravelers?.takeIf { it >= 1 } ?: 1,
-            unknown = planCostDetail(pkg.selections, request.tripFacts()).unknown,
+            unknown = planCostDetail(pkg.selections, request.tripFacts(local.placeNames)).unknown.withCityNames(local.placeNames),
         )
     }
 

@@ -216,6 +216,12 @@ class StressTestPayloadsTest {
         val hotels = TravelJson.parseToJsonElement("""{"results":[$hotel,7],"verification":{"level":"partial"}}""").jsonObject
         val p = StressTestPayloads.build(search, itin, PlanSelections.EMPTY, flights, visa, weather, hotels)
         assertEquals("""{"results":[{"name":"H","price_per_night_usd":120,"total_price_usd":480}]}""", p.hotels.toString())
+        // on a multi-city trip the hotel's city travels too: a stay is priced for its own city's nights
+        val placed =
+            TravelJson.parseToJsonElement(
+                """{"results":[{"name":"R","city":"Rome","stop_index":1,"price_per_night_usd":90,"location":"x"}]}""",
+            ).jsonObject
+        assertEquals("""{"results":[{"name":"R","city":"Rome","stop_index":1,"price_per_night_usd":90}]}""", StressTestPayloads.hotelPrices(placed).toString())
         assertNull(StressTestPayloads.build(search, itin, PlanSelections.EMPTY).hotels)
         assertNull(StressTestPayloads.hotelPrices(TravelJson.parseToJsonElement("""{"error":"boom"}""").jsonObject))
     }

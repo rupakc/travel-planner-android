@@ -49,7 +49,8 @@ class WithinBudgetTest {
             departureDate = search.text("departure_date"),
             returnDate = search.text("return_date"),
             travellers = search.whole("num_travelers"),
-            multiCity = ((search["destinations"] as? JsonArray)?.size ?: 0) > 1,
+            stops = (search["destinations"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content.orEmpty() },
+            stopNights = (search["destination_nights"] as? JsonArray)?.map { (it as? JsonPrimitive)?.takeIf { p -> !p.isString }?.intOrNull },
             budgetUsd = num(search["budget_usd"]),
         )
 

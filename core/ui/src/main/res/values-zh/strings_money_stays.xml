@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Multi-city stays in the money sentences (web plan:cost.stayIn, .stayNoHotel, .hotelCity, .how.hotelCity): a hotel is priced for its own city's nights, and a city with no hotel picked is named among the items without a price. No badge. -->
+    <string name="ui_money_stay_in">%1$s的住宿（未选酒店）</string>
+    <string name="ui_money_stay_no_hotel">住宿（未选酒店）</string>
+    <string name="ui_money_hotel_city">无法判断%1$s位于本次行程的哪座城市，因此不知道该按几晚计算。</string>
+    <string name="ui_money_how_hotel_city">每晚价格 × 在%1$s的晚数（%2$d）× 房间数（%3$d）</string>
+    <string name="ui_money_stay_in_stop">%1$s的住宿，行程第 %2$d 站（未选酒店）</string>
+    <string name="ui_money_how_hotel_city_stop">每晚价格 × 在%1$s（行程第 %2$d 站）的晚数（%3$d）× 房间数（%4$d）</string>
+</resources>

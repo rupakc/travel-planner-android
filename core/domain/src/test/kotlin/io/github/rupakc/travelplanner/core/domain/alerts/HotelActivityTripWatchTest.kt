@@ -8,6 +8,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
 import io.github.rupakc.travelplanner.core.domain.plan.computeTripCost
 import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
 import io.github.rupakc.travelplanner.core.domain.plan.tripFactsOf
+import io.github.rupakc.travelplanner.core.domain.plan.withCityNames
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.Plan
@@ -257,6 +258,39 @@ class HotelActivityTripWatchTest {
     }
 
     @Test
+    fun `a multi-city trip watch counts the hotel for its own city's nights, as the ledger's line`() {
+        // Lisbon then Porto, 4 nights with 1 asked for Lisbon: Porto has 3 (the backend's and the web's own test)
+        val trip =
+            search.copy(
+                departureDate = "2099-12-10",
+                returnDate = "2099-12-14",
+                numTravelers = 2,
+                destinations = listOf("LIS", "Porto, Portugal"),
+                destinationNights = listOf(1, null),
+            )
+        val plan =
+            PlanSelections(
+                flights = listOf(Flight(priceUsd = 100.0), Flight(priceUsd = 150.0)),
+                hotel = Hotel(name = "Casa do Rio", city = "Porto", pricePerNightUsd = 110.0, totalPriceUsd = 440.0),
+            )
+        val names = mapOf("LIS" to "Lisbon")
+        val preview = tripPreview(plan, trip, names)
+        val line = computeTripCost(plan, trip.tripFacts(names)).lines.single { it.kind == CostKind.HOTEL }
+        // 110 x 3 nights in Porto x 1 room: never x the trip's 4 nights, never the stated 440
+        assertEquals(330.0, preview.parts.single { it.key == TripPart.Key.HOTEL }.amount, 0.0)
+        assertEquals(330.0, line.amount, 0.0)
+        assertEquals(3 to "Porto, Portugal", line.nights to line.city)
+        assertEquals(3, preview.cost.hotelNights)
+        assertEquals("Porto, Portugal", preview.cost.hotelCity)
+        assertEquals((100 + 150) * 2 + 330.0, preview.cost.total, 0.0)
+        assertEquals(computePlanCost(plan, trip, names), preview.cost.total, 0.0)
+        // the city with no hotel is named (its code as a city for the screen), in no total
+        assertEquals(listOf(UnknownCost(CostKind.HOTEL, null, UnknownReason.NO_HOTEL, city = "LIS", stop = 0)), preview.cost.unknown)
+        assertEquals("Lisbon", preview.cost.withCityNames(names).unknown.single().city)
+        assertEquals("Porto", preview.cost.withCityNames(names).hotelCity)
+    }
+
+    @Test
     fun `a live fare is already for everyone and legs are not tracked as the cheapest fare`() {
         assertEquals(1640.0, tripPreviewParts(PlanSelections(flight = Flight(priceUsd = 1640.0, liveFare = true)), family).single().amount, 0.0)
         assertEquals(4920.0, tripPreviewParts(PlanSelections(flight = Flight(priceUsd = 1640.0)), family).single().amount, 0.0)
@@ -275,6 +309,8 @@ class HotelActivityTripWatchTest {
                 """{"id":"flight-1","type":"flight","group":"flights","label":"Flight CDG–LIS","reason":"no_price"},""" +
                 """{"id":"sim","type":"other","group":"other","label":"SIM","reason":"no_price"},""" +
                 """{"id":"hotel","type":"hotel","group":"stay","label":"Hotel","reason":"multi_city"},""" +
+                """{"id":"stay-0","type":"hotel","group":"stay","label":"Stay in Lisbon","reason":"no_hotel","city":"Lisbon","stop":0},""" +
+                """{"id":"stay-2","type":"hotel","group":"stay","label":"Stay in Rome (stop 3)","reason":"no_hotel","city":"Rome","stop":2,"visit":2},""" +
                 """{"id":"activity-0","type":"activity","group":"activities","label":"Activity","reason":"no_price"}]}"""
         val watch = PriceWatch(id = 1, subject = json(subject))
         assertEquals(
@@ -286,7 +322,11 @@ class HotelActivityTripWatchTest {
                 // a leg, and the ledger's plain words, carry no label: the UI names the category in the reader's language
                 UnknownCost(CostKind.FLIGHT, null, UnknownReason.NO_PRICE),
                 UnknownCost(CostKind.SIM, null, UnknownReason.NO_PRICE),
-                UnknownCost(CostKind.HOTEL, null, UnknownReason.MULTI_CITY),
+                // an older watch's reason this app no longer has: "no price"
+                UnknownCost(CostKind.HOTEL, null, UnknownReason.NO_PRICE),
+                // a city of a multi-city plan with no hotel: its city, stop and (visited twice) which visit
+                UnknownCost(CostKind.HOTEL, null, UnknownReason.NO_HOTEL, city = "Lisbon", stop = 0),
+                UnknownCost(CostKind.HOTEL, null, UnknownReason.NO_HOTEL, city = "Rome", stop = 2, visit = 2),
                 UnknownCost(CostKind.ACTIVITY, null, UnknownReason.NO_PRICE),
             ),
             tripUnpriced(watch),

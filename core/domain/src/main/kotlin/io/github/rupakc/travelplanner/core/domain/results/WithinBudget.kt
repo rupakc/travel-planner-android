@@ -4,8 +4,10 @@ import io.github.rupakc.travelplanner.core.domain.plan.TripFacts
 import io.github.rupakc.travelplanner.core.domain.plan.defaultRooms
 import io.github.rupakc.travelplanner.core.domain.plan.exceedsBudget
 import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
+import io.github.rupakc.travelplanner.core.domain.plan.hotelStop
 import io.github.rupakc.travelplanner.core.domain.plan.perPersonForParty
 import io.github.rupakc.travelplanner.core.domain.plan.stayForParty
+import io.github.rupakc.travelplanner.core.domain.plan.stopNightsOrNull
 import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
 import io.github.rupakc.travelplanner.core.domain.plan.tripNightsOrNull
 import io.github.rupakc.travelplanner.core.model.json.RawBacked
@@ -88,12 +90,28 @@ object WithinBudget {
      */
     fun hotelNights(facts: TripFacts): Int? = if (facts.multiCity) null else tripNightsOrNull(facts.departureDate, facts.returnDate)
 
+    /**
+     * What one hotel costs the whole party, or null (unknown). On a multi-city trip it is priced for the hotel's
+     * OWN city's nights (the stop it names, by a city already looked up, or the `stop_index` the server wrote),
+     * so the budget filter judges a per-city stay, not the whole trip; a hotel in no city of the trip is unknown.
+     */
+    private fun hotelPartyCost(hotel: Hotel, facts: TripFacts, party: Int): Double? {
+        val rooms = defaultRooms(party)
+        val stops = facts.stops.takeIf { it.size >= 2 }?.map { it.trim() }
+        if (stops != null) {
+            val at = hotelStop(hotel, stops, facts.stopNames) ?: return null
+            val nights = stopNightsOrNull(facts)?.getOrNull(at)?.takeIf { it >= 1 } ?: return null
+            return stayForParty(hotel, nights, rooms)
+        }
+        return hotelNights(facts)?.let { stayForParty(hotel, it, rooms) }
+    }
+
     /** What ONE item costs the whole party in dollars, or null when unknown. */
     fun partyCost(item: Any?, facts: TripFacts): Double? {
         val party = travellers(facts)
         return when (item) {
             is Flight -> fareForParty(item, party)
-            is Hotel -> hotelNights(facts)?.let { stayForParty(item, it, defaultRooms(party)) }
+            is Hotel -> hotelPartyCost(item, facts, party)
             is Activity -> perPersonForParty(item.priceUsd, party)
             is PlaceToSee -> perPersonForParty(item.admissionFeeUsd, party)
             is TravelEvent -> eventPriceFloor(item.price)?.let { perPersonForParty(it, party) }

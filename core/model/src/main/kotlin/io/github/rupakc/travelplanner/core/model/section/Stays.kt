@@ -37,6 +37,12 @@ data class Hotel(
     @SerialName("source_snippet") val sourceSnippet: String? = null,
     @SerialName("link_verified") val linkVerified: LenientBoolean = null,
     val city: String? = null,
+    /**
+     * Multi-city: the index in the request's `destinations` of the city this hotel is in, written by the server
+     * (the app keeps stops as airport codes, which [city] cannot be matched to). Null on a one-city trip, for a
+     * hotel in none of the trip's cities, and on an older backend.
+     */
+    @SerialName("stop_index") val stopIndex: LenientInt = null,
     /** Real image (C5); absent → clients draw a labelled illustration. */
     @Serializable(with = LenientItemImageSerializer::class) val image: ItemImage? = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,

@@ -16,6 +16,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.CostKind
 import io.github.rupakc.travelplanner.core.domain.plan.FlightsPricing
 import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.UnknownCost
+import io.github.rupakc.travelplanner.core.domain.plan.UnknownReason
 import io.github.rupakc.travelplanner.core.domain.plan.isPartyFare
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.ui.R
@@ -82,7 +83,6 @@ fun budgetCoversLabel(travellers: Int, total: Double): String {
 @Composable
 fun costHowLabel(category: CostCategory, detail: PlanCostDetail): String? {
     val n = detail.party.travellers
-    val nights = detail.party.nights
     return when (category) {
         CostCategory.FLIGHTS -> {
             when (detail.flightsPricing) {
@@ -94,7 +94,17 @@ fun costHowLabel(category: CostCategory, detail: PlanCostDetail): String? {
         }
 
         CostCategory.HOTEL -> {
-            if (nights != null) stringResource(R.string.ui_money_how_hotel, nights, detail.party.rooms) else null
+            // The nights the rate was multiplied by: on a multi-city trip its own city's, and we say which
+            val stay = detail.hotelNights
+            val city = detail.hotelCity?.takeIf(String::isNotBlank)
+            // a city the trip comes to twice: say which stop this stay is
+            val stop = detail.hotelStopNumber
+            when {
+                stay == null -> null
+                city != null && stop != null -> stringResource(R.string.ui_money_how_hotel_city_stop, city, stop, stay, detail.party.rooms)
+                city != null -> stringResource(R.string.ui_money_how_hotel_city, city, stay, detail.party.rooms)
+                else -> stringResource(R.string.ui_money_how_hotel, stay, detail.party.rooms)
+            }
         }
 
         CostCategory.ACTIVITIES -> {
@@ -118,12 +128,52 @@ private fun kindLabel(kind: CostKind): String =
         },
     )
 
+/**
+ * What an item without a price is called: its own name, else its category; a city of a multi-city trip with
+ * no hotel picked reads "stay in Rome (no hotel picked)", with its stop when the trip comes to that city more than
+ * once. [flightsLabel] names a flight (null: its route or category).
+ */
+@Composable
+private fun unknownName(item: UnknownCost, flightsLabel: String? = null): String =
+    when {
+        item.reason == UnknownReason.NO_HOTEL -> {
+            val city = item.city?.takeIf(String::isNotBlank)
+            val stop = item.stop?.takeIf { item.visit != null }
+            when {
+                city == null -> stringResource(R.string.ui_money_stay_no_hotel)
+
+                // a city the trip comes to twice: say which stop this stay is
+                stop != null -> stringResource(R.string.ui_money_stay_in_stop, city, stop + 1)
+
+                else -> stringResource(R.string.ui_money_stay_in, city)
+            }
+        }
+
+        item.kind == CostKind.FLIGHT && flightsLabel != null -> {
+            flightsLabel
+        }
+
+        else -> {
+            item.label ?: kindLabel(item.kind)
+        }
+    }
+
 /** "1 item has no price and is not counted: Hotel." for a list of unpriced items (a package, a plan). */
 @Composable
 fun unknownCostsNote(unknown: List<UnknownCost>): String {
-    val names = unknown.map { it.label ?: kindLabel(it.kind) }.distinct()
+    val names = unknown.map { unknownName(it) }.distinct()
     return pluralStringResource(R.plurals.ui_money_unknown, unknown.size, unknown.size, names.joinToString(", "))
 }
+
+/**
+ * "We cannot tell which city of this trip Namba is in, …": one sentence for each hotel left out because nobody
+ * can say which city of a multi-city trip it is in (so there are no nights to price it for).
+ */
+@Composable
+fun unplacedHotelNotes(unknown: List<UnknownCost>): List<String> =
+    unknown
+        .filter { it.kind == CostKind.HOTEL && (it.reason == UnknownReason.NO_CITY || it.reason == UnknownReason.CITY_NOT_IN_TRIP) }
+        .map { stringResource(R.string.ui_money_hotel_city, it.label ?: kindLabel(it.kind)) }
 
 /** "Prices in the list are as listed: per person for …" under a package whose rows show each item's own price. */
 @Composable
@@ -132,7 +182,8 @@ fun packageRowsNote(): String = stringResource(R.string.ui_money_package_rows_no
 /**
  * The plain sentences under a cost breakdown: who the total is for, that AI-written prices are
  * estimates, which items have no price (they are not counted, and never shown as $0), what was
- * assumed and what is left out. [flightsLabel] names a flight that has no route to show.
+ * assumed and what is left out. On a multi-city trip a city with no hotel picked is named among the items
+ * without a price. [flightsLabel] names a flight that has no route to show.
  */
 @Composable
 fun CostNotes(detail: PlanCostDetail, flightsLabel: String, modifier: Modifier = Modifier) {
@@ -150,7 +201,7 @@ fun CostNotes(detail: PlanCostDetail, flightsLabel: String, modifier: Modifier =
         }
         if (detail.unknown.isNotEmpty()) {
             // The item's own name, else its category; each name once
-            val names = detail.unknown.map { if (it.kind == CostKind.FLIGHT) flightsLabel else it.label ?: kindLabel(it.kind) }.distinct()
+            val names = detail.unknown.map { unknownName(it, flightsLabel) }.distinct()
             Text(
                 pluralStringResource(R.plurals.ui_money_unknown, detail.unknown.size, detail.unknown.size, names.joinToString(", ")),
                 modifier = Modifier.testTag("cost_unknown"),
@@ -158,6 +209,7 @@ fun CostNotes(detail: PlanCostDetail, flightsLabel: String, modifier: Modifier =
                 color = TravelTheme.colors.onSurface,
             )
         }
+        unplacedHotelNotes(detail.unknown).forEach { Text(it, style = style, color = TravelTheme.colors.onSurface) }
         if (CostAssumption.ROOMS_DEFAULT in detail.assumptions) {
             Text(pluralStringResource(R.plurals.ui_money_assume_rooms, detail.party.rooms, detail.party.rooms), style = style, color = muted)
         }

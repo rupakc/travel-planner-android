@@ -69,8 +69,15 @@ object WatchSpecs {
     private fun fold(text: String): String =
         Normalizer.normalize(text.lowercase().replace("ß", "ss"), Normalizer.Form.NFKD).replace(Regex("[\\u0300-\\u036f]"), "")
 
-    /** Web `allocateDays`: nights per stop, honouring requested nights when they fit. */
-    fun allocateDays(n: Int, totalDays: Int, nights: List<Int?>?): List<Int> {
+    /**
+     * Web `allocateDays` (the backend's `allocate_city_days`): nights per stop, honouring requested nights when
+     * they fit. A half goes to the even number, as Python's `round` does on the server. [halfUp] is the split this
+     * app made before it followed that rounding (5 nights over 2 stops was 3 + 2, now 2 + 3): only for finding a
+     * hotel watch that was created with those dates; nothing new is dated by it.
+     */
+    fun allocateDays(n: Int, totalDays: Int, nights: List<Int?>?, halfUp: Boolean = false): List<Int> {
+        fun whole(v: Double): Int = (if (halfUp) jsRound(v) else Math.rint(v)).toInt()
+
         val requested = List(n) { i -> nights?.getOrNull(i)?.takeIf { it > 0 } }
         val fixed = requested.sumOf { it ?: 0 }
         val free = requested.count { it == null }
@@ -78,11 +85,11 @@ object WatchSpecs {
         val honoured = requested.any { it != null } && remaining >= free
         if (honoured && (free > 0 || remaining == 0)) {
             if (free == 0) return requested.map { it!! }
-            val bounds = List(free + 1) { i -> jsRound(i.toDouble() * remaining / free).toInt() }
+            val bounds = List(free + 1) { i -> whole(i.toDouble() * remaining / free) }
             var k = 0
             return requested.map { d -> d ?: (bounds[k + 1] - bounds[k]).also { k++ } }
         }
-        val bounds = List(n + 1) { i -> jsRound(i.toDouble() * totalDays / n).toInt() }
+        val bounds = List(n + 1) { i -> whole(i.toDouble() * totalDays / n) }
         return List(n) { i -> bounds[i + 1] - bounds[i] }
     }
 
@@ -101,7 +108,7 @@ object WatchSpecs {
 
     /** The stay a hotel card is for (check-in, check-out, city), or null (web `hotelStay`). */
     @Suppress("ReturnCount")
-    fun hotelStay(hotel: Hotel, search: TravelSearchRequest?, today: LocalDate): Triple<String, String, String>? {
+    fun hotelStay(hotel: Hotel, search: TravelSearchRequest?, today: LocalDate, halfUp: Boolean = false): Triple<String, String, String>? {
         val dep = search?.departureDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
         val ret = search.returnDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
         val stops = search.destinations.orEmpty()
@@ -110,7 +117,7 @@ object WatchSpecs {
                 val at = stops.indexOfFirst { hotel.city != null && foldedCityKey(it) == foldedCityKey(hotel.city) }
                 if (at < 0) return null
                 val total = max(stops.size, ChronoUnit.DAYS.between(dep, ret).toInt())
-                val alloc = allocateDays(stops.size, total, search.destinationNights)
+                val alloc = allocateDays(stops.size, total, search.destinationNights, halfUp)
                 val start = alloc.take(at).sum()
                 Triple(dep.plusDays(start.toLong()), dep.plusDays((start + alloc[at]).toLong()), hotel.city)
             } else {
@@ -123,13 +130,24 @@ object WatchSpecs {
     }
 
     /**
+     * The spec this hotel card had before the app split a multi-city trip the way the server does (web
+     * `legacyHotelWatchSpec`), or null when the dates are the same. A watch made back then has those dates, so it
+     * is looked for under them too and the card still reads "Watching"; nothing new is ever created with them.
+     */
+    fun legacyHotelWatchSpec(hotel: Hotel, search: TravelSearchRequest?, today: LocalDate): HotelWatchSpec? {
+        val spec = hotelWatchSpec(hotel, search, today) ?: return null
+        val old = hotelWatchSpec(hotel, search, today, halfUp = true) ?: return null
+        return old.takeIf { it.checkIn != spec.checkIn || it.checkOut != spec.checkOut }
+    }
+
+    /**
      * `POST /price-watches` hotel spec for a hotel card, or null when it can't be watched.
      * `estimate_total` is the AI estimate for the rooms watched: the rate × nights × rooms.
      * Pass [hotel]/[search] with airport codes already turned into city names.
      */
-    fun hotelWatchSpec(hotel: Hotel, search: TravelSearchRequest?, today: LocalDate): HotelWatchSpec? {
+    fun hotelWatchSpec(hotel: Hotel, search: TravelSearchRequest?, today: LocalDate, halfUp: Boolean = false): HotelWatchSpec? {
         val name = hotel.name?.trim()?.takeIf(String::isNotEmpty) ?: return null
-        val (checkIn, checkOut, city) = hotelStay(hotel, search, today) ?: return null
+        val (checkIn, checkOut, city) = hotelStay(hotel, search, today, halfUp) ?: return null
         val (adults, rooms) = hotelGuests(search)
         val nights = ChronoUnit.DAYS.between(LocalDate.parse(checkIn), LocalDate.parse(checkOut)).toInt()
         // The money ledger's reading of the stay (rate × nights × rooms), so the estimate is My Plan's hotel line
