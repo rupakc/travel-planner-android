@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.data
 
 import io.github.rupakc.travelplanner.core.data.impl.SearchResultsReducer
+import io.github.rupakc.travelplanner.core.model.search.ReviewProgress
 import io.github.rupakc.travelplanner.core.model.search.SearchResultsState
 import io.github.rupakc.travelplanner.core.model.search.StreamPhase
 import io.github.rupakc.travelplanner.core.model.section.DataSource
@@ -91,5 +92,39 @@ class SearchResultsReducerTest {
         val s = Fixtures.searchEvents(Fixtures.SEARCH_FACTS).fold(SearchResultsState(), SearchResultsReducer::reduce)
         assertEquals(SectionStatus.DONE, s.statuses[SectionId.PLACE_FACTS])
         assertEquals(setOf(SectionId.TIPS, SectionId.PLACE_FACTS), s.sections.keys)
+    }
+
+    private val audit = event("""{"type":"stress_test","data":{"findings":[],"mitigated":[],"resolved":true},"source":"ai"}""")
+
+    private fun review(extra: String) = event("""{"type":"agent_status","agent":"stress_test","status":"searching"$extra}""")
+
+    @Test
+    fun `the itinerary review reports each round until the health check arrives`() {
+        val started = SearchResultsReducer.reduce(SearchResultsState(), review(""))
+        assertEquals(SectionStatus.LOADING, started.statuses[SectionId.STRESS_TEST])
+        assertNull(started.reviewProgress)
+
+        val revising = SearchResultsReducer.reduce(started, review(""","phase":"revising","round":3,"max_rounds":5,"high":2"""))
+        assertEquals(ReviewProgress("revising", round = 3, maxRounds = 5, high = 2), revising.reviewProgress)
+        // a bare "searching" (an older backend's only event) never wipes the step already known
+        assertEquals(revising.reviewProgress, SearchResultsReducer.reduce(revising, review("")).reviewProgress)
+
+        val checking = SearchResultsReducer.reduce(revising, review(""","phase":"checking","round":3,"max_rounds":5,"high":2"""))
+        assertEquals("checking", checking.reviewProgress?.phase)
+
+        val done = SearchResultsReducer.reduce(checking, audit)
+        assertNull(done.reviewProgress)
+        assertEquals(SectionStatus.DONE, done.statuses[SectionId.STRESS_TEST])
+    }
+
+    @Test
+    fun `review progress belongs to the health check alone and ends with the stream`() {
+        val revising = SearchResultsReducer.reduce(SearchResultsState(), review(""","phase":"revising","round":1,"max_rounds":5,"high":1"""))
+        // another agent's status, and another section's arrival, leave it alone
+        val other = event("""{"type":"agent_status","agent":"flights","status":"searching","phase":"revising","round":9}""")
+        assertEquals(revising.reviewProgress, SearchResultsReducer.reduce(revising, other).reviewProgress)
+        assertEquals(revising.reviewProgress, SearchResultsReducer.reduce(revising, ai).reviewProgress)
+        assertNull(SearchResultsReducer.reduce(revising, SearchEvent.Done).reviewProgress)
+        assertNull(SearchResultsReducer.finish(revising, StreamPhase.INTERRUPTED).reviewProgress)
     }
 }

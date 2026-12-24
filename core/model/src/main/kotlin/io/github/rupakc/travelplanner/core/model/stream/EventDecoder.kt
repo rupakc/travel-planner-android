@@ -52,7 +52,14 @@ object EventDecoder {
             }
 
             "agent_status" -> {
-                SearchEvent.AgentStatus(obj.string("agent").orEmpty(), obj.string("status").orEmpty())
+                SearchEvent.AgentStatus(
+                    agent = obj.string("agent").orEmpty(),
+                    status = obj.string("status").orEmpty(),
+                    phase = obj.string("phase"),
+                    round = obj.int("round"),
+                    maxRounds = obj.int("max_rounds"),
+                    high = obj.int("high"),
+                )
             }
 
             "done" -> {
@@ -170,4 +177,7 @@ object EventDecoder {
             is JsonPrimitive -> el.contentOrNull
             else -> null
         }
+
+    /** A whole number, written as a number or as text; anything else (missing, null, a fraction, a word) is null. */
+    private fun JsonObject.int(key: String): Int? = string(key)?.trim()?.toIntOrNull()
 }
