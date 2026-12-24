@@ -18,6 +18,7 @@ on:
       - "core/ui/**"
       - "core/designsystem/**"
       - "gradle/libs.versions.toml"
+      - "gradle/verification-metadata.xml"
       - ".github/workflows/emulator-smoke.yml"
   workflow_dispatch:
 

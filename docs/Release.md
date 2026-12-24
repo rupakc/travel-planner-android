@@ -22,24 +22,28 @@ Check the signer before installing by hand: `apksigner verify --print-certs Voya
    `google-services.json`): clean unsigned build with Firebase applied, apksigner signing, verification, and checks that
    a wrong certificate, a wrong versionCode and an unsigned APK are rejected. So a broken release config fails on the PR.
    The publishing jobs `need` `build`, so nothing is published if any check fails. `main` runs queue (no cancellation).
-2. The three publishing jobs run in the GitHub Environment **`release`**, whose deployment branch policy allows only
+2. The publishing jobs run in the GitHub Environment **`release`**, whose deployment branch policy allows only
    `main`. The signing secrets are environment secrets of `release` (no repository-level copies).
-3. `release-apk` (`contents: read`):
+3. `release-build` (`contents: read`) runs Gradle and never gets the signing key:
    - optionally decodes `GOOGLE_SERVICES_JSON_BASE64` to `app/google-services.json`;
    - builds **unsigned** with `scripts/build-release-apk.sh -PVOYAGER_UNSIGNED_RELEASE=true` (clean, `--no-build-cache
-     --rerun-tasks`, Hilt guard, keep rules). Gradle never sees the key or its password;
+     --rerun-tasks`, Hilt guard, keep rules);
+   - hands the unsigned APK over as an artifact, with its SHA-256 as a job output.
+4. `release-apk` (`contents: read`) gets the key and never runs Gradle, so no build plugin or dependency shares a machine
+   with the key. `scripts/check-release-isolation.py` fails the build if a workflow breaks this rule. The job:
+   - checks the unsigned APK's SHA-256;
    - decodes `VOYAGER_KEYSTORE_BASE64` to `$RUNNER_TEMP` (0600); only the **Sign** step gets the password:
      `scripts/sign-release-apk.sh` (zipalign 4 / 16 KB pages, apksigner v2 + v3, password passed as `env:` name);
-   - deletes the key and Firebase file in an `always()` step;
+   - deletes the key in an `always()` step;
    - `scripts/verify-apk.sh`: apksigner verify, v2 and v3, exactly one signer, every signer certificate line equals the
      expected SHA-256, and the APK manifest's versionCode/versionName equal the expected values exactly (aapt2);
    - writes `Voyager-<v>.apk`, `.sha256` and the release notes (`scripts/release-notes.sh`: commit range since the last
      `android-v*` tag, `@mentions` neutralised, an HTML comment carrying the versionCode), uploads the artifact.
-4. `ghcr` (`contents: read`, `packages: write`): pushes the APK with `oras` (pinned 1.3.6, checksum-verified) to
+5. `ghcr` (`contents: read`, `packages: write`): pushes the APK with `oras` (pinned 1.3.6, checksum-verified) to
    `ghcr.io/rupakc/voyager-android:<versionName>`, with `org.opencontainers.image.source` pointing at this repo so the
    package shows under its Packages, and `io.github.rupakc.voyager.version-code`. **The package is created private: make
    it public once** (package settings -> Change visibility) or `oras pull` needs `oras login ghcr.io`.
-5. `github-release` (`contents: write`): runs even when the GHCR push failed. The notes show the `oras pull` line only
+6. `github-release` (`contents: write`): runs even when the GHCR push failed. The notes show the `oras pull` line only
    when it succeeded. Creates `android-v<versionName>` with the APK and `.sha256`.
 
 **"latest" never moves backwards.** `:latest` (GHCR) and the Release's *latest* flag are set only when this run's commit
@@ -89,6 +93,21 @@ builds locally and in CI; with KSP serialized every output is complete. Defences
   Hilt's `LazyClassKey` map looks up; skipped for R8 names under 3 characters, where a matching string proves nothing
   and the component check covers it). The failure names the missing ViewModels; fix with `./gradlew clean` and a
   rebuild. The pure checks live in `build-logic` (`HiltViewModelGuard`, tested by `./gradlew :build-logic:convention:test`).
+
+## Dependency checksums
+
+`gradle/verification-metadata.xml` lists the SHA-256 of every file Gradle downloads (plugins, libraries, build tools). A
+build fails when a file is not listed or differs. `gradle-wrapper.properties` pins Gradle itself the same way
+(`distributionSha256Sum`, the value published at `https://services.gradle.org/distributions/gradle-<version>-bin.zip.sha256`).
+
+After changing a version in `gradle/libs.versions.toml`, run `scripts/update-dependency-checksums.sh` and commit the file
+with the change (with an emulator running if you changed the Android Gradle plugin). Read the diff: it should list only what you updated and what that needs. If a build reports a checksum
+that **differs** for a version you didn't change, stop and find out why; don't regenerate the file.
+
+## Server address
+
+`scripts/check-release-address.sh` refuses an address that isn't https and warns about an `sslip.io` one. Once Voyager
+has its own domain, set the repository variable `REQUIRE_OWN_DOMAIN` to `true`: an `sslip.io` address then fails the build.
 
 ## Versioning
 

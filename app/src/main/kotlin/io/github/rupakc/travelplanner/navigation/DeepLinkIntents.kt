@@ -38,7 +38,11 @@ internal object DeepLinkIntents {
         val isView = intent.action == Intent.ACTION_VIEW
         val allowed =
             isView &&
-                (data?.scheme == DeepLinks.SCHEME || OauthCallbackLink.parse(data?.toString()) != null || AccountLinks.route(data?.toString(), webHost) != null)
+                (
+                    data?.scheme == DeepLinks.SCHEME ||
+                        OauthCallbackLink.parse(data?.toString(), webHost) != null ||
+                        AccountLinks.route(data?.toString(), webHost) != null
+                )
         if (data != null && !allowed) intent.data = null
         return intent
     }
@@ -61,9 +65,9 @@ internal object DeepLinkIntents {
     val WEB_HOST: String get() = runCatching { BuildConfig.WEB_BASE_URL.toUri().host }.getOrNull().orEmpty()
 
     /**
-     * The OAuth return (`voyager://auth/callback?code=|error=`, bounded params) [intent] carries, or null. The data
+     * The OAuth return (`https://<prod host>/auth/app` or `voyager://auth/callback`, bounded `code` or `error`) [intent] carries, or null. The data
      * is only the browser's answer: it is acted on solely while an attempt this process started is pending.
      */
-    fun oauthCallback(intent: Intent?): OauthCallback? =
-        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data?.let { OauthCallbackLink.parse(it.toString()) }
+    fun oauthCallback(intent: Intent?, webHost: String = WEB_HOST): OauthCallback? =
+        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data?.let { OauthCallbackLink.parse(it.toString(), webHost) }
 }
