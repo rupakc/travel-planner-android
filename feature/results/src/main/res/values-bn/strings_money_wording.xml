@@ -9,9 +9,11 @@
     <string name="results_wording_advisor_book_now">✓ AI-এর পরামর্শ: এখনই বুক করুন</string>
     <string name="results_wording_advisor_wait">⏳ AI-এর পরামর্শ: অপেক্ষা করার কথা ভাবুন</string>
     <string name="results_wording_advisor_confidence">AI-এর নিজের আস্থা: %1$s</string>
-    <string name="results_wording_fits_activities">অনুমান অনুযায়ী আপনার অ্যাক্টিভিটি বাজেটের মধ্যে</string>
-    <string name="results_wording_over_flight_est">অনুমান অনুযায়ী আপনার ফ্লাইট বাজেটের বেশি</string>
-    <string name="results_wording_over_stay">অনুমান অনুযায়ী আপনার থাকার বাজেটের বেশি</string>
+    <string name="results_wording_level_high">উচ্চ</string>
+    <string name="results_wording_level_medium">মাঝারি</string>
+    <string name="results_wording_level_low">কম</string>
+    <string name="results_wording_note_est">অনুমান অনুযায়ী: এই দাম AI লিখেছে, এটি লাইভ দাম নয়।</string>
+    <string name="results_wording_note_activity_fits">অনুমান অনুযায়ী: আপনার বাজেটের অ্যাক্টিভিটি অংশের মধ্যে। দামগুলো AI লিখেছে।</string>
     <plurals name="results_wording_budget_basis">
         <item quantity="one">কী বাজেটে আঁটে তা %1$d জন যাত্রীর জন্য আপনার ফলাফলের দাম থেকে হিসাব করা। হোটেল ও অ্যাক্টিভিটির দাম AI লিখেছে, লাইভ চিহ্ন নেই এমন ভাড়াও তাই: তাই এটি অনুমান অনুযায়ী।</item>
         <item quantity="other">কী বাজেটে আঁটে তা মোট %1$d জন যাত্রীর জন্য একসঙ্গে আপনার ফলাফলের দাম থেকে হিসাব করা। হোটেল ও অ্যাক্টিভিটির দাম AI লিখেছে, লাইভ চিহ্ন নেই এমন ভাড়াও তাই: তাই এটি অনুমান অনুযায়ী।</item>
@@ -20,6 +22,7 @@
         <item quantity="one">%1$dটি বিকল্পের দাম নেই, তাই সেটি বাজেটে আঁটে কি না বলা যাচ্ছে না।</item>
         <item quantity="other">%1$dটি বিকল্পের দাম নেই, তাই সেগুলো বাজেটে আঁটে কি না বলা যাচ্ছে না।</item>
     </plurals>
-    <string name="results_wording_reason_cheaper_stay">সস্তা থাকার জায়গা, প্যাকেজ আপনার বাজেটের বেশি হওয়ায় বেছে নেওয়া</string>
+    <string name="results_wording_reason_cheaper_stay">সস্তা থাকার জায়গা, অনুমান অনুযায়ী প্যাকেজ আপনার বাজেটের বেশি হওয়ায় বেছে নেওয়া</string>
     <string name="results_wording_itin_total_cost">ভ্রমণসূচির আনুমানিক খরচ: জনপ্রতি %1$s (AI-এর অনুমান: অ্যাক্টিভিটি ও খাবার, ফ্লাইট ও হোটেল ছাড়া)</string>
+    <string name="results_wording_itin_total_cost_edited">ভ্রমণসূচির আনুমানিক খরচ: জনপ্রতি %1$s (AI-এর অনুমান ও আপনার লেখা খরচ: অ্যাক্টিভিটি ও খাবার, ফ্লাইট ও হোটেল ছাড়া)</string>
 </resources>

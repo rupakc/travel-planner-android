@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="chat_wording_est_per_person">प्रति व्यक्ति AI का अनुमान: गतिविधियाँ और भोजन, उड़ानें और होटल शामिल नहीं</string>
+    <string name="chat_wording_est_covers">प्रति व्यक्ति AI का अनुमान: गतिविधियाँ और भोजन, उड़ानें और होटल शामिल नहीं</string>
 </resources>

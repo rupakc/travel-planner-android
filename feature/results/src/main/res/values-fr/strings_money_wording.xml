@@ -9,9 +9,11 @@
     <string name="results_wording_advisor_book_now">✓ Conseil de l’IA : réservez maintenant</string>
     <string name="results_wording_advisor_wait">⏳ Conseil de l’IA : attendre peut valoir la peine</string>
     <string name="results_wording_advisor_confidence">Confiance de l’IA elle-même : %1$s</string>
-    <string name="results_wording_fits_activities">Dans votre budget activités, d’après des estimations</string>
-    <string name="results_wording_over_flight_est">Au-dessus de votre budget vols, d’après des estimations</string>
-    <string name="results_wording_over_stay">Au-dessus de votre budget hébergement, d’après des estimations</string>
+    <string name="results_wording_level_high">élevé</string>
+    <string name="results_wording_level_medium">moyen</string>
+    <string name="results_wording_level_low">faible</string>
+    <string name="results_wording_note_est">D’après des estimations : ce prix a été écrit par l’IA et n’est pas un prix en direct.</string>
+    <string name="results_wording_note_activity_fits">D’après des estimations : dans la part activités de votre budget. Les prix ont été écrits par l’IA.</string>
     <plurals name="results_wording_budget_basis">
         <item quantity="one">Ce qui rentre est calculé pour %1$d voyageur à partir des prix de vos résultats. Les prix des hôtels et des activités ont été écrits par l’IA, tout comme les tarifs non signalés comme en direct : c’est un calcul d’après des estimations.</item>
         <item quantity="many">Ce qui rentre est calculé pour les %1$d voyageurs ensemble à partir des prix de vos résultats. Les prix des hôtels et des activités ont été écrits par l’IA, tout comme les tarifs non signalés comme en direct : c’est un calcul d’après des estimations.</item>
@@ -22,6 +24,7 @@
         <item quantity="many">%1$d options n’ont pas de prix : impossible de dire si elles rentrent.</item>
         <item quantity="other">%1$d options n’ont pas de prix : impossible de dire si elles rentrent.</item>
     </plurals>
-    <string name="results_wording_reason_cheaper_stay">Hébergement moins cher, choisi parce que le forfait dépassait votre budget</string>
+    <string name="results_wording_reason_cheaper_stay">Hébergement moins cher, choisi parce que le forfait dépassait votre budget d’après des estimations</string>
     <string name="results_wording_itin_total_cost">Coût estimé de l’itinéraire : %1$s par personne (estimation de l’IA : activités et repas, sans les vols ni l’hôtel)</string>
+    <string name="results_wording_itin_total_cost_edited">Coût estimé de l’itinéraire : %1$s par personne (estimations de l’IA et coûts que vous avez saisis : activités et repas, sans les vols ni l’hôtel)</string>
 </resources>

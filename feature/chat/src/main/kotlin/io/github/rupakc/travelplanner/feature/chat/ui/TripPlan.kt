@@ -133,11 +133,12 @@ private fun RouteCard(tripMap: ChatTripMap, itinerary: ChatItinerary?, generatin
                 Text(localPrice(it), style = TravelTheme.typography.titleLarge, color = TravelTheme.colors.primary, fontWeight = FontWeight.Bold)
             }
         }
-        // What the figure is and covers (the model's estimate per person, no flights or hotel): a sentence
-        // under the header, so its length never squeezes the route title
+        // What the figure covers is said only for a plan the server stamped as written under that definition;
+        // a restored, saved or older plan keeps the short label. A sentence under the header, so its length
+        // never squeezes the route title.
         if (total != null) {
             Text(
-                stringResource(R.string.chat_wording_est_per_person),
+                stringResource(if (summary?.costsArePerPersonActivitiesMeals == true) R.string.chat_wording_est_covers else R.string.chat_est_per_person),
                 style = TravelTheme.typography.labelSmall,
                 color = TravelTheme.colors.onSurfaceVariant,
             )

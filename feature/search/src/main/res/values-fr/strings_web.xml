@@ -38,6 +38,7 @@
     <string name="search_compare_need_two">Ajoutez au moins deux destinations différentes à comparer.</string>
     <string name="search_compare_no_fee">gratuit</string>
     <string name="search_compare_nonstop">Direct</string>
+    <string name="search_compare_over_budget">Au-dessus du budget</string>
     <string name="search_compare_partial">partiel — certains coûts sont inconnus</string>
     <string name="search_compare_per_day">%1$s / jour</string>
     <string name="search_compare_poor_days">%1$s jours sur %2$s défavorables</string>
@@ -59,6 +60,7 @@
     </plurals>
     <string name="search_compare_submit">Comparer les destinations</string>
     <string name="search_compare_unavailable">Service indisponible : réessayez</string>
+    <string name="search_compare_under_budget">Sous le budget</string>
     <string name="search_compare_verified">Vérifié</string>
     <string name="search_dates_cancel">Annuler</string>
     <string name="search_departure">Départ</string>

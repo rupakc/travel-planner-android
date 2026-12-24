@@ -20,6 +20,7 @@
     <string name="chat_disclaimer">Assistant de voyage IA. Vérifiez les informations importantes auprès de sources officielles.</string>
     <string name="chat_error_empty">Désolé, je n’ai pas reçu de réponse. Veuillez reposer votre question.</string>
     <string name="chat_error_stream">Désolé, une erreur s’est produite lors de la réponse. Veuillez réessayer.</string>
+    <string name="chat_est_per_person">est. par personne</string>
     <string name="chat_estimate_banner">Les prix sont des estimations : vérifiez sur les sites de réservation avant de réserver</string>
     <string name="chat_evening">Soir</string>
     <string name="chat_expand_all">Tout développer</string>

@@ -113,6 +113,7 @@
         <item quantity="one">%d traveler</item>
         <item quantity="other">%d travelers</item>
     </plurals>
+    <string name="chat_est_per_person">est. per person</string>
     <string name="chat_departure_city">Departure city</string>
     <string name="chat_open_in_maps">Open %1$s in Maps</string>
     <string name="chat_getting_there">Getting there</string>

@@ -122,11 +122,13 @@
         <item quantity="one">%1$dটি অ্যাক্টিভিটি হবে (%2$s)</item>
         <item quantity="other">%1$dটি অ্যাক্টিভিটি হবে (%2$s)</item>
     </plurals>
+    <string name="results_budget_fits">আপনার বাজেটে আছে</string>
     <string name="results_budget_flights">ফ্লাইট</string>
     <string name="results_budget_label">বাজেট: %1$s</string>
     <string name="results_budget_other">বাকি সব</string>
     <string name="results_budget_other_hint">খাবার, যাতায়াত, অতিরিক্ত</string>
     <string name="results_budget_over_flight">আপনার ফ্লাইট বাজেটের বেশি</string>
+    <string name="results_budget_over_stay">আপনার থাকার বাজেটের বেশি</string>
     <string name="results_budget_planner_sub">বাজেট ভাগ করুন, দেখুন কোন বিকল্প মানানসই</string>
     <string name="results_budget_slider_value">%2$s বাবদ %1$s</string>
     <string name="results_budget_stay">থাকা</string>

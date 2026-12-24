@@ -185,6 +185,7 @@ internal fun ItineraryBody(data: ItineraryData, host: ItineraryHost, modifier: M
             locked = host.locked,
             // A template plan's slot costs are fixed fillers: their sum is never shown as a cost (the money ledger skips them too)
             total = arranged.totalEstimatedCostUsd.takeUnless { data.hasPlaceholderCosts },
+            totalIncludesEdits = arranged.costIncludesEdits,
             template = data.source == "template",
             timed = scheduled.any { d -> d.slots.any { it.timed } },
         )
@@ -379,10 +380,14 @@ private fun DayAccordionItem(day: ItineraryDay, open: Boolean, onToggle: () -> U
 private const val HALF_TURN = 180f
 
 @Composable
-private fun ItineraryHeader(locked: Boolean, total: Double?, template: Boolean, timed: Boolean) {
+private fun ItineraryHeader(locked: Boolean, total: Double?, totalIncludesEdits: Boolean, template: Boolean, timed: Boolean) {
     if (locked) MetaText(stringResource(R.string.itin_editing_locked))
     // The total says what it is and covers (per person, AI-written, no flights or hotel): a sentence, too long for a pill
-    total?.takeIf { it > 0 }?.let { MetaText(stringResource(R.string.results_wording_itin_total_cost, localPrice(it))) }
+    total?.takeIf { it > 0 }?.let {
+        // "AI estimate" only while it is one: a cost the traveller typed is named as theirs
+        val label = if (totalIncludesEdits) R.string.results_wording_itin_total_cost_edited else R.string.results_wording_itin_total_cost
+        MetaText(stringResource(label, localPrice(it)))
+    }
     if (template) InfoPill(stringResource(R.string.itin_template), tone = Tone.Warning)
     if (timed) MetaText(stringResource(R.string.itin_times_note))
 }

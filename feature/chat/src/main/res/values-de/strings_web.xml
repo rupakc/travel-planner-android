@@ -19,6 +19,7 @@
     <string name="chat_disclaimer">KI-Reiseassistent. Prüfe wichtige Angaben bei offiziellen Stellen.</string>
     <string name="chat_error_empty">Sorry, ich habe keine Antwort bekommen. Bitte frag noch einmal.</string>
     <string name="chat_error_stream">Sorry, bei der Antwort ist etwas schiefgelaufen. Bitte versuche es erneut.</string>
+    <string name="chat_est_per_person">ca. pro Person</string>
     <string name="chat_estimate_banner">Preise sind Schätzungen – vor der Buchung auf den Buchungsseiten prüfen</string>
     <string name="chat_evening">Abend</string>
     <string name="chat_expand_all">Alle ausklappen</string>

@@ -122,11 +122,13 @@
         <item quantity="one">Reicht für %1$d Aktivität (%2$s)</item>
         <item quantity="other">Reicht für %1$d Aktivitäten (%2$s)</item>
     </plurals>
+    <string name="results_budget_fits">Passt zu deinem Budget</string>
     <string name="results_budget_flights">Flüge</string>
     <string name="results_budget_label">Budget: %1$s</string>
     <string name="results_budget_other">Alles andere</string>
     <string name="results_budget_other_hint">Essen, Transport, Extras</string>
     <string name="results_budget_over_flight">Über deinem Flugbudget</string>
+    <string name="results_budget_over_stay">Über deinem Unterkunftsbudget</string>
     <string name="results_budget_planner_sub">Teile dein Budget auf und sieh, was passt</string>
     <string name="results_budget_slider_value">%1$s für %2$s</string>
     <string name="results_budget_stay">Unterkunft</string>

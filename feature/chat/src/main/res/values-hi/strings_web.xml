@@ -19,6 +19,7 @@
     <string name="chat_disclaimer">AI ट्रैवल असिस्टेंट। ज़रूरी जानकारी आधिकारिक स्रोतों से जाँच लें।</string>
     <string name="chat_error_empty">माफ़ कीजिए, कोई जवाब नहीं मिला। कृपया दोबारा पूछें।</string>
     <string name="chat_error_stream">माफ़ कीजिए, जवाब देते समय कुछ गड़बड़ हो गई। कृपया दोबारा कोशिश करें।</string>
+    <string name="chat_est_per_person">अनुमानित प्रति व्यक्ति</string>
     <string name="chat_estimate_banner">कीमतें अनुमानित हैं — बुक करने से पहले बुकिंग साइट पर जाँच लें</string>
     <string name="chat_evening">शाम</string>
     <string name="chat_expand_all">सब खोलें</string>

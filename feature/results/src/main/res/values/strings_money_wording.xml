@@ -11,9 +11,11 @@
     <string name="results_wording_advisor_book_now">✓ AI tip: book now</string>
     <string name="results_wording_advisor_wait">⏳ AI tip: consider waiting</string>
     <string name="results_wording_advisor_confidence">AI\'s own confidence: %1$s</string>
-    <string name="results_wording_fits_activities">Fits your activities budget, by estimates</string>
-    <string name="results_wording_over_flight_est">Over your flight budget, by estimates</string>
-    <string name="results_wording_over_stay">Over your stay budget, by estimates</string>
+    <string name="results_wording_level_high">high</string>
+    <string name="results_wording_level_medium">medium</string>
+    <string name="results_wording_level_low">low</string>
+    <string name="results_wording_note_est">By estimates: this price was written by AI and is not a live price.</string>
+    <string name="results_wording_note_activity_fits">By estimates: within the activities share of your budget. Prices were written by AI.</string>
     <plurals name="results_wording_budget_basis">
         <item quantity="one">What fits is worked out for %1$d traveller from the prices in your results. Hotel and activity prices were written by AI, and so was any fare not marked live, so this is by estimates.</item>
         <item quantity="other">What fits is worked out for all %1$d travellers together from the prices in your results. Hotel and activity prices were written by AI, and so was any fare not marked live, so this is by estimates.</item>
@@ -22,6 +24,7 @@
         <item quantity="one">%1$d option has no price, so we cannot tell whether it fits.</item>
         <item quantity="other">%1$d options have no price, so we cannot tell whether they fit.</item>
     </plurals>
-    <string name="results_wording_reason_cheaper_stay">Cheaper stay, picked because the package was over your budget</string>
+    <string name="results_wording_reason_cheaper_stay">Cheaper stay, picked because the package was over your budget by estimates</string>
     <string name="results_wording_itin_total_cost">Est. itinerary cost: %1$s per person (AI estimate: activities and meals, without flights or the hotel)</string>
+    <string name="results_wording_itin_total_cost_edited">Est. itinerary cost: %1$s per person (AI estimates and the costs you entered: activities and meals, without flights or the hotel)</string>
 </resources>

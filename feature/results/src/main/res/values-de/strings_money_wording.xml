@@ -9,9 +9,11 @@
     <string name="results_wording_advisor_book_now">✓ KI-Tipp: jetzt buchen</string>
     <string name="results_wording_advisor_wait">⏳ KI-Tipp: Abwarten erwägen</string>
     <string name="results_wording_advisor_confidence">Eigene Einschätzung der KI: %1$s</string>
-    <string name="results_wording_fits_activities">Passt in dein Aktivitätenbudget, laut Schätzungen</string>
-    <string name="results_wording_over_flight_est">Über deinem Flugbudget, laut Schätzungen</string>
-    <string name="results_wording_over_stay">Über deinem Unterkunftsbudget, laut Schätzungen</string>
+    <string name="results_wording_level_high">hoch</string>
+    <string name="results_wording_level_medium">mittel</string>
+    <string name="results_wording_level_low">niedrig</string>
+    <string name="results_wording_note_est">Laut Schätzungen: Diesen Preis hat die KI geschrieben, er ist kein Live-Preis.</string>
+    <string name="results_wording_note_activity_fits">Laut Schätzungen: innerhalb des Aktivitätenanteils deines Budgets. Die Preise hat die KI geschrieben.</string>
     <plurals name="results_wording_budget_basis">
         <item quantity="one">Was passt, wird für %1$d Reisenden aus den Preisen deiner Ergebnisse berechnet. Hotel- und Aktivitätspreise hat die KI geschrieben, ebenso jeden Flugpreis ohne Live-Kennzeichnung: Das ist eine Rechnung laut Schätzungen.</item>
         <item quantity="other">Was passt, wird für alle %1$d Reisenden zusammen aus den Preisen deiner Ergebnisse berechnet. Hotel- und Aktivitätspreise hat die KI geschrieben, ebenso jeden Flugpreis ohne Live-Kennzeichnung: Das ist eine Rechnung laut Schätzungen.</item>
@@ -20,6 +22,7 @@
         <item quantity="one">%1$d Option hat keinen Preis, daher können wir nicht sagen, ob sie passt.</item>
         <item quantity="other">%1$d Optionen haben keinen Preis, daher können wir nicht sagen, ob sie passen.</item>
     </plurals>
-    <string name="results_wording_reason_cheaper_stay">Günstigere Unterkunft, gewählt, weil das Paket über deinem Budget lag</string>
+    <string name="results_wording_reason_cheaper_stay">Günstigere Unterkunft, gewählt, weil das Paket laut Schätzungen über deinem Budget lag</string>
     <string name="results_wording_itin_total_cost">Geschätzte Kosten des Reiseplans: %1$s pro Person (KI-Schätzung: Aktivitäten und Mahlzeiten, ohne Flüge und Hotel)</string>
+    <string name="results_wording_itin_total_cost_edited">Geschätzte Kosten des Reiseplans: %1$s pro Person (KI-Schätzungen und deine eigenen Kostenangaben: Aktivitäten und Mahlzeiten, ohne Flüge und Hotel)</string>
 </resources>

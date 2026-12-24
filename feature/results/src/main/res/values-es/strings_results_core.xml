@@ -17,11 +17,13 @@
     <string name="results_best_value_sub">Nuestra selección con el mejor equilibrio entre precio y calidad de tus resultados</string>
     <string name="results_book_a11y">Ver y reservar %1$s</string>
     <string name="results_budget_activities">Actividades</string>
+    <string name="results_budget_fits">Cabe en tu presupuesto</string>
     <string name="results_budget_flights">Vuelos</string>
     <string name="results_budget_label">Presupuesto: %1$s</string>
     <string name="results_budget_other">Todo lo demás</string>
     <string name="results_budget_other_hint">comida, transporte, extras</string>
     <string name="results_budget_over_flight">Supera tu presupuesto de vuelos</string>
+    <string name="results_budget_over_stay">Supera tu presupuesto de alojamiento</string>
     <string name="results_budget_planner">Planificador de presupuesto</string>
     <string name="results_budget_planner_sub">Reparte tu presupuesto y mira qué opciones encajan</string>
     <string name="results_budget_slider_value">%1$s para %2$s</string>

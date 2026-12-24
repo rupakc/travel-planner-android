@@ -120,11 +120,13 @@
     <plurals name="results_budget_activities_fit">
         <item quantity="other">可安排 %1$d 项活动（%2$s）</item>
     </plurals>
+    <string name="results_budget_fits">符合预算</string>
     <string name="results_budget_flights">航班</string>
     <string name="results_budget_label">预算：%1$s</string>
     <string name="results_budget_other">其他开销</string>
     <string name="results_budget_other_hint">餐饮、交通、其他</string>
     <string name="results_budget_over_flight">超出机票预算</string>
+    <string name="results_budget_over_stay">超出住宿预算</string>
     <string name="results_budget_planner_sub">分配预算，看看哪些选项合适</string>
     <string name="results_budget_slider_value">%2$s：%1$s</string>
     <string name="results_budget_stay">住宿</string>

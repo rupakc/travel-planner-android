@@ -363,7 +363,7 @@ private fun WhereNextCard(state: WhereNextState, onEvent: (RecapEvent) -> Unit, 
                             Text(stringResource(R.string.recap_wn_empty), style = TravelTheme.typography.bodyMedium)
                         } else {
                             Text(stringResource(R.string.recap_wn_note), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
-                            state.picks.forEach { WhereNextPick(it, onPlanThis) }
+                            state.picks.forEach { WhereNextPick(it, state.askedFor, onPlanThis) }
                         }
                     }
 
@@ -397,7 +397,7 @@ private fun WhereNextCard(state: WhereNextState, onEvent: (RecapEvent) -> Unit, 
 }
 
 @Composable
-private fun WhereNextPick(pick: DiscoveredDestination, onPlanThis: (String) -> Unit) {
+private fun WhereNextPick(pick: DiscoveredDestination, askedFor: Int?, onPlanThis: (String) -> Unit) {
     val place = pick.searchText()
     val low = pick.estimatedCostUsdLow
     val high = pick.estimatedCostUsdHigh
@@ -411,9 +411,10 @@ private fun WhereNextPick(pick: DiscoveredDestination, onPlanThis: (String) -> U
                 style = TravelTheme.typography.bodySmall,
                 color = TravelTheme.colors.onSurfaceVariant,
             )
-            // What it covers, only when the backend says so (an older backend does not: then nothing is claimed)
-            val travellers = pick.costTravelers
-            if (pick.costCovers == "party" && travellers != null && travellers >= 1) {
+            // What it covers: only when the backend says so (an older backend does not) and only when its count is
+            // the party the request spoke for. A count the traveller did not enter is never stated.
+            val travellers = pick.partyCovered(askedFor)
+            if (travellers != null) {
                 Text(
                     pluralStringResource(R.plurals.recap_wording_wn_covers, travellers, travellers),
                     style = TravelTheme.typography.bodySmall,

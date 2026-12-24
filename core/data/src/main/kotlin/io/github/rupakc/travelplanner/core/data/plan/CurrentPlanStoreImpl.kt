@@ -204,6 +204,10 @@ class CurrentPlanStoreImpl
                 buildJsonObject {
                     live["days"]?.let { put("days", it) }
                     live["total_estimated_cost_usd"]?.let { put("total_estimated_cost_usd", it) }
+                    // What marks a template's filler costs travels with the snapshot (web parity): every later
+                    // reader (plan, share, export) then knows not to show them as costs
+                    live["source"]?.let { put("source", it) }
+                    live["price_basis"]?.let { put("price_basis", it) }
                 }
             return if (snapshot.isEmpty()) draft.selections else draft.selections.copy(itinerarySnapshot = snapshot)
         }

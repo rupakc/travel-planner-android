@@ -9,9 +9,11 @@
     <string name="results_wording_advisor_book_now">✓ Consejo de la IA: reserva ya</string>
     <string name="results_wording_advisor_wait">⏳ Consejo de la IA: quizá convenga esperar</string>
     <string name="results_wording_advisor_confidence">Confianza de la propia IA: %1$s</string>
-    <string name="results_wording_fits_activities">Cabe en tu presupuesto de actividades, según estimaciones</string>
-    <string name="results_wording_over_flight_est">Supera tu presupuesto de vuelos, según estimaciones</string>
-    <string name="results_wording_over_stay">Supera tu presupuesto de alojamiento, según estimaciones</string>
+    <string name="results_wording_level_high">alto</string>
+    <string name="results_wording_level_medium">medio</string>
+    <string name="results_wording_level_low">bajo</string>
+    <string name="results_wording_note_est">Según estimaciones: este precio lo escribió la IA y no es un precio en directo.</string>
+    <string name="results_wording_note_activity_fits">Según estimaciones: dentro de la parte de actividades de tu presupuesto. Los precios los escribió la IA.</string>
     <plurals name="results_wording_budget_basis">
         <item quantity="one">Lo que cabe se calcula para %1$d viajero con los precios de tus resultados. Los precios de hoteles y actividades los escribió la IA, igual que cualquier tarifa no marcada como en directo: es un cálculo según estimaciones.</item>
         <item quantity="many">Lo que cabe se calcula para los %1$d viajeros juntos con los precios de tus resultados. Los precios de hoteles y actividades los escribió la IA, igual que cualquier tarifa no marcada como en directo: es un cálculo según estimaciones.</item>
@@ -22,6 +24,7 @@
         <item quantity="many">%1$d opciones no tienen precio, así que no podemos saber si caben.</item>
         <item quantity="other">%1$d opciones no tienen precio, así que no podemos saber si caben.</item>
     </plurals>
-    <string name="results_wording_reason_cheaper_stay">Alojamiento más barato, elegido porque el paquete superaba tu presupuesto</string>
+    <string name="results_wording_reason_cheaper_stay">Alojamiento más barato, elegido porque el paquete superaba tu presupuesto según estimaciones</string>
     <string name="results_wording_itin_total_cost">Coste estimado del itinerario: %1$s por persona (estimación de la IA: actividades y comidas, sin vuelos ni hotel)</string>
+    <string name="results_wording_itin_total_cost_edited">Coste estimado del itinerario: %1$s por persona (estimaciones de la IA y los costes que has introducido: actividades y comidas, sin vuelos ni hotel)</string>
 </resources>

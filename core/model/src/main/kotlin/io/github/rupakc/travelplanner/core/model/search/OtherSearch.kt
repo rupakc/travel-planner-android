@@ -50,7 +50,14 @@ data class DiscoveredDestination(
     @SerialName("cost_covers") val costCovers: String? = null,
     /** How many travellers the cost range is for; only meaningful with [costCovers] `party`. */
     @SerialName("cost_travelers") val costTravelers: LenientInt = null,
-)
+) {
+    /**
+     * The party the cost range may be said to cover, or null when nothing may be said: the backend must say `party`
+     * (an older one does not) and its count must be the party the request was sent for ([askedFor]), so a count the
+     * traveller did not enter is never stated.
+     */
+    fun partyCovered(askedFor: Int?): Int? = costTravelers?.takeIf { costCovers == "party" && it >= 1 && it == askedFor }
+}
 
 /** `POST /api/compare/destination` response (`services/compare.py::summarize_destination`). */
 @Serializable

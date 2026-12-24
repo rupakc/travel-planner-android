@@ -41,6 +41,7 @@ import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.BudgetNote
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.CityChip
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
@@ -83,8 +84,11 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
     val destination = hotel.city ?: ctx.request?.destination
     val detailContent = hotelDetail(hotel)
     TpCard(modifier, selected = selected, accent = TravelTheme.sectionAccents[SectionId.HOTELS].bar, onClick = toggle) {
-        // A hotel rate is AI-written, so "over" is only true by estimates
-        if (over) Pill(stringResource(R.string.results_wording_over_stay), tone = PillTone.Warning)
+        if (over) {
+            Pill(stringResource(R.string.results_budget_over_stay), tone = PillTone.Warning)
+            // The pill keeps its short words; a hotel rate is AI-written, and this sentence says so
+            BudgetNote(stringResource(R.string.results_wording_note_est))
+        }
         Column(Modifier.alpha(if (over && !selected) DIM else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             ItemHero(
                 image = hotel.image,

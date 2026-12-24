@@ -68,7 +68,6 @@
         <item quantity="other">Google Hotels पर %2$s में %1$d रातों का कुल</item>
     </plurals>
     <string name="alerts_keep">रखें</string>
-    <string name="alerts_leave_and_save">%1$s को निकलें और %2$s बचाएँ</string>
     <string name="alerts_live_ai_limit">इस महीने की AI सीमा पूरी हो गई — 1 तारीख़ को फिर कोशिश करें।</string>
     <string name="alerts_live_check">अभी वेब पर खोजें</string>
     <string name="alerts_live_close">बंद करें</string>

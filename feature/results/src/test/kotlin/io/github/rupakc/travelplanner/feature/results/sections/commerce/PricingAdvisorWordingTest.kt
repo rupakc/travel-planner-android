@@ -13,6 +13,7 @@ import io.github.rupakc.travelplanner.core.model.section.PricingAdvisorData
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.feature.results.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,14 +29,15 @@ import org.robolectric.annotation.Config
 class PricingAdvisorWordingTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun advisor(status: String? = "above_average", recommendation: String = "wait") =
+    private fun advisor(status: String? = "above_average", label: String? = "~15% above 90-day historical average for this route") =
         PricingAdvisorData(
             priceStatus = status,
-            priceStatusLabel = "~15% above 90-day historical average for this route",
-            recommendation = recommendation,
+            priceStatusLabel = label,
+            recommendation = "wait",
             trendData = listOf(PriceTrendPoint(daysBefore = 90, relativePrice = 0.95), PriceTrendPoint(daysBefore = 0, relativePrice = 1.5)),
             confidence = "medium",
-            disclaimer = "Actual prices vary.",
+            // what a result made before the change still carries
+            disclaimer = "Based on historical pricing patterns from training data.",
         )
 
     private fun show(data: PricingAdvisorData) {
@@ -51,22 +53,42 @@ class PricingAdvisorWordingTest {
     }
 
     @Test
-    fun `chart is captioned as a sketch, and the tip and confidence as the AI's own`() {
+    fun `no verdict is stated that nobody made - no fare or an unknown status shows no status`() {
+        show(advisor(status = null, label = null))
+        compose.onAllNodesWithText("the usual level", substring = true).assertCountEquals(0)
+        // the rest of the banner is still there
+        compose.onNodeWithText("AI tip: consider waiting", substring = true).assertExists()
+    }
+
+    @Test
+    fun `an unknown status, or a status where the old screen drew no pill, shows nothing`() {
+        show(advisor(status = "weird"))
+        compose.onAllNodesWithText("the usual level", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the chart is captioned as a sketch, the tip and confidence are the AI's own, and only the app's footer is shown`() {
         show(advisor())
         compose.onNodeWithText("AI sketch of how fares usually move before departure. Not this route's price history.").assertExists()
         compose.onNode(hasContentDescription("Not measured prices", substring = true)).assertExists()
         compose.onNodeWithText("AI tip: consider waiting", substring = true).assertExists()
+        // the level is a translated word, not the raw wire value
         compose.onNodeWithText("AI's own confidence: medium").assertExists()
         compose.onNodeWithText("not this route's price history and not a live price", substring = true).assertExists()
         compose.onAllNodesWithText("Historical pattern", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("historical pricing patterns", substring = true).assertCountEquals(0)
     }
 
     @Test
-    fun `an unknown status reads as the neutral one`() {
+    fun `only the three known verdicts and levels have words`() {
         assertEquals(R.string.results_wording_advisor_above, advisorStatusRes("above_average"))
         assertEquals(R.string.results_wording_advisor_below, advisorStatusRes("below_average"))
         assertEquals(R.string.results_wording_advisor_average, advisorStatusRes("average"))
-        assertEquals(R.string.results_wording_advisor_average, advisorStatusRes("weird"))
-        assertEquals(R.string.results_wording_advisor_average, advisorStatusRes(null))
+        assertNull(advisorStatusRes("weird"))
+        assertNull(advisorStatusRes(null))
+        assertEquals(R.string.results_wording_level_medium, advisorLevelRes("Medium"))
+        assertEquals(R.string.results_wording_level_high, advisorLevelRes("high"))
+        assertEquals(R.string.results_wording_level_low, advisorLevelRes("low"))
+        assertNull(advisorLevelRes("certain"))
     }
 }

@@ -30,6 +30,7 @@ import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.BudgetNote
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.CityChip
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
@@ -147,14 +148,15 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
                     subject = name,
                     linkVerified = activity.rawBool("link_verified") == true,
                 )
-                // Within the planner's activities share, on an AI-written price: "by estimates", never a bare "fits your budget"
-                if (fits) Pill(stringResource(R.string.results_wording_fits_activities), tone = PillTone.Positive)
+                if (fits) Pill(stringResource(R.string.results_budget_fits), tone = PillTone.Positive)
                 if (activity.hiddenGem == true) Pill(stringResource(R.string.results_badge_hidden_gem), tone = PillTone.Accent)
                 if (activity.familyFriendly == true) Pill(stringResource(R.string.results_badge_family), tone = PillTone.Info)
                 if (activity.accessibilityFeatures.isNotEmpty()) Pill(stringResource(R.string.results_badge_accessible), tone = PillTone.Info)
                 if (outdoor && poorDays > 0) Pill(stringResource(R.string.results_badge_check_weather), tone = PillTone.Warning)
                 if (outdoor && poorDays == 0 && weatherLoaded) Pill(stringResource(R.string.results_badge_good_weather), tone = PillTone.Positive)
             }
+            // What the "Fits your budget" pill rests on: the planner's activities share, on AI-written prices
+            if (fits) BudgetNote(stringResource(R.string.results_wording_note_activity_fits))
             ChipRow {
                 ViewDetailsButton(itemName = name, tag = "activity_details", onClick = { detail = detailContent })
                 BookingLinkButton(activity.bookingUrl, accessibilityLabel = stringResource(R.string.results_book_a11y, name))

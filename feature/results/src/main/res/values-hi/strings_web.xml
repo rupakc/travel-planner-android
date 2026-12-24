@@ -122,11 +122,13 @@
         <item quantity="one">%1$d गतिविधि फिट (%2$s)</item>
         <item quantity="other">%1$d गतिविधियाँ फिट (%2$s)</item>
     </plurals>
+    <string name="results_budget_fits">आपके बजट में</string>
     <string name="results_budget_flights">फ़्लाइट</string>
     <string name="results_budget_label">बजट: %1$s</string>
     <string name="results_budget_other">बाकी सब कुछ</string>
     <string name="results_budget_other_hint">खाना, परिवहन, अतिरिक्त</string>
     <string name="results_budget_over_flight">आपके फ़्लाइट बजट से ज़्यादा</string>
+    <string name="results_budget_over_stay">आपके ठहरने के बजट से ज़्यादा</string>
     <string name="results_budget_planner_sub">अपना बजट बाँटें और देखें कौन से विकल्प फिट बैठते हैं</string>
     <string name="results_budget_slider_value">%2$s के लिए %1$s</string>
     <string name="results_budget_stay">ठहरना</string>

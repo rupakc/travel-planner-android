@@ -177,6 +177,8 @@
     <string name="search_compare_row_english">Inglés</string>
     <string name="search_compare_row_daily">Gasto diario típico / persona (con alojamiento)</string>
     <string name="search_compare_estimate">estimación</string>
+    <string name="search_compare_under_budget">Dentro del presupuesto</string>
+    <string name="search_compare_over_budget">Por encima del presupuesto</string>
     <string name="search_compare_partial">parcial: faltan algunos costes</string>
     <string name="search_compare_nonstop">Directo</string>
     <plurals name="search_compare_stops">

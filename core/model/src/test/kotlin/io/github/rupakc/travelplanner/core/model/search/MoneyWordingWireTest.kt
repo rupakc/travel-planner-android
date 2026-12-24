@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.core.model.search
 
+import io.github.rupakc.travelplanner.core.model.chat.TripSummary
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import org.junit.Assert.assertEquals
@@ -27,6 +28,12 @@ class MoneyWordingWireTest {
         val old = TravelJson.decodeFromString(DiscoveredDestination.serializer(), """{"city":"Lisbon","estimated_cost_usd_low":1400}""")
         assertNull(old.costCovers)
         assertNull(old.costTravelers)
+        // the sentence is for the party the request was sent for, and no other
+        assertEquals(4, d.partyCovered(askedFor = 4))
+        assertNull(d.partyCovered(askedFor = 3))
+        assertNull(d.partyCovered(askedFor = null))
+        assertNull(old.partyCovered(askedFor = 1))
+        assertNull(d.copy(costCovers = "person").partyCovered(askedFor = 4))
     }
 
     @Test
@@ -51,5 +58,14 @@ class MoneyWordingWireTest {
         assertTrue(itinerary("""{"days":[],"price_basis":"placeholder"}""").hasPlaceholderCosts)
         assertFalse(itinerary("""{"days":[],"total_estimated_cost_usd":560}""").hasPlaceholderCosts)
         assertFalse(ItineraryData().hasPlaceholderCosts)
+    }
+
+    @Test
+    fun `a chat plan says what its total covers only with the server's stamp`() {
+        fun summary(json: String) = TravelJson.decodeFromString(TripSummary.serializer(), json)
+        assertTrue(summary("""{"total_cost_usd":900,"cost_covers":"person_activities_meals"}""").costsArePerPersonActivitiesMeals)
+        // restored from the device, saved in a plan, or from an older server: nobody knows what it covers
+        assertFalse(summary("""{"total_cost_usd":900}""").costsArePerPersonActivitiesMeals)
+        assertFalse(summary("""{"total_cost_usd":900,"cost_covers":"party"}""").costsArePerPersonActivitiesMeals)
     }
 }

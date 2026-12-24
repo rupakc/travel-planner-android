@@ -7,11 +7,15 @@
         <item quantity="one">Whole trip for %1$d traveller, flights included.</item>
         <item quantity="other">Whole trip for all %1$d travellers together, flights included.</item>
     </plurals>
-    <string name="search_wording_compare_under">Under budget, by this estimate</string>
-    <string name="search_wording_compare_over">Over budget, by this estimate</string>
+    <string name="search_wording_compare_by_estimate">Budget compared by this estimate, not a fact.</string>
     <plurals name="search_wording_compare_party_total">
         <item quantity="one">About %1$s for %2$d traveller</item>
         <item quantity="other">About %1$s for all %2$d travellers</item>
     </plurals>
-    <string name="search_wording_compare_note">Est. trip cost adds the cheapest flight found to our reference daily spend (stay included) for each day of the trip. It is an estimate, not a quote; a fare marked “estimate” was written by AI. Your budget is compared with the cost for all travellers.</string>
+    <string name="search_wording_compare_note">Est. trip cost is an estimate, not a quote; each column says what it adds up. A fare marked “estimate” was written by AI. Your budget is compared with the cost for all travellers.</string>
+    <string name="search_wording_made_flight_daily">Adds the cheapest flight found and our reference daily spend (stay included) for each day.</string>
+    <string name="search_wording_made_daily">Our reference daily spend (stay included) for each day only. No flight price was found, so the flight is not in it.</string>
+    <string name="search_wording_made_flight_stay">Adds the cheapest flight found and a typical hotel rate for the stay. Food, local transport and activities are not in it.</string>
+    <string name="search_wording_made_flight">The cheapest flight found only. No stay or daily costs are in it.</string>
+    <string name="search_wording_made_stay">A typical hotel rate for the stay only. No flight price was found; food, local transport and activities are not in it either.</string>
 </resources>

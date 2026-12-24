@@ -44,4 +44,17 @@ class WhereNextTest {
         assertEquals(listOf("Porto", "Rome", "Oslo", "Kyoto", "Lima"), whereNextPicks(all, listOf("Lisbon, Portugal")).map { it.city })
         assertEquals("Porto, Portugal", DiscoveredDestination(city = "Porto", country = "Portugal").searchText())
     }
+
+    @Test fun `the request speaks for the real party, also one without adults`() {
+        // two seniors and no adult used to be sent as 1 adult + 2 seniors: the answer was then for "3 travellers"
+        val seniors = trip.copy(adults = 0, seniors = 2)
+        val r = whereNextRequest(seniors, null, null, today)!!
+        assertEquals(listOf(0, 0, 2, 0), listOf(r.adults, r.children, r.seniors, r.infants))
+        assertEquals(2, whereNextParty(seniors, null))
+        // nobody at all: one adult is sent, and no party may be stated (0)
+        val nobody = trip.copy(adults = 0)
+        assertEquals(1, whereNextRequest(nobody, null, null, today)!!.adults)
+        assertEquals(0, whereNextParty(nobody, null))
+        assertEquals(1, whereNextParty(trip, null))
+    }
 }

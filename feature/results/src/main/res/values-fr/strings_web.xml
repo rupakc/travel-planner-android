@@ -124,11 +124,13 @@
         <item quantity="many">Couvre %1$d activités (%2$s)</item>
         <item quantity="other">Couvre %1$d activités (%2$s)</item>
     </plurals>
+    <string name="results_budget_fits">Dans votre budget</string>
     <string name="results_budget_flights">Vols</string>
     <string name="results_budget_label">Budget : %1$s</string>
     <string name="results_budget_other">Tout le reste</string>
     <string name="results_budget_other_hint">repas, transport, extras</string>
     <string name="results_budget_over_flight">Au-dessus de votre budget vols</string>
+    <string name="results_budget_over_stay">Au-dessus de votre budget hébergement</string>
     <string name="results_budget_planner_sub">Répartissez votre budget et voyez ce qui convient</string>
     <string name="results_budget_slider_value">%1$s pour %2$s</string>
     <string name="results_budget_stay">Hébergement</string>

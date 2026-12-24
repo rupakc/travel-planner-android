@@ -74,7 +74,10 @@ private const val SPARK_DEFAULT_DAYS = 90
  * status and recommendation pills, confidence, "Why?" details and a footer. Everything
  * here is the model's own estimate, never price history, and every line says so: the
  * status is our wording for `price_status` (the model's free-text label could quote a
- * figure nobody measured, so it is not shown), and the chart carries a caption.
+ * figure nobody measured, so it is not shown), the chart carries a caption, and the
+ * footer is the app's own sentence (the model's free-text disclaimer is not shown).
+ * The status pill is drawn only for a verdict the model gave ([advisorStatusRes]) and
+ * only where the label pill used to be (a non-null label): no fare, no verdict, no pill.
  * Hidden without trend data (web parity).
  */
 @Composable
@@ -98,13 +101,17 @@ fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, mod
                 color = TravelTheme.colors.onSurfaceVariant,
             )
             ChipRow {
-                Pill(stringResource(advisorStatusRes(data.priceStatus)), tone = tone)
+                val status = advisorStatusRes(data.priceStatus)
+                if (status != null && data.priceStatusLabel != null) Pill(stringResource(status), tone = tone)
                 Pill(
                     stringResource(if (bookNow) R.string.results_wording_advisor_book_now else R.string.results_wording_advisor_wait),
                     tone = if (bookNow) PillTone.Positive else PillTone.Warning,
                 )
                 data.confidence?.let {
-                    Text(stringResource(R.string.results_wording_advisor_confidence, it), style = TravelTheme.typography.labelSmall)
+                    Text(
+                        stringResource(R.string.results_wording_advisor_confidence, advisorLevelRes(it)?.let { res -> stringResource(res) } ?: it),
+                        style = TravelTheme.typography.labelSmall,
+                    )
                 }
             }
             if (expanded) {
@@ -116,7 +123,7 @@ fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, mod
             }
             HorizontalDivider(color = TravelTheme.colors.outlineVariant)
             Text(
-                listOfNotNull(stringResource(R.string.results_wording_advisor_footer), data.disclaimer).joinToString(" "),
+                stringResource(R.string.results_wording_advisor_footer),
                 style = TravelTheme.typography.labelSmall,
                 color = TravelTheme.colors.onSurfaceVariant,
             )
@@ -124,12 +131,25 @@ fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, mod
     }
 }
 
-/** Our wording for the advisor's `price_status`; an unknown value reads as the neutral one (web `pricing.status.*`). */
-internal fun advisorStatusRes(priceStatus: String?): Int =
+/**
+ * Our wording for the advisor's `price_status`, or null for anything but the three known verdicts: a missing or
+ * unknown status (no fare was judged) is never worded as "about the usual level" (web `pricing.status.*`).
+ */
+internal fun advisorStatusRes(priceStatus: String?): Int? =
     when (priceStatus) {
         "above_average" -> R.string.results_wording_advisor_above
         "below_average" -> R.string.results_wording_advisor_below
-        else -> R.string.results_wording_advisor_average
+        "average" -> R.string.results_wording_advisor_average
+        else -> null
+    }
+
+/** The translated word for the advisor's own confidence level (web `enumLabel('level', …)`), or null for an unknown value. */
+internal fun advisorLevelRes(level: String): Int? =
+    when (level.lowercase()) {
+        "high" -> R.string.results_wording_level_high
+        "medium" -> R.string.results_wording_level_medium
+        "low" -> R.string.results_wording_level_low
+        else -> null
     }
 
 /** Web `PricingSparkline`: x = days before departure (90 → now), y = relative price; "Now" = closest point. */

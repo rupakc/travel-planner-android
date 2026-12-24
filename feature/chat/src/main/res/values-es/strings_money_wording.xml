@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="chat_wording_est_per_person">Estimación de la IA por persona: actividades y comidas, sin vuelos ni hotel</string>
+    <string name="chat_wording_est_covers">Estimación de la IA por persona: actividades y comidas, sin vuelos ni hotel</string>
 </resources>

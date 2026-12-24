@@ -418,23 +418,58 @@ private fun estimateValue(e: CompareEstimate?): CellValue? {
         fmtUsd(total, currentLocale()),
         listOfNotNull(
             Badge(stringResource(R.string.search_compare_estimate), Tone.NEUTRAL),
-            // The verdict rests on this estimate (a reference daily spend, often an AI-written fare): worded so, never as a fact
-            Badge(stringResource(R.string.search_wording_compare_under), Tone.GOOD).takeIf { e.budgetStatus == "under" },
-            Badge(stringResource(R.string.search_wording_compare_over), Tone.BAD).takeIf { e.budgetStatus == "over" },
+            // The pills keep their short words; what the verdict rests on is the plain sentence below
+            Badge(stringResource(R.string.search_compare_under_budget), Tone.GOOD).takeIf { e.budgetStatus == "under" },
+            Badge(stringResource(R.string.search_compare_over_budget), Tone.BAD).takeIf { e.budgetStatus == "over" },
         ),
         listOfNotNull(
             stringResource(R.string.search_compare_partial).takeIf { e.partial == true },
-            partyTotalText(e),
-        ).joinToString(" · ").ifEmpty { null },
+            // What THIS column's figure adds up: it differs by destination
+            compareMadeOf(e)?.let { stringResource(it) },
+            verdictBasisText(e),
+        ).joinToString("\n").ifEmpty { null },
     )
 }
 
-/** The amount the budget was compared with: the per-person estimate for all travellers (newer backends, more than one traveller). */
+/**
+ * Which sentence says what one column's cost estimate adds up (web `madeOf`, server `compare.py` `_estimate`): the flight
+ * when one was priced, then either our reference daily spend, which includes the stay, or (for a place outside that
+ * table) the hotel agent's typical rate alone, with no food or transport. Null when nothing can be said.
+ */
+internal fun compareMadeOf(e: CompareEstimate): Int? {
+    val flight = e.flightUsd != null
+    return when (e.includedInDaily) {
+        true -> {
+            if (flight) R.string.search_wording_made_flight_daily else R.string.search_wording_made_daily
+        }
+
+        false -> {
+            when {
+                flight && e.stayUsd != null -> R.string.search_wording_made_flight_stay
+                flight -> R.string.search_wording_made_flight
+                e.stayUsd != null -> R.string.search_wording_made_stay
+                else -> null
+            }
+        }
+
+        null -> {
+            null
+        }
+    }
+}
+
+/**
+ * Under a budget pill: the verdict is by this estimate, and (newer backends, more than one traveller) the amount the
+ * budget was compared with, which is the whole party's while the figure above is per person.
+ */
 @Composable
-private fun partyTotalText(e: CompareEstimate): String? {
-    val travellers = e.travelers?.takeIf { it > 1 } ?: return null
-    val total = e.partyTotalUsd ?: return null
-    return pluralStringResource(R.plurals.search_wording_compare_party_total, travellers, fmtUsd(total, currentLocale()), travellers)
+private fun verdictBasisText(e: CompareEstimate): String? {
+    if (e.budgetStatus != "under" && e.budgetStatus != "over") return null
+    val basis = stringResource(R.string.search_wording_compare_by_estimate)
+    val travellers = e.travelers?.takeIf { it > 1 }
+    val total = e.partyTotalUsd
+    if (travellers == null || total == null) return basis
+    return basis + " " + pluralStringResource(R.plurals.search_wording_compare_party_total, travellers, fmtUsd(total, currentLocale()), travellers) + "."
 }
 
 @Composable

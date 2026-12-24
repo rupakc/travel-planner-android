@@ -14,6 +14,7 @@
     "chat_disclaimer": "chat:page.disclaimer",
     "chat_error_empty": "chat:error.noResponse",
     "chat_error_stream": "chat:error.generic",
+    "chat_est_per_person": "chat:trip.estPerPerson",
     "chat_estimate_banner": "chat:estimates.warning",
     "chat_evening": "itinerary:time.evening",
     "chat_expand_all": "chat:trip.expandAll",

@@ -13,6 +13,8 @@ data class ArrangedItinerary(
     val totalEstimatedCostUsd: Double?,
     val removed: List<RemovedSlot>,
     val changed: Boolean,
+    /** True when [totalEstimatedCostUsd] re-adds a day in which the traveller typed a cost: the total is then not only AI estimates. */
+    val costIncludesEdits: Boolean = false,
 )
 
 /** An activity the user removed, keyed by its original slot key. */
@@ -82,8 +84,14 @@ object ItineraryLayouts {
         return left.any { it in right }
     }
 
-    /** The itinerary arranged by [layout] (ignored unless active) with [edits] applied to recomputed costs. */
-    fun arrange(itinerary: ItineraryData, layout: ItineraryLayout?, edits: Map<String, SlotEdit> = emptyMap()): ArrangedItinerary {
+    /**
+     * The itinerary arranged by [layout] (ignored unless active) with [edits] applied to recomputed costs.
+     * A template plan's filler costs are taken out first ([withoutPlaceholderCosts]), for every reader of the result.
+     */
+    fun arrange(itinerary: ItineraryData, layout: ItineraryLayout?, edits: Map<String, SlotEdit> = emptyMap()): ArrangedItinerary =
+        arrangeCosted(itinerary.withoutPlaceholderCosts(), layout, edits)
+
+    private fun arrangeCosted(itinerary: ItineraryData, layout: ItineraryLayout?, edits: Map<String, SlotEdit>): ArrangedItinerary {
         val active = activeLayout(itinerary, layout) ?: return plainArrangement(itinerary)
         val model = buildModel(itinerary)
         val resolved = resolve(model, active)
@@ -131,7 +139,9 @@ object ItineraryLayouts {
                 sum
             } ?: days.sumOf { day -> day.dailyEstimatedCostUsd?.takeIf { it.isFinite() } ?: daySlotCost(day, edits) }
 
-        return ArrangedItinerary(days, total, removed, changed = true)
+        // The total re-adds the changed days from their slots, where a typed cost replaces the estimate
+        val includesEdits = days.any { day -> day.dayNumber in changedDays && day.slots.any { edits[it.key]?.cost?.isFinite() == true } }
+        return ArrangedItinerary(days, total, removed, changed = true, costIncludesEdits = includesEdits)
     }
 
     /** Positions [key] can move to (city rule applied); occupied ones carry [MoveTarget.swapWith]. */

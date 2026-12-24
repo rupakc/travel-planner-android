@@ -36,6 +36,7 @@
     <string name="search_compare_need_two">请至少添加两个不同的目的地进行对比。</string>
     <string name="search_compare_no_fee">免费</string>
     <string name="search_compare_nonstop">直飞</string>
+    <string name="search_compare_over_budget">超出预算</string>
     <string name="search_compare_partial">不完整——部分费用未知</string>
     <string name="search_compare_per_day">%1$s / 天</string>
     <string name="search_compare_poor_days">%2$s 天中有 %1$s 天天气差</string>
@@ -55,6 +56,7 @@
     </plurals>
     <string name="search_compare_submit">对比目的地</string>
     <string name="search_compare_unavailable">服务暂不可用——请重试</string>
+    <string name="search_compare_under_budget">低于预算</string>
     <string name="search_compare_verified">已验证</string>
     <string name="search_dates_cancel">取消</string>
     <string name="search_departure">出发日期</string>

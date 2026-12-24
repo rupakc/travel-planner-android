@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="chat_wording_est_per_person">AI 估算的人均费用：活动和餐饮，不含机票和酒店</string>
+    <string name="chat_wording_est_covers">AI 估算的人均费用：活动和餐饮，不含机票和酒店</string>
 </resources>

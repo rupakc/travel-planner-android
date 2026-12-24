@@ -8,6 +8,10 @@ import java.util.Locale
 /** Web Surprise-me button rule: enabled only with an origin and a nationality. */
 fun canDiscover(form: SearchForm): Boolean = form.origin.isNotBlank() && form.nationality.isNotBlank()
 
+/** Everyone the discover form says is travelling; 0 when it has nobody. A Surprise me card may speak only for this party. */
+fun discoverParty(form: SearchForm): Int =
+    with(form.travellers) { adults.coerceAtLeast(0) + children.coerceAtLeast(0) + seniors.coerceAtLeast(0) + infants.coerceAtLeast(0) }
+
 /** Web `handleDiscover` body from the discover form. */
 fun toDiscoveryRequest(form: SearchForm, locale: Locale): DiscoveryRequest =
     DiscoveryRequest(
@@ -17,8 +21,9 @@ fun toDiscoveryRequest(form: SearchForm, locale: Locale): DiscoveryRequest =
         budgetUsd = parseBudget(form.budgetUsd, locale),
         returnDate = form.returnDate.ifBlank { null },
         interests = form.interests,
-        // The backend requires adults ≥ 1 (DiscoveryRequest.adults ge=1); a seniors-only party still sends 1.
-        adults = form.travellers.adults.coerceAtLeast(1),
+        // The real party: the backend accepts a party without adults (two seniors). Only a form with nobody
+        // at all sends one adult, and then no card states a party ([discoverParty] is 0).
+        adults = if (discoverParty(form) < 1) 1 else form.travellers.adults.coerceAtLeast(0),
         children = form.travellers.children,
         seniors = form.travellers.seniors,
         infants = form.travellers.infants,
