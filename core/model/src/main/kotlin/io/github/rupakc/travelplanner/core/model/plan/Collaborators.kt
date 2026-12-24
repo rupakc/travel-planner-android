@@ -10,7 +10,7 @@ data class PlanCollaborators(
     val collaborators: List<Collaborator> = emptyList(),
 )
 
-/** One co-editor (`role` is `editor` in v1). */
+/** One person on a plan; `role` is `editor` or `viewer`. */
 @Serializable
 data class Collaborator(
     val username: String,
@@ -21,9 +21,11 @@ data class Collaborator(
     val status: String? = null,
 ) {
     val isPending: Boolean get() = status == STATUS_PENDING
+    val isViewer: Boolean get() = role == ROLE_VIEWER
 
     companion object {
         const val ROLE_EDITOR = "editor"
+        const val ROLE_VIEWER = "viewer"
         const val STATUS_PENDING = "pending"
     }
 }
@@ -39,8 +41,19 @@ data class PlanInvite(
     @SerialName("plan_name") val planName: String = "",
     @SerialName("invited_by") val invitedBy: String = "",
     @SerialName("created_at") val createdAt: String? = null,
+    val role: String = Collaborator.ROLE_EDITOR,
 )
 
 /** `POST /api/plans/{id}/collaborators` body; owner only, at most 10 per plan. */
 @Serializable
-data class AddCollaboratorRequest(val username: String)
+data class AddCollaboratorRequest(val username: String, val role: String = Collaborator.ROLE_EDITOR)
+
+/** `PUT /api/plans/{id}/collaborators/{username}` body; owner only. */
+@Serializable
+data class CollaboratorRoleRequest(val role: String)
+
+/** `DELETE` answer; [shareLinkReplaced] = the plan had a public link, and its old address no longer works. */
+@Serializable
+data class RemoveCollaboratorResponse(
+    @SerialName("share_link_replaced") val shareLinkReplaced: Boolean = false,
+)

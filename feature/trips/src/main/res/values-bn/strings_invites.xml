@@ -3,6 +3,7 @@
 <resources>
     <string name="trips_invites_title">পরিকল্পনার আমন্ত্রণ</string>
     <string name="trips_invites_text">%1$s আপনাকে “%2$s” একসাথে সম্পাদনা করতে আমন্ত্রণ জানিয়েছেন।</string>
+    <string name="trips_invites_text_view">%1$s আপনাকে “%2$s” দেখার আমন্ত্রণ জানিয়েছেন।</string>
     <string name="trips_invites_accept">গ্রহণ করুন</string>
     <string name="trips_invites_decline">প্রত্যাখ্যান করুন</string>
     <string name="trips_invites_failed">আমন্ত্রণটির উত্তর দেওয়া যায়নি। হয়তো এটি ফিরিয়ে নেওয়া হয়েছে।</string>

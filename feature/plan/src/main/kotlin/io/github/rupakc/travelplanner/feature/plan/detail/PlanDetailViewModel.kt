@@ -65,6 +65,8 @@ internal data class PlanDetailContent(
     val hasTransport: Boolean,
     /** The plan's cost for the whole party with what is unknown and assumed (null in previews). */
     val cost: PlanCostDetail? = null,
+    /** Someone else's plan has no public link, stop-sharing or delete here: only its owner can do that. */
+    val isOwner: Boolean = true,
 )
 
 /** Confirmation dialogs of the detail screen. */
@@ -286,6 +288,7 @@ internal class PlanDetailViewModel
                 // absent on slim saves, so official facts simply fall away then.
                 trust = computePlanTrust(plan.selections, sd["results"] as? JsonObject),
                 hasTransport = plan.selections.gettingAround.isNotEmpty(),
+                isOwner = plan.isOwner,
             )
         }
 

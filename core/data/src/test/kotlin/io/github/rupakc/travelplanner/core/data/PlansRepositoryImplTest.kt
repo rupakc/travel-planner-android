@@ -159,7 +159,29 @@ class PlansRepositoryImplTest {
             val req = server.takeRequest()
             assertEquals("POST", req.method)
             assertEquals("/api/plans/7/collaborators", req.target)
-            assertEquals("""{"username":"bob"}""", req.body!!.utf8())
+            assertEquals("""{"username":"bob","role":"editor"}""", req.body!!.utf8())
+        }
+
+    @Test
+    fun `a collaborator can be invited to view, and changed later`() =
+        runTest {
+            repeat(2) { server.enqueue(MockResponse.Builder().code(200).body("""{"username":"bob","role":"viewer"}""").build()) }
+            assertTrue((repository().addCollaborator(7, "bob", viewOnly = true) as AppResult.Success).value.isViewer)
+            assertEquals("""{"username":"bob","role":"viewer"}""", server.takeRequest().body!!.utf8())
+            assertTrue(repository().setCollaboratorRole(7, "bob", viewOnly = false) is AppResult.Success)
+            val req = server.takeRequest()
+            assertEquals("PUT /api/plans/7/collaborators/bob", "${req.method} ${req.target}")
+            assertEquals("""{"role":"editor"}""", req.body!!.utf8())
+        }
+
+    @Test
+    fun `a replaced public link is read again`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().code(200).body("""{"success":true,"share_link_replaced":true}""").build())
+            server.enqueue(MockResponse.Builder().code(200).body("""{"id":7,"name":"Rome","share_token":"new"}""").build())
+            val repo = repository()
+            assertEquals(true, (repo.removeCollaborator(7, "bob") as AppResult.Success).value)
+            assertEquals("new", repo.plan(7).first()?.shareToken)
         }
 
     @Test

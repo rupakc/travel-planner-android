@@ -113,6 +113,16 @@ class CurrentPlanStoreGenerationTest {
         }
 
     @Test
+    fun `a plan shared to view only loads as a copy`() =
+        runTest {
+            val store = store()
+            store.load(Plan(id = 9, name = "Saved", access = Plan.ACCESS_VIEWER))
+            assertEquals(null to "Saved", store.draft.value.planId to store.draft.value.name)
+            store.load(Plan(id = 9, name = "Saved", access = "editor"))
+            assertEquals(9L, store.draft.value.planId)
+        }
+
+    @Test
     fun `load marks the draft as opened from a saved plan, save and new searches do not`() =
         runTest {
             val store = store()

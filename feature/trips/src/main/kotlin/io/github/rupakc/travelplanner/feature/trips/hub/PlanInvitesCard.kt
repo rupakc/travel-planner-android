@@ -19,6 +19,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVarian
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCardSize
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
 import io.github.rupakc.travelplanner.feature.trips.R
 
@@ -34,7 +35,8 @@ internal fun PlanInvitesCard(state: PlanInvitesUiState, onAnswer: (PlanInvite, B
                 modifier = Modifier.semantics { heading() },
             )
             state.invites.forEach { invite ->
-                Text(stringResource(R.string.trips_invites_text, invite.invitedBy, invite.planName), style = TravelTheme.typography.bodyMedium)
+                val text = if (invite.role == Collaborator.ROLE_VIEWER) R.string.trips_invites_text_view else R.string.trips_invites_text
+                Text(stringResource(text, invite.invitedBy, invite.planName), style = TravelTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
                     TpButton(
                         stringResource(R.string.trips_invites_accept),

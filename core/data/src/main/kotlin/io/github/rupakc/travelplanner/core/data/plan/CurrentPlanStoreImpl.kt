@@ -121,7 +121,8 @@ class CurrentPlanStoreImpl
         private fun draftOf(plan: Plan): PlanDraft {
             val request = plan.searchRequest
             return PlanDraft(
-                planId = plan.id,
+                // a plan shared to view only is saved as a copy of one's own (as on the web)
+                planId = plan.id.takeUnless { plan.isViewOnly },
                 name = plan.name,
                 searchRequest = request,
                 searchData = sectionsOf(plan),

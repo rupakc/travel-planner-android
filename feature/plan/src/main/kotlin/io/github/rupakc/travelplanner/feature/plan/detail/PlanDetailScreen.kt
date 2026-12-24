@@ -112,7 +112,7 @@ internal fun PlanDetailScreen(
             TpTopBar(
                 title = content?.summary?.displayName() ?: stringResource(R.string.plan_detail_title),
                 onBack = onBack,
-                actions = { if (content != null) OverflowMenu(onEvent, deleteEnabled = !state.offline) },
+                actions = { if (content != null) OverflowMenu(onEvent, isOwner = content.isOwner, deleteEnabled = !state.offline) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -145,7 +145,7 @@ internal fun PlanDetailScreen(
 private const val SKELETON_LINES = 6
 
 @Composable
-private fun OverflowMenu(onEvent: (PlanDetailEvent) -> Unit, deleteEnabled: Boolean) {
+private fun OverflowMenu(onEvent: (PlanDetailEvent) -> Unit, isOwner: Boolean, deleteEnabled: Boolean) {
     var open by remember { mutableStateOf(false) }
     Box {
         TpIconButton(onClick = { open = true }, tid = "plan.plan_more_actions") {
@@ -161,16 +161,18 @@ private fun OverflowMenu(onEvent: (PlanDetailEvent) -> Unit, deleteEnabled: Bool
                 },
                 tid = "plan.plan_action_share_text",
             )
-            TpDropdownMenuItem(
-                enabled = deleteEnabled,
-                text = { Text(stringResource(R.string.plan_action_delete)) },
-                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                onClick = {
-                    open = false
-                    onEvent(PlanDetailEvent.Delete)
-                },
-                tid = "plan.plan_action_delete",
-            )
+            if (isOwner) {
+                TpDropdownMenuItem(
+                    enabled = deleteEnabled,
+                    text = { Text(stringResource(R.string.plan_action_delete)) },
+                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        onEvent(PlanDetailEvent.Delete)
+                    },
+                    tid = "plan.plan_action_delete",
+                )
+            }
         }
     }
 }
@@ -193,7 +195,7 @@ private fun DetailBody(
             item(key = "stale", contentType = "banner") { StaleBanner(error, onRetry = { onEvent(PlanDetailEvent.Retry) }) }
         }
         item(key = "header", contentType = "header") { TripHeader(content.summary) }
-        item(key = "actions", contentType = "actions") { ActionRow(content.summary, state, onEvent, onWatchTrip) }
+        item(key = "actions", contentType = "actions") { ActionRow(content.summary, content.isOwner, state, onEvent, onWatchTrip) }
         offerSlot?.let { slot -> item(key = "watch_offer", contentType = "watch_offer") { slot() } }
         collaboratorsSlot?.let { slot ->
             item(key = "collaborators", contentType = "collaborators") { Box(Modifier.padding(top = TravelTheme.spacing.lg)) { slot() } }
@@ -257,7 +259,13 @@ internal fun TripHeader(summary: TripSummary, modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActionRow(summary: TripSummary, state: PlanDetailUiState, onEvent: (PlanDetailEvent) -> Unit, onWatchTrip: (() -> Unit)?) {
+private fun ActionRow(
+    summary: TripSummary,
+    isOwner: Boolean,
+    state: PlanDetailUiState,
+    onEvent: (PlanDetailEvent) -> Unit,
+    onWatchTrip: (() -> Unit)?,
+) {
     // Share links 2.0 (options, card, share sheet) when the backend has it; otherwise the legacy plan link.
     val shareLauncher = LocalShareLauncher.current
     Column(Modifier.padding(top = TravelTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
@@ -268,15 +276,17 @@ private fun ActionRow(summary: TripSummary, state: PlanDetailUiState, onEvent: (
             tid = "plan.plan_action_open_results",
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-            TpButton(
-                stringResource(R.string.plan_action_share_link),
-                onClick = { shareLauncher?.open(ShareKind.PLAN, summary.id) ?: onEvent(PlanDetailEvent.ShareLink) },
-                variant = TpButtonVariant.Tonal,
-                loading = state.shareBusy,
-                enabled = !state.offline,
-                leadingIcon = Icons.Filled.Share,
-                tid = "plan.plan_action_share_link",
-            )
+            if (isOwner) {
+                TpButton(
+                    stringResource(R.string.plan_action_share_link),
+                    onClick = { shareLauncher?.open(ShareKind.PLAN, summary.id) ?: onEvent(PlanDetailEvent.ShareLink) },
+                    variant = TpButtonVariant.Tonal,
+                    loading = state.shareBusy,
+                    enabled = !state.offline,
+                    leadingIcon = Icons.Filled.Share,
+                    tid = "plan.plan_action_share_link",
+                )
+            }
             TpButton(
                 stringResource(R.string.plan_action_calendar),
                 onClick = { onEvent(PlanDetailEvent.ShowCalendarEvents) },
@@ -296,26 +306,32 @@ private fun ActionRow(summary: TripSummary, state: PlanDetailUiState, onEvent: (
                 )
             }
         }
-        if (summary.isShared) {
-            Surface(color = TravelTheme.colors.secondaryContainer, shape = TravelShape.ItemCard, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(TravelTheme.spacing.md)) {
-                    Text(
-                        stringResource(R.string.plan_shared_status),
-                        style = TravelTheme.typography.bodyMedium,
-                        color = TravelTheme.colors.onSecondaryContainer,
-                    )
-                    TpButton(
-                        stringResource(R.string.plan_action_revoke),
-                        onClick = { onEvent(PlanDetailEvent.RevokeShare) },
-                        variant = TpButtonVariant.Text,
-                        enabled = !state.shareBusy && !state.offline,
-                        tid = "plan.plan_action_revoke",
-                    )
-                }
+        if (isOwner) SharedStatus(summary, state, onEvent)
+    }
+}
+
+/** The public link's state, and the way to stop sharing. */
+@Composable
+private fun SharedStatus(summary: TripSummary, state: PlanDetailUiState, onEvent: (PlanDetailEvent) -> Unit) {
+    if (summary.isShared) {
+        Surface(color = TravelTheme.colors.secondaryContainer, shape = TravelShape.ItemCard, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(TravelTheme.spacing.md)) {
+                Text(
+                    stringResource(R.string.plan_shared_status),
+                    style = TravelTheme.typography.bodyMedium,
+                    color = TravelTheme.colors.onSecondaryContainer,
+                )
+                TpButton(
+                    stringResource(R.string.plan_action_revoke),
+                    onClick = { onEvent(PlanDetailEvent.RevokeShare) },
+                    variant = TpButtonVariant.Text,
+                    enabled = !state.shareBusy && !state.offline,
+                    tid = "plan.plan_action_revoke",
+                )
             }
-        } else {
-            Text(stringResource(R.string.plan_share_hint), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
         }
+    } else {
+        Text(stringResource(R.string.plan_share_hint), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
     }
 }
 

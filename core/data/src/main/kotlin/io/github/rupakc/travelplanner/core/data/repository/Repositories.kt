@@ -226,11 +226,17 @@ interface PlansRepository {
     /** Owner and co-editors of plan [planId]; a 404 ([AppError.NotFound]) also means the backend has no collaboration. */
     suspend fun collaborators(planId: Long): AppResult<PlanCollaborators>
 
-    /** Invites [username] as an editor (owner only); the backend's message is kept on failure (unknown user, limit of 10). */
-    suspend fun addCollaborator(planId: Long, username: String): AppResult<Collaborator>
+    /** Invites [username] to edit, or with [viewOnly] to look (owner only); the backend's message is kept on failure (unknown user, limit of 10). */
+    suspend fun addCollaborator(planId: Long, username: String, viewOnly: Boolean = false): AppResult<Collaborator>
 
-    /** Removes [username] (the owner: anyone; a collaborator: themselves = leave the plan). */
-    suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit>
+    /** Lets [username] edit, or with [viewOnly] only view (owner only). */
+    suspend fun setCollaboratorRole(planId: Long, username: String, viewOnly: Boolean): AppResult<Collaborator>
+
+    /**
+     * Removes [username] (the owner: anyone; a collaborator: themselves = leave the plan). True when the plan's
+     * public link was replaced with it.
+     */
+    suspend fun removeCollaborator(planId: Long, username: String): AppResult<Boolean>
 
     /** Invitations to co-edit other people's plans; a 404 means an older backend (none). */
     suspend fun invites(): AppResult<List<PlanInvite>>

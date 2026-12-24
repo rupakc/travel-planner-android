@@ -3,6 +3,7 @@
 <resources>
     <string name="trips_invites_title">Invitations à des plans</string>
     <string name="trips_invites_text">%1$s vous invite à modifier « %2$s » ensemble.</string>
+    <string name="trips_invites_text_view">%1$s vous invite à consulter « %2$s ».</string>
     <string name="trips_invites_accept">Accepter</string>
     <string name="trips_invites_decline">Refuser</string>
     <string name="trips_invites_failed">Impossible de répondre à l\'invitation. Elle a peut-être été retirée.</string>

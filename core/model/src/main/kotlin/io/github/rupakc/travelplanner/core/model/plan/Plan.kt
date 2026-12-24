@@ -27,9 +27,22 @@ data class Plan(
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("updated_at") val updatedAt: String? = null,
     @SerialName("share_token") val shareToken: String? = null,
+    /** What the signed-in user may do: `owner`, `editor` or `viewer`; null on an older backend. */
+    val access: String? = null,
 ) {
+    /** Only the owner shares, deletes and invites. */
+    val isOwner: Boolean get() = access == null || access == ACCESS_OWNER
+
+    /** Shared to view only: changes are saved as a copy. */
+    val isViewOnly: Boolean get() = access == ACCESS_VIEWER
+
     val searchRequest: TravelSearchRequest?
         get() = runCatching { TravelJson.decodeFromJsonElement(TravelSearchRequest.serializer(), searchData) }.getOrNull()
+
+    companion object {
+        const val ACCESS_OWNER = "owner"
+        const val ACCESS_VIEWER = "viewer"
+    }
 }
 
 /** `POST /api/plans` body (all required). */

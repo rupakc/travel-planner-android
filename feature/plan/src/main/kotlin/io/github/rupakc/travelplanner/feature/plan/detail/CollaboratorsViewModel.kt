@@ -31,9 +31,9 @@ sealed interface CollabStatus {
     data class Failed(val error: AppError) : CollabStatus
 }
 
-enum class CollabProblemKind { INVITE, REMOVE }
+enum class CollabProblemKind { INVITE, REMOVE, ROLE }
 
-/** An invite or removal that failed; [message] is the backend's text, null = use the app's own line for [kind]. */
+/** An invite, removal or change that failed; [message] is the backend's text, null = use the app's own line for [kind]. */
 @Immutable
 data class CollabProblem(val kind: CollabProblemKind, val message: String?)
 
@@ -44,6 +44,10 @@ data class CollaboratorsUiState(
     val me: String? = null,
     val collaborators: List<Collaborator> = emptyList(),
     val input: String = "",
+    /** The next invitation is to view only. */
+    val inviteViewer: Boolean = false,
+    /** The last removal replaced the plan's public link. */
+    val linkReplaced: Boolean = false,
     val busy: Boolean = false,
     val problem: CollabProblem? = null,
 ) {
@@ -57,7 +61,11 @@ data class CollaboratorsUiState(
 sealed interface CollaboratorsEvent {
     data class InputChanged(val text: String) : CollaboratorsEvent
 
+    data class InviteRoleChanged(val viewOnly: Boolean) : CollaboratorsEvent
+
     data object Invite : CollaboratorsEvent
+
+    data class ChangeRole(val username: String, val viewOnly: Boolean) : CollaboratorsEvent
 
     data class Remove(val username: String) : CollaboratorsEvent
 
@@ -70,7 +78,7 @@ sealed interface CollaboratorsEffect {
 }
 
 /**
- * Co-editing section of a saved plan (web `PlanCollaborators`): the owner invites by username (≤ 10) and removes anyone,
+ * People on a saved plan (web `PlanCollaborators`): the owner invites by username (≤ 10) to edit or view, and removes anyone,
  * a collaborator sees the list and can leave. A 404 on the list means an older backend and hides the section.
  */
 @HiltViewModel
@@ -102,8 +110,16 @@ internal class CollaboratorsViewModel
                     _state.update { it.copy(input = event.text) }
                 }
 
+                is CollaboratorsEvent.InviteRoleChanged -> {
+                    _state.update { it.copy(inviteViewer = event.viewOnly) }
+                }
+
                 CollaboratorsEvent.Invite -> {
                     invite(id)
+                }
+
+                is CollaboratorsEvent.ChangeRole -> {
+                    changeRole(id, event.username, event.viewOnly)
                 }
 
                 is CollaboratorsEvent.Remove -> {
@@ -148,7 +164,7 @@ internal class CollaboratorsViewModel
             if (username.isEmpty() || s.busy || !s.isOwner) return
             _state.update { it.copy(busy = true, problem = null) }
             viewModelScope.launch {
-                when (val result = plans.addCollaborator(id, username)) {
+                when (val result = plans.addCollaborator(id, username, s.inviteViewer)) {
                     is AppResult.Success -> {
                         _state.update { it.copy(input = "", busy = false) }
                         fetch(id)
@@ -157,6 +173,22 @@ internal class CollaboratorsViewModel
                     is AppResult.Failure -> {
                         _state.update { it.copy(busy = false, problem = CollabProblem(CollabProblemKind.INVITE, result.error.message)) }
                     }
+                }
+            }
+        }
+
+        private fun changeRole(id: Long, username: String, viewOnly: Boolean) {
+            val s = _state.value
+            val current = s.collaborators.find { it.username == username } ?: return
+            if (s.busy || !s.isOwner || current.isViewer == viewOnly) return
+            _state.update { it.copy(busy = true, problem = null) }
+            viewModelScope.launch {
+                val result = plans.setCollaboratorRole(id, username, viewOnly)
+                if (planId != id) return@launch
+                _state.update { it.copy(busy = false) }
+                when (result) {
+                    is AppResult.Success -> fetch(id)
+                    is AppResult.Failure -> _state.update { it.copy(problem = CollabProblem(CollabProblemKind.ROLE, null)) }
                 }
             }
         }
@@ -174,7 +206,7 @@ internal class CollaboratorsViewModel
                             _state.update { it.copy(busy = false) }
                             effects.trySend(CollaboratorsEffect.Left)
                         } else {
-                            _state.update { it.copy(busy = false) }
+                            _state.update { it.copy(busy = false, linkReplaced = result.value) }
                             fetch(id)
                         }
                     }

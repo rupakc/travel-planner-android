@@ -15,4 +15,10 @@
     <string name="plan_collab_load_failed">सहयोगी लोड नहीं हो सके।</string>
     <string name="plan_collab_pending">आमंत्रण भेजा गया</string>
     <string name="plan_collab_withdraw_a11y">आमंत्रण वापस लें: %1$s</string>
+    <string name="plan_collab_role_label">वे क्या कर सकते हैं</string>
+    <string name="plan_collab_role_for">%1$s क्या कर सकते हैं</string>
+    <string name="plan_collab_role_editor">संपादित कर सकते हैं</string>
+    <string name="plan_collab_role_viewer">देख सकते हैं</string>
+    <string name="plan_collab_role_failed">यह बदला नहीं जा सका। कृपया फिर से कोशिश करें।</string>
+    <string name="plan_collab_link_replaced">इस प्लान का सार्वजनिक लिंक बदल दिया गया है। पुराना लिंक अब काम नहीं करता।</string>
 </resources>

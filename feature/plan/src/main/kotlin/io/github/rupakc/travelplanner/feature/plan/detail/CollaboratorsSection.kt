@@ -2,9 +2,12 @@ package io.github.rupakc.travelplanner.feature.plan.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -15,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -22,6 +26,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.SkeletonList
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
+import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpOutlinedTextField
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
@@ -29,8 +34,8 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.feature.plan.R
 
 /**
- * Co-editors of a saved plan (web `PlanCollaborators`). The owner sees an invite field and a remove button per
- * collaborator; a collaborator sees the list and a "Leave this plan" button on their own row. Draws nothing while
+ * People on a saved plan (web `PlanCollaborators`). The owner sees an invite field and, per collaborator, what they
+ * can do and a remove button; a collaborator sees the list and a "Leave this plan" button on their own row. Draws nothing while
  * [CollabStatus.Hidden] (an older backend without collaboration).
  */
 @Composable
@@ -100,6 +105,21 @@ private fun CollaboratorList(state: CollaboratorsUiState, onEvent: (Collaborator
                         color = TravelTheme.colors.onSurfaceVariant,
                     )
                 }
+                if (state.isOwner) {
+                    RoleChips(
+                        label = stringResource(R.string.plan_collab_role_for, name),
+                        viewOnly = collaborator.isViewer,
+                        enabled = !state.busy,
+                        tag = "collaborator_role_$name",
+                        onChange = { onEvent(CollaboratorsEvent.ChangeRole(name, it)) },
+                    )
+                } else if (collaborator.isViewer) {
+                    Text(
+                        stringResource(R.string.plan_collab_role_viewer),
+                        style = TravelTheme.typography.bodySmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
+                }
             }
             if (state.canRemove(name)) {
                 if (state.isOwner) {
@@ -129,8 +149,23 @@ private fun CollaboratorList(state: CollaboratorsUiState, onEvent: (Collaborator
         }
     }
     if (state.isOwner) InviteRow(state, onEvent)
+    if (state.linkReplaced) {
+        Text(
+            stringResource(R.string.plan_collab_link_replaced),
+            style = TravelTheme.typography.bodySmall,
+            color = TravelTheme.colors.onSurfaceVariant,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("collab_link_replaced"),
+        )
+    }
     state.problem?.let { problem ->
-        val fallback = stringResource(if (problem.kind == CollabProblemKind.INVITE) R.string.plan_collab_invite_failed else R.string.plan_collab_remove_failed)
+        val fallback =
+            stringResource(
+                when (problem.kind) {
+                    CollabProblemKind.INVITE -> R.string.plan_collab_invite_failed
+                    CollabProblemKind.REMOVE -> R.string.plan_collab_remove_failed
+                    CollabProblemKind.ROLE -> R.string.plan_collab_role_failed
+                },
+            )
         Text(
             problem.message ?: fallback,
             style = TravelTheme.typography.bodySmall,
@@ -140,8 +175,36 @@ private fun CollaboratorList(state: CollaboratorsUiState, onEvent: (Collaborator
     }
 }
 
+/** "Can edit" / "Can view"; [label] says whose choice it is to a screen reader. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RoleChips(label: String, viewOnly: Boolean, enabled: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    FlowRow(
+        Modifier.selectableGroup().semantics { contentDescription = label }.testTag(tag),
+        horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+    ) {
+        listOf(false to R.string.plan_collab_role_editor, true to R.string.plan_collab_role_viewer).forEach { (viewer, text) ->
+            TpChip(
+                stringResource(text),
+                selected = viewOnly == viewer,
+                onClick = { onChange(viewer) },
+                enabled = enabled,
+                modifier = Modifier.testTag("${tag}_${if (viewer) "viewer" else "editor"}"),
+                tid = "plan.collaborator_role",
+            )
+        }
+    }
+}
+
 @Composable
 private fun InviteRow(state: CollaboratorsUiState, onEvent: (CollaboratorsEvent) -> Unit) {
+    RoleChips(
+        label = stringResource(R.string.plan_collab_role_label),
+        viewOnly = state.inviteViewer,
+        enabled = !state.busy,
+        tag = "collab_invite_role",
+        onChange = { onEvent(CollaboratorsEvent.InviteRoleChanged(it)) },
+    )
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         TpOutlinedTextField(
             value = state.input,

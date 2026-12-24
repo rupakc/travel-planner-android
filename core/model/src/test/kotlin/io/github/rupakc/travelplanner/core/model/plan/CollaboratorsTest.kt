@@ -26,8 +26,23 @@ class CollaboratorsTest {
     }
 
     @Test
-    fun `the invite body is just the username`() {
-        assertEquals("""{"username":"bob"}""", TravelJson.encodeToString(AddCollaboratorRequest.serializer(), AddCollaboratorRequest("bob")))
+    fun `the invite body is the username and what they may do`() {
+        assertEquals(
+            """{"username":"bob","role":"editor"}""",
+            TravelJson.encodeToString(AddCollaboratorRequest.serializer(), AddCollaboratorRequest("bob")),
+        )
+    }
+
+    @Test
+    fun `a plan says what the user may do, and one from an older backend is theirs`() {
+        val plans = listOf("owner", "editor", "viewer", null).map { Plan(1, access = it) }
+        assertEquals(listOf(true, false, false, true), plans.map { it.isOwner })
+        assertEquals(listOf(false, false, true, false), plans.map { it.isViewOnly })
+    }
+
+    @Test
+    fun `an older removal answer means no link was replaced`() {
+        assertEquals(false, TravelJson.decodeFromString(RemoveCollaboratorResponse.serializer(), """{"success":true}""").shareLinkReplaced)
     }
 
     @Test

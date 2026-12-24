@@ -63,8 +63,8 @@ class TripViewModelTest {
     private fun vm(tab: String? = null) =
         TripViewModel(SavedStateHandle(mapOf("tripId" to 12L, "tab" to tab)), trips, plans, prep, store, telemetry, clock)
 
-    private fun givenPlan(selections: PlanSelections = PlanSelections(), data: JsonObject = searchData) {
-        plans = FakePlansRepository(listOf(Plan(id = 12, name = "Lisbon in spring", searchData = data, selections = selections)))
+    private fun givenPlan(selections: PlanSelections = PlanSelections(), data: JsonObject = searchData, access: String? = null) {
+        plans = FakePlansRepository(listOf(Plan(id = 12, name = "Lisbon in spring", searchData = data, selections = selections, access = access)))
         store = FakeCurrentPlanStore(plans)
     }
 
@@ -346,6 +346,18 @@ class TripViewModelTest {
         assertEquals("Grand", edit?.selections?.hotel?.name)
         assertFalse(edit?.dirty ?: true)
         assertTrue(telemetry.events.contains("trip_action" to mapOf<String, Any?>("action" to "edit_plan")))
+    }
+
+    @Test
+    fun `a plan shared to view only has no editor and opens in the planner as a copy`() {
+        trips.getResult = AppResult.Success(trip())
+        givenPlan(PlanSelections(hotel = Hotel(name = "Grand")), access = Plan.ACCESS_VIEWER)
+        val vm = vm()
+        vm.onEvent(TripEvent.OpenEditPlan)
+        assertNull(vm.state.value.edit)
+        vm.onEvent(TripEvent.OpenPlanner)
+        assertEquals("Grand", store.draft.value.selections.hotel?.name)
+        assertNull(store.draft.value.planId)
     }
 
     @Test

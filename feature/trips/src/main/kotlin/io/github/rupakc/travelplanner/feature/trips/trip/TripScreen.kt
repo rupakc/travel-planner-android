@@ -347,7 +347,7 @@ private fun Overview(state: TripUiState, trip: Trip, onEvent: (TripEvent) -> Uni
                     item(key = "plan-it", contentType = "action") { PlanItCard(trip, onEvent) }
                 } else {
                     if (state.plan?.selections?.isEmpty == false || days.isNotEmpty()) {
-                        item(key = "edit-plan", contentType = "action") { EditPlanCard(onEvent) }
+                        if (state.plan?.isViewOnly != true) item(key = "edit-plan", contentType = "action") { EditPlanCard(onEvent) }
                     }
                     itemsIndexed(days, key = { i, d -> d.day.dayNumber ?: -(i + 1) }, contentType = { _, _ -> "day" }) { _, day ->
                         ItineraryDayCard(day, Modifier.fillMaxWidth())

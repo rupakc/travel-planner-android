@@ -15,4 +15,10 @@
     <string name="plan_collab_load_failed">无法加载协作者。</string>
     <string name="plan_collab_pending">已邀请</string>
     <string name="plan_collab_withdraw_a11y">撤回邀请: %1$s</string>
+    <string name="plan_collab_role_label">对方的权限</string>
+    <string name="plan_collab_role_for">%1$s 的权限</string>
+    <string name="plan_collab_role_editor">可编辑</string>
+    <string name="plan_collab_role_viewer">可查看</string>
+    <string name="plan_collab_role_failed">无法更改，请重试。</string>
+    <string name="plan_collab_link_replaced">此行程的公开链接已更换，旧链接不再有效。</string>
 </resources>

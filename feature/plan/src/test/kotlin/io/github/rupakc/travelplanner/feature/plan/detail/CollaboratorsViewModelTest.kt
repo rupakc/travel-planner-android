@@ -162,4 +162,35 @@ class CollaboratorsViewModelTest {
             assertEquals(listOf("carol"), vm.state.value.collaborators.map { it.username })
             assertEquals("", vm.state.value.input)
         }
+
+    @Test
+    fun `the owner invites to view and changes what someone can do`() =
+        runTest {
+            val vm = vm()
+            vm.load(7)
+            vm.onEvent(CollaboratorsEvent.InviteRoleChanged(viewOnly = true))
+            vm.onEvent(CollaboratorsEvent.InputChanged("bob"))
+            vm.onEvent(CollaboratorsEvent.Invite)
+            assertEquals(listOf(true), vm.state.value.collaborators.map { it.isViewer })
+            vm.onEvent(CollaboratorsEvent.ChangeRole("bob", viewOnly = false))
+            assertEquals(listOf(false), vm.state.value.collaborators.map { it.isViewer })
+            plans.failNext = AppError.Network()
+            vm.onEvent(CollaboratorsEvent.ChangeRole("bob", viewOnly = true))
+            assertEquals(CollabProblemKind.ROLE, vm.state.value.problem?.kind)
+            assertEquals(listOf(false), vm.state.value.collaborators.map { it.isViewer })
+        }
+
+    @Test
+    fun `removing someone says when the public link was replaced`() =
+        runTest {
+            plans.collaboratorsByPlan[7] = listOf(Collaborator("bob"), Collaborator("carol"))
+            plans.replacesShareLink = true
+            val vm = vm()
+            vm.load(7)
+            vm.onEvent(CollaboratorsEvent.Remove("bob"))
+            assertTrue(vm.state.value.linkReplaced)
+            plans.replacesShareLink = false
+            vm.onEvent(CollaboratorsEvent.Remove("carol"))
+            assertFalse(vm.state.value.linkReplaced)
+        }
 }
