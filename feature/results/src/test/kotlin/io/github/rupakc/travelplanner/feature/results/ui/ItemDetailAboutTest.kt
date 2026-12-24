@@ -107,6 +107,28 @@ class ItemDetailAboutTest {
     }
 
     @Test
+    fun `MIN4 - the AI label row comes before the AI text row`() {
+        val tour = WalkingTour(description = "Snippet of the walk.", aboutTruncated = true, aboutAi = "Fuller AI text.")
+        var kinds: List<String> = emptyList()
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                kinds =
+                    tourAboutRows(tour).map {
+                        when (it) {
+                            is DetailRow.About -> "about"
+                            is DetailRow.Note -> "note"
+                            else -> "other"
+                        }
+                    }
+            }
+        }
+        compose.runOnIdle {
+            // provider About, then the AI label (note), then the AI About.
+            assertEquals(listOf("about", "note", "about"), kinds)
+        }
+    }
+
+    @Test
     fun `tour sheet without the AI field shows no AI sentence`() {
         val snippet = "Discover the Gothic Quarter on a relaxed stroll led by a local historian."
         compose.setContent {

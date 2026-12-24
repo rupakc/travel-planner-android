@@ -191,12 +191,15 @@ internal fun tourAboutRows(tour: WalkingTour, summary: Boolean = true): List<Det
     val aiNote = stringResource(R.string.detail_about_ai_note)
     val partialNote = stringResource(R.string.detail_about_partial_note)
     val rows = mutableListOf<DetailRow>()
-    if (provider != null) rows.add(DetailRow.About(aboutTitle, provider))
-    if (ai != null) rows.add(DetailRow.About(if (provider == null) aboutTitle else null, ai))
-    when (parts.note) {
-        TourAboutNote.AI -> rows.add(DetailRow.Note(aiNote))
-        TourAboutNote.PARTIAL -> rows.add(DetailRow.Note(partialNote))
-        null -> Unit
+    if (provider != null) {
+        rows.add(DetailRow.About(aboutTitle, provider))
+        // No AI text: say the rest is on the provider's page (plain sentence, below the text).
+        if (parts.note == TourAboutNote.PARTIAL) rows.add(DetailRow.Note(partialNote))
+    }
+    if (ai != null) {
+        // MIN4: the "written by AI" label comes ABOVE the AI text, so a top-down reader meets the label first.
+        rows.add(DetailRow.Note(aiNote))
+        rows.add(DetailRow.About(if (provider == null) aboutTitle else null, ai))
     }
     val reason = aboutText(tour.reason)
     if (rows.isEmpty() && summary && reason != null) rows.add(DetailRow.About(summaryTitle, reason))
