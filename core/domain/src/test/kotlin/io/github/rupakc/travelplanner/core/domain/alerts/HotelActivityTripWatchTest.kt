@@ -1,5 +1,13 @@
 package io.github.rupakc.travelplanner.core.domain.alerts
 
+import io.github.rupakc.travelplanner.core.domain.plan.CostKind
+import io.github.rupakc.travelplanner.core.domain.plan.TripParty
+import io.github.rupakc.travelplanner.core.domain.plan.UnknownCost
+import io.github.rupakc.travelplanner.core.domain.plan.UnknownReason
+import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
+import io.github.rupakc.travelplanner.core.domain.plan.computeTripCost
+import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.tripFactsOf
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.Plan
@@ -41,11 +49,27 @@ class HotelActivityTripWatchTest {
     fun `hotel guests count every traveller, one room per two`() {
         assertEquals(HotelGuests(2, 1), hotelGuests(search.copy(adults = 2)))
         // one room per two guests, the one room rule of the app
-        assertEquals(HotelGuests(4, 2), hotelGuests(search.copy(adults = 2, children = 2)))
+        assertEquals(HotelGuests(4, 2), hotelGuests(search.copy(numTravelers = 4, adults = 2, children = 2)))
         assertEquals(HotelGuests(5, 3), hotelGuests(search.copy(adults = 0, numTravelers = 5)))
-        assertEquals(HotelGuests(9, 5), hotelGuests(search.copy(adults = 9)))
-        assertEquals(HotelGuests(16, 8), hotelGuests(search.copy(adults = 30)))
+        assertEquals(HotelGuests(9, 5), hotelGuests(search.copy(numTravelers = 9, adults = 9)))
+        assertEquals(HotelGuests(16, 8), hotelGuests(search.copy(numTravelers = 30, adults = 30)))
         assertEquals(HotelGuests(1, 1), hotelGuests(null))
+        // without num_travelers: adults + seniors + children
+        assertEquals(HotelGuests(4, 2), hotelGuests(search.copy(numTravelers = 0, adults = 2, children = 1, seniors = 1)))
+    }
+
+    @Test
+    fun `hotel guests are the party the money ledger takes, infants included`() {
+        // 2 adults and an infant: num_travelers is 3, and My Plan prices 2 rooms
+        val family = search.copy(numTravelers = 3, adults = 2, infants = 1)
+        assertEquals(HotelGuests(3, 2), hotelGuests(family))
+        val party = computeTripCost(PlanSelections(), family.tripFacts()).party
+        assertEquals(HotelGuests(party.travellers, party.rooms), hotelGuests(family))
+        // the estimate is My Plan's hotel line: 110 a night × 4 nights × 2 rooms
+        val h = Hotel(name = "Lumen Hotel", pricePerNightUsd = 110.0)
+        val spec = hotelWatchSpec(h, family, today)!!
+        assertEquals(880.0, spec.estimateTotal)
+        assertEquals(computeTripCost(PlanSelections(hotel = h), family.tripFacts()).total, spec.estimateTotal)
     }
 
     @Test
@@ -76,11 +100,14 @@ class HotelActivityTripWatchTest {
         assertEquals("Lumen Hotel", spec.name)
         assertEquals(2, spec.adults)
         assertEquals(1, spec.rooms)
-        assertEquals(410.0, spec.estimateTotal)
+        // 100 a night × 4 nights, as My Plan counts the stay (not the stated 410)
+        assertEquals(400.0, spec.estimateTotal)
         assertEquals(360.0, hotelWatchSpec(Hotel(name = "X", pricePerNightUsd = 90.0), search, today)!!.estimateTotal)
         assertNull(hotelWatchSpec(Hotel(name = "X"), search, today)!!.estimateTotal)
         // six guests = three rooms
-        assertEquals(1230.0, hotelWatchSpec(hotel, search.copy(adults = 6), today)!!.estimateTotal)
+        assertEquals(1200.0, hotelWatchSpec(hotel, search.copy(numTravelers = 6, adults = 6), today)!!.estimateTotal)
+        // only a stated total: it is for one room
+        assertEquals(820.0, hotelWatchSpec(Hotel(name = "X", totalPriceUsd = 410.0), search.copy(numTravelers = 3), today)!!.estimateTotal)
         assertNull(hotelWatchSpec(hotel.copy(name = " "), search, today))
     }
 
@@ -177,20 +204,108 @@ class HotelActivityTripWatchTest {
                 activities = listOf(Activity(priceUsd = 30.0), Activity(priceUsd = 20.0)),
                 sim = SimPlan(priceUsd = 13.0),
             )
+        // 2 travellers, 4 nights, 1 room: an AI-written fare is per person (612 × 2), activities (30 + 20) × 2
         val parts = tripPreviewParts(selections, search.copy(departureDate = "2099-12-10", returnDate = "2099-12-14"))
-        assertEquals(listOf(612.0, 398.0, 100.0, 13.0), parts.map { it.amount })
+        assertEquals(listOf(1224.0, 398.0, 100.0, 13.0), parts.map { it.amount })
         assertEquals(TripPart.Note.CHEAPEST_FARE, parts[0].note)
         assertEquals(TripPart.Note.PER_PERSON, parts[2].note)
         assertEquals(2, parts[2].travellers)
         assertTrue(tripPreviewParts(PlanSelections(activities = listOf(Activity(name = "Free walk"))), search).isEmpty())
     }
 
+    // The family of the backend's own test (test_price_source_trip.py FAMILY) and the web's: 3 travellers
+    // (2 adults and an infant), 4 nights, 2 rooms. By hand: flight 450 × 3 = 1,350; hotel 110 × 4 × 2 = 880;
+    // activities 30 × 3 + 19.99 × 3 = 149.97; SIM 13; "Fado night" has no price. Total 2,392.97.
+    private val family = search.copy(departureDate = "2099-12-10", returnDate = "2099-12-14", numTravelers = 3, adults = 2, infants = 1)
+    private val familyPlan =
+        PlanSelections(
+            flight = Flight(priceUsd = 450.0),
+            hotel = Hotel(name = "Lumen Hotel", pricePerNightUsd = 110.0),
+            activities =
+                listOf(
+                    Activity(name = "Jeronimos Monastery", priceUsd = 30.0),
+                    Activity(name = "Tram 28 ride", priceUsd = 19.99),
+                    Activity(name = "Fado night"),
+                ),
+            sim = SimPlan(priceUsd = 13.0),
+        )
+
     @Test
-    fun `total difference explains the gap`() {
+    fun `the preview prices the plan exactly as My Plan does - one ledger, one total`() {
+        val preview = tripPreview(familyPlan, family)
+        val ledger = computeTripCost(familyPlan, family.tripFacts())
+        assertEquals(2392.97, preview.cost.total, 0.0)
+        assertEquals(ledger.total, preview.cost.total)
+        assertEquals(computePlanCost(familyPlan, family), preview.cost.total, 0.0)
+        assertEquals(
+            listOf(TripPart.Key.FLIGHTS to 1350.0, TripPart.Key.HOTEL to 880.0, TripPart.Key.ACTIVITIES to 149.97, TripPart.Key.SIM to 13.0),
+            preview.parts.map { it.key to it.amount },
+        )
+        assertEquals(TripParty(3, 4, 2), preview.cost.party)
+        // an item without a price is named, never counted as 0
+        assertEquals(listOf(UnknownCost(CostKind.ACTIVITY, "Fado night", UnknownReason.NO_PRICE)), preview.cost.unknown)
+        // the same reading from the saved plan's own search_data, as the plan screen reads it
+        val saved = TravelJson.encodeToJsonElement(TravelSearchRequest.serializer(), family) as JsonObject
+        val fromSaved = tripPreview(familyPlan, tripFactsOf(saved))
+        assertEquals(preview.parts, fromSaved.parts)
+        assertEquals(2392.97, fromSaved.cost.total, 0.0)
+    }
+
+    @Test
+    fun `a live fare is already for everyone and legs are not tracked as the cheapest fare`() {
+        assertEquals(1640.0, tripPreviewParts(PlanSelections(flight = Flight(priceUsd = 1640.0, liveFare = true)), family).single().amount, 0.0)
+        assertEquals(4920.0, tripPreviewParts(PlanSelections(flight = Flight(priceUsd = 1640.0)), family).single().amount, 0.0)
+        val legs = tripPreviewParts(PlanSelections(flights = listOf(Flight(priceUsd = 100.0), Flight(priceUsd = 150.0))), family).single()
+        assertEquals(750.0, legs.amount, 0.0)
+        assertNull(legs.note)
+    }
+
+    @Test
+    fun `unpriced parts of a watched trip are read from the server`() {
+        val subject =
+            """{"ledger":1,"unpriced":[{"id":"activity-2","type":"activity","group":"activities","label":"Fado night","reason":"no_price"},""" +
+                """{"id":"flight","type":"flight","group":"flights","label":"Flight","reason":"no_price"},""" +
+                """{"id":"hotel","type":"hotel","group":"stay","label":"Lumen Hotel","reason":"no_dates"},""" +
+                """{"id":"sim","type":"other","group":"other","label":"SIM / eSIM","reason":"no_price"}]}"""
+        val watch = PriceWatch(id = 1, subject = json(subject))
+        assertEquals(
+            listOf(
+                UnknownCost(CostKind.ACTIVITY, "Fado night", UnknownReason.NO_PRICE),
+                UnknownCost(CostKind.FLIGHT, null, UnknownReason.NO_PRICE),
+                UnknownCost(CostKind.HOTEL, "Lumen Hotel", UnknownReason.NO_DATES),
+                UnknownCost(CostKind.SIM, "SIM / eSIM", UnknownReason.NO_PRICE),
+            ),
+            tripUnpriced(watch),
+        )
+        assertTrue(usesLedger(watch))
+        // a watch made before the server listed them
+        assertTrue(tripUnpriced(PriceWatch(id = 1)).isEmpty())
+        assertFalse(usesLedger(PriceWatch(id = 1)))
+    }
+
+    @Test
+    fun `total difference explains the gap - only live prices can differ`() {
         val rows = """[{"id":"flight","type":"flight","live":true,"price":612},{"id":"activity-0","type":"activity","live":true,"price":60}]"""
-        val w = PriceWatch(id = 1, baselinePrice = 685.0, subject = json("""{"travellers":2,"components":$rows}"""))
-        assertEquals(TotalDifference(685.0, 640.0, 45.0, listOf(DiffReason.CHEAPEST_FARE, DiffReason.ACTIVITIES_PER_PERSON), 2), totalDifference(w, 640.0))
+        val w = PriceWatch(id = 1, baselinePrice = 685.0, subject = json("""{"travellers":2,"ledger":1,"components":$rows}"""))
+        assertEquals(TotalDifference(685.0, 640.0, 45.0, listOf(DiffReason.CHEAPEST_FARE, DiffReason.LIVE_ACTIVITIES), 2), totalDifference(w, 640.0))
         assertNull(totalDifference(w, 685.4))
         assertNull(totalDifference(w, null))
+        // estimates alone never explain a difference: they are counted as My Plan counts them
+        val est = """[{"id":"flight","type":"flight","live":true,"price":612},{"id":"activity-0","type":"activity","live":false,"price":60}]"""
+        val e = PriceWatch(id = 1, baselinePrice = 685.0, subject = json("""{"travellers":2,"ledger":1,"components":$est}"""))
+        assertEquals(listOf(DiffReason.CHEAPEST_FARE), totalDifference(e, 640.0)!!.reasons)
+    }
+
+    @Test
+    fun `a watch started before estimates were counted for the whole party says so`() {
+        val old = """[{"id":"flight","type":"flight","live":false,"price":640},{"id":"hotel","type":"hotel","live":true,"price":398}]"""
+        val w = PriceWatch(id = 1, baselinePrice = 1038.0, subject = json("""{"travellers":2,"components":$old}"""))
+        assertEquals(
+            TotalDifference(1038.0, 1678.0, -640.0, listOf(DiffReason.LIVE_HOTEL, DiffReason.OLDER_ESTIMATES), 2),
+            totalDifference(w, 1678.0),
+        )
+        // one traveller: the older estimates were the same
+        val solo = PriceWatch(id = 1, baselinePrice = 1038.0, subject = json("""{"travellers":1,"components":$old}"""))
+        assertEquals(listOf(DiffReason.LIVE_HOTEL), totalDifference(solo, 1100.0)!!.reasons)
     }
 }

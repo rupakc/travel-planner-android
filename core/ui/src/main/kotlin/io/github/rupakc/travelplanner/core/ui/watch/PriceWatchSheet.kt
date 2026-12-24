@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -55,7 +56,9 @@ import io.github.rupakc.travelplanner.core.domain.alerts.rowBadge
 import io.github.rupakc.travelplanner.core.domain.alerts.titleDiffers
 import io.github.rupakc.travelplanner.core.domain.alerts.totalDifference
 import io.github.rupakc.travelplanner.core.domain.alerts.tripRows
+import io.github.rupakc.travelplanner.core.domain.alerts.tripUnpriced
 import io.github.rupakc.travelplanner.core.domain.alerts.watchCurrency
+import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
 import io.github.rupakc.travelplanner.core.model.alerts.PriceSuggestion
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatch
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatchKinds
@@ -63,6 +66,9 @@ import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.R
 import io.github.rupakc.travelplanner.core.ui.format.localPrice
 import io.github.rupakc.travelplanner.core.ui.format.localUsd
+import io.github.rupakc.travelplanner.core.ui.money.CostNotes
+import io.github.rupakc.travelplanner.core.ui.money.costHowLabel
+import io.github.rupakc.travelplanner.core.ui.money.unknownCostsNote
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
@@ -193,7 +199,7 @@ private fun PriceForm(state: PriceWatchDialogState, noun: String, userEmail: Str
     when (state.kind) {
         PriceWatchKinds.HOTEL -> HotelBefore(state)
         PriceWatchKinds.ACTIVITY -> ActivityBefore(state.usedSpec)
-        PriceWatchKinds.TRIP -> TripBefore(state.preview.parts)
+        PriceWatchKinds.TRIP -> TripBefore(state.preview.parts, state.preview.cost)
         else -> GenericBefore(state)
     }
     val locale = currentLocale()
@@ -318,22 +324,38 @@ private fun ActivityBefore(spec: JsonObject) {
     }
 }
 
+/**
+ * "Your plan, as we'll count it": each part and the total exactly as My Plan counts them ([cost], the
+ * money ledger), then in plain sentences who the total is for, which items have no price (never shown
+ * as $0) and what was assumed.
+ */
 @Composable
-private fun TripBefore(parts: List<TripPart>) {
+private fun TripBefore(parts: List<TripPart>, cost: PlanCostDetail?) {
     ToneBox(Tone.NEUTRAL) {
         Text(stringResource(R.string.watch_trip_as_counted), style = TravelTheme.typography.titleSmall)
         parts.forEach { p ->
             Row(Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(p.key.labelRes()), style = TravelTheme.typography.bodyMedium)
-                    when (p.note) {
-                        TripPart.Note.CHEAPEST_FARE -> Muted(stringResource(R.string.watch_trip_note_cheapest))
-                        TripPart.Note.PER_PERSON -> Muted(stringResource(R.string.watch_trip_note_per_person, p.travellers))
-                        null -> Unit
+                    val how = cost?.let { costHowLabel(p.key.category, it) }
+                    when {
+                        how != null -> Muted(how)
+                        p.note == TripPart.Note.PER_PERSON -> Muted(stringResource(R.string.watch_trip_note_per_person, p.travellers))
                     }
+                    if (p.note == TripPart.Note.CHEAPEST_FARE) Muted(stringResource(R.string.watch_trip_note_cheapest))
                 }
                 Text(localPrice(p.amount), style = TravelTheme.typography.bodyMedium)
             }
+        }
+        if (cost != null) {
+            if (cost.total > 0) {
+                HorizontalDivider()
+                Row(Modifier.fillMaxWidth().testTag("watch_trip_preview_total")) {
+                    Text(stringResource(R.string.watch_trip_total), style = TravelTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text(localPrice(cost.total), style = TravelTheme.typography.titleSmall)
+                }
+            }
+            CostNotes(cost, stringResource(R.string.watch_trip_part_flights))
         }
         InfoNote(stringResource(R.string.watch_trip_how) + " " + stringResource(R.string.watch_trip_estimates_fixed))
     }
@@ -513,6 +535,15 @@ private fun TripTracked(watch: PriceWatch, planTotal: Double?) {
             Text(stringResource(R.string.watch_trip_total), style = TravelTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text(localPrice(total), style = TravelTheme.typography.titleSmall)
         }
+        val unpriced = tripUnpriced(watch)
+        if (unpriced.isNotEmpty()) {
+            Text(
+                unknownCostsNote(unpriced),
+                modifier = Modifier.testTag("watch_trip_unpriced"),
+                style = TravelTheme.typography.bodySmall,
+                color = TravelTheme.colors.onSurface,
+            )
+        }
         totalDifference(watch, planTotal)?.let { diff ->
             val reasons = diff.reasons.map { reasonText(it, diff.travellers) }
             val base =
@@ -534,6 +565,7 @@ private fun reasonText(reason: DiffReason, travellers: Int): String =
         DiffReason.LIVE_HOTEL -> stringResource(R.string.watch_trip_reason_hotel)
         DiffReason.ACTIVITIES_PER_PERSON -> stringResource(R.string.watch_trip_reason_per_person, travellers)
         DiffReason.LIVE_ACTIVITIES -> stringResource(R.string.watch_trip_reason_activities)
+        DiffReason.OLDER_ESTIMATES -> stringResource(R.string.watch_trip_reason_older)
     }
 
 /** One part of a watched trip with its price and a Live / Estimate badge (text, not colour only). */

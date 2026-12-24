@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.domain.results
 
 import io.github.rupakc.travelplanner.core.domain.plan.defaultRooms
+import io.github.rupakc.travelplanner.core.domain.plan.stayForParty
 import io.github.rupakc.travelplanner.core.model.alerts.ActivityWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.CreateFareWatchRequest
 import io.github.rupakc.travelplanner.core.model.alerts.HotelWatchSpec
@@ -14,7 +15,6 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToLong
 
 /**
  * Ports of the web watch spec builders used by the Results "Watch" buttons:
@@ -86,14 +86,15 @@ object WatchSpecs {
         return List(n) { i -> bounds[i + 1] - bounds[i] }
     }
 
-    /** Google Hotels guests: everyone counts, 1 room up to 4, then one per 4 (web `hotelGuests`). */
+    /**
+     * Google Hotels guests and rooms (web `hotelGuests`): every traveller, exactly as the money ledger
+     * counts the party (`num_travelers`, infants included), so the rooms are My Plan's: one per two
+     * travellers ([defaultRooms]). Only a search without `num_travelers` falls back to adults + seniors + children.
+     */
     fun hotelGuests(search: TravelSearchRequest?): Pair<Int, Int> {
-        val counted = (search?.adults ?: 0) + (search?.seniors ?: 0) + (search?.children ?: 0)
-        val base = if (counted > 0) counted else search?.numTravelers?.takeIf { it > 0 } ?: 1
-        val guests = min(MAX_ADULTS, max(1, base))
-        // The one room rule of the app (one per two travellers), as My Plan's cost and the carbon footprint
-        val rooms = defaultRooms(guests)
-        return guests to rooms
+        val party = search?.numTravelers?.takeIf { it >= 1 } ?: ((search?.adults ?: 0) + (search?.seniors ?: 0) + (search?.children ?: 0))
+        val guests = min(MAX_ADULTS, max(1, party))
+        return guests to defaultRooms(guests)
     }
 
     /** The stay a hotel card is for (check-in, check-out, city), or null (web `hotelStay`). */
@@ -121,18 +122,16 @@ object WatchSpecs {
 
     /**
      * `POST /price-watches` hotel spec for a hotel card, or null when it can't be watched.
-     * `estimate_total` is the AI estimate (per room, whole stay) × rooms.
+     * `estimate_total` is the AI estimate for the rooms watched: the rate × nights × rooms.
      * Pass [hotel]/[search] with airport codes already turned into city names.
      */
     fun hotelWatchSpec(hotel: Hotel, search: TravelSearchRequest?, today: LocalDate): HotelWatchSpec? {
         val name = hotel.name?.trim()?.takeIf(String::isNotEmpty) ?: return null
         val (checkIn, checkOut, city) = hotelStay(hotel, search, today) ?: return null
         val (adults, rooms) = hotelGuests(search)
-        val nights = ChronoUnit.DAYS.between(LocalDate.parse(checkIn), LocalDate.parse(checkOut))
-        val perRoom =
-            hotel.totalPriceUsd?.takeIf { it > 0 }
-                ?: hotel.pricePerNightUsd?.takeIf { it > 0 }?.let { (it * nights).roundToLong().toDouble() }
-        return HotelWatchSpec(name, city, checkIn, checkOut, adults, rooms, estimateTotal = perRoom?.let { it * rooms })
+        val nights = ChronoUnit.DAYS.between(LocalDate.parse(checkIn), LocalDate.parse(checkOut)).toInt()
+        // The money ledger's reading of the stay (rate × nights × rooms), so the estimate is My Plan's hotel line
+        return HotelWatchSpec(name, city, checkIn, checkOut, adults, rooms, estimateTotal = stayForParty(hotel, nights, rooms))
     }
 
     // ── activity watch ──────────────────────────────────────────────────────
