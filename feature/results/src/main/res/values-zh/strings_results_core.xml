@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="results_advisor_book_now">✓ 立即预订</string>
-    <string name="results_advisor_footer">📊 基于历史规律的估算——并非实时市场数据。</string>
-    <string name="results_advisor_sparkline_a11y">出发前 90 天的价格走势，已标出今天</string>
-    <string name="results_advisor_wait">⏳ 可以再等等</string>
     <string name="results_advisor_why">为什么？</string>
     <string name="results_already_watching">你已在关注这一项。</string>
     <string name="results_apply">应用</string>

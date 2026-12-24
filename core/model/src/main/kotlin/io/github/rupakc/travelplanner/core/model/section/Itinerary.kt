@@ -28,7 +28,12 @@ data class ItineraryData(
     val source: String? = null,
     override val error: String? = null,
     override val verification: Verification? = null,
-) : SectionData
+    /** "placeholder" on the server's own template itinerary: its slot costs are fixed fillers, never shown or counted as a cost. */
+    @SerialName("price_basis") val priceBasis: String? = null,
+) : SectionData {
+    /** True when the slot costs are a template's fixed fillers, from this app ([source]) or the server ([priceBasis]). */
+    val hasPlaceholderCosts: Boolean get() = source == "template" || priceBasis == "placeholder"
+}
 
 @Serializable
 data class ItineraryDay(

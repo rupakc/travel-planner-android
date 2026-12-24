@@ -240,7 +240,7 @@ fun SearchScreen(
                     item(key = "discover", contentType = "form") { DiscoverForm(discover, lookups, onDiscoverEvent, formWidth) }
                     item(key = "discover_status", contentType = "status") { DiscoverResults(discover, { onDiscoverEvent(DiscoverEvent.Submit) }, formWidth) }
                     items(discover.destinations.orEmpty(), key = { "dest:${it.city}:${it.country}" }, contentType = { "destination" }) { dest ->
-                        DestinationCard(dest, { onPlanDiscovered(dest) }, formWidth)
+                        DestinationCard(dest, { onPlanDiscovered(dest) }, formWidth, askedFor = discover.askedFor)
                     }
                 }
 

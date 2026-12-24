@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_wording_wn_estimate">AI का अनुमान, पक्का भाव नहीं: %1$s–%2$s</string>
+    <plurals name="recap_wording_wn_covers">
+        <item quantity="one">%1$d यात्री की पूरी यात्रा, उड़ानें शामिल।</item>
+        <item quantity="other">सभी %1$d यात्रियों की मिलाकर पूरी यात्रा, उड़ानें शामिल।</item>
+    </plurals>
+</resources>

@@ -21,7 +21,15 @@ internal object LenientItinerary {
     fun dayObjects(source: JsonObject): List<JsonObject> = (source["days"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
 
     /** [source] as typed data, one lenient day per entry of [dayObjects]. */
-    fun decode(source: JsonObject): ItineraryData = ItineraryData(days = dayObjects(source).map(::day))
+    fun decode(source: JsonObject): ItineraryData =
+        ItineraryData(
+            days = dayObjects(source).map(::day),
+            // What marks a template's filler costs; kept so they are never shown or exported as costs
+            source = text(source["source"]),
+            priceBasis = text(source["price_basis"]),
+        )
+
+    private fun text(value: kotlinx.serialization.json.JsonElement?): String? = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
 
     fun day(day: JsonObject): ItineraryDay =
         runCatching { TravelJson.decodeFromJsonElement(ItineraryDay.serializer(), day) }.getOrElse {

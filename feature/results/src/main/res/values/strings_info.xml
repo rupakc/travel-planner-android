@@ -179,7 +179,6 @@
 
     <!-- Itinerary -->
     <string name="itin_empty">No itinerary available</string>
-    <string name="itin_total_cost">Est. itinerary cost: %1$s</string>
     <string name="itin_template">Auto-generated — tap any slot to edit</string>
     <string name="itin_times_note">Times are estimates based on typical durations and distances.</string>
     <string name="itin_editing_locked">Editing is off while a saved plan is open. Tap New in My Plan to edit this itinerary.</string>

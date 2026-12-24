@@ -77,7 +77,8 @@ object Remix {
         RemixMetrics(
             minFlightUsd = results.flights?.results?.mapNotNull { it.priceUsd?.takeIf { p -> p.isFinite() && p > 0 } }?.minOrNull(),
             minHotelNightlyUsd = results.hotels?.results?.mapNotNull { it.pricePerNightUsd?.takeIf { p -> p.isFinite() && p > 0 } }?.minOrNull(),
-            itineraryTotalUsd = results.itinerary?.totalEstimatedCostUsd?.takeIf { it.isFinite() && it > 0 },
+            // A template plan's total is a sum of fixed fillers: never a cost to compare (web `itineraryTotal`)
+            itineraryTotalUsd = results.itinerary?.takeUnless { it.hasPlaceholderCosts }?.totalEstimatedCostUsd?.takeIf { it.isFinite() && it > 0 },
             poorWeatherDays = results.weather?.let { w -> w.days.count { it.isPoor == true }.toDouble() },
         )
 
