@@ -69,7 +69,10 @@ object WatchSpecs {
     private fun fold(text: String): String =
         Normalizer.normalize(text.lowercase().replace("ß", "ss"), Normalizer.Form.NFKD).replace(Regex("[\\u0300-\\u036f]"), "")
 
-    /** Web `allocateDays`: nights per stop, honouring requested nights when they fit. */
+    /**
+     * Web `allocateDays` (the backend's `allocate_city_days`): nights per stop, honouring requested nights when
+     * they fit. A half goes to the even number, as Python's `round` does on the server.
+     */
     fun allocateDays(n: Int, totalDays: Int, nights: List<Int?>?): List<Int> {
         val requested = List(n) { i -> nights?.getOrNull(i)?.takeIf { it > 0 } }
         val fixed = requested.sumOf { it ?: 0 }
@@ -78,11 +81,11 @@ object WatchSpecs {
         val honoured = requested.any { it != null } && remaining >= free
         if (honoured && (free > 0 || remaining == 0)) {
             if (free == 0) return requested.map { it!! }
-            val bounds = List(free + 1) { i -> jsRound(i.toDouble() * remaining / free).toInt() }
+            val bounds = List(free + 1) { i -> Math.rint(i.toDouble() * remaining / free).toInt() }
             var k = 0
             return requested.map { d -> d ?: (bounds[k + 1] - bounds[k]).also { k++ } }
         }
-        val bounds = List(n + 1) { i -> jsRound(i.toDouble() * totalDays / n).toInt() }
+        val bounds = List(n + 1) { i -> Math.rint(i.toDouble() * totalDays / n).toInt() }
         return List(n) { i -> bounds[i + 1] - bounds[i] }
     }
 

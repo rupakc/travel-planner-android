@@ -46,7 +46,8 @@ class TripCostTest {
             travellers = search.whole("num_travelers"),
             children = search.whole("children") ?: 0,
             infants = search.whole("infants") ?: 0,
-            multiCity = ((search["destinations"] as? JsonArray)?.size ?: 0) > 1,
+            stops = (search["destinations"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content.orEmpty() },
+            stopNights = (search["destination_nights"] as? JsonArray)?.map { (it as? JsonPrimitive)?.takeIf { p -> !p.isString }?.intOrNull },
             budgetUsd = (search["budget_usd"] as? JsonPrimitive)?.doubleOrNull,
             rooms = req.whole("rooms"),
             faresFresh = (req["fares_fresh"] as? JsonPrimitive)?.booleanOrNull == true,
@@ -100,6 +101,10 @@ class TripCostTest {
                         want.jsonArray.map { it.jsonObject.text("kind") to it.jsonObject.text("reason") },
                         out.unknown.map { it.kind.key to it.reason.key },
                     )
+                    // the city of a stay nobody priced, where the case lists one
+                    want.jsonArray.forEachIndexed { i, w ->
+                        if ("city" in w.jsonObject) assertEquals("$name unknown[$i] city", w.jsonObject.text("city"), out.unknown[i].city)
+                    }
                 }
 
                 "assumptions" -> {
@@ -215,13 +220,105 @@ class TripCostTest {
     fun `trip facts are read from saved search data, an unknown traveller count stays unknown`() {
         val sd =
             TravelJson.parseToJsonElement(
-                """{"departure_date":"2027-04-01","return_date":"2027-04-07","num_travelers":3,"children":1,"destinations":["A","B"],"budget_usd":"2500"}""",
+                """{"departure_date":"2027-04-01","return_date":"2027-04-07","num_travelers":3,"children":1,
+                "destinations":["A","B"],"destination_nights":[2,null,"3",2.5],"budget_usd":"2500"}""",
             ).jsonObject
         assertEquals(
-            TripFacts(departureDate = "2027-04-01", returnDate = "2027-04-07", travellers = 3, children = 1, multiCity = true, budgetUsd = 2500.0),
+            TripFacts(
+                departureDate = "2027-04-01",
+                returnDate = "2027-04-07",
+                travellers = 3,
+                children = 1,
+                stops = listOf("A", "B"),
+                stopNights = listOf(2, null, null, null),
+                budgetUsd = 2500.0,
+            ),
             tripFactsOf(sd),
         )
         assertNull(tripFactsOf(JsonObject(emptyMap())).travellers)
         assertEquals(TripFacts(), tripFactsOf(null))
+    }
+
+    private val paris = Hotel(name = "Lumen", city = "Paris", pricePerNightUsd = 150.0, totalPriceUsd = 1050.0)
+    private val twoCities =
+        TripFacts(
+            departureDate = "2027-04-01",
+            returnDate = "2027-04-08",
+            travellers = 2,
+            stops = listOf("Paris, France", "FCO"),
+            stopNights = listOf(3, null),
+            budgetUsd = 3000.0,
+        )
+
+    @Test
+    fun `nights per city follow the server's split, a half going to the even number`() {
+        fun nights(days: Int, asked: List<Int?>? = null, stops: List<String> = listOf("A", "B")) =
+            stopNightsOrNull(TripFacts(departureDate = "2027-04-01", returnDate = "2027-04-%02d".format(1 + days), stops = stops, stopNights = asked))
+        // backend allocate_city_days: 5 -> [2, 3], 7 -> [4, 3], 3 -> [2, 1]
+        assertEquals(listOf(2, 3), nights(5))
+        assertEquals(listOf(4, 3), nights(7))
+        assertEquals(listOf(2, 1), nights(3))
+        assertEquals(listOf(2, 3, 2), nights(7, stops = listOf("A", "B", "C")))
+        assertEquals(listOf(3, 4), nights(7, listOf(3, null)))
+        // nights that do not fit the trip are not honoured; nights of 0 or less are "not asked"
+        assertEquals(listOf(3, 3), nights(6, listOf(9, null)))
+        assertEquals(listOf(3, 3), nights(6, listOf(0, -2)))
+        assertNull(nights(6, stops = listOf("A")))
+        assertNull(stopNightsOrNull(TripFacts(departureDate = "2027-04-01", stops = listOf("A", "B"))))
+    }
+
+    @Test
+    fun `a hotel is tied to its city by name, else by the index the server wrote, else not at all`() {
+        val stops = listOf("Paris, France", "São Paulo", "CDG")
+        assertEquals(0, hotelStop(Hotel(city = "paris"), stops))
+        assertEquals(1, hotelStop(Hotel(city = "Sao Paulo, Brazil"), stops))
+        assertEquals(0, hotelStop(Hotel(city = "Paris", stopIndex = 2), stops))
+        assertEquals(2, hotelStop(Hotel(city = "Lyon", stopIndex = 2), stops))
+        assertNull(hotelStop(Hotel(city = "Lyon"), stops))
+        assertNull(hotelStop(Hotel(city = "Lyon", stopIndex = 3), stops))
+        assertNull(hotelStop(Hotel(stopIndex = -1), stops))
+        assertNull(hotelStop(Hotel(), stops))
+    }
+
+    @Test
+    fun `a multi-city hotel is priced for its own city's nights and the other city's stay is listed`() {
+        val d = planCostDetail(PlanSelections(flight = Flight(priceUsd = 400.0), hotel = paris), twoCities)
+        // 400 x 2 travellers + 150 x 3 nights in Paris x 1 room; the stated 1,050 (the whole trip) is not used
+        assertEquals(listOf(CostPart(CostCategory.FLIGHTS, 800.0), CostPart(CostCategory.HOTEL, 450.0)), d.parts)
+        assertEquals(1250.0, d.total, 0.0)
+        assertEquals(listOf(UnknownCost(CostKind.HOTEL, null, UnknownReason.NO_HOTEL, city = "FCO")), d.unknown)
+        assertEquals(3, d.hotelNights)
+        assertEquals("Paris, France", d.hotelCity)
+        assertEquals(TripParty(2, 7, 1), d.party)
+        // Rome's stay has no price, so "under budget" is never claimed
+        val status = planBudgetStatus(d)!!
+        assertTrue(status.unknown && status.unknownCount == 1)
+        // for the screen: the code becomes its city, "Paris, France" becomes "Paris"
+        val named = d.withCityNames(mapOf("FCO" to "Rome"))
+        assertEquals(listOf(UnknownCost(CostKind.HOTEL, null, UnknownReason.NO_HOTEL, city = "Rome")), named.unknown)
+        assertEquals("Paris", named.hotelCity)
+        assertEquals("FCO", d.withCityNames(emptyMap()).unknown.single().city)
+    }
+
+    @Test
+    fun `a hotel in no city of the trip, or with no city, has no price and nothing else is guessed`() {
+        val osaka = computeTripCost(PlanSelections(hotel = Hotel(name = "Namba", city = "Osaka", pricePerNightUsd = 100.0)), twoCities)
+        assertNull(osaka.total)
+        assertEquals(listOf(UnknownCost(CostKind.HOTEL, "Namba", UnknownReason.CITY_NOT_IN_TRIP)), osaka.unknown)
+        val nowhere = computeTripCost(PlanSelections(hotel = Hotel(name = "Namba", pricePerNightUsd = 100.0)), twoCities)
+        assertEquals(listOf(UnknownCost(CostKind.HOTEL, "Namba", UnknownReason.NO_CITY)), nowhere.unknown)
+        // no hotel picked: nothing about stays is listed, as on a one-city trip
+        assertTrue(computeTripCost(PlanSelections(flight = Flight(priceUsd = 400.0)), twoCities).unknown.isEmpty())
+    }
+
+    @Test
+    fun `a one-city hotel says the nights it was multiplied by, and none when a stated total was used`() {
+        val facts = TripFacts(departureDate = "2027-04-01", returnDate = "2027-04-07", travellers = 2)
+        val nightly = planCostDetail(PlanSelections(hotel = Hotel(name = "H", pricePerNightUsd = 140.0)), facts)
+        assertEquals(6, nightly.hotelNights)
+        assertNull(nightly.hotelCity)
+        val stated = planCostDetail(PlanSelections(hotel = Hotel(name = "H", totalPriceUsd = 900.0)), facts)
+        assertEquals(900.0, stated.total, 0.0)
+        assertNull(stated.hotelNights)
     }
 }

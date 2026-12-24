@@ -24,6 +24,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.computePlanTrust
 import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.tripFactsOf
+import io.github.rupakc.travelplanner.core.domain.plan.withCityNames
 import io.github.rupakc.travelplanner.core.model.navigation.DeepLinks
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionsSerializer
@@ -275,7 +276,8 @@ internal class PlanDetailViewModel
             val summary = TripSummary.from(plan, clock.today(), names)
             val sd = plan.searchData
             // For the whole party: the saved search says how many travel (unknown = one, said as an assumption)
-            val cost = planCostDetail(plan.selections, tripFactsOf(sd))
+            // A multi-city plan names the city whose stay has no price: codes become cities here
+            val cost = planCostDetail(plan.selections, tripFactsOf(sd)).withCityNames(names)
             val parts = cost.parts
             return PlanDetailContent(
                 summary = summary,

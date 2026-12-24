@@ -216,6 +216,20 @@ data class BudgetCheck(
     val lo: LenientDouble = null,
     val hi: LenientDouble = null,
     val unknown: LenientInt = null,
+    /** Which parts have no price, so the sentence can name them; empty on an older backend. */
+    @SerialName("unknown_parts") val unknownParts: List<BudgetPart> = emptyList(),
+)
+
+/**
+ * A part of the trip the budget check could not price: [kind] `flight`, `hotel` or `itinerary`, the ledger's
+ * [reason] (`no_hotel`, `no_price`, `no_dates`, `no_results`, ...) and, for a city's stay on a multi-city trip,
+ * its [city] ("Rome, Italy").
+ */
+@Serializable
+data class BudgetPart(
+    val kind: LenientString = null,
+    val reason: LenientString = null,
+    val city: LenientString = null,
 )
 
 @Serializable

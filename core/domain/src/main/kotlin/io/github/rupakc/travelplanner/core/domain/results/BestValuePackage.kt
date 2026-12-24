@@ -292,23 +292,27 @@ object BestValuePackage {
 
     // ---- builder ----
 
-    /**
-     * A hotel's stay as the ledger prices it. On a multi-city trip the ledger cannot (one hotel, several cities),
-     * so hotels are then compared by their own stay price.
-     */
-    private fun stayCost(search: TravelSearchRequest?): (Hotel) -> Double {
+    /** Every night of the trip at [h]'s rate, for the party's rooms (0 when that cannot be told). */
+    private fun allNights(search: TravelSearchRequest?): (Hotel) -> Double {
         val facts = search.tripFacts()
         val rooms = defaultRooms(facts.travellers?.takeIf { it >= 1 } ?: 1)
         val nights = tripNightsOrNull(facts.departureDate, facts.returnDate)
-        return { h -> computePlanCost(PlanSelections(hotel = h), search).takeIf { it > 0 } ?: stayForParty(h, nights, rooms) ?: 0.0 }
+        return { h -> stayForParty(h, nights, rooms) ?: 0.0 }
     }
+
+    /** A hotel's stay as the ledger prices it (0 when it cannot). */
+    private fun counted(h: Hotel, search: TravelSearchRequest?): Double = computePlanCost(PlanSelections(hotel = h), search)
 
     /** A cheaper, still well-reviewed hotel when the package with [hotel] is over the budget; null to keep [hotel]. */
     private fun cheaperStay(hotel: Pick<Hotel>?, candidates: List<Hotel>, total: Double, search: TravelSearchRequest?): Pick<Hotel>? {
         val budget = search?.budgetUsd.known()?.takeIf { it > 0 }
         if (hotel == null || budget == null) return null
-        val cost = stayCost(search)
-        val uncounted = hotel.item.takeIf { computePlanCost(PlanSelections(hotel = it), search) <= 0 }?.let(cost) ?: 0.0
+        // On a multi-city trip the plan holds one hotel, priced for its own city's nights only, and the other
+        // cities' stays have no price. So that the package still leaves room for them, the swap reckons every
+        // night of the trip at this hotel's rate; that figure only decides the swap and is never shown.
+        val whole = allNights(search)
+        val cost = { h: Hotel -> counted(h, search).takeIf { it > 0 } ?: whole(h) }
+        val uncounted = maxOf(0.0, whole(hotel.item) - counted(hotel.item, search))
         if (total + uncounted <= budget) return null
         val cheaper = candidates.filter { (review(it) ?: MIN_CHEAP_HOTEL_REVIEW) >= MIN_CHEAP_HOTEL_REVIEW }.sortBy(asc { cost(it) }).firstOrNull()
         return cheaper?.takeIf { cost(it) < cost(hotel.item) }?.let { Pick(it, PickReason.CheaperStay) }

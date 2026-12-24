@@ -224,5 +224,8 @@ class WatchSpecsTest {
         assertEquals(listOf(3, 1), WatchSpecs.allocateDays(2, 4, listOf(3, null)))
         assertEquals(listOf(2, 2), WatchSpecs.allocateDays(2, 4, null))
         assertEquals(listOf(2, 4, 3), WatchSpecs.allocateDays(3, 9, listOf(2, null, null)))
+        // a half goes to the even number, as on the server: 5 nights over 2 stops is 2 + 3
+        assertEquals(listOf(2, 3), WatchSpecs.allocateDays(2, 5, null))
+        assertEquals(listOf(4, 3), WatchSpecs.allocateDays(2, 7, null))
     }
 }

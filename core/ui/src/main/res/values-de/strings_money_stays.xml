@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Multi-city stays in the money sentences (web plan:cost.stayIn, .stayNoHotel, .hotelCity, .how.hotelCity): a hotel is priced for its own city's nights, and a city with no hotel picked is named among the items without a price. No badge. -->
+    <string name="ui_money_stay_in">Unterkunft in %1$s (kein Hotel gewählt)</string>
+    <string name="ui_money_stay_no_hotel">eine Unterkunft ohne gewähltes Hotel</string>
+    <string name="ui_money_hotel_city">Wir können nicht sagen, in welcher Stadt dieser Reise %1$s liegt, und wissen daher nicht, wie viele Nächte zu zählen sind.</string>
+    <string name="ui_money_how_hotel_city">Preis pro Nacht × Nächte in %1$s (%2$d) × Zimmer (%3$d)</string>
+</resources>

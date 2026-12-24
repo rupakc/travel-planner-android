@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The budget check names the parts of the trip that have no price (web sections:tripOptimization.budget.cannotTellParts, .part.*); %2$s is the one part or the list of parts, e.g. "the stay in Rome". Two strings, not a plural: the count is not shown. -->
+    <string name="results_budget_check_cannot_tell_part">预算检查：行程的这一部分没有价格，因此无法判断是否符合你的 %1$s 预算：%2$s。</string>
+    <string name="results_budget_check_cannot_tell_parts">预算检查：行程的这些部分没有价格，因此无法判断是否符合你的 %1$s 预算：%2$s。</string>
+    <string name="results_budget_part_flights">航班</string>
+    <string name="results_budget_part_hotel">酒店</string>
+    <string name="results_budget_part_stay_in">%1$s的住宿</string>
+    <string name="results_budget_part_activities">活动和餐饮</string>
+</resources>

@@ -80,7 +80,8 @@ internal data class SharedTrip(
                         departureDate = sd.departureDate,
                         returnDate = sd.returnDate,
                         travellers = sd.numTravelers?.takeIf { it > 0 },
-                        multiCity = stops.size > 1,
+                        stops = stops,
+                        stopNights = sd.destinationNights,
                     ),
                 )
             val full = sel.itinerarySnapshot?.get("days") is JsonArray && (sel.itinerarySnapshot?.get("days") as JsonArray).isNotEmpty()

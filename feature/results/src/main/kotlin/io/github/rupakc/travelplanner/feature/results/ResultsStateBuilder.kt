@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
 import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.withCityNames
 import io.github.rupakc.travelplanner.core.domain.results.BestValuePackage
 import io.github.rupakc.travelplanner.core.domain.results.BudgetAllocation
 import io.github.rupakc.travelplanner.core.domain.results.BudgetPlanner
@@ -279,7 +280,7 @@ internal class ResultsStateBuilder {
             disabled = draft.loadedPlan,
             planTotal = planTotal?.takeIf { Math.round(it) != Math.round(pkg.total) },
             travellers = request?.numTravelers?.takeIf { it >= 1 } ?: 1,
-            unknown = planCostDetail(pkg.selections, request.tripFacts()).unknown,
+            unknown = planCostDetail(pkg.selections, request.tripFacts()).unknown.withCityNames(local.placeNames),
         )
     }
 
