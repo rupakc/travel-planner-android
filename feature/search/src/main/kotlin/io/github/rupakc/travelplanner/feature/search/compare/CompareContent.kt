@@ -465,11 +465,11 @@ internal fun compareMadeOf(e: CompareEstimate): Int? {
 @Composable
 private fun verdictBasisText(e: CompareEstimate): String? {
     if (e.budgetStatus != "under" && e.budgetStatus != "over") return null
-    val basis = stringResource(R.string.search_wording_compare_by_estimate)
     val travellers = e.travelers?.takeIf { it > 1 }
     val total = e.partyTotalUsd
-    if (travellers == null || total == null) return basis
-    return basis + " " + pluralStringResource(R.plurals.search_wording_compare_party_total, travellers, fmtUsd(total, currentLocale()), travellers) + "."
+    if (travellers == null || total == null) return stringResource(R.string.search_wording_compare_by_estimate)
+    // One translated sentence: its punctuation belongs to the language
+    return pluralStringResource(R.plurals.search_wording_compare_by_estimate_party, travellers, fmtUsd(total, currentLocale()), travellers)
 }
 
 @Composable

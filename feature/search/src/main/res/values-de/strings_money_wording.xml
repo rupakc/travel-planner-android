@@ -6,14 +6,14 @@
         <item quantity="other">Gesamte Reise für alle %1$d Reisenden zusammen, Flüge inklusive.</item>
     </plurals>
     <string name="search_wording_compare_by_estimate">Budgetvergleich laut dieser Schätzung, keine Tatsache.</string>
-    <plurals name="search_wording_compare_party_total">
-        <item quantity="one">Etwa %1$s für %2$d Reisenden</item>
-        <item quantity="other">Etwa %1$s für alle %2$d Reisenden</item>
+    <plurals name="search_wording_compare_by_estimate_party">
+        <item quantity="one">Budgetvergleich laut dieser Schätzung, keine Tatsache. Etwa %1$s für %2$d Reisenden.</item>
+        <item quantity="other">Budgetvergleich laut dieser Schätzung, keine Tatsache. Etwa %1$s für alle %2$d Reisenden.</item>
     </plurals>
     <string name="search_wording_compare_note">Die geschätzten Reisekosten sind eine Schätzung, kein Angebot; jede Spalte sagt, was sie addiert. Ein als „Schätzung“ markierter Flugpreis wurde von der KI geschrieben. Dein Budget wird mit den Kosten für alle Reisenden verglichen.</string>
-    <string name="search_wording_made_flight_daily">Addiert den günstigsten gefundenen Flug und unsere Referenz-Tagesausgaben (Unterkunft inklusive) für jeden Tag.</string>
+    <string name="search_wording_made_flight_daily">Addiert den unten gezeigten Flugpreis und unsere Referenz-Tagesausgaben (Unterkunft inklusive) für jeden Tag.</string>
     <string name="search_wording_made_daily">Nur unsere Referenz-Tagesausgaben (Unterkunft inklusive) für jeden Tag. Es wurde kein Flugpreis gefunden, der Flug ist also nicht enthalten.</string>
-    <string name="search_wording_made_flight_stay">Addiert den günstigsten gefundenen Flug und einen typischen Hotelpreis für den Aufenthalt. Essen, Nahverkehr und Aktivitäten sind nicht enthalten.</string>
-    <string name="search_wording_made_flight">Nur der günstigste gefundene Flug. Unterkunft und Tagesausgaben sind nicht enthalten.</string>
+    <string name="search_wording_made_flight_stay">Addiert den unten gezeigten Flugpreis und einen typischen Hotelpreis für den Aufenthalt. Essen, Nahverkehr und Aktivitäten sind nicht enthalten.</string>
+    <string name="search_wording_made_flight">Nur der unten gezeigte Flugpreis. Unterkunft und Tagesausgaben sind nicht enthalten.</string>
     <string name="search_wording_made_stay">Nur ein typischer Hotelpreis für den Aufenthalt. Es wurde kein Flugpreis gefunden; Essen, Nahverkehr und Aktivitäten sind ebenfalls nicht enthalten.</string>
 </resources>

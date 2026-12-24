@@ -76,8 +76,8 @@ private const val SPARK_DEFAULT_DAYS = 90
  * status is our wording for `price_status` (the model's free-text label could quote a
  * figure nobody measured, so it is not shown), the chart carries a caption, and the
  * footer is the app's own sentence (the model's free-text disclaimer is not shown).
- * The status pill is drawn only for a verdict the model gave ([advisorStatusRes]) and
- * only where the label pill used to be (a non-null label): no fare, no verdict, no pill.
+ * The status pill is drawn only for one of the three verdicts ([advisorStatusRes]) and the
+ * tip pill only for "book_now" or "wait": no verdict, no pill.
  * Hidden without trend data (web parity).
  */
 @Composable
@@ -92,6 +92,8 @@ fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, mod
             else -> PillTone.Neutral
         }
     val bookNow = data.recommendation == "book_now"
+    // A tip only for the two recommendations we know: any other value is no tip (it used to read "consider waiting")
+    val hasTip = bookNow || data.recommendation == "wait"
     OutlinedCard(modifier.fillMaxWidth(), shape = TravelShape.ItemCard) {
         Column(Modifier.fillMaxWidth().padding(TravelTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Sparkline(points.map { it.daysBefore!! to it.relativePrice!! }, daysUntilDeparture)
@@ -102,11 +104,14 @@ fun PricingAdvisorBanner(data: PricingAdvisorData, daysUntilDeparture: Long, mod
             )
             ChipRow {
                 val status = advisorStatusRes(data.priceStatus)
-                if (status != null && data.priceStatusLabel != null) Pill(stringResource(status), tone = tone)
-                Pill(
-                    stringResource(if (bookNow) R.string.results_wording_advisor_book_now else R.string.results_wording_advisor_wait),
-                    tone = if (bookNow) PillTone.Positive else PillTone.Warning,
-                )
+                // Drawn from the status, as on the web: the app words it, so the model's label plays no part
+                if (status != null) Pill(stringResource(status), tone = tone)
+                if (hasTip) {
+                    Pill(
+                        stringResource(if (bookNow) R.string.results_wording_advisor_book_now else R.string.results_wording_advisor_wait),
+                        tone = if (bookNow) PillTone.Positive else PillTone.Warning,
+                    )
+                }
                 data.confidence?.let {
                     Text(
                         stringResource(R.string.results_wording_advisor_confidence, advisorLevelRes(it)?.let { res -> stringResource(res) } ?: it),

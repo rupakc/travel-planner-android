@@ -474,12 +474,15 @@ class ItineraryLayoutsTest {
     }
 
     @Test
-    fun `a cost the traveller typed in a template plan is kept - it is theirs, not a filler`() {
+    fun `a template plan shows no day or trip total, with or without a typed cost and a moved slot`() {
         val it0 = itinerary().copy(source = "template")
         val l = moveSlot(it0, null, "1-evening", 1, "morning")
         val a = arrange(it0, l, mapOf("1-evening" to SlotEdit(cost = 100.0)))
-        assertEquals(100.0, a.days[0].dailyEstimatedCostUsd)
-        assertEquals(100.0, a.totalEstimatedCostUsd)
+        // the day header showed the typed 100 while the section total was hidden: now one rule for both
+        assertTrue(a.days.all { it.dailyEstimatedCostUsd == null })
+        assertNull(a.totalEstimatedCostUsd)
+        assertFalse(a.costIncludesEdits)
+        assertTrue(a.changed)
     }
 
     @Test

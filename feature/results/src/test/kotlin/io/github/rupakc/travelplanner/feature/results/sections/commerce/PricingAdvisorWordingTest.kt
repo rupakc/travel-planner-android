@@ -61,9 +61,29 @@ class PricingAdvisorWordingTest {
     }
 
     @Test
-    fun `an unknown status, or a status where the old screen drew no pill, shows nothing`() {
+    fun `an unknown status shows nothing, and a known one is drawn from the status even without the model's label`() {
         show(advisor(status = "weird"))
         compose.onAllNodesWithText("the usual level", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a known status needs no label from the model - the app words it, as on the web`() {
+        show(advisor(status = "below_average", label = null))
+        compose.onNodeWithText("AI estimate: below the usual level").assertExists()
+    }
+
+    @Test
+    fun `a tip is given only for the two recommendations the app knows`() {
+        // any value but "book_now" used to read "consider waiting"
+        show(advisor().copy(recommendation = "hold"))
+        compose.onAllNodesWithText("AI tip", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("AI estimate: above the usual level").assertExists()
+    }
+
+    @Test
+    fun `no recommendation, no tip`() {
+        show(advisor().copy(recommendation = null))
+        compose.onAllNodesWithText("AI tip", substring = true).assertCountEquals(0)
     }
 
     @Test
