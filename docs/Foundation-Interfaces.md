@@ -216,6 +216,17 @@ interface PlansRepository {
     suspend fun collaborators(planId: Long): AppResult<PlanCollaborators>
     suspend fun addCollaborator(planId: Long, username: String): AppResult<Collaborator>
     suspend fun removeCollaborator(planId: Long, username: String): AppResult<Unit>
+
+    /** Invitations to co-edit other people's plans; a 404 means an older backend (none). */
+    suspend fun invites(): AppResult<List<PlanInvite>>
+
+    /** Joins (then refreshes the plans) or turns down the invitation to plan [planId]; 404 when it is gone. */
+    suspend fun answerInvite(planId: Long, accept: Boolean): AppResult<Unit>
+}
+
+/** Photos for result cards that have none, or whose photo didn't load (`POST /api/item-images`). */
+interface ItemPhotosRepository {
+    suspend fun find(section: String, destination: String, subject: ItemPhotoSubject, failedUrls: List<String> = emptyList()): ItemImage?
 }
 
 /** Server preferences (PUT replaces all fields) and the Taste Graph. */
