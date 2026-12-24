@@ -178,7 +178,7 @@ internal fun allocateDays(n: Int, totalDays: Int, nights: List<Int?>?): List<Int
     val fixed = requested.sumOf { (it ?: 0).toLong() }
     val free = requested.count { it == null }
     val remaining = totalDays - fixed
-    val fits = remaining >= free && (free > 0 || remaining == 0)
+    val fits = remaining >= free && (free > 0 || remaining == 0L)
     if (requested.any { it != null } && fits) {
         if (free == 0) return requested.map { it!! }
         val bounds = List(free + 1) { i -> Math.rint(i * remaining / free.toDouble()).toInt() }
