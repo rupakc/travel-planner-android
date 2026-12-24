@@ -5,4 +5,6 @@
     <string name="ui_money_stay_no_hotel">un séjour sans hôtel choisi</string>
     <string name="ui_money_hotel_city">Impossible de dire dans quelle ville de ce voyage se trouve %1$s : nous ne savons donc pas combien de nuits compter.</string>
     <string name="ui_money_how_hotel_city">prix par nuit × nuits à %1$s (%2$d) × chambres (%3$d)</string>
+    <string name="ui_money_stay_in_stop">séjour à %1$s, étape %2$d du voyage (aucun hôtel choisi)</string>
+    <string name="ui_money_how_hotel_city_stop">prix par nuit × nuits à %1$s, étape %2$d du voyage (%3$d) × chambres (%4$d)</string>
 </resources>

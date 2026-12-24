@@ -14,6 +14,9 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 
 /*
  * The money ledger of a plan: what My Plan costs for the whole party.
@@ -82,14 +85,24 @@ data class CostLine(
     val partyFare: Boolean = false,
     val nights: Int? = null,
     val city: String? = null,
+    val stop: Int? = null,
+    val visit: Int? = null,
 )
 
 /**
  * One item whose price is unknown: listed, never counted as 0. [city] is set for a stay on a multi-city trip:
  * the city (as the trip names it) of a hotel without a price, or with [UnknownReason.NO_HOTEL] and no [label]
- * the city nobody picked a hotel for.
+ * the city nobody picked a hotel for. [stop] is that stay's place in the trip (from 0), and [visit] (from 1) is
+ * set only when the trip comes to that city more than once, so two stays in one city can be told apart.
  */
-data class UnknownCost(val kind: CostKind, val label: String?, val reason: UnknownReason, val city: String? = null)
+data class UnknownCost(
+    val kind: CostKind,
+    val label: String?,
+    val reason: UnknownReason,
+    val city: String? = null,
+    val stop: Int? = null,
+    val visit: Int? = null,
+)
 
 /** Who the total is for. [nights] is null without usable dates (seven nights are never assumed). */
 data class TripParty(val travellers: Int, val nights: Int?, val rooms: Int)
@@ -117,7 +130,9 @@ data class TripCost(
  * The trip facts the ledger reads. [travellers] null = not known (one traveller, as an assumption).
  * [budgetCovers] null = not stated (the party's total, as an assumption); "person" multiplies the limit.
  * [stops] are the request's `destinations` (two or more = a multi-city trip) and [stopNights] its
- * `destination_nights` (the nights asked per city, null = not asked).
+ * `destination_nights` (the nights asked per city, null = not asked). [stopNames] are the cities the caller
+ * looked up for stops held as airport codes, aligned with [stops] (null entry = not known); the ledger does
+ * no lookup of its own.
  */
 data class TripFacts(
     val departureDate: String? = null,
@@ -127,6 +142,7 @@ data class TripFacts(
     val infants: Int = 0,
     val stops: List<String> = emptyList(),
     val stopNights: List<Int?>? = null,
+    val stopNames: List<String?>? = null,
     val budgetUsd: Double? = null,
     val rooms: Int? = null,
     val faresFresh: Boolean = false,
@@ -138,8 +154,11 @@ data class TripFacts(
     }
 }
 
-/** The facts of a search request (null request = nothing known). */
-fun TravelSearchRequest?.tripFacts(): TripFacts =
+/**
+ * The facts of a search request (null request = nothing known). [names] are the cities already looked up for
+ * airport codes (code to city): they let a hotel be placed by its city when the stops are codes.
+ */
+fun TravelSearchRequest?.tripFacts(names: Map<String, String> = emptyMap()): TripFacts =
     if (this == null) {
         TripFacts()
     } else {
@@ -151,9 +170,37 @@ fun TravelSearchRequest?.tripFacts(): TripFacts =
             infants = infants,
             stops = destinations.orEmpty(),
             stopNights = destinationNights,
+            stopNames = stopNamesOf(destinations.orEmpty(), names),
             budgetUsd = budgetUsd,
         )
     }
+
+/** The city [names] holds for each stop that is an airport code (null where it holds none); null when it holds none at all. */
+fun stopNamesOf(stops: List<String>, names: Map<String, String>): List<String?>? = stops.map { names[it.trim()] }.takeIf { list -> list.any { it != null } }
+
+/** Nights asked beyond this can fit no trip (dates run from year 1 to 9999); it only keeps sums within range. */
+private const val MAX_NIGHTS_ASKED = 4_000_000
+
+/**
+ * A whole number, however it was written: 2 and 2.0 are both 2 (JSON has one number type, and a browser cannot
+ * tell them apart), while 2.5, "2" and true are not counts. One rule for travellers, rooms, nights asked per
+ * city and a hotel's stop, the same in all three ledgers. Null beyond the range of an Int.
+ */
+fun wholeOrNull(element: JsonElement?): Int? {
+    val number = (element as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull ?: return null
+    if (!number.isFinite() || number != Math.rint(number)) return null
+    return number.takeIf { it >= Int.MIN_VALUE && it <= Int.MAX_VALUE }?.toInt()
+}
+
+/**
+ * The nights asked for one city: a whole number above 0, else null (not asked). A number too large for any trip
+ * stays "asked" (it then fits no trip, as on the server) instead of becoming "not asked".
+ */
+fun nightsAskedOrNull(element: JsonElement?): Int? {
+    val number = (element as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull ?: return null
+    if (!number.isFinite() || number != Math.rint(number) || number <= 0) return null
+    return if (number > MAX_NIGHTS_ASKED) MAX_NIGHTS_ASKED else number.toInt()
+}
 
 /** The one room rule of the app: one room per two travellers, rounded up. */
 fun defaultRooms(travellers: Int): Int = max(1, ceil((travellers.takeIf { it in 1..MAX_COUNT } ?: 1) / 2.0).toInt())
@@ -182,17 +229,41 @@ private fun cityKey(text: String?): String =
 private val COMBINING_MARKS = Regex("[\\u0300-\\u036f]")
 
 /**
- * Which city of the trip a hotel is in: the index of the first of [stops] its `city` names, else the
- * `stop_index` the server wrote on it (the app keeps stops as airport codes, which a city name cannot be
- * matched to). Null when neither says.
+ * What each stop may be called when matching a hotel's city: the stop as the trip holds it and, when the caller
+ * looked it up, the city behind an airport code ([names], aligned with [stops]).
  */
-fun hotelStop(hotel: Hotel, stops: List<String>): Int? {
+internal fun stopKeys(stops: List<String>, names: List<String?>? = null): List<Set<String>> =
+    stops.mapIndexed { i, stop -> setOf(cityKey(stop), cityKey(names?.getOrNull(i))).filter(String::isNotEmpty).toSet() }
+
+/**
+ * For each stop of a trip that comes to a city more than once (Rome, Florence, Rome; or two airports of one
+ * city), which visit it is, from 1; null for a city the trip visits once.
+ */
+internal fun stopVisits(keys: List<Set<String>>): List<Int?> =
+    keys.mapIndexed { i, mine ->
+        val same = keys.indices.filter { j -> mine.any { it in keys[j] } }
+        if (same.size > 1) same.indexOf(i) + 1 else null
+    }
+
+/**
+ * The stop the server wrote on a hotel, read strictly: a whole number as it arrived (1 or 1.0), never the text
+ * "1" and never 1.4 rounded. A hotel built in code (no JSON behind it) gives its [Hotel.stopIndex].
+ */
+private fun strictStopIndex(hotel: Hotel): Int? = if ("stop_index" in hotel.raw) wholeOrNull(hotel.raw["stop_index"]) else hotel.stopIndex
+
+/**
+ * The one stop a picked hotel is priced for: the first of [stops] its `city` names (the stop itself, or the city
+ * [names] gives for it), else the `stop_index` the server wrote on it (the app keeps stops as airport codes,
+ * which a city name cannot be matched to). Null when neither says. A plan holds one hotel, so it is one stay:
+ * a second visit to the same city is a stay of its own.
+ */
+fun hotelStop(hotel: Hotel, stops: List<String>, names: List<String?>? = null): Int? {
     val key = cityKey(hotel.city)
     if (key.isNotEmpty()) {
-        val at = stops.indexOfFirst { cityKey(it) == key }
+        val at = stopKeys(stops, names).indexOfFirst { key in it }
         if (at >= 0) return at
     }
-    return hotel.stopIndex?.takeIf { it in stops.indices }
+    return strictStopIndex(hotel)?.takeIf { it in stops.indices }
 }
 
 /**
@@ -246,6 +317,9 @@ private class Ledger(private val facts: TripFacts) {
     /** A multi-city trip: its cities in order and the nights in each. */
     private val stops: List<String>? = facts.stops.takeIf { it.size >= 2 }?.map { it.trim() }
     private val perStop: List<Int>? = stopNightsOrNull(facts)
+
+    /** Which stops are a repeat visit to a city (see [stopVisits]). */
+    private val visits: List<Int?> = stops?.let { stopVisits(stopKeys(it, facts.stopNames)) }.orEmpty()
     private val givenRooms: Int? = facts.rooms?.takeIf { it in 1..MAX_COUNT }
     private val roomsGiven = givenRooms != null
     val rooms: Int = givenRooms ?: defaultRooms(travellers)
@@ -255,14 +329,34 @@ private class Ledger(private val facts: TripFacts) {
         lines += CostLine(kind, label, usd(amount), basis, partyFare)
     }
 
-    private fun stayLine(label: String?, amount: Long, nights: Int?, city: String?) {
+    private fun stayLine(label: String?, amount: Long, nights: Int?, at: Int?) {
         if (!roomsGiven) assumptions += CostAssumption.ROOMS_DEFAULT
         cents += amount to CostBasis.AGENT
-        lines += CostLine(CostKind.HOTEL, label, usd(amount), CostBasis.AGENT, nights = nights, city = city)
+        lines +=
+            CostLine(
+                CostKind.HOTEL,
+                label,
+                usd(amount),
+                CostBasis.AGENT,
+                nights = nights,
+                city = cityAt(at),
+                stop = at,
+                visit =
+                    at?.let {
+                        visits.getOrNull(it)
+                    },
+            )
     }
 
-    private fun miss(kind: CostKind, label: String?, reason: UnknownReason, city: String? = null) {
-        unknown += UnknownCost(kind, label, reason, city)
+    private fun cityAt(at: Int?): String? = at?.let { stops?.getOrNull(it) }
+
+    private fun miss(kind: CostKind, label: String?, reason: UnknownReason) {
+        unknown += UnknownCost(kind, label, reason)
+    }
+
+    /** A stay without a price at stop [at] of a multi-city trip: the picked hotel's, or (no [label]) a city with no hotel. */
+    private fun missStay(label: String?, reason: UnknownReason, at: Int) {
+        unknown += UnknownCost(CostKind.HOTEL, label, reason, city = cityAt(at), stop = at, visit = visits.getOrNull(at))
     }
 
     fun flight(f: Flight) {
@@ -290,15 +384,14 @@ private class Ledger(private val facts: TripFacts) {
         val cities = stops ?: return stay(h, label, at = null)
         // Multi-city: the hotel is for its own city's nights, and every other city is a stay nobody has priced yet
         val at =
-            hotelStop(h, cities)
+            hotelStop(h, cities, facts.stopNames)
                 ?: return miss(CostKind.HOTEL, label, if (cityKey(h.city).isEmpty()) UnknownReason.NO_CITY else UnknownReason.CITY_NOT_IN_TRIP)
         stay(h, label, at)
-        cities.forEachIndexed { i, city -> if (i != at) miss(CostKind.HOTEL, null, UnknownReason.NO_HOTEL, city) }
+        cities.indices.forEach { i -> if (i != at) missStay(null, UnknownReason.NO_HOTEL, i) }
     }
 
     /** A hotel's stay; [at] is its city on a multi-city trip (that city's nights, not the whole trip's). */
     private fun stay(h: Hotel, label: String?, at: Int?) {
-        val city = at?.let { stops?.getOrNull(it) }
         val nightly = positive(h.pricePerNightUsd)
         val stated = positive(h.totalPriceUsd)
         val stayNights = if (at == null) nights else perStop?.getOrNull(at)?.takeIf { it >= 1 }
@@ -308,13 +401,14 @@ private class Ledger(private val facts: TripFacts) {
             if (at == null && stated != null && abs(toCents(stated) - recomputed) > SUM_TOLERANCE_CENTS) {
                 notes += SumMismatch("hotel_total", usd(toCents(stated)), usd(recomputed))
             }
-            stayLine(label, recomputed * rooms, stayNights, city)
+            stayLine(label, recomputed * rooms, stayNights, at)
         } else if (stated != null && (at == null || nightly == null)) {
             // A stated total stands in when there are no dates to multiply by; on a multi-city trip only
             // without a nightly rate (with one, the total may cover other nights than this city's)
-            stayLine(label, toCents(stated) * rooms, nights = null, city = city)
+            stayLine(label, toCents(stated) * rooms, nights = null, at = at)
         } else {
-            miss(CostKind.HOTEL, label, if (nightly != null) UnknownReason.NO_DATES else UnknownReason.NO_PRICE, city)
+            val reason = if (nightly != null) UnknownReason.NO_DATES else UnknownReason.NO_PRICE
+            if (at == null) miss(CostKind.HOTEL, label, reason) else missStay(label, reason, at)
         }
     }
 

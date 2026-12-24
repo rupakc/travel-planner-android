@@ -5,4 +5,6 @@
     <string name="ui_money_stay_no_hotel">ठहरना (कोई होटल नहीं चुना)</string>
     <string name="ui_money_hotel_city">हम नहीं कह सकते कि %1$s इस यात्रा के किस शहर में है, इसलिए पता नहीं कि कितनी रातें गिनें।</string>
     <string name="ui_money_how_hotel_city">प्रति रात दाम × %1$s में रातें (%2$d) × कमरे (%3$d)</string>
+    <string name="ui_money_stay_in_stop">%1$s में ठहरना, यात्रा का पड़ाव %2$d (कोई होटल नहीं चुना)</string>
+    <string name="ui_money_how_hotel_city_stop">प्रति रात दाम × %1$s में रातें, यात्रा का पड़ाव %2$d (%3$d) × कमरे (%4$d)</string>
 </resources>

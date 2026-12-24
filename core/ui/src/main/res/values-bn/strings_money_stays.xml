@@ -5,4 +5,6 @@
     <string name="ui_money_stay_no_hotel">থাকা (কোনো হোটেল বাছা হয়নি)</string>
     <string name="ui_money_hotel_city">%1$s এই যাত্রার কোন শহরে, তা বলা যাচ্ছে না, তাই কত রাত গুনতে হবে জানা নেই।</string>
     <string name="ui_money_how_hotel_city">প্রতি রাতের দাম × %1$s-এ রাত (%2$d) × ঘর (%3$d)</string>
+    <string name="ui_money_stay_in_stop">%1$s-এ থাকা, যাত্রার %2$d নম্বর বিরতি (কোনো হোটেল বাছা হয়নি)</string>
+    <string name="ui_money_how_hotel_city_stop">প্রতি রাতের দাম × %1$s-এ রাত, যাত্রার %2$d নম্বর বিরতি (%3$d) × ঘর (%4$d)</string>
 </resources>

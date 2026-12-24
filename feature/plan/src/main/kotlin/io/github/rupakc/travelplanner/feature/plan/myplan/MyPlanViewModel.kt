@@ -277,7 +277,7 @@ internal class MyPlanViewModel
             val request = draft.searchRequest
             // For the whole party (a live fare as read, AI prices × travellers, a hotel × nights × rooms)
             // (on a multi-city trip the hotel × its own city's nights; a city without a hotel is named, codes as cities)
-            val cost = planCostDetail(draft.selections, request.tripFacts()).withCityNames(names)
+            val cost = planCostDetail(draft.selections, request.tripFacts(names)).withCityNames(names)
             val parts = cost.parts
             val total = cost.total
             return MyPlanContent(

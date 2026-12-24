@@ -67,4 +67,17 @@ class MoneyStaysTest {
             .onNodeWithText("We cannot tell which city of this trip Namba is in, so we do not know how many nights to count.")
             .assertIsDisplayed()
     }
+
+    @Test
+    fun `two stays in one city are told apart by their stop`() {
+        val twice = twoCities.copy(stops = listOf("Rome, Italy", "Florence", "Rome, Italy"), stopNights = listOf(1, null, null))
+        val selections = PlanSelections(hotel = Hotel(name = "Sole", city = "Rome", pricePerNightUsd = 100.0))
+        show(planCostDetail(selections, twice).withCityNames(emptyMap()))
+        compose.onNodeWithText("nightly rate × nights in Rome, stop 1 of the trip (1) × rooms (1)").assertIsDisplayed()
+        compose
+            .onNodeWithTag("cost_unknown")
+            .assertTextEquals(
+                "2 items have no price and are not counted: stay in Florence (no hotel picked), stay in Rome, stop 3 of the trip (no hotel picked).",
+            )
+    }
 }

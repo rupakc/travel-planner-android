@@ -7,4 +7,5 @@
     <string name="results_budget_part_hotel">酒店</string>
     <string name="results_budget_part_stay_in">%1$s的住宿</string>
     <string name="results_budget_part_activities">活动和餐饮</string>
+    <string name="results_budget_part_stay_in_stop">%1$s的住宿（行程第 %2$d 站）</string>
 </resources>

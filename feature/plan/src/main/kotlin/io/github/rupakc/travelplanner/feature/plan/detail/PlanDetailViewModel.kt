@@ -277,7 +277,7 @@ internal class PlanDetailViewModel
             val sd = plan.searchData
             // For the whole party: the saved search says how many travel (unknown = one, said as an assumption)
             // A multi-city plan names the city whose stay has no price: codes become cities here
-            val cost = planCostDetail(plan.selections, tripFactsOf(sd)).withCityNames(names)
+            val cost = planCostDetail(plan.selections, tripFactsOf(sd, names)).withCityNames(names)
             val parts = cost.parts
             return PlanDetailContent(
                 summary = summary,

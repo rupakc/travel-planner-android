@@ -223,13 +223,16 @@ data class BudgetCheck(
 /**
  * A part of the trip the budget check could not price: [kind] `flight`, `hotel` or `itinerary`, the ledger's
  * [reason] (`no_hotel`, `no_price`, `no_dates`, `no_results`, ...) and, for a city's stay on a multi-city trip,
- * its [city] ("Rome, Italy").
+ * its [city] ("Rome, Italy") with [stop] and [visit].
  */
 @Serializable
 data class BudgetPart(
     val kind: LenientString = null,
     val reason: LenientString = null,
     val city: LenientString = null,
+    /** The stay's place in `destinations` (from 0), and which visit to its city it is (from 1; only when the trip comes to that city more than once). */
+    val stop: LenientInt = null,
+    val visit: LenientInt = null,
 )
 
 @Serializable

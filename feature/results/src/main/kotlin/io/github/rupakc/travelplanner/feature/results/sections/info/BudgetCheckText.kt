@@ -34,7 +34,8 @@ internal sealed interface BudgetPartName {
 
     data object Activities : BudgetPartName
 
-    data class StayIn(val city: String) : BudgetPartName
+    /** [stopNumber] (from 1) is set when the trip comes to [city] more than once, to tell its stays apart. */
+    data class StayIn(val city: String, val stopNumber: Int? = null) : BudgetPartName
 }
 
 /**
@@ -50,7 +51,7 @@ internal fun budgetPartNames(parts: List<BudgetPart>): List<BudgetPartName> {
             when (part.kind) {
                 PART_FLIGHT -> BudgetPartName.Flights
                 PART_ITINERARY -> BudgetPartName.Activities
-                PART_HOTEL -> if (city.isEmpty()) BudgetPartName.Hotel else BudgetPartName.StayIn(city)
+                PART_HOTEL -> if (city.isEmpty()) BudgetPartName.Hotel else BudgetPartName.StayIn(city, part.stop?.takeIf { part.visit != null }?.plus(1))
                 else -> return emptyList()
             }
         }
@@ -60,10 +61,28 @@ internal fun budgetPartNames(parts: List<BudgetPart>): List<BudgetPartName> {
 @Composable
 private fun partLabel(name: BudgetPartName): String =
     when (name) {
-        BudgetPartName.Flights -> stringResource(R.string.results_budget_part_flights)
-        BudgetPartName.Hotel -> stringResource(R.string.results_budget_part_hotel)
-        BudgetPartName.Activities -> stringResource(R.string.results_budget_part_activities)
-        is BudgetPartName.StayIn -> stringResource(R.string.results_budget_part_stay_in, name.city)
+        BudgetPartName.Flights -> {
+            stringResource(R.string.results_budget_part_flights)
+        }
+
+        BudgetPartName.Hotel -> {
+            stringResource(R.string.results_budget_part_hotel)
+        }
+
+        BudgetPartName.Activities -> {
+            stringResource(R.string.results_budget_part_activities)
+        }
+
+        is BudgetPartName.StayIn -> {
+            val stop = name.stopNumber
+            if (stop !=
+                null
+            ) {
+                stringResource(R.string.results_budget_part_stay_in_stop, name.city, stop)
+            } else {
+                stringResource(R.string.results_budget_part_stay_in, name.city)
+            }
+        }
     }
 
 /** One sentence on how the plan stands against the budget, or null when there is nothing sound to say. */

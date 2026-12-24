@@ -26,6 +26,21 @@ class BudgetCheckPartsTest {
     }
 
     @Test
+    fun `two stays in one city are told apart by their stop`() {
+        val parts =
+            listOf(
+                BudgetPart(kind = "hotel", reason = "no_hotel", city = "Rome, Italy", stop = 0, visit = 1),
+                BudgetPart(kind = "hotel", reason = "no_hotel", city = "Rome, Italy", stop = 2, visit = 2),
+                // a city visited once carries a stop too, and is named plainly
+                BudgetPart(kind = "hotel", reason = "no_hotel", city = "Kyoto", stop = 1),
+            )
+        assertEquals(
+            listOf(BudgetPartName.StayIn("Rome", 1), BudgetPartName.StayIn("Rome", 3), BudgetPartName.StayIn("Kyoto")),
+            budgetPartNames(parts),
+        )
+    }
+
+    @Test
     fun `an older server or a part we cannot name gives no names, so the general sentence is used`() {
         assertTrue(budgetPartNames(emptyList()).isEmpty())
         assertTrue(budgetPartNames(listOf(BudgetPart(kind = "spaceship"), BudgetPart(kind = "hotel"))).isEmpty())

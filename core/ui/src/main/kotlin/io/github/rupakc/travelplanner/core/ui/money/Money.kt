@@ -97,8 +97,11 @@ fun costHowLabel(category: CostCategory, detail: PlanCostDetail): String? {
             // The nights the rate was multiplied by: on a multi-city trip its own city's, and we say which
             val stay = detail.hotelNights
             val city = detail.hotelCity?.takeIf(String::isNotBlank)
+            // a city the trip comes to twice: say which stop this stay is
+            val stop = detail.hotelStopNumber
             when {
                 stay == null -> null
+                city != null && stop != null -> stringResource(R.string.ui_money_how_hotel_city_stop, city, stop, stay, detail.party.rooms)
                 city != null -> stringResource(R.string.ui_money_how_hotel_city, city, stay, detail.party.rooms)
                 else -> stringResource(R.string.ui_money_how_hotel, stay, detail.party.rooms)
             }
@@ -127,13 +130,23 @@ private fun kindLabel(kind: CostKind): String =
 
 /**
  * What an item without a price is called: its own name, else its category; a city of a multi-city trip with
- * no hotel picked reads "stay in Rome (no hotel picked)". [flightsLabel] names a flight (null: its route or category).
+ * no hotel picked reads "stay in Rome (no hotel picked)", with its stop when the trip comes to that city more than
+ * once. [flightsLabel] names a flight (null: its route or category).
  */
 @Composable
 private fun unknownName(item: UnknownCost, flightsLabel: String? = null): String =
     when {
         item.reason == UnknownReason.NO_HOTEL -> {
-            item.city?.takeIf(String::isNotBlank)?.let { stringResource(R.string.ui_money_stay_in, it) } ?: stringResource(R.string.ui_money_stay_no_hotel)
+            val city = item.city?.takeIf(String::isNotBlank)
+            val stop = item.stop?.takeIf { item.visit != null }
+            when {
+                city == null -> stringResource(R.string.ui_money_stay_no_hotel)
+
+                // a city the trip comes to twice: say which stop this stay is
+                stop != null -> stringResource(R.string.ui_money_stay_in_stop, city, stop + 1)
+
+                else -> stringResource(R.string.ui_money_stay_in, city)
+            }
         }
 
         item.kind == CostKind.FLIGHT && flightsLabel != null -> {

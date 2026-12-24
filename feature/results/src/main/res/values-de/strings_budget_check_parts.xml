@@ -7,4 +7,5 @@
     <string name="results_budget_part_hotel">das Hotel</string>
     <string name="results_budget_part_stay_in">die Unterkunft in %1$s</string>
     <string name="results_budget_part_activities">Aktivitäten und Mahlzeiten</string>
+    <string name="results_budget_part_stay_in_stop">die Unterkunft in %1$s (Stopp %2$d der Reise)</string>
 </resources>

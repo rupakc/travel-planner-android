@@ -7,4 +7,5 @@
     <string name="results_budget_part_hotel">হোটেল</string>
     <string name="results_budget_part_stay_in">%1$s-এ থাকা</string>
     <string name="results_budget_part_activities">অ্যাক্টিভিটি ও খাবার</string>
+    <string name="results_budget_part_stay_in_stop">%1$s-এ থাকা (যাত্রার %2$d নম্বর বিরতি)</string>
 </resources>

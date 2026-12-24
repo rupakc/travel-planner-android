@@ -163,7 +163,8 @@ internal fun cityKey(text: String?): String =
  */
 internal fun allocateDays(n: Int, totalDays: Int, nights: List<Int?>?): List<Int> {
     val requested = List(n) { i -> nights?.getOrNull(i)?.takeIf { it > 0 } }
-    val fixed = requested.sumOf { it ?: 0 }
+    // Long: nights asked far beyond any trip must fail the fit, not wrap around into one
+    val fixed = requested.sumOf { (it ?: 0).toLong() }
     val free = requested.count { it == null }
     val remaining = totalDays - fixed
     val fits = remaining >= free && (free > 0 || remaining == 0)
