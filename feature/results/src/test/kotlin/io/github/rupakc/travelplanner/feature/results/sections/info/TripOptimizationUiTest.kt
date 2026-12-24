@@ -14,13 +14,16 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.search.ReviewProgress
 import io.github.rupakc.travelplanner.core.model.search.SelectedOptimization
 import io.github.rupakc.travelplanner.core.model.section.MitigatedFinding
+import io.github.rupakc.travelplanner.core.model.section.MitigatedFix
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.StressFinding
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
@@ -29,6 +32,7 @@ import io.github.rupakc.travelplanner.feature.results.ReplanPatch
 import io.github.rupakc.travelplanner.feature.results.sections.SectionActions
 import io.github.rupakc.travelplanner.feature.results.sections.StressTestSectionContent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -202,5 +206,138 @@ class TripOptimizationUiTest {
         compose.onNodeWithText("No issues found — this plan held up under scrutiny.").assertExists()
         compose.onNodeWithText("Re-plan with 0 selected").assertDoesNotExist()
         compose.onNodeWithText("Resolved automatically (1)").assertExists()
+    }
+
+    // ── The review loop's three end states (web TripOptimization.test.jsx) ──────────────────────────────────
+
+    private val visaAdvisory = visa.copy(detail = "Standard processing is 30 days.", advisory = true)
+    private val closed =
+        StressFinding(
+            severity = "high",
+            category = "timing",
+            dayNumber = 2,
+            id = "timing-museum-closed",
+            title = "The museum is closed on Monday",
+            suggestion = "Move the museum to Day 3.",
+            unresolved = true,
+        )
+
+    private fun reviewed(findings: List<StressFinding>, resolved: Boolean = true, mitigated: List<MitigatedFinding> = emptyList()) =
+        StressTestData(
+            overall = "amber",
+            score = 80,
+            findings = findings,
+            mitigated = mitigated,
+            iterations = 1,
+            rounds = 0,
+            maxRounds = 5,
+            resolved = resolved,
+        )
+
+    @Test
+    fun `clean - fixed risks are listed as fixed and no high risk is on screen`() {
+        show { StressTestSectionContent(reviewed(listOf(museums), mitigated = loop.mitigated.orEmpty()), ReplanActions()) }
+        compose.onNodeWithText("Resolved automatically (1)").assertExists()
+        compose.onNodeWithText("Still needs your attention").assertDoesNotExist()
+        compose.onNodeWithText("Only you can act on these").assertDoesNotExist()
+        compose.onNodeWithText("High").assertDoesNotExist()
+        compose.onNodeWithTag("review_open").assertDoesNotExist()
+    }
+
+    @Test
+    fun `advisory only - a calm sentence with what to do, never a high-risk card, never selectable`() {
+        show { StressTestSectionContent(reviewed(listOf(visaAdvisory)), ReplanActions()) }
+        compose.onNodeWithText("Only you can act on these").assertExists()
+        compose.onNodeWithText("Visa may not arrive in time").assertExists()
+        compose.onNodeWithText("Standard processing is 30 days.").assertExists()
+        compose.onNodeWithText("What to do: Apply today.").assertExists()
+        // Nothing is dropped, and nothing is dressed up as a risk in the plan.
+        compose.onNodeWithText("High").assertDoesNotExist()
+        compose.onNodeWithText("Couldn't fix automatically").assertDoesNotExist()
+        compose.onNodeWithText("Still needs your attention").assertDoesNotExist()
+        compose.onNode(hasText("Visa may not arrive in time") and isToggleable()).assertDoesNotExist()
+        compose.onNodeWithText("Re-plan with 0 selected").assertDoesNotExist()
+        compose.onNodeWithTag("review_open").assertDoesNotExist()
+        // "No issues found" would not be true with an advisory on screen.
+        compose.onNodeWithText("Nothing left to fix in the plan itself.").assertExists()
+        compose.onNodeWithText("No issues found — this plan held up under scrutiny.").assertDoesNotExist()
+    }
+
+    @Test
+    fun `open issue - said plainly, listed first, selectable for a re-plan, without a High pill`() {
+        val actions = ReplanActions()
+        show { StressTestSectionContent(reviewed(listOf(museums, closed, visaAdvisory), resolved = false), actions) }
+        compose.onNodeWithText("1 issue is still open: our review could not fix it in the plan. It is listed first below.").assertExists()
+        compose.onNodeWithText("Still needs your attention").assertExists()
+        compose
+            .onNodeWithText("Our review could not fix this one. Select it and re-plan, or change this part of the plan yourself and re-check.")
+            .assertExists()
+        compose.onNodeWithText("High").assertDoesNotExist()
+        compose.onNodeWithText("Couldn't fix automatically").assertDoesNotExist()
+        compose.onNodeWithText("Medium").assertExists()
+        // The advisory sits beside it, not among the selectable findings.
+        compose.onNodeWithText("Only you can act on these").assertExists()
+        compose.onNode(hasText("Visa may not arrive in time") and isToggleable()).assertDoesNotExist()
+        row("The museum is closed on Monday").performScrollTo().performClick().assertIsOn()
+        compose.onNodeWithText("Re-plan with 1 selected").performScrollTo().performClick()
+        assertEquals(
+            listOf(SelectedOptimization("timing-museum-closed", "The museum is closed on Monday", "Move the museum to Day 3.", "timing")),
+            actions.patches.single().optimizations,
+        )
+    }
+
+    @Test
+    fun `an advisory is never among the selectable items and never lost`() {
+        val findings = listOf(fado, visaAdvisory, closed, museums)
+        assertEquals(listOf("timing-museum-closed", "pacing-museums-day-2", "budget-fado"), optimizationItems(findings).map { it.key })
+        assertEquals(listOf("visa-deadline"), advisoryItems(findings).map { it.key })
+        // `advisory` on anything but a high finding means nothing: it stays a normal suggestion.
+        assertTrue(advisoryItems(listOf(museums.copy(advisory = true))).isEmpty())
+        assertEquals(1, optimizationItems(listOf(museums.copy(advisory = true))).size)
+    }
+
+    @Test
+    fun `a rule-based fix is said in the reader's language, the server's sentence otherwise`() {
+        val moved = MitigatedFinding("x", "Closed on Monday", "high", "SERVER", MitigatedFix("moved", "Louvre", fromDay = 1, toDay = 2))
+        assertEquals("moved", fixKind(moved))
+        assertEquals("swapped", fixKind(moved.copy(fix = MitigatedFix("swapped", "Louvre", "Orsay", 1, 2))))
+        assertEquals("removed", fixKind(moved.copy(fix = MitigatedFix("removed", "Louvre", fromDay = 1))))
+        // Anything a sentence would have a hole in falls back to what the server wrote.
+        assertNull(fixKind(moved.copy(fix = MitigatedFix("moved", "Louvre", fromDay = 1))))
+        assertNull(fixKind(moved.copy(fix = MitigatedFix("swapped", "Louvre", fromDay = 1, toDay = 2))))
+        assertNull(fixKind(moved.copy(fix = MitigatedFix("removed", " ", fromDay = 1))))
+        assertNull(fixKind(moved.copy(fix = MitigatedFix("teleported", "Louvre", fromDay = 1, toDay = 2))))
+        assertNull(fixKind(moved.copy(fix = null)))
+
+        show { StressTestSectionContent(reviewed(emptyList(), mitigated = listOf(moved)), ReplanActions()) }
+        compose.onNodeWithText("Resolved automatically (1)").performScrollTo().performClick()
+        compose.onNodeWithText("Moved “Louvre” from Day 1 to Day 2.").assertExists()
+        compose.onNodeWithText("SERVER").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the review says which round it is in and what it is fixing`() {
+        assertEquals(ReviewStep.START, reviewStep(null))
+        assertEquals(ReviewStep.REVISING, reviewStep(ReviewProgress("revising", 3, 5, 2)))
+        assertEquals(ReviewStep.CHECKING, reviewStep(ReviewProgress("checking", 3, 5, 2)))
+        assertEquals(ReviewStep.FALLBACK, reviewStep(ReviewProgress("fallback", 5, 5, 1)))
+        // A malformed event never prints "round 0 of up to 0".
+        assertEquals(ReviewStep.START, reviewStep(ReviewProgress("revising", null, 5, 2)))
+        assertEquals(ReviewStep.START, reviewStep(ReviewProgress("revising", 2, 5, 0)))
+        assertEquals(ReviewStep.START, reviewStep(ReviewProgress("checking", 2, null, 1)))
+        assertEquals(ReviewStep.START, reviewStep(ReviewProgress("dreaming", 2, 5, 1)))
+
+        show {
+            ReviewProgressLine(ReviewProgress("revising", round = 3, maxRounds = 5, high = 2))
+            ReviewProgressLine(ReviewProgress("revising", round = 1, maxRounds = 5, high = 1))
+            ReviewProgressLine(ReviewProgress("checking", round = 3, maxRounds = 5, high = 2))
+            ReviewProgressLine(ReviewProgress("fallback", round = 5, maxRounds = 5, high = 1))
+            ReviewProgressLine(null)
+        }
+        compose.onNodeWithText("Review round 3 of up to 5: fixing 2 high risks").assertExists()
+        compose.onNodeWithText("Review round 1 of up to 5: fixing 1 high risk").assertExists()
+        compose.onNodeWithText("Review round 3 of up to 5: checking the revised plan").assertExists()
+        compose.onNodeWithText("Last step of the review: making a direct fix and checking the plan once more").assertExists()
+        compose.onNodeWithText("Reviewing your itinerary for risks…").assertExists()
     }
 }

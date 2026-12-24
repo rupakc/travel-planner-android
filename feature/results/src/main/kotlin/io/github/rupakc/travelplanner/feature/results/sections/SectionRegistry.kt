@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.rupakc.travelplanner.core.designsystem.component.ErrorState
 import io.github.rupakc.travelplanner.core.designsystem.component.SkeletonList
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
@@ -34,6 +35,7 @@ import io.github.rupakc.travelplanner.core.model.section.PackingListData
 import io.github.rupakc.travelplanner.core.model.section.PlaceFactsData
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
 import io.github.rupakc.travelplanner.core.model.section.SectionData
+import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SectionStatus
 import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
@@ -48,6 +50,7 @@ import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.SectionUi
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
+import io.github.rupakc.travelplanner.feature.results.sections.info.ReviewProgressLine
 import io.github.rupakc.travelplanner.feature.results.sections.info.rendersOwnError
 import kotlinx.coroutines.delay
 
@@ -131,6 +134,11 @@ internal fun ResultsSectionCard(
                 }
 
                 data == null || section.filterLoading -> {
+                    // The itinerary review can take several rounds: say which one, and what it is fixing.
+                    if (section.id == SectionId.STRESS_TEST && data == null) {
+                        val results by actions.results.collectAsStateWithLifecycle()
+                        ReviewProgressLine(results.reviewProgress)
+                    }
                     LoadingSkeleton(section.section)
                 }
 
