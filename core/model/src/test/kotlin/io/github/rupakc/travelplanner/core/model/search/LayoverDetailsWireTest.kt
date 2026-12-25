@@ -26,7 +26,8 @@ class LayoverDetailsWireTest {
                      "leave_airport_note":"Transit visa-free up to 24h — confirm officially",
                      "steps":[{"title":"Freshen up in a lounge","detail":"T1 has a spa","tie":"lounges"},
                               {"title":"Try Korean food","detail":"Food court landside","tie":"shopping_dining"}],
-                     "personalized_for":["food","architecture"],"grounded":true},
+                     "personalized_for":["food","architecture"],"grounded":true,
+                     "title":"Layover at ICN (4h)","summary":"Relax airside.","bullets":["T1 to T2 by shuttle","Lounges available"]},
              "disclaimer":"General guidance — confirm with the airport.","future_key":"ignored"}
             """.trimIndent()
         val d = TravelJson.decodeFromString(LayoverDetails.serializer(), json)
@@ -45,6 +46,10 @@ class LayoverDetailsWireTest {
         assertEquals("lounges", d.plan?.steps?.first()?.tie)
         assertEquals(listOf("food", "architecture"), d.plan?.personalizedFor)
         assertEquals(true, d.plan?.grounded)
+        // v1 superset fields (what Add to Plan stores) decode alongside the v2 fields.
+        assertEquals("Layover at ICN (4h)", d.plan?.title)
+        assertEquals("Relax airside.", d.plan?.summary)
+        assertEquals(listOf("T1 to T2 by shuttle", "Lounges available"), d.plan?.bullets)
         assertNull(d.error)
     }
 

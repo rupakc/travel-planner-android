@@ -269,6 +269,14 @@ data class LayoverDetailsPlan(
     /** Echo of the user's interests that shaped the plan (not a claim). */
     @SerialName("personalized_for") val personalizedFor: LenientStringList = emptyList(),
     val grounded: LenientBoolean = null,
+    /**
+     * v1 superset fields the backend ALWAYS populates (with server-side fallbacks), in addition to the v2 fields
+     * above, and present on an older backend too. These — NOT the v2 display fields — are exactly what
+     * "Add to Plan" stores in `selections.layovers`, byte-identical cross-platform and to v1.
+     */
+    val title: String? = null,
+    val summary: String? = null,
+    val bullets: LenientStringList = emptyList(),
 )
 
 /** One ordered step of the [LayoverDetailsPlan] mini-itinerary. [tie] names the grounded section it draws on, or null. */

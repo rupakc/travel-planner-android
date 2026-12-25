@@ -124,6 +124,10 @@ class LayoverDetailsTest {
                                 steps = listOf(LayoverPlanStep(title = "Relax in a lounge", detail = "T1 has a spa", tie = "lounges")),
                                 personalizedFor = listOf("food"),
                                 grounded = true,
+                                // v1 superset fields the backend always populates; these are what Add to Plan stores.
+                                title = "Layover at ICN (3h)",
+                                summary = "Relax airside.",
+                                bullets = listOf("T1 to T2 by shuttle"),
                             ),
                         disclaimer = "General guidance — confirm with the airport.",
                     ),
@@ -141,12 +145,12 @@ class LayoverDetailsTest {
         compose.onNodeWithText("Switching terminals", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Sources", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Close", useUnmergedTree = true).assertExists()
-        // Add to Plan uses the plan headline as the item name (stored title derived from the v2 plan).
+        // Add to Plan uses the plan's v1 title as the item name (stored title = plan.title, not the v2 headline).
         compose.onNodeWithContentDescription("Add Layover at ICN (3h) to My Plan", useUnmergedTree = true).assertExists()
     }
 
     @Test
-    fun `pickOf derives the stored entry from the v2 plan, byte-identical to the canonical shape`() {
+    fun `pickOf stores the v1 plan fields verbatim, byte-identical to v1 and the web`() {
         val details =
             LayoverDetails(
                 airport = io.github.rupakc.travelplanner.core.model.search.LayoverAirport(code = "ICN"),
@@ -154,12 +158,13 @@ class LayoverDetailsTest {
                 sources = listOf(LayoverSource(title = "ICN", url = "https://airport.kr")),
                 plan =
                     LayoverDetailsPlan(
+                        // v2 display fields are IGNORED by the stored entry…
                         headline = "Your 4-hour layover at Incheon",
-                        steps =
-                            listOf(
-                                LayoverPlanStep(title = "Freshen up in a lounge", detail = "T1 spa"),
-                                LayoverPlanStep(title = "Grab Korean food"),
-                            ),
+                        steps = listOf(LayoverPlanStep(title = "Freshen up in a lounge", detail = "T1 spa")),
+                        // …the stored entry is the v1 superset fields, verbatim.
+                        title = "Layover at ICN (4h)",
+                        summary = "Relax airside.",
+                        bullets = listOf("T1 to T2 by shuttle", "Lounges available"),
                     ),
             )
         val pick =
@@ -169,9 +174,9 @@ class LayoverDetailsTest {
             )
         assertEquals("ICN", pick.airportCode)
         assertEquals("out|JFK-ICN", pick.legKey)
-        assertEquals("Your 4-hour layover at Incheon", pick.title)
-        assertEquals("Relax airside at Incheon.", pick.summary)
-        assertEquals(listOf("Freshen up in a lounge — T1 spa", "Grab Korean food"), pick.bullets)
+        assertEquals("Layover at ICN (4h)", pick.title) // plan.title, NOT plan.headline
+        assertEquals("Relax airside.", pick.summary) // plan.summary, NOT overview
+        assertEquals(listOf("T1 to T2 by shuttle", "Lounges available"), pick.bullets) // plan.bullets verbatim
         assertEquals("ICN|out|JFK-ICN", pick.dedupeKey)
         assertTrue(pick.sources.size == 1)
     }

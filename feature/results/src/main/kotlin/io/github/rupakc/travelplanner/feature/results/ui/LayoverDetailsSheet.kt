@@ -299,26 +299,21 @@ private fun LayoverDetailsFooter(
 }
 
 /**
- * Builds the [LayoverPick] that Add to Plan stores. The stored entry stays the v1 canonical shape
- * (`airport_code`, `leg_key`, `title`, `summary`, `bullets`, `sources`) — byte-identical cross-platform and to a
- * plan saved on the web — re-derived from the v2 response: [LayoverDetailsPlan.headline] → title,
- * [LayoverDetails.overview] → summary, each ordered step → a bullet (`title — detail`, or just the title).
+ * Builds the [LayoverPick] that Add to Plan stores — the v1 canonical shape (`airport_code`, `leg_key`, `title`,
+ * `summary`, `bullets`, `sources`), byte-identical cross-platform and to v1. The backend v2 `plan` is a SUPERSET
+ * that always populates the v1 fields [LayoverDetailsPlan.title]/[LayoverDetailsPlan.summary]/[LayoverDetailsPlan.bullets]
+ * (with server-side fallbacks), present on an older backend too, so the stored entry is built from THOSE — never from
+ * the v2 display fields (headline/steps). Only the sheet's rendering uses the v2 fields.
  */
 internal fun pickOf(details: LayoverDetails, ref: LayoverRef): LayoverPick {
     val plan = details.plan
-    val bullets =
-        plan?.steps.orEmpty().mapNotNull { step ->
-            val title = step.title?.trim()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
-            val detail = step.detail?.trim()?.takeIf(String::isNotEmpty)
-            if (detail != null) "$title — $detail" else title
-        }
     return LayoverPick(
         // The pill's own airport code first (web stores ctx.airport), so the dedupe key matches web byte-for-byte.
         airportCode = ref.airportCode ?: details.airport?.code,
         legKey = ref.legKey,
-        title = plan?.headline?.trim()?.takeIf(String::isNotEmpty),
-        summary = details.overview?.trim()?.takeIf(String::isNotEmpty),
-        bullets = bullets,
+        title = plan?.title,
+        summary = plan?.summary,
+        bullets = plan?.bullets.orEmpty(),
         sources = details.sources,
     )
 }
