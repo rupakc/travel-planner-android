@@ -68,6 +68,8 @@ import io.github.rupakc.travelplanner.core.model.search.CompareSummary
 import io.github.rupakc.travelplanner.core.model.search.DiscoveryRequest
 import io.github.rupakc.travelplanner.core.model.search.DiscoveryResponse
 import io.github.rupakc.travelplanner.core.model.search.FareCalendar
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetails
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsRequest
 import io.github.rupakc.travelplanner.core.model.search.LayoverPlan
 import io.github.rupakc.travelplanner.core.model.search.LayoverRequest
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
@@ -197,6 +199,11 @@ interface SearchApi {
     suspend fun layover(
         @Body body: LayoverRequest,
     ): LayoverPlan
+
+    @POST("api/layover/details")
+    suspend fun layoverDetails(
+        @Body body: LayoverDetailsRequest,
+    ): LayoverDetails
 
     /** TravelSearchRequest + `itinerary` (+ optional flights/visa/weather). */
     @POST("api/stress-test")

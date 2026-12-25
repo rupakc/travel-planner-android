@@ -83,4 +83,14 @@ class JourneyFlagsTest {
         val absent = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true}}""")
         assertFalse(JourneyFlags(absent).workspaceV2)
     }
+
+    @Test
+    fun `layover details is on only when the backend says so`() {
+        val on = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true,"layover_details":true}}""")
+        assertTrue(JourneyFlags(on).layoverDetails)
+        val off = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"layover_details":false}}""")
+        assertFalse(JourneyFlags(off).layoverDetails)
+        val absent = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true}}""")
+        assertFalse(JourneyFlags(absent).layoverDetails)
+    }
 }

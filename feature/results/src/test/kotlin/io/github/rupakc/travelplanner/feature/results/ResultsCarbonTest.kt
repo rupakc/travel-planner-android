@@ -3,6 +3,8 @@ package io.github.rupakc.travelplanner.feature.results
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.rupakc.travelplanner.core.common.AppClock
+import io.github.rupakc.travelplanner.core.common.AppError
+import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState
 import io.github.rupakc.travelplanner.core.domain.carbon.CarbonDiet
@@ -18,6 +20,7 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeFareCalendarReposito
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFareWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFeatureVisibility
 import io.github.rupakc.travelplanner.core.testing.fake.FakeHealthRepository
+import io.github.rupakc.travelplanner.core.testing.fake.FakeJourneyFlagsRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakePlanJourney
 import io.github.rupakc.travelplanner.core.testing.fake.FakePriceWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeQuickWatch
@@ -76,6 +79,7 @@ class ResultsCarbonTest {
             journey = FakePlanJourney().journey,
             quickWatcher = FakeQuickWatch().watcher,
             carbon = carbon,
+            journeyFlags = FakeJourneyFlagsRepository(),
         )
 
     @Test
@@ -123,5 +127,46 @@ class ResultsCarbonTest {
                 cancelAndIgnoreRemainingEvents()
             }
             assertEquals("\"vegetarian\"", carbon.requests.last()["diet"].toString())
+        }
+
+    @Test
+    fun `layover details opens, requests the right airport and surfaces the result`() =
+        runTest(timeout = 30.seconds) {
+            val ref = LayoverRef(airportCode = "ICN", city = "Seoul", durationHours = 3.0, legKey = "out|JFK-ICN")
+            search.layoverDetailsResult =
+                AppResult.Success(io.github.rupakc.travelplanner.core.model.search.LayoverDetails(overview = "Relax airside."))
+            val vm = vm()
+            vm.state.test {
+                search.start(request)
+                main.testDispatcher.scheduler.advanceUntilIdle()
+                vm.onEvent(ResultsEvent.OpenLayoverDetails(ref))
+                main.testDispatcher.scheduler.advanceUntilIdle()
+                val s = expectMostRecentItem()
+                assertEquals(LoadStatus.DONE, s.layoverDetails?.status)
+                assertEquals("Relax airside.", s.layoverDetails?.details?.overview)
+                cancelAndIgnoreRemainingEvents()
+            }
+            val sent = search.layoverDetailsCalls.single()
+            assertEquals("ICN", sent.airportCode)
+            assertEquals(180, sent.layoverMinutes)
+            assertEquals("Seoul", sent.city)
+        }
+
+    @Test
+    fun `layover details surfaces an error and clears on close`() =
+        runTest(timeout = 30.seconds) {
+            val ref = LayoverRef(airportCode = "ICN", legKey = "out|JFK-ICN")
+            search.layoverDetailsResult = AppResult.Failure(AppError.Network())
+            val vm = vm()
+            vm.state.test {
+                search.start(request)
+                main.testDispatcher.scheduler.advanceUntilIdle()
+                vm.onEvent(ResultsEvent.OpenLayoverDetails(ref))
+                main.testDispatcher.scheduler.advanceUntilIdle()
+                assertEquals(LoadStatus.ERROR, expectMostRecentItem().layoverDetails?.status)
+                vm.onEvent(ResultsEvent.CloseLayoverDetails)
+                assertEquals(null, expectMostRecentItem().layoverDetails)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 }

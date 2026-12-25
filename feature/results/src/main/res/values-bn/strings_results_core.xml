@@ -57,6 +57,14 @@
     <string name="results_layover_make_most">✨ সময়টা কাজে লাগান</string>
     <string name="results_layover_stop">🛬 %1$s-এ বিরতি</string>
     <string name="results_layover_title">✈️ %2$s-এ %1$s ঘণ্টার লেওভার</string>
+    <string name="results_layover_details_a11y">%1$s-এর লেওভার বিবরণ</string>
+    <string name="results_layover_details_title">লেওভার বিবরণ</string>
+    <string name="results_layover_details_subtitle_hours">%2$s-এ %1$s ঘণ্টার লেওভার</string>
+    <string name="results_layover_details_loading">লেওভার বিবরণ লোড হচ্ছে…</string>
+    <string name="results_layover_details_error">এই মুহূর্তে লেওভার বিবরণ লোড করা গেল না — অনুগ্রহ করে আবার চেষ্টা করুন।</string>
+    <string name="results_layover_details_general">সাধারণ নির্দেশনা — সূত্র দেখুন</string>
+    <string name="results_layover_details_sources">সূত্র</string>
+    <string name="results_layover_details_source_a11y">সূত্র %1$s খুলুন</string>
     <string name="results_less">কম</string>
     <string name="results_hide_details">বিবরণ লুকান</string>
     <string name="results_loading_activities">করার মতো কাজ খোঁজা হচ্ছে…</string>

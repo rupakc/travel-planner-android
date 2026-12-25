@@ -65,6 +65,11 @@ sealed interface PlanItem {
         override val key: String get() = option.name.orEmpty()
     }
 
+    /** A layover's details (`selections.layovers`); dedupe by airport + leg ([LayoverPick.dedupeKey]). */
+    data class LayoverItem(val pick: LayoverPick) : PlanItem {
+        override val key: String get() = pick.dedupeKey
+    }
+
     /** Dedupe by slot `key` ("<day>-<time_of_day>"). */
     data class SlotItem(val slot: ItinerarySlot) : PlanItem {
         override val key: String get() = slot.key.orEmpty()
@@ -117,6 +122,10 @@ object PlanSelectionRules {
 
             is PlanItem.TransportItem -> {
                 selections.gettingAround.any { it.name == item.option.name }
+            }
+
+            is PlanItem.LayoverItem -> {
+                selections.layovers.any { it.dedupeKey == item.pick.dedupeKey }
             }
 
             is PlanItem.SlotItem -> {
@@ -172,6 +181,10 @@ object PlanSelectionRules {
 
             is PlanItem.TransportItem -> {
                 selections.copy(gettingAround = selections.gettingAround.toggled(item.option, selected) { it.name })
+            }
+
+            is PlanItem.LayoverItem -> {
+                selections.copy(layovers = selections.layovers.toggled(item.pick, selected) { it.dedupeKey })
             }
 
             is PlanItem.SlotItem -> {

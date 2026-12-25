@@ -16,6 +16,7 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeFareCalendarReposito
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFareWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFeatureVisibility
 import io.github.rupakc.travelplanner.core.testing.fake.FakeHealthRepository
+import io.github.rupakc.travelplanner.core.testing.fake.FakeJourneyFlagsRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakePlanJourney
 import io.github.rupakc.travelplanner.core.testing.fake.FakePriceWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeQuickWatch
@@ -77,6 +78,7 @@ class ResultsBudgetReplanTest {
             journey = FakePlanJourney().journey,
             quickWatcher = FakeQuickWatch().watcher,
             carbon = FakeCarbonRepository(),
+            journeyFlags = FakeJourneyFlagsRepository(),
         )
 
     @Test

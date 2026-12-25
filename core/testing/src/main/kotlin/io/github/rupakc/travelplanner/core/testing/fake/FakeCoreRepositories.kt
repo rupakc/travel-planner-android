@@ -19,6 +19,8 @@ import io.github.rupakc.travelplanner.core.model.reference.Nationality
 import io.github.rupakc.travelplanner.core.model.search.ActivityFilters
 import io.github.rupakc.travelplanner.core.model.search.FlightFilters
 import io.github.rupakc.travelplanner.core.model.search.HotelFilters
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetails
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsRequest
 import io.github.rupakc.travelplanner.core.model.search.LayoverPlan
 import io.github.rupakc.travelplanner.core.model.search.LayoverRequest
 import io.github.rupakc.travelplanner.core.model.search.SearchResultsState
@@ -51,6 +53,14 @@ import kotlinx.serialization.json.JsonObject
 val NotStubbed: AppResult.Failure = AppResult.Failure(AppError.Unknown("not stubbed"))
 
 val TestUser = User(username = "alice", isAdmin = false, requiresPasswordChange = false, email = null)
+
+/** Fake `/api/config` feature gates: returns [flags] (default everything off). */
+class FakeJourneyFlagsRepository(
+    var flags: io.github.rupakc.travelplanner.core.domain.server.JourneyFlags = io.github.rupakc.travelplanner.core.domain.server.JourneyFlags.OFF,
+) :
+    io.github.rupakc.travelplanner.core.data.repository.JourneyFlagsRepository {
+    override suspend fun flags(): io.github.rupakc.travelplanner.core.domain.server.JourneyFlags = flags
+}
 
 /** Fake auth: [sessionFlow] drives [session]; login succeeds with [loginResult] and stores a session. */
 class FakeAuthRepository(initial: Session? = null) : AuthRepository {
@@ -109,6 +119,10 @@ class FakeSearchRepository(var events: List<SearchEvent> = Fixtures.searchEvents
     var activitiesResult: AppResult<ActivitiesData> = NotStubbed
     var stressTestResult: AppResult<StressTestData> = NotStubbed
     var layoverResult: AppResult<LayoverPlan> = NotStubbed
+    var layoverDetailsResult: AppResult<LayoverDetails> = NotStubbed
+
+    /** Every `layoverDetails` request, in order. */
+    val layoverDetailsCalls = mutableListOf<LayoverDetailsRequest>()
     var syncResult: AppResult<JsonObject> = AppResult.Success(EmptyJsonObject)
     var airports: List<Airport> = emptyList()
 
@@ -188,6 +202,11 @@ class FakeSearchRepository(var events: List<SearchEvent> = Fixtures.searchEvents
     override suspend fun stressTest(payload: StressTestPayload) = stressTestResult
 
     override suspend fun layover(request: LayoverRequest) = layoverResult
+
+    override suspend fun layoverDetails(request: LayoverDetailsRequest): AppResult<LayoverDetails> {
+        layoverDetailsCalls += request
+        return layoverDetailsResult
+    }
 
     override suspend fun searchSync(request: TravelSearchRequest) = syncResult
 

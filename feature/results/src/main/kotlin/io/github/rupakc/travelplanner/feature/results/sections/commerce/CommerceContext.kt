@@ -26,6 +26,8 @@ data class CommerceContext(
     val weather: WeatherData? = null,
     val fareCalendar: FareCalendarUi = FareCalendarUi(),
     val watches: WatchesUi = WatchesUi(),
+    /** `features.layover_details`: show the "Layover Details" info icon on every flight with a layover. */
+    val layoverDetailsEnabled: Boolean = false,
     val onEvent: (ResultsEvent) -> Unit = {},
 )
 

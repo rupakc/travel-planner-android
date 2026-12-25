@@ -2,6 +2,7 @@
 <resources>
     <string name="plan_title">मेरी यात्राएँ</string>
     <string name="plan_search_hint">नाम या गंतव्य से यात्राएँ खोजें</string>
+    <string name="plan_cat_layovers">लेओवर</string>
     <string name="plan_search_clear">खोज साफ़ करें</string>
     <string name="plan_filter_group">यात्राएँ फ़िल्टर करें</string>
     <string name="plan_filter_upcoming">आगामी</string>

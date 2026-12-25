@@ -13,6 +13,8 @@ import io.github.rupakc.travelplanner.core.model.reference.Nationality
 import io.github.rupakc.travelplanner.core.model.search.ActivityFilters
 import io.github.rupakc.travelplanner.core.model.search.FlightFilters
 import io.github.rupakc.travelplanner.core.model.search.HotelFilters
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetails
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsRequest
 import io.github.rupakc.travelplanner.core.model.search.LayoverPlan
 import io.github.rupakc.travelplanner.core.model.search.LayoverRequest
 import io.github.rupakc.travelplanner.core.model.search.SearchResultsState
@@ -202,6 +204,9 @@ class SearchRepositoryImpl
         }
 
         override suspend fun layover(request: LayoverRequest): AppResult<LayoverPlan> = apiCall { searchApi.layover(request) }
+
+        override suspend fun layoverDetails(request: LayoverDetailsRequest): AppResult<LayoverDetails> =
+            apiCall { searchApi.layoverDetails(request) }
 
         override suspend fun searchSync(request: TravelSearchRequest): AppResult<JsonObject> = apiCall { searchApi.searchSync(request) }
 

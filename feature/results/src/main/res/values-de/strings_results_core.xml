@@ -57,6 +57,14 @@
     <string name="results_layover_make_most">✨ Die Zeit sinnvoll nutzen</string>
     <string name="results_layover_stop">🛬 Stopp in %1$s</string>
     <string name="results_layover_title">✈️ %1$s Std. Zwischenstopp in %2$s</string>
+    <string name="results_layover_details_a11y">Zwischenstopp-Details für %1$s</string>
+    <string name="results_layover_details_title">Zwischenstopp-Details</string>
+    <string name="results_layover_details_subtitle_hours">%1$s Std. Zwischenstopp in %2$s</string>
+    <string name="results_layover_details_loading">Zwischenstopp-Details werden geladen…</string>
+    <string name="results_layover_details_error">Die Zwischenstopp-Details konnten gerade nicht geladen werden – bitte versuche es erneut.</string>
+    <string name="results_layover_details_general">Allgemeine Hinweise – siehe Quellen</string>
+    <string name="results_layover_details_sources">Quellen</string>
+    <string name="results_layover_details_source_a11y">Quelle %1$s öffnen</string>
     <string name="results_less">Weniger</string>
     <string name="results_hide_details">Details ausblenden</string>
     <string name="results_loading_activities">Aktivitäten werden gesucht …</string>

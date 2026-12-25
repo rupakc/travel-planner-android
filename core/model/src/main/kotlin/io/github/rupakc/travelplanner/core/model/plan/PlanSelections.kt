@@ -55,6 +55,8 @@ data class PlanSelections(
     val placeFacts: List<PlaceFactPick> = emptyList(),
     val gettingAround: List<TransportOption> = emptyList(),
     val events: List<TravelEvent> = emptyList(),
+    /** `layovers` (Layover Details): written only when non-empty, like [placeFacts] (not in `EMPTY_SELECTIONS`). */
+    val layovers: List<LayoverPick> = emptyList(),
     /** `{ "<slotKey>": "text" }` */
     val itineraryNotes: Map<String, String> = emptyMap(),
     /** `{ "<slotKey>": {activity?, cost?, …} }` (inner keys UNVERIFIED beyond activity/cost). */
@@ -76,7 +78,7 @@ data class PlanSelections(
         get() =
             (if (flight != null) 1 else 0) + flights.size + (if (hotel != null) 1 else 0) + activities.size +
                 placesToSee.size + walkingTours.size + (if (sim != null) 1 else 0) + gettingAround.size + tips.size + placeFacts.size +
-                events.size + itinerarySlots.size + (if (packingList != null) 1 else 0)
+                events.size + layovers.size + itinerarySlots.size + (if (packingList != null) 1 else 0)
 
     val isEmpty: Boolean get() = count == 0
 
@@ -102,6 +104,7 @@ object SelectionKeys {
     const val PLACE_FACTS = "place_facts"
     const val GETTING_AROUND = "getting_around"
     const val EVENTS = "events"
+    const val LAYOVERS = "layovers"
     const val ITINERARY_NOTES = "itinerary_notes"
     const val ITINERARY_EDITS = "itinerary_edits"
     const val ITINERARY_SLOTS = "itinerary_slots"
@@ -122,6 +125,7 @@ object SelectionKeys {
             PLACE_FACTS,
             GETTING_AROUND,
             EVENTS,
+            LAYOVERS,
             ITINERARY_NOTES,
             ITINERARY_EDITS,
             ITINERARY_SLOTS,
@@ -158,6 +162,7 @@ object PlanSelectionsSerializer : KSerializer<PlanSelections> {
             placeFacts = decodeRawBackedList(PlaceFactPick.serializer(), obj[SelectionKeys.PLACE_FACTS], json),
             gettingAround = decodeRawBackedList(TransportOption.serializer(), obj[SelectionKeys.GETTING_AROUND], json),
             events = decodeRawBackedList(TravelEvent.serializer(), obj[SelectionKeys.EVENTS], json),
+            layovers = decodeRawBackedList(LayoverPick.serializer(), obj[SelectionKeys.LAYOVERS], json),
             itineraryNotes =
                 (obj[SelectionKeys.ITINERARY_NOTES] as? JsonObject)
                     ?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull?.let { k to it } }
@@ -193,6 +198,7 @@ object PlanSelectionsSerializer : KSerializer<PlanSelections> {
             if (value.placeFacts.isNotEmpty()) many(SelectionKeys.PLACE_FACTS, value.placeFacts, PlaceFactPick.serializer())
             many(SelectionKeys.GETTING_AROUND, value.gettingAround, TransportOption.serializer())
             many(SelectionKeys.EVENTS, value.events, TravelEvent.serializer())
+            if (value.layovers.isNotEmpty()) many(SelectionKeys.LAYOVERS, value.layovers, LayoverPick.serializer())
             put(SelectionKeys.ITINERARY_NOTES, JsonObject(value.itineraryNotes.mapValues { JsonPrimitive(it.value) }))
             put(SelectionKeys.ITINERARY_EDITS, JsonObject(value.itineraryEdits))
             many(SelectionKeys.ITINERARY_SLOTS, value.itinerarySlots, ItinerarySlot.serializer())

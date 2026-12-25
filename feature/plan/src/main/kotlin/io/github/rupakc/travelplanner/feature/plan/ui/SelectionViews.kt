@@ -35,12 +35,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
+import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.export.safeUrl
 import io.github.rupakc.travelplanner.core.domain.plan.BudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.CostCategory
 import io.github.rupakc.travelplanner.core.domain.plan.CostPart
 import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
+import io.github.rupakc.travelplanner.core.model.plan.LayoverPick
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.ui.PriceText
 import io.github.rupakc.travelplanner.core.ui.facts.SelectedPlaceFact
@@ -78,6 +80,7 @@ internal fun PlanCategory.title(): String =
             PlanCategory.TIPS -> R.string.plan_cat_tips
             PlanCategory.PLACE_FACTS -> R.string.plan_cat_place_facts
             PlanCategory.EVENTS -> R.string.plan_cat_events
+            PlanCategory.LAYOVERS -> R.string.plan_cat_layovers
             PlanCategory.NOTES -> R.string.plan_cat_notes
             PlanCategory.ITINERARY_SLOTS -> R.string.plan_cat_itinerary
             PlanCategory.PACKING_LIST -> R.string.plan_cat_packing
@@ -149,8 +152,11 @@ private fun SelectionRow(
     ) {
         Column(Modifier.weight(1f).padding(top = TravelTheme.spacing.sm), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
             val fact = entry.fact
+            val layover = entry.layover
             if (fact != null) {
                 SelectedPlaceFact(fact, onOpenLink)
+            } else if (layover != null) {
+                SelectedLayover(layover, onOpenLink)
             } else {
                 entryOverline(entry)?.let {
                     Text(it, style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.primary)
@@ -175,6 +181,32 @@ private fun SelectionRow(
         if (onRemove != null && removal != null) {
             TpIconButton(onClick = { onRemove(removal, entry.title) }, tid = "plan.plan_remove_a11y") {
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.plan_remove_a11y, title))
+            }
+        }
+    }
+}
+
+/** A layover kept in My Plan: title, summary, a few bullets and its verifiable source links (Layover Details). */
+@Composable
+private fun SelectedLayover(layover: LayoverPick, onOpenLink: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+        Text(
+            layover.title ?: stringResource(R.string.plan_cat_layovers),
+            style = TravelTheme.typography.bodyLarge,
+        )
+        layover.summary?.takeIf(String::isNotBlank)?.let {
+            Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+        }
+        layover.bullets.filter(String::isNotBlank).forEach {
+            Text("• $it", style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+        }
+        layover.sources.forEach { source ->
+            val url = safeUrl(source.url)
+            val label = listOfNotNull(source.title, source.publisher).firstOrNull()?.takeIf(String::isNotBlank)
+            if (url != null && label != null) {
+                TpTextButton(onClick = { onOpenLink(url) }, tid = "plan.layover_source") {
+                    Text(label, style = TravelTheme.typography.labelMedium)
+                }
             }
         }
     }

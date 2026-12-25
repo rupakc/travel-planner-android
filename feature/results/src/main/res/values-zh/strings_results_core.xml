@@ -57,6 +57,14 @@
     <string name="results_layover_make_most">✨ 充分利用这段时间</string>
     <string name="results_layover_stop">🛬 停留于%1$s</string>
     <string name="results_layover_title">✈️ 在%2$s中转 %1$s 小时</string>
+    <string name="results_layover_details_a11y">%1$s 的中转详情</string>
+    <string name="results_layover_details_title">中转详情</string>
+    <string name="results_layover_details_subtitle_hours">在%2$s中转 %1$s 小时</string>
+    <string name="results_layover_details_loading">正在加载中转详情…</string>
+    <string name="results_layover_details_error">暂时无法加载中转详情 — 请重试。</string>
+    <string name="results_layover_details_general">一般指引 — 请查看来源</string>
+    <string name="results_layover_details_sources">来源</string>
+    <string name="results_layover_details_source_a11y">打开来源 %1$s</string>
     <string name="results_less">收起</string>
     <string name="results_hide_details">隐藏详情</string>
     <string name="results_loading_activities">正在发现好玩的活动…</string>

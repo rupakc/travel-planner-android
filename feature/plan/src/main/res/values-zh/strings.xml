@@ -2,6 +2,7 @@
 <resources>
     <string name="plan_title">我的行程</string>
     <string name="plan_search_hint">按名称或目的地搜索行程</string>
+    <string name="plan_cat_layovers">中转</string>
     <string name="plan_search_clear">清除搜索</string>
     <string name="plan_filter_group">筛选行程</string>
     <string name="plan_filter_upcoming">即将出行</string>
