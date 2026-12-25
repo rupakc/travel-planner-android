@@ -36,7 +36,12 @@ data class CopilotChip(
     val args: JsonObject? = null,
     val confirm: Boolean = false,
     @SerialName("confirm_text") val confirmText: String? = null,
-    /** Not on the wire for the chip itself; the reducer copies it from the turn's `confirm_required` event. */
+    /**
+     * The token to send back with `action{}` on confirm. The server often mints it directly onto a confirm:true
+     * chip (the action_chips path, e.g. the "Undo" chip of add_best_value_package, whose turn emits no
+     * `confirm_required`), so it IS read off the wire. When a chip arrives without one (the propose path, where the
+     * token rode on a separate `confirm_required` event), the reducer pairs it in. Null for a read-only tool.
+     */
     @SerialName("confirm_token") val confirmToken: String? = null,
 ) {
     /** The prompt a question chip sends when tapped (never blank: falls back to the label). */

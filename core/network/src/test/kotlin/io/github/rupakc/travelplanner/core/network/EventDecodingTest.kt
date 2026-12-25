@@ -136,7 +136,24 @@ class EventDecodingTest {
         assertEquals(ChipKind.QUESTION, chips.chips[0].kind)
         assertEquals(ChipKind.ACTION, chips.chips[1].kind)
         assertTrue(chips.chips[1].confirm)
+        // No confirm_token on the wire here → paired in later by the reducer from the confirm_required event.
         assertNull(chips.chips[1].confirmToken)
+    }
+
+    @Test
+    fun `an action chip carrying an inline confirm_token keeps it (action_chips path)`() {
+        // add_best_value_package's "Undo" chip: the token is minted onto the chip and the turn emits no
+        // confirm_required, so the token must be read straight off the chip (web parity).
+        val chips =
+            EventDecoder.decodeChat(
+                """{"type":"chips","chips":[
+                  {"id":"undo","kind":"action","label":"Undo","tool":"remove_from_plan","args":{"field":"all"},
+                   "confirm":true,"confirm_text":"Undo the best-value package?","confirm_token":"tok-inline"}
+                ]}""",
+            ) as ChatEvent.Chips
+        val undo = chips.chips.single()
+        assertEquals("tok-inline", undo.confirmToken)
+        assertEquals("tok-inline", undo.toAction()?.confirmToken)
     }
 
     @Test

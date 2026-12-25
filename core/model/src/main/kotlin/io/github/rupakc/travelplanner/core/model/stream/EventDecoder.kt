@@ -253,6 +253,10 @@ object EventDecoder {
             args = obj["args"] as? JsonObject,
             confirm = obj.bool("confirm") ?: false,
             confirmText = obj.string("confirm_text"),
+            // The server may mint the token directly onto a confirm:true chip (the action_chips path, e.g. the
+            // "Undo" chip of add_best_value_package, which emits no confirm_required). Read it; the reducer still
+            // pairs in a token from a confirm_required event for chips that arrive without one (the propose path).
+            confirmToken = obj.string("confirm_token"),
         )
     }
 }

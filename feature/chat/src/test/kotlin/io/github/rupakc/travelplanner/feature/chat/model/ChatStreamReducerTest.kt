@@ -184,6 +184,38 @@ class ChatStreamReducerTest {
     }
 
     @Test
+    fun `an inline confirm token on a chip survives a turn with no confirm_required (action_chips path)`() {
+        // add_best_value_package executed: tool_result (+plan_action) → delta → chips → done, where the "Undo" chip
+        // carries its own confirm_token (no confirm_required is emitted). The reducer must not drop or null it.
+        val args = TravelJson.parseToJsonElement("""{"field":"all"}""") as JsonObject
+        val undo =
+            CopilotChip(
+                id = "undo",
+                kind = ChipKind.ACTION,
+                label = "Undo",
+                tool = "remove_from_plan",
+                args = args,
+                confirm = true,
+                confirmText = "Undo the best-value package?",
+                confirmToken = "tok-inline",
+            )
+        val turn =
+            fold(
+                listOf(
+                    ChatEvent.ToolResult("t1", "add_best_value_package", ok = true, data = null, summary = "Added 5 items"),
+                    ChatEvent.PlanAction(null, "all", null),
+                    ChatEvent.Delta("Added the best-value package."),
+                    ChatEvent.Chips(listOf(undo)),
+                    ChatEvent.Done,
+                ),
+            ).turn
+        val chip = turn.chips.single()
+        assertEquals("tok-inline", chip.confirmToken)
+        assertEquals("tok-inline", chip.toAction()?.confirmToken)
+        assertTrue(turn.confirms.isEmpty())
+    }
+
+    @Test
     fun `a confirm_required with no chips still yields a confirm chip at finish`() {
         val args = TravelJson.parseToJsonElement("""{"name":"My Trip"}""") as JsonObject
         val turn =

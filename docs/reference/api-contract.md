@@ -356,7 +356,7 @@ when the user tapped an ACTION/confirm chip; it echoes the exact `tool`/`args`/
 | `tool_proposed` | `id, tool, args, side_effect` | the co-pilot chose a tool |
 | `tool_result` | `id, tool, ok, data, summary` | a read-only tool ran, or a confirmed side-effect executed (plan mutations ALSO emit `plan_action`) |
 | `confirm_required` | `id, tool, args, label, confirm_text, confirm_token, expires_in` | show a confirm affordance; on accept, re-POST `/api/chat` with `action{tool,args,confirm_token}` |
-| `chips` | `chips:[ {id, kind:"question"|"action", label, prompt?(question), tool?,args?,confirm?,confirm_text?(action)} ]` | typed follow-up chips; `label`/`confirm_text` are server-localized, render as-is |
+| `chips` | `chips:[ {id, kind:"question"|"action", label, prompt?(question), tool?,args?,confirm?,confirm_text?,confirm_token?(action)} ]` | typed follow-up chips; `label`/`confirm_text` are server-localized, render as-is. A confirm:true chip MAY carry `confirm_token` inline (the `action_chips` path, e.g. add_best_value_package's "Undo" — that turn emits no `confirm_required`); read it off the chip. When a confirm chip arrives without a token, pair it from the turn's `confirm_required` event (the propose path). |
 
 `chips` supersedes `suggestions` when both arrive in a turn (dedup: prefer `chips`). The
 server still emits `suggestions` and `plan_action` for back-compat. Chips are
