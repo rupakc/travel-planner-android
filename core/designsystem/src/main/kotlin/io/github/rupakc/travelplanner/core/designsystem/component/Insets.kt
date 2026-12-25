@@ -6,7 +6,12 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /**
  * Bottom navigation-bar inset for a control that docks or floats at the bottom edge of the screen (a FAB, a docked
@@ -33,3 +38,18 @@ fun Modifier.bottomBarInsets(): Modifier = windowInsetsPadding(WindowInsets.navi
  */
 @Composable
 fun Modifier.bottomInputBarInsets(): Modifier = windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+
+/**
+ * The height of the current screen's own bottom bar (e.g. the results "My Plan" bar) — its full height including the
+ * navigation-bar inset it already clears, measured and published by that bar, or `0.dp` when the screen has none.
+ *
+ * The app shell provides one shared holder around both the screen content and its floating launchers (the co-pilot and
+ * feedback FABs). A screen's bottom bar writes its measured height into [MutableState.value]; the launchers read it and
+ * sit ABOVE the bar instead of floating over its content (which hid the My Plan count/total). The holder flows down to
+ * the launchers through this local even though the bar is not their ancestor — they are siblings under the shell.
+ *
+ * The default is an inert holder (writes ignored, reads `0.dp`) so a bar previewed or tested outside the shell is a
+ * no-op. A bar must reset the value to `0.dp` when it leaves composition so a later screen without a bar reads zero.
+ */
+val LocalContentBottomBarHeight: androidx.compose.runtime.ProvidableCompositionLocal<MutableState<Dp>> =
+    staticCompositionLocalOf { mutableStateOf(0.dp) }

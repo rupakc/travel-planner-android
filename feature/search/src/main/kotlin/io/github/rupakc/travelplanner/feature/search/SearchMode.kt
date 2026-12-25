@@ -6,7 +6,10 @@ import io.github.rupakc.travelplanner.core.model.navigation.SearchModes
 /** The four Search modes (web segmented toggle), in display order; [feature] = the optional surface that hides the chip. */
 enum class SearchMode(val routeValue: String, val feature: FeatureId?) {
     KNOWN(SearchModes.KNOWN, null),
-    SURPRISE(SearchModes.SURPRISE, FeatureId.SURPRISE_ME),
+
+    // Surprise me is always offered, like the web, which never gates its Explore mode. Parity (constitution §9)
+    // outweighs the §6.3 personalisation here: the web shows all four mode buttons unconditionally.
+    SURPRISE(SearchModes.SURPRISE, null),
     COMPARE(SearchModes.COMPARE, FeatureId.COMPARE),
     IMPORT(SearchModes.IMPORT, FeatureId.IMPORT_LINK),
     ;

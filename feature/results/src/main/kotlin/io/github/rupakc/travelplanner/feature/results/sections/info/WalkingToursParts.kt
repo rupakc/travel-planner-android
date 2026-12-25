@@ -117,7 +117,7 @@ private fun TourCard(tour: WalkingTour, selected: Boolean, onToggle: () -> Unit,
 
 /** Builds the [DetailContent] for a walking tour's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun tourDetail(tour: WalkingTour): DetailContent {
+internal fun tourDetail(tour: WalkingTour): DetailContent {
     val rating = tour.rating?.let { stringResource(R.string.info_rating, it.plain()) }
     val facts =
         detailFacts(

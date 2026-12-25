@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -48,6 +51,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import io.github.rupakc.travelplanner.core.designsystem.component.LocalContentBottomBarHeight
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
@@ -92,11 +97,17 @@ import io.github.rupakc.travelplanner.feature.results.RemixUi
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
 import io.github.rupakc.travelplanner.feature.results.sections.LocalSelections
 import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
+import io.github.rupakc.travelplanner.feature.results.sections.activityDetail
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.flightBookingTargets
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.isOneWay
 import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
-import io.github.rupakc.travelplanner.feature.results.sections.info.tourAboutRows
+import io.github.rupakc.travelplanner.feature.results.sections.flightDetail
+import io.github.rupakc.travelplanner.feature.results.sections.hotelDetail
+import io.github.rupakc.travelplanner.feature.results.sections.info.placeDetail
+import io.github.rupakc.travelplanner.feature.results.sections.info.tourDetail
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -239,23 +250,57 @@ private fun PackageRow(entry: PackageItem, onOpenLink: (String) -> Unit, onEvent
     }
 }
 
-/** Builds a compact [DetailContent] for a best-value package row (name, price and the reason it was picked). */
+/**
+ * The detail sheet for a best-value package row — the SAME rich content the item shows in its own Discover section
+ * (web parity, item 10). Per type we reuse that section's detail builder on the stored item, so Flights, Hotels,
+ * Activities, Free walking tours and Places to see all carry their full facts instead of a stub. A SIM plan (which
+ * has no section detail sheet to mirror) and any other type fall back to a compact price-and-reason sheet.
+ */
 @Composable
-private fun packageDetail(entry: PackageItem): DetailContent {
+private fun packageDetail(entry: PackageItem): DetailContent =
+    when (val item = entry.item) {
+        is PlanItem.FlightItem -> {
+            val flight = item.flight
+            val name =
+                listOfNotNull(flight.airlineName, flight.flightNo).joinToString(" ")
+                    .ifBlank { stringResource(R.string.results_flight_fallback_name) }
+            flightDetail(flight, name, flight.isOneWay, flightBookingTargets(flight))
+        }
+
+        is PlanItem.HotelItem -> {
+            hotelDetail(item.hotel)
+        }
+
+        is PlanItem.ActivityItem -> {
+            activityDetail(item.activity)
+        }
+
+        is PlanItem.WalkingTourItem -> {
+            tourDetail(item.tour)
+        }
+
+        is PlanItem.PlaceItem -> {
+            placeDetail(item.place)
+        }
+
+        else -> {
+            compactPackageDetail(entry)
+        }
+    }
+
+/** Fallback detail sheet (name, price and the reason it was picked) for a package row whose type has no section sheet. */
+@Composable
+private fun compactPackageDetail(entry: PackageItem): DetailContent {
     val (name, href, price) = describe(entry)
-    val visit = entry.item is PlanItem.PlaceItem
     val facts = detailFacts(listOf(stringResource(R.string.detail_f_price) to price))
-    // A walking tour shows the same complete About as its own section (provider text, then any labelled AI text).
-    val tour = (entry.item as? PlanItem.WalkingTourItem)?.tour
-    val about = if (tour != null) tourAboutRows(tour, summary = false) else emptyList()
     val reason = DetailRow.Paragraph(null, reasonText(entry.reason))
     return DetailContent(
         title = name,
         subtitle = price,
         accent = TravelTheme.sectionAccents[entry.sectionId()].bar,
-        rows = listOf<DetailRow>(facts) + about + listOf(reason),
+        rows = listOf<DetailRow>(facts, reason),
         bookingUrl = href,
-        bookingLabel = stringResource(if (visit) R.string.detail_visit else R.string.detail_book),
+        bookingLabel = stringResource(R.string.detail_book),
     )
 }
 
@@ -731,7 +776,18 @@ internal fun PlanBar(plan: PlanSummary, onOpen: () -> Unit, modifier: Modifier =
     val budget =
         plan.budget?.let { budgetStatusLabel(it) }
     val colors = TravelTheme.colors
-    Surface(modifier.fillMaxWidth(), color = colors.inverseSurface, contentColor = colors.inverseOnSurface, tonalElevation = TravelTheme.spacing.xs) {
+    // Publish our height so the shell's feedback launcher sits above this bar instead of over the count/total (item 7).
+    val density = LocalDensity.current
+    val barHeight = LocalContentBottomBarHeight.current
+    DisposableEffect(Unit) { onDispose { barHeight.value = 0.dp } }
+    Surface(
+        modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { barHeight.value = with(density) { it.size.height.toDp() } },
+        color = colors.inverseSurface,
+        contentColor = colors.inverseOnSurface,
+        tonalElevation = TravelTheme.spacing.xs,
+    ) {
         Row(
             // Edge-to-edge: keep the inverseSurface colour behind the system nav bar, but lift the
             // bar's content above it so the count/total/button are never hidden behind the nav buttons.

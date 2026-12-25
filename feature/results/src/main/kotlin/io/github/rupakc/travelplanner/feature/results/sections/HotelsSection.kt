@@ -160,7 +160,7 @@ internal fun HotelCard(hotel: Hotel, selected: Boolean, over: Boolean, actions: 
 
 /** Builds the [DetailContent] for a hotel's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun hotelDetail(hotel: Hotel): DetailContent {
+internal fun hotelDetail(hotel: Hotel): DetailContent {
     val price = hotel.pricePerNightUsd?.let { stringResource(R.string.results_hotel_per_night, localPrice(it)) }
     val rating = hotel.reviewScore?.let { stringResource(R.string.results_hotel_review, formatScore(it)) }
     val neighbourhood = hotel.neighborhood?.takeIf { it.isNotBlank() } ?: hotel.location

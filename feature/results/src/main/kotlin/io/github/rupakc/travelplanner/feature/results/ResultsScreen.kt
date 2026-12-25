@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -59,6 +60,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.rememberReduce
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState
 import io.github.rupakc.travelplanner.core.domain.itinerary.ItineraryMapRoute
+import io.github.rupakc.travelplanner.core.model.search.StreamPhase
 import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
@@ -71,7 +73,6 @@ import io.github.rupakc.travelplanner.core.ui.SectionFooterRow
 import io.github.rupakc.travelplanner.core.ui.SectionScrollAnchors
 import io.github.rupakc.travelplanner.core.ui.StreamingStatusAnnouncer
 import io.github.rupakc.travelplanner.core.ui.carbon.CarbonFootprintCard
-import io.github.rupakc.travelplanner.core.ui.journey.CompletenessMeter
 import io.github.rupakc.travelplanner.core.ui.map.ItineraryMap
 import io.github.rupakc.travelplanner.core.ui.rememberSectionScrollAnchors
 import io.github.rupakc.travelplanner.feature.results.replan.CarbonPlannerCard
@@ -104,6 +105,7 @@ import io.github.rupakc.travelplanner.feature.results.ui.destinationName
 import io.github.rupakc.travelplanner.feature.results.watch.WatchFareAction
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Width from which the screen switches to list | detail (Material expanded window class). */
@@ -111,10 +113,13 @@ private val EXPANDED_WIDTH = 840.dp
 private val LIST_PANE_WIDTH = 380.dp
 
 /**
- * Number of lazy items above the first section: summary, banner, remix ×2, best value, completeness, budget,
+ * Number of lazy items above the first section: summary, banner, remix ×2, best value, budget,
  * carbon, ease, search.
  */
-private const val HEADER_ITEMS = 10
+private const val HEADER_ITEMS = 9
+
+/** How long the one-shot "plan is ready" toast stays up (web parity: ~3s), fired from [ResultsScreen]. */
+private const val READY_TOAST_MS = 3000L
 
 /**
  * Stateless results screen. Compact: one scrolling column (summary → banners → tools →
@@ -135,6 +140,19 @@ fun ResultsScreen(
     workspaceV2: Boolean = false,
 ) {
     var sheet by rememberSaveable { mutableStateOf<FilterSheet?>(null) }
+    // Item 9 / web parity: the "your plan is ready" note is a one-shot toast, not a standing banner. It fires once
+    // when the live stream finishes (never for a restored snapshot), auto-dismisses after READY_TOAST_MS, and is
+    // anchored to the screen (not the scrolling list), so scrolling can never replay or flicker it. `planReadyToasted`
+    // is saved with the navigation entry, so a brand-new search toasts again while returning to a ready plan does not.
+    val planReadyMessage = stringResource(R.string.results_ready)
+    var planReadyToasted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.phase, state.fromSnapshot) {
+        if (state.phase != StreamPhase.DONE || state.fromSnapshot || planReadyToasted) return@LaunchedEffect
+        planReadyToasted = true
+        launch { snackbarHostState.showSnackbar(planReadyMessage, duration = SnackbarDuration.Indefinite) }
+        delay(READY_TOAST_MS)
+        snackbarHostState.currentSnackbarData?.dismiss()
+    }
     val commerce =
         CommerceContext(
             request = state.request,
@@ -362,7 +380,6 @@ private fun LazyListScope.headerItems(state: ResultsUiState, onEvent: (ResultsEv
     bannerItem(state, onEvent)
     remixItems(state, onEvent, withEase = false)
     bestValueItem(state, onEvent, actions)
-    completenessItem(state)
     budgetItem(state, onEvent)
     carbonItem(state, onEvent)
     easeItem(state)
@@ -420,13 +437,6 @@ private fun LazyListScope.bestValueItem(
                 BestValueCard(bv, onEvent, onOpenLink = actions::onOpenLink)
             }
         }
-    }
-}
-
-private fun LazyListScope.completenessItem(state: ResultsUiState) {
-    item(key = "completeness", contentType = "completeness") {
-        val meter = state.completeness
-        if (meter != null && state.hasResults) CompletenessMeter(meter)
     }
 }
 
@@ -500,7 +510,7 @@ private fun LazyListScope.searchItem(state: ResultsUiState, onEvent: (ResultsEve
 }
 
 /**
- * Workspace v2 (`features.workspace_v2`): the trip summary, stream banner, completeness meter and search stay above
+ * Workspace v2 (`features.workspace_v2`): the trip summary, stream banner and search stay above
  * a three-tab row; each tab shows only its own sections (the cards, filters and plan selection are the classic ones).
  * Discover leads with Travel Ease and the remix tools then flights; Itinerary Studio follows the timeline with the
  * best-value package, budget planner and carbon footprint. The selected tab survives rotation and process death.
@@ -524,7 +534,6 @@ private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Un
         ) {
             summaryItem(state)
             bannerItem(state, onEvent)
-            completenessItem(state)
             searchItem(state, onEvent)
             if (tab == WorkspaceTab.Discover) remixItems(state, onEvent, withEase = true)
             if (tabSections.isEmpty()) {

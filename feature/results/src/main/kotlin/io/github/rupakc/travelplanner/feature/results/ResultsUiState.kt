@@ -68,7 +68,11 @@ data class ResultsUiState(
     val hotelFilters: HotelFilters? = null,
     val activityFilters: ActivityFilters? = null,
     val source: ResultsSource = ResultsSource.NONE,
-    /** Plan completeness for the meter; null unless `features.trips` is on. */
+    /**
+     * Plan completeness; null unless `features.trips` is on. No longer rendered on the results page — the Plan
+     * Completeness meter was removed for parity with the web, which shows none there (it lives on the trip screen).
+     * Retained as plan state for the My Plan surface and future use.
+     */
     val completeness: io.github.rupakc.travelplanner.core.domain.journey.PlanCompleteness.Result? = null,
     /** Trip carbon footprint card; hidden unless `features.carbon` is on and the stream is done. */
     val carbon: io.github.rupakc.travelplanner.core.domain.carbon.CarbonCardState =

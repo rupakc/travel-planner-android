@@ -88,7 +88,6 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.formatDate
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.shortCity
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 private val SCORE_RING = 52.dp
 private val SCORE_RING_SM = 40.dp
@@ -98,7 +97,6 @@ private const val AMBER_MIN = 41
 private const val BORDER_ALPHA = 0.4f
 private const val TINT_ALPHA = 0.12f
 private const val PERCENT = 100
-private const val READY_TOAST_MS = 3000L
 private val GRADE_ORDER = listOf("green", "amber", "red")
 
 /** [place]'s display name: the city for an airport code [names] knows ("LIS" → "Lisbon"), else the text itself. */
@@ -158,18 +156,6 @@ internal fun TripSummary(state: ResultsUiState, modifier: Modifier = Modifier) {
 internal fun StreamBanner(state: ResultsUiState, onRetry: () -> Unit, onRunSaved: () -> Unit, modifier: Modifier = Modifier) {
     val total = SectionId.CORE.size
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    // The "ready" banner behaves like a toast (web parity): it shows when the stream
-    // completes and auto-hides ~3s later, or when dismissed, instead of staying forever.
-    var readyVisible by remember { mutableStateOf(false) }
-    LaunchedEffect(state.phase) {
-        if (state.phase == StreamPhase.DONE) {
-            readyVisible = true
-            delay(READY_TOAST_MS)
-            readyVisible = false
-        } else {
-            readyVisible = false
-        }
-    }
     when {
         state.canRunSavedSearch -> {
             Banner(stringResource(R.string.results_saved_no_results), PillTone.Info, modifier) {
@@ -194,16 +180,8 @@ internal fun StreamBanner(state: ResultsUiState, onRetry: () -> Unit, onRunSaved
             Banner(stringResource(R.string.results_planning, name), PillTone.Info, modifier.then(live), sub)
         }
 
-        state.phase == StreamPhase.DONE -> {
-            if (readyVisible) {
-                Banner(stringResource(R.string.results_ready), PillTone.Positive, modifier.then(live)) {
-                    TpIconButton(onClick = { readyVisible = false }, tid = "results.ready_dismiss") {
-                        Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.results_ready_dismiss))
-                    }
-                }
-            }
-        }
-
+        // StreamPhase.DONE shows no inline banner: the "plan is ready" note is a one-shot toast fired at the
+        // screen level (ResultsScreen), so scrolling the list never replays or flickers it (web parity).
         state.phase == StreamPhase.INTERRUPTED || state.phase == StreamPhase.CANCELLED -> {
             Banner(stringResource(R.string.results_interrupted), PillTone.Warning, modifier.then(live)) {
                 TpButton(stringResource(R.string.results_retry), onClick = onRetry, variant = TpButtonVariant.Tonal, tid = "results.results_retry")
@@ -474,18 +452,30 @@ internal fun TravelEaseBanner(data: ConfidenceData, modifier: Modifier = Modifie
 /** In-results search box ("easy to search and filter"): narrows cards across every section. */
 @Composable
 internal fun ResultsSearchField(query: String, hidden: Int, onQuery: (String) -> Unit, modifier: Modifier = Modifier) {
+    // The filter runs off the main thread (ResultsViewModel combines on Dispatchers.default and republishes via
+    // stateIn), so the `query` carried back in state trails each keystroke by a frame. A field bound straight to it
+    // drops characters and fights the cursor — the "can't type in the search bar" bug. This field is the ONLY writer
+    // of the query, so it holds the text locally for instant, smooth typing and forwards every change to [onQuery],
+    // which drives the filtering. We seed from `query` and, after process death restores the text while the view
+    // model's query has reset, re-apply it once so the visible filter matches what the box shows.
+    var text by rememberSaveable { mutableStateOf(query) }
+    LaunchedEffect(Unit) { if (text.isNotEmpty() && text != query) onQuery(text) }
     Column(modifier.fillMaxWidth()) {
         TpOutlinedTextField(
-            value = query,
-            onValueChange = onQuery,
+            value = text,
+            onValueChange = {
+                text = it
+                onQuery(it)
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = TravelShape.Input,
             label = { Text(stringResource(R.string.results_search_label)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = {
-                if (query.isNotEmpty()) {
+                if (text.isNotEmpty()) {
                     TpIconButton(onClick = {
+                        text = ""
                         onQuery("")
                     }, tid = "results.results_search_clear") { Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.results_search_clear)) }
                 }
@@ -493,7 +483,7 @@ internal fun ResultsSearchField(query: String, hidden: Int, onQuery: (String) ->
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             tid = "results.results_search_label",
         )
-        if (query.isNotBlank() && hidden > 0) {
+        if (text.isNotBlank() && hidden > 0) {
             Text(
                 pluralStringResource(R.plurals.results_search_hidden, hidden, hidden),
                 style = TravelTheme.typography.labelSmall,

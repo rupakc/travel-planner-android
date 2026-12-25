@@ -175,7 +175,7 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
 
 /** Builds the [DetailContent] for an activity's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun activityDetail(activity: Activity): DetailContent {
+internal fun activityDetail(activity: Activity): DetailContent {
     val name = activity.name.orEmpty()
     val price = activity.priceUsd?.let { if (it == 0.0) stringResource(R.string.results_free) else localPrice(it) }
     val duration =

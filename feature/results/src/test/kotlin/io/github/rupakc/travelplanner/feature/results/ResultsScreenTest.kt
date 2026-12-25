@@ -126,16 +126,35 @@ class ResultsScreenTest {
 
     private fun scrollTo(key: Any) = compose.onNodeWithTag("results_list").performScrollToKey(key)
 
+    /** Every section is collapsed by default (item 6); expand them all so the scroll-spy has tall content to track. */
+    private fun expandAllSections() {
+        vm.state.value.sections.forEach { vm.onEvent(ResultsEvent.ToggleSection(it.id)) }
+        compose.waitForIdle()
+    }
+
+    // The one-shot "plan is ready" toast (item 9) overlays the bottom of the content for ~3s after the stream finishes.
+    // A control that performScrollTo aligns to the viewport's bottom edge then sits under it, so a coordinate tap lands
+    // on the toast instead. Advancing the clock past the toast (as the real 3s timer would) clears it before tapping.
+    private fun dismissReadyToast() {
+        compose.mainClock.advanceTimeBy(3_500)
+        compose.waitForIdle()
+    }
+
     @Test
     fun `section header exposes expanded state and collapses on tap`() {
+        // Sections start collapsed (item 6): the header offers Expand, toggles to Collapse, and back.
         scrollTo("FLIGHTS")
-        compose.onNode(stateDescription("Collapse Flights")).performClick()
+        compose.onNode(stateDescription("Expand Flights")).performClick()
+        compose.waitForIdle()
+        compose.onNode(stateDescription("Collapse Flights")).assertExists().performClick()
         compose.waitForIdle()
         compose.onNode(stateDescription("Expand Flights")).assertExists()
     }
 
     @Test
     fun `add to plan and remove again`() {
+        vm.onEvent(ResultsEvent.ToggleSection(SectionId.HOTELS))
+        compose.waitForIdle()
         scrollTo("HOTELS")
         compose.onNode(hasContentDescription("Add Park Hyatt Tokyo to My Plan")).performClick()
         compose.waitForIdle()
@@ -147,6 +166,7 @@ class ResultsScreenTest {
 
     @Test
     fun `best value apply then undo`() {
+        dismissReadyToast()
         scrollTo("best_value")
         compose.onNodeWithText("Add all to My Plan").performScrollTo().assertIsEnabled().performClick()
         compose.waitForIdle()
@@ -173,6 +193,7 @@ class ResultsScreenTest {
 
     @Test
     fun `budget planner show only what fits is a switch`() {
+        dismissReadyToast()
         scrollTo("budget")
         val toggle =
             compose.onNode(
@@ -242,6 +263,7 @@ class ResultsScreenTest {
     fun `dragging during a jump animation hands the highlight back to the scroll spy`() {
         // Start deep in the list and jump to the last section; the drag pulls the list back up by about a screen,
         // so wherever the animation was cut, the list ends among the sections before Packing List.
+        expandAllSections()
         scrollTo("EMERGENCY_CARD")
         val target = jumpChip("Packing List")
         compose.mainClock.autoAdvance = false
@@ -262,6 +284,7 @@ class ResultsScreenTest {
     @Test
     fun `scroll spy selects the chip of the section in view and scrolls it into the row`() {
         compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab).and(selected(true))).assertCountEquals(0)
+        expandAllSections()
         scrollTo("HOTELS")
         compose.onNode(chip("Hotels")).assertIsDisplayed().assert(selected(true))
         jumpChip("Flights").assert(selected(false))
