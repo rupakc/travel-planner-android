@@ -63,4 +63,8 @@
     <string name="copilot_quick_rain">下雨了该怎么办？</string>
     <string name="copilot_quick_food">我应该尝试哪些当地美食？</string>
     <string name="copilot_quick_hidden">有哪些当地人喜爱的隐藏景点？</string>
+    <!-- Co-pilot v2: typed follow-up chips and tool activity -->
+    <string name="copilot_action_confirm">确认</string>
+    <string name="copilot_action_cancel">取消</string>
+    <string name="copilot_working">正在处理…</string>
 </resources>

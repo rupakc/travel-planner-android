@@ -9,11 +9,16 @@ import io.github.rupakc.travelplanner.core.data.plan.CurrentPlanStore
 import io.github.rupakc.travelplanner.core.data.repository.ChatRepository
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
 import io.github.rupakc.travelplanner.core.data.telemetry.Telemetry
+import io.github.rupakc.travelplanner.core.domain.chat.CopilotRequestContext
+import io.github.rupakc.travelplanner.core.domain.chat.applyPlanAction
 import io.github.rupakc.travelplanner.core.domain.telemetry.TelemetryRoutes
 import io.github.rupakc.travelplanner.core.model.chat.ChatMessage
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
+import io.github.rupakc.travelplanner.core.model.chat.CopilotAction
+import io.github.rupakc.travelplanner.core.model.chat.PageContext
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
+import io.github.rupakc.travelplanner.core.model.stream.ChatEvent
 import io.github.rupakc.travelplanner.feature.chat.model.ChatStreamReducer
 import io.github.rupakc.travelplanner.feature.chat.model.ChatTurn
 import io.github.rupakc.travelplanner.feature.chat.model.StreamState
@@ -98,6 +103,8 @@ class CoPilotViewModel
             when (event) {
                 is CoPilotEvent.Send -> send(event.text)
                 is CoPilotEvent.QuickAction -> prompts.forKey(event.key)?.let(::send)
+                is CoPilotEvent.AskChip -> send(event.prompt)
+                is CoPilotEvent.RunAction -> runAction(event.action)
                 CoPilotEvent.Stop -> streamJob?.cancel()
                 CoPilotEvent.OpenFullChat -> effects.trySend(CoPilotEffect.OpenFullChat)
                 is CoPilotEvent.AnnouncementShown -> announcement.update { if (it?.seq == event.seq) null else it }
@@ -111,11 +118,26 @@ class CoPilotViewModel
             val placeholder = ChatStreamReducer.start().turn.copy(id = nextId++)
             val history = transcript.value + user
             transcript.value = history + placeholder
-            streamJob = viewModelScope.launch { stream(request(history, intent), placeholder.id) }
+            streamJob = viewModelScope.launch { stream(request(history, intent = intent), placeholder.id) }
         }
 
-        /** The chat request: plain transcript (web sends role/content only), My Plan, the current sections and trip context. */
-        private fun request(history: List<ChatTurn>, intent: String? = null): ChatRequest {
+        /**
+         * A tool chip was invoked (Co-pilot v2): no new user message, just a streamed reply carrying `action{}`. A
+         * side-effect action already holds a valid [CopilotAction.confirmToken] from the inline confirm; a read-only
+         * one has none. The server re-checks the token, so a stale/forged action safely gets a refusal, not a mutation.
+         */
+        private fun runAction(action: CopilotAction) {
+            if (transcript.value.lastOrNull()?.streaming == true) return
+            val placeholder = ChatStreamReducer.start().turn.copy(id = nextId++)
+            val history = transcript.value
+            transcript.value = history + placeholder
+            // A confirmed action is the user executing it, so (unlike an ordinary message) its plan mutations are applied
+            // to the shared My Plan draft — the same effect as doing it in the UI. A read-only tool emits no plan_action.
+            streamJob = viewModelScope.launch { stream(request(history, action = action), placeholder.id, applyMutations = true) }
+        }
+
+        /** The chat request: plain transcript (web sends role/content only), My Plan, the current sections and v2 context. */
+        private fun request(history: List<ChatTurn>, intent: String? = null, action: CopilotAction? = null): ChatRequest {
             val current = search.current.value
             return ChatRequest(
                 messages =
@@ -126,14 +148,21 @@ class CoPilotViewModel
                 searchResults = current.sectionsJson(),
                 sessionContext = sessionContext(current.request),
                 intent = intent,
+                pageContext = CopilotRequestContext.pageContext(PageContext.ROUTE_RESULTS, PageContext.SURFACE_DRAWER, current.request),
+                clientCapabilities = CopilotRequestContext.CAPABILITIES,
+                action = action,
             )
         }
 
-        private suspend fun stream(request: ChatRequest, turnId: Long) {
+        private suspend fun stream(request: ChatRequest, turnId: Long, applyMutations: Boolean = false) {
             var state = ChatStreamReducer.start().let { it.copy(turn = it.turn.copy(id = turnId)) }
             try {
-                // Failures arrive as exceptions from the repository; the reducer folds the events, nothing else is applied.
+                // Failures arrive as exceptions from the repository; the reducer folds the events. For a confirmed
+                // action only, a `plan_action` is applied to the shared draft (otherwise the drawer is read-only).
                 chat.send(request).flowOn(dispatchers.io).collect { event ->
+                    if (applyMutations && event is ChatEvent.PlanAction) {
+                        planStore.setSelections(applyPlanAction(planStore.draft.value.selections, event))
+                    }
                     state = ChatStreamReducer.reduce(state, event)
                     replace(state.turn)
                 }

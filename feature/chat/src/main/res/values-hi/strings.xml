@@ -67,4 +67,8 @@
     <string name="copilot_quick_rain">बारिश हो तो मैं क्या करूँ?</string>
     <string name="copilot_quick_food">मुझे कौन-सा स्थानीय भोजन आज़माना चाहिए?</string>
     <string name="copilot_quick_hidden">क्या कोई छिपे हुए रत्न हैं जो स्थानीय लोगों को पसंद हैं?</string>
+    <!-- Co-pilot v2: typed follow-up chips and tool activity -->
+    <string name="copilot_action_confirm">पुष्टि करें</string>
+    <string name="copilot_action_cancel">रद्द करें</string>
+    <string name="copilot_working">इस पर काम हो रहा है…</string>
 </resources>

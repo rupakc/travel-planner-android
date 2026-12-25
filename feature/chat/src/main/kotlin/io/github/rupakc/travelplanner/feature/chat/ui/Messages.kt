@@ -103,11 +103,21 @@ internal fun AssistantMessage(
                 MarkdownText(body, onOpenLink = plan.onOpenLink, color = TravelTheme.colors.onSurface)
             }
             StatusLine(turn)
+            CoPilotToolActivity(running = turn.toolRunning && turn.streaming, summaries = turn.toolSummaries)
             if (turn.showsErrorCopy) ErrorCopy(turn)
             if (!turn.streaming) {
                 MessageActions(turn, body, onEvent)
-                val chips = parsed?.followUps.orEmpty() + turn.suggestions
-                if (chips.isNotEmpty()) SuggestionChips(chips.distinct()) { onEvent(ChatUiEvent.Send(it)) }
+                // Co-pilot v2 typed chips supersede the string suggestions/follow-ups when present (api-contract §5.2).
+                if (turn.chips.isNotEmpty()) {
+                    CoPilotChipRow(
+                        chips = turn.chips,
+                        onQuestion = { onEvent(ChatUiEvent.AskChip(it)) },
+                        onRunAction = { onEvent(ChatUiEvent.RunAction(it)) },
+                    )
+                } else {
+                    val chips = parsed?.followUps.orEmpty() + turn.suggestions
+                    if (chips.isNotEmpty()) SuggestionChips(chips.distinct()) { onEvent(ChatUiEvent.Send(it)) }
+                }
                 turn.importLink?.let { url ->
                     TpButton(
                         text = stringResource(R.string.chat_import_link),

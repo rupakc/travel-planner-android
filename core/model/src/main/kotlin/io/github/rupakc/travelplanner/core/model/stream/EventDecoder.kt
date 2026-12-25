@@ -1,6 +1,8 @@
 package io.github.rupakc.travelplanner.core.model.stream
 
 import io.github.rupakc.travelplanner.core.model.chat.ChatItinerary
+import io.github.rupakc.travelplanner.core.model.chat.ChipKind
+import io.github.rupakc.travelplanner.core.model.chat.CopilotChip
 import io.github.rupakc.travelplanner.core.model.chat.TripMapCity
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
@@ -77,6 +79,7 @@ object EventDecoder {
     @Suppress("CyclomaticComplexMethod")
     fun decodeChat(obj: JsonObject, json: Json = TravelJson): ChatEvent {
         val type = obj.string("type")
+        decodeCopilotEvent(type, obj)?.let { return it }
         return when (type) {
             "delta" -> {
                 ChatEvent.Delta(obj.string("text").orEmpty())
@@ -164,6 +167,51 @@ object EventDecoder {
         }
     }
 
+    /**
+     * The Co-pilot v2 additive events (api-contract §4.4), or null when [type] is not one of them (the caller then
+     * falls through to the v1 events). An event missing a required field becomes [ChatEvent.Unknown] (safe-ignored).
+     */
+    private fun decodeCopilotEvent(type: String?, obj: JsonObject): ChatEvent? =
+        when (type) {
+            "tool_proposed" -> {
+                obj.string("tool")?.let { tool ->
+                    ChatEvent.ToolProposed(obj.string("id").orEmpty(), tool, obj["args"] as? JsonObject ?: EmptyJsonObject, obj.bool("side_effect") ?: false)
+                } ?: ChatEvent.Unknown(type, obj)
+            }
+
+            "tool_result" -> {
+                obj.string("tool")?.let { tool ->
+                    ChatEvent.ToolResult(obj.string("id").orEmpty(), tool, obj.bool("ok") ?: false, obj["data"] as? JsonObject, obj.string("summary"))
+                } ?: ChatEvent.Unknown(type, obj)
+            }
+
+            "confirm_required" -> {
+                val tool = obj.string("tool")
+                val token = obj.string("confirm_token")
+                if (tool == null || token.isNullOrBlank()) {
+                    ChatEvent.Unknown(type, obj)
+                } else {
+                    ChatEvent.ConfirmRequired(
+                        id = obj.string("id").orEmpty(),
+                        tool = tool,
+                        args = obj["args"] as? JsonObject ?: EmptyJsonObject,
+                        label = obj.string("label"),
+                        confirmText = obj.string("confirm_text"),
+                        confirmToken = token,
+                        expiresIn = obj.int("expires_in"),
+                    )
+                }
+            }
+
+            "chips" -> {
+                ChatEvent.Chips((obj["chips"] as? JsonArray).orEmptyArray().mapNotNull { decodeChip(it) })
+            }
+
+            else -> {
+                null
+            }
+        }
+
     private fun decodeItinerary(obj: JsonObject, json: Json): ChatEvent.ComprehensiveItinerary {
         val data = obj["data"] as? JsonObject ?: EmptyJsonObject
         val error = data.string("error")
@@ -180,4 +228,31 @@ object EventDecoder {
 
     /** A whole number, written as a number or as text; anything else (missing, null, a fraction, a word) is null. */
     private fun JsonObject.int(key: String): Int? = string(key)?.trim()?.toIntOrNull()
+
+    /** A boolean written as a JSON boolean or the text "true"/"false"; anything else is null. */
+    private fun JsonObject.bool(key: String): Boolean? =
+        when (string(key)?.trim()?.lowercase()) {
+            "true" -> true
+            "false" -> false
+            else -> null
+        }
+
+    private fun JsonArray?.orEmptyArray(): List<JsonElement> = this ?: emptyList()
+
+    /** One `chips[]` entry. A chip with no id or label is dropped (nothing useful to render or tap). */
+    private fun decodeChip(element: JsonElement): CopilotChip? {
+        val obj = element as? JsonObject ?: return null
+        val id = obj.string("id")?.takeIf { it.isNotBlank() } ?: return null
+        val label = obj.string("label")?.takeIf { it.isNotBlank() } ?: return null
+        return CopilotChip(
+            id = id,
+            kind = ChipKind.fromWire(obj.string("kind")),
+            label = label,
+            prompt = obj.string("prompt"),
+            tool = obj.string("tool"),
+            args = obj["args"] as? JsonObject,
+            confirm = obj.bool("confirm") ?: false,
+            confirmText = obj.string("confirm_text"),
+        )
+    }
 }

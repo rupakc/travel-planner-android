@@ -6,6 +6,8 @@ import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.data.repository.ChatRepository
 import io.github.rupakc.travelplanner.core.model.chat.ChatMessage
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
+import io.github.rupakc.travelplanner.core.model.chat.CopilotAction
+import io.github.rupakc.travelplanner.core.model.chat.PageContext
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.section.Activity
@@ -79,6 +81,58 @@ class CoPilotViewModelTest {
             assertEquals(JsonArray(listOf(JsonPrimitive("Tokyo"), JsonPrimitive("Kyoto"))), sent.sessionContext["destinations"])
             assertEquals("2026-12-01", (sent.sessionContext["departure_date"] as JsonPrimitive).content)
             assertEquals("2026-12-08", (sent.sessionContext["return_date"] as JsonPrimitive).content)
+        }
+
+    @Test
+    fun `the request advertises v2 capabilities and the drawer page context (Co-pilot v2)`() =
+        runTest {
+            search.start(request)
+            val vm = viewModel()
+            vm.onEvent(CoPilotEvent.Send("hi"))
+            val sent = repo.sent.single()
+            val caps = sent.clientCapabilities
+            assertTrue(caps != null && caps.tools && caps.confirm && caps.chipsV2)
+            val page = sent.pageContext
+            assertEquals(PageContext.ROUTE_RESULTS, page?.route)
+            assertEquals(PageContext.SURFACE_DRAWER, page?.surface)
+            assertEquals("Tokyo", page?.searchCriteria?.destination)
+            assertEquals(listOf("Tokyo", "Kyoto"), page?.searchCriteria?.destinations)
+            assertNull(sent.action)
+        }
+
+    @Test
+    fun `running an action chip re-posts with the action and no new user message (Co-pilot v2)`() =
+        runTest {
+            val action = CopilotAction("add_to_plan", buildJsonObject { put("ref", JsonPrimitive("F1")) }, confirmToken = "tok-1")
+            val vm = viewModel()
+            vm.uiState.test {
+                vm.onEvent(CoPilotEvent.RunAction(action))
+                expectMostRecentItemMatching { !it.isStreaming && it.messages.isNotEmpty() }
+                cancelAndIgnoreRemainingEvents()
+            }
+            val sent = repo.sent.single()
+            assertEquals(action, sent.action)
+            assertTrue(sent.messages.isEmpty())
+        }
+
+    @Test
+    fun `a confirmed action applies its plan mutation to the shared draft (Co-pilot v2)`() =
+        runTest {
+            repo.replies =
+                listOf(
+                    ChatEvent.PlanAction(PlanActionType.ADD, "activities", buildJsonObject { put("name", JsonPrimitive("Sumo")) }),
+                    ChatEvent.ToolResult("t1", "add_to_plan", ok = true, data = null, summary = "Added Sumo"),
+                    ChatEvent.Delta("Added it."),
+                    ChatEvent.Done,
+                )
+            val action = CopilotAction("add_to_plan", buildJsonObject { put("name", JsonPrimitive("Sumo")) }, confirmToken = "tok")
+            val vm = viewModel()
+            vm.uiState.test {
+                vm.onEvent(CoPilotEvent.RunAction(action))
+                expectMostRecentItemMatching { !it.isStreaming && it.messages.isNotEmpty() }
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertTrue(store.draft.value.selections.count >= 1)
         }
 
     @Test

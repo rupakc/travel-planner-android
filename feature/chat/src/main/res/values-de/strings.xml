@@ -67,4 +67,8 @@
     <string name="copilot_quick_rain">Was mache ich, wenn es regnet?</string>
     <string name="copilot_quick_food">Welches lokale Essen sollte ich probieren?</string>
     <string name="copilot_quick_hidden">Gibt es Geheimtipps, die Einheimische lieben?</string>
+    <!-- Co-pilot v2: typed follow-up chips and tool activity -->
+    <string name="copilot_action_confirm">Bestätigen</string>
+    <string name="copilot_action_cancel">Abbrechen</string>
+    <string name="copilot_working">Einen Moment…</string>
 </resources>

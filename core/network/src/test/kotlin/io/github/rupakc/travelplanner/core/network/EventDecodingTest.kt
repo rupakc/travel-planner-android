@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.core.network
 
+import io.github.rupakc.travelplanner.core.model.chat.ChipKind
 import io.github.rupakc.travelplanner.core.model.section.DataSource
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
@@ -96,5 +97,53 @@ class EventDecodingTest {
         assertTrue(fallback.any { it is ChatEvent.Error })
         assertTrue(fallback.any { it is ChatEvent.Unknown && it.type == "plan_clear" })
         assertEquals(ChatEvent.Done, fallback.last())
+    }
+
+    @Test
+    fun `co-pilot v2 tool, confirm and chips events decode`() {
+        val proposed =
+            EventDecoder.decodeChat("""{"type":"tool_proposed","id":"t1","tool":"add_to_plan","args":{"ref":"F1"},"side_effect":true}""")
+                as ChatEvent.ToolProposed
+        assertEquals("t1", proposed.id)
+        assertEquals("add_to_plan", proposed.tool)
+        assertTrue(proposed.sideEffect)
+        assertEquals(JsonPrimitive("F1"), proposed.args["ref"])
+
+        val result =
+            EventDecoder.decodeChat("""{"type":"tool_result","id":"t1","tool":"explain_section","ok":true,"data":{"n":6},"summary":"6 hotels"}""")
+                as ChatEvent.ToolResult
+        assertTrue(result.ok)
+        assertEquals("6 hotels", result.summary)
+
+        val confirm =
+            EventDecoder.decodeChat(
+                """{"type":"confirm_required","id":"t1","tool":"save_plan","args":{},"label":"Save",
+                   "confirm_text":"Save this plan?","confirm_token":"tok","expires_in":600}""",
+            ) as ChatEvent.ConfirmRequired
+        assertEquals("tok", confirm.confirmToken)
+        assertEquals(600, confirm.expiresIn)
+        assertEquals("Save this plan?", confirm.confirmText)
+
+        val chips =
+            EventDecoder.decodeChat(
+                """{"type":"chips","chips":[
+                  {"id":"c1","kind":"question","label":"Best time?","prompt":"When is best?"},
+                  {"id":"c2","kind":"action","label":"Add flight","tool":"add_to_plan","args":{"ref":"F1"},"confirm":true,"confirm_text":"Add it?"},
+                  {"kind":"question","label":"dropped: no id"}
+                ]}""",
+            ) as ChatEvent.Chips
+        assertEquals(listOf("c1", "c2"), chips.chips.map { it.id })
+        assertEquals(ChipKind.QUESTION, chips.chips[0].kind)
+        assertEquals(ChipKind.ACTION, chips.chips[1].kind)
+        assertTrue(chips.chips[1].confirm)
+        assertNull(chips.chips[1].confirmToken)
+    }
+
+    @Test
+    fun `co-pilot v2 events missing required fields fall back to Unknown`() {
+        assertTrue(EventDecoder.decodeChat("""{"type":"tool_proposed","id":"t1"}""") is ChatEvent.Unknown)
+        assertTrue(EventDecoder.decodeChat("""{"type":"confirm_required","tool":"save_plan"}""") is ChatEvent.Unknown)
+        // An unknown future event is still safely ignored.
+        assertTrue(EventDecoder.decodeChat("""{"type":"brand_new_event","x":1}""") is ChatEvent.Unknown)
     }
 }

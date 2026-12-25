@@ -151,4 +151,8 @@
     <string name="copilot_quick_rain">¿Qué hago si llueve?</string>
     <string name="copilot_quick_food">¿Qué comida local debería probar?</string>
     <string name="copilot_quick_hidden">¿Algún tesoro escondido que adoren los locales?</string>
+    <!-- Co-pilot v2: typed follow-up chips and tool activity -->
+    <string name="copilot_action_confirm">Confirmar</string>
+    <string name="copilot_action_cancel">Cancelar</string>
+    <string name="copilot_working">Trabajando en ello…</string>
 </resources>

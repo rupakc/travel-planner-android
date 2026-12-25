@@ -401,6 +401,46 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun `the chat request advertises v2 capabilities and the fullscreen page context (Co-pilot v2)`() =
+        runTest {
+            val vm = viewModel()
+            vm.uiState.test {
+                vm.onEvent(ChatUiEvent.Send("hi"))
+                expectMostRecentItemMatching { it.turns.size == 2 && it.streaming == null }
+                cancelAndIgnoreRemainingEvents()
+            }
+            val sent = repo.sent.single()
+            val caps = sent.clientCapabilities
+            assertTrue(caps != null && caps.tools && caps.confirm && caps.chipsV2)
+            assertEquals(io.github.rupakc.travelplanner.core.model.chat.PageContext.ROUTE_CHAT, sent.pageContext?.route)
+            assertEquals(io.github.rupakc.travelplanner.core.model.chat.PageContext.SURFACE_FULLSCREEN, sent.pageContext?.surface)
+            assertNull(sent.action)
+        }
+
+    @Test
+    fun `running an action chip re-posts with the action and adds no user message (Co-pilot v2)`() =
+        runTest {
+            val action =
+                io.github.rupakc.travelplanner.core.model.chat.CopilotAction(
+                    "add_to_plan",
+                    kotlinx.serialization.json.buildJsonObject { put("ref", JsonPrimitive("F1")) },
+                    confirmToken = "tok-1",
+                )
+            val vm = viewModel()
+            vm.uiState.test {
+                vm.onEvent(ChatUiEvent.Send("Plan Tokyo"))
+                expectMostRecentItemMatching { it.turns.size == 2 && it.streaming == null }
+                vm.onEvent(ChatUiEvent.RunAction(action))
+                // The action streams a new assistant turn; no third user turn is appended.
+                expectMostRecentItemMatching { it.turns.size == 3 && it.streaming == null }
+                cancelAndIgnoreRemainingEvents()
+            }
+            val sent = repo.sent.last()
+            assertEquals(action, sent.action)
+            assertEquals(ChatMessage.ROLE_ASSISTANT, sent.messages.last().role)
+        }
+
+    @Test
     fun `save asks before replacing an unsaved plan`() =
         runTest {
             repo.replies = Fixtures.chatEvents(Fixtures.CHAT_PLANNING)
