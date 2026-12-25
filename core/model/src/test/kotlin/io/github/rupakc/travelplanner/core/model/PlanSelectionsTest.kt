@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.model
 
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
+import io.github.rupakc.travelplanner.core.model.plan.LayoverPick
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
@@ -68,5 +69,43 @@ class PlanSelectionsTest {
         assertEquals(2, s.count)
         s = PlanSelectionRules.toggle(s, tip)
         assertEquals(listOf("Other"), s.tips.map { it.title })
+    }
+
+    @Test
+    fun `layovers dedupe by airport and leg, count, and are written only when present`() {
+        val icnOut = LayoverPick(airportCode = "ICN", legKey = "out|JFK-ICN", title = "Layover at ICN (3h)")
+        val icnRet = LayoverPick(airportCode = "ICN", legKey = "ret|ICN-JFK", title = "Layover at ICN (2h)")
+
+        // Empty selections omit the `layovers` key entirely (matches web, which has none in EMPTY_SELECTIONS).
+        val empty = TravelJson.encodeToJsonElement(PlanSelections.serializer(), PlanSelections()) as JsonObject
+        assertTrue(!empty.containsKey(SelectionKeys.LAYOVERS))
+
+        var s = PlanSelectionRules.toggle(PlanSelections(), PlanItem.LayoverItem(icnOut))
+        s = PlanSelectionRules.toggle(s, PlanItem.LayoverItem(icnRet))
+        assertEquals(2, s.count)
+        assertTrue(PlanSelectionRules.isSelected(s, PlanItem.LayoverItem(icnOut)))
+
+        // Same airport + same leg is one entry (toggling it off removes exactly that one).
+        s = PlanSelectionRules.toggle(s, PlanItem.LayoverItem(icnOut.copy(title = "changed")))
+        assertEquals(listOf("ret|ICN-JFK"), s.layovers.map { it.legKey })
+    }
+
+    @Test
+    fun `a layover with web-only keys round-trips losslessly`() {
+        val json =
+            """{"flight":null,"flights":[],"hotel":null,"activities":[],"places_to_see":[],"walking_tours":[],"sim":null,
+               "tips":[],"getting_around":[],"events":[],
+               "layovers":[{"airport_code":"ICN","leg_key":"out|JFK-ICN","title":"Layover at ICN (3h)","summary":"You can relax airside.",
+                 "bullets":["Terminal 1 to T2 by shuttle"],"sources":[{"title":"Incheon — Transit","url":"https://airport.kr","publisher":"ICN"}],
+                 "x_web":"keep"}],
+               "itinerary_notes":{},"itinerary_edits":{},"itinerary_slots":[],"itinerary_layout":null,"packing_list":null}"""
+        val selections = TravelJson.decodeFromString(PlanSelections.serializer(), json)
+        assertEquals("Layover at ICN (3h)", selections.layovers.single().title)
+        assertEquals("Incheon — Transit", selections.layovers.single().sources.single().title)
+
+        val encoded = TravelJson.encodeToJsonElement(PlanSelections.serializer(), selections) as JsonObject
+        val layover = encoded[SelectionKeys.LAYOVERS]!!.jsonArray.single().jsonObject
+        assertEquals(JsonPrimitive("keep"), layover["x_web"])
+        assertEquals(JsonPrimitive("ICN"), layover["airport_code"])
     }
 }

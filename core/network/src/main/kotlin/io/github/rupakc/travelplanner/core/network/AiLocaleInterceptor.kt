@@ -74,6 +74,7 @@ class AiLocaleInterceptor
                     "/api/itinerary",
                     "/api/events",
                     "/api/walking-tours",
+                    "/api/layover/details",
                 )
         }
     }

@@ -18,6 +18,7 @@ import io.github.rupakc.travelplanner.core.model.search.ActivityFilters
 import io.github.rupakc.travelplanner.core.model.search.FareCalendarDate
 import io.github.rupakc.travelplanner.core.model.search.FlightFilters
 import io.github.rupakc.travelplanner.core.model.search.HotelFilters
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetails
 import io.github.rupakc.travelplanner.core.model.search.LayoverPlan
 import io.github.rupakc.travelplanner.core.model.search.StreamPhase
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
@@ -55,6 +56,10 @@ data class ResultsUiState(
     val remix: RemixUi? = null,
     val fareCalendar: FareCalendarUi = FareCalendarUi(),
     val layover: LayoverUi? = null,
+    /** The "Layover Details" modal (new feature); null when closed. */
+    val layoverDetails: LayoverDetailsUi? = null,
+    /** `features.layover_details`: show the info icon on every flight with a layover. Off against an older backend. */
+    val layoverDetailsAvailable: Boolean = false,
     val watches: WatchesUi = WatchesUi(),
     val verificationDetail: VerificationDetail? = null,
     val selectedSection: SectionId? = null,
@@ -171,6 +176,28 @@ data class FareCalendarUi(
 )
 
 data class LayoverUi(val layover: FlightLayover, val status: LoadStatus, val plan: LayoverPlan? = null, val error: AppError? = null)
+
+/**
+ * One flight's layover, reduced to what the Layover Details request and My Plan dedupe need. [legKey] identifies the
+ * leg (direction + route) so the same airport on two legs dedupes as two entries, one per leg.
+ */
+@Immutable
+data class LayoverRef(
+    val airportCode: String,
+    val city: String? = null,
+    val durationHours: Double? = null,
+    val airline: String? = null,
+    val legKey: String,
+)
+
+/** State of the "Layover Details" modal: the layover it is for, the load status and the loaded details or error. */
+@Immutable
+data class LayoverDetailsUi(
+    val ref: LayoverRef,
+    val status: LoadStatus,
+    val details: LayoverDetails? = null,
+    val error: AppError? = null,
+)
 
 /** Watch button state per kind (keys: hotel name, activity name). Values = latest known price label data. */
 data class WatchesUi(
@@ -291,6 +318,11 @@ sealed interface ResultsEvent {
     data class OpenLayover(val layover: FlightLayover) : ResultsEvent
 
     data object CloseLayover : ResultsEvent
+
+    /** Open (or retry) the "Layover Details" modal for one layover. */
+    data class OpenLayoverDetails(val ref: LayoverRef) : ResultsEvent
+
+    data object CloseLayoverDetails : ResultsEvent
 
     data object WatchFare : ResultsEvent
 

@@ -61,6 +61,8 @@ data class JourneyFlags(
      * off keeps the Search form silent about it, so we never say so to a backend that does not do it.
      */
     val spendingStyle: Boolean = false,
+    /** Layover Details (`features.layover_details`, `POST /api/layover/details`); off hides the info icon on every layover. */
+    val layoverDetails: Boolean = false,
 ) {
     companion object {
         /** Everything off (config not loaded, or an older backend). */
@@ -92,6 +94,7 @@ data class JourneyFlags(
                 carbonAppetite = f.carbonAppetite == true,
                 planNamer = f.planNamer == true,
                 spendingStyle = f.spendingStyle == true,
+                layoverDetails = f.layoverDetails == true,
             )
         }
     }

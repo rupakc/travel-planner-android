@@ -39,6 +39,7 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeFareCalendarReposito
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFareWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeFeatureVisibility
 import io.github.rupakc.travelplanner.core.testing.fake.FakeHealthRepository
+import io.github.rupakc.travelplanner.core.testing.fake.FakeJourneyFlagsRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakePriceWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeProfileRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeSearchLauncher
@@ -113,6 +114,7 @@ class ResultsViewModelTest {
             journey = fakeJourney.journey,
             quickWatcher = quick.watcher,
             carbon = carbon,
+            journeyFlags = FakeJourneyFlagsRepository(),
         )
 
     private fun ResultsUiState.section(id: SectionId) = sections.first { it.id == id }
@@ -401,6 +403,7 @@ class ResultsViewModelTest {
                     fakeJourney.journey,
                     quick.watcher,
                     carbon,
+                    FakeJourneyFlagsRepository(),
                 )
             vm.state.test {
                 search.start(request)
@@ -437,6 +440,7 @@ class ResultsViewModelTest {
                     fakeJourney.journey,
                     quick.watcher,
                     carbon,
+                    FakeJourneyFlagsRepository(),
                 )
             first.state.test {
                 search.start(request)
@@ -463,6 +467,7 @@ class ResultsViewModelTest {
                     fakeJourney.journey,
                     quick.watcher,
                     carbon,
+                    FakeJourneyFlagsRepository(),
                 )
             restored.state.test {
                 val s = expectMostRecentItem()

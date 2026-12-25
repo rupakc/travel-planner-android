@@ -184,6 +184,82 @@ data class LayoverPlan(
 @Serializable
 data class TransitVisa(val required: LenientBoolean = null, val notes: String? = null)
 
+/**
+ * `POST /api/layover/details` body (frozen contract, 2026-12-25). The client derives these from the flight's existing
+ * layover object and sends only what it has; every field but [airportCode] is optional. Locale is added to the body by
+ * [io.github.rupakc.travelplanner.core.network.AiLocaleInterceptor], so it is not carried here.
+ */
+@Serializable
+data class LayoverDetailsRequest(
+    @SerialName("airport_code") val airportCode: String,
+    @SerialName("airport_name") val airportName: String? = null,
+    val city: String? = null,
+    val country: String? = null,
+    @SerialName("arrival_terminal") val arrivalTerminal: String? = null,
+    @SerialName("departure_terminal") val departureTerminal: String? = null,
+    @SerialName("layover_minutes") val layoverMinutes: Int? = null,
+    val airline: String? = null,
+)
+
+/**
+ * `POST /api/layover/details` response (frozen contract). Every field is additive/optional so an older client ignores
+ * unknown keys and a newer client tolerates a backend that omits them. A failure comes back as [error] + [errorCode]
+ * like other single-agent routes (spend-cap → `ai_limit`); the UI then shows an honest "couldn't load details" state.
+ */
+@Serializable
+data class LayoverDetails(
+    val airport: LayoverAirport? = null,
+    @SerialName("layover_minutes") val layoverMinutes: LenientInt = null,
+    val overview: String? = null,
+    val sections: List<LayoverSection> = emptyList(),
+    val sources: List<LayoverSource> = emptyList(),
+    /** What "Add to Plan" stores (title + summary + bullets). */
+    val plan: LayoverDetailsPlan? = null,
+    val disclaimer: String? = null,
+    val error: String? = null,
+    @SerialName("error_code") val errorCode: String? = null,
+)
+
+@Serializable
+data class LayoverAirport(
+    val code: String? = null,
+    val name: String? = null,
+    val city: String? = null,
+    val country: String? = null,
+)
+
+/**
+ * One block of layover guidance. [key] is one of
+ * `transit_terminals|regulations|shopping_dining|lounges|amenities|accessibility|other`. [grounded] is true when the
+ * section cites a retrieved source; false means general AI guidance, shown with a plain "general guidance" note and
+ * NEVER a trust/verification badge (owner's rule).
+ */
+@Serializable
+data class LayoverSection(
+    val key: String? = null,
+    val title: String? = null,
+    val body: String? = null,
+    val tips: LenientStringList = emptyList(),
+    val grounded: LenientBoolean = null,
+)
+
+/** A source behind a grounded specific; shown as a tappable http/https link in the modal and in My Plan. */
+@Serializable
+data class LayoverSource(
+    val title: String? = null,
+    val url: String? = null,
+    val publisher: String? = null,
+    @SerialName("as_of") val asOf: String? = null,
+)
+
+/** The `plan` object of [LayoverDetails]: exactly what "Add to Plan" keeps. */
+@Serializable
+data class LayoverDetailsPlan(
+    val title: String? = null,
+    val summary: String? = null,
+    val bullets: LenientStringList = emptyList(),
+)
+
 @Serializable
 data class LayoverStep(
     @SerialName("time_slot") val timeSlot: String? = null,

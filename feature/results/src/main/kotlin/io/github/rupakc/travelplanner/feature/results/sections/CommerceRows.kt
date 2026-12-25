@@ -173,6 +173,7 @@ internal fun CommerceRowContent(row: CommerceRow, actions: SectionActions, modif
                 perLeg = row.perLeg,
                 onToggle = { actions.onToggle(item) },
                 onLayover = { ctx.onEvent(ResultsEvent.OpenLayover(it)) },
+                onLayoverDetails = { ctx.onEvent(ResultsEvent.OpenLayoverDetails(it)) },
                 modifier = modifier,
                 travellers = ctx.request?.numTravelers ?: 1,
             )

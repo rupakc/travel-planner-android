@@ -97,6 +97,8 @@ data class FeaturesDto(
      * has no budget, and never turns it into an amount; absent (false) on older backends.
      */
     @SerialName("spending_style") val spendingStyle: LenientBoolean = false,
+    /** `POST /api/layover/details` exists: flights with a layover show the "Layover Details" icon; absent/false on older backends. */
+    @SerialName("layover_details") val layoverDetails: LenientBoolean = false,
 )
 
 /** `auth` of `GET /api/config`. [signupMode] is `open` | `invite`. */

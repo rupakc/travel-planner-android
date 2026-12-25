@@ -2,6 +2,7 @@ package io.github.rupakc.travelplanner.core.domain.export
 
 import io.github.rupakc.travelplanner.core.domain.facts.PlaceFactsView
 import io.github.rupakc.travelplanner.core.domain.format.formatPrice
+import io.github.rupakc.travelplanner.core.model.plan.LayoverPick
 import io.github.rupakc.travelplanner.core.model.plan.PlaceFactPick
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.section.Flight
@@ -32,6 +33,8 @@ data class PlanTextLabels(
     val estimate: String,
     /** "Place facts" (web print `placeFacts`); the section is left out while it is blank. */
     val placeFacts: String = "",
+    /** "Layovers" (Layover Details); the section is left out while it is blank. */
+    val layovers: String = "",
     /** "AI-suggested, not verified", under every AI fact. */
     val aiFact: String = "",
     /** "Source: %s", a crawler fact's source name. */
@@ -81,6 +84,7 @@ object PlanShareText {
             section(labels.gettingAround, selections.gettingAround) { o -> listOfNotNull(o.name, o.priceInfo).joinToString(", ") + link(o.bookingUrl) }
             section(labels.tips, selections.tips) { it.title.orEmpty() }
             if (labels.placeFacts.isNotBlank()) section(labels.placeFacts, selections.placeFacts) { factLine(it, labels) }
+            if (labels.layovers.isNotBlank()) section(labels.layovers, selections.layovers) { layoverLine(it, labels) }
 
             if (itineraryDays.isNotEmpty()) {
                 appendLine()
@@ -123,6 +127,23 @@ object PlanShareText {
         val asOf = PlaceFactsView.day(c.asOf)?.let { " · " + labels.asOf(it) } ?: ""
         val attribution = c.attribution?.takeIf(String::isNotBlank)?.let { "\n    $it" } ?: ""
         return head + "\n    " + labels.source(name) + asOf + link(c.url) + attribution + link(c.licenceUrl)
+    }
+
+    /**
+     * A layover as the printed/shared plan shows it (Layover Details "Add to Plan"): title, then its summary, bullets
+     * and each verifiable source as "Source: name" + the http(s) link. Plain text, honest — no badge, no invented data.
+     */
+    private fun layoverLine(lp: LayoverPick, labels: PlanTextLabels): String {
+        val title = lp.title?.takeIf(String::isNotBlank) ?: return ""
+        val summary = lp.summary?.takeIf(String::isNotBlank)?.let { "\n    $it" } ?: ""
+        val bullets = lp.bullets.filter(String::isNotBlank).joinToString("") { "\n    - $it" }
+        val sources =
+            lp.sources.joinToString("") { s ->
+                val url = safeUrl(s.url)
+                val name = listOfNotNull(s.title, s.publisher).firstOrNull { it.isNotBlank() }
+                if (url != null && name != null) "\n    " + labels.source(name) + link(url) else ""
+            }
+        return title + summary + bullets + sources
     }
 
     private fun named(name: String?, price: Double?): String =

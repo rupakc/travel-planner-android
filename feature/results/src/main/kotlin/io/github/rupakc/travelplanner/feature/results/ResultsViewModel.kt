@@ -19,6 +19,7 @@ import io.github.rupakc.travelplanner.core.data.repository.CarbonRepository
 import io.github.rupakc.travelplanner.core.data.repository.FareCalendarRepository
 import io.github.rupakc.travelplanner.core.data.repository.FareWatchesRepository
 import io.github.rupakc.travelplanner.core.data.repository.HealthRepository
+import io.github.rupakc.travelplanner.core.data.repository.JourneyFlagsRepository
 import io.github.rupakc.travelplanner.core.data.repository.PriceWatchesRepository
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncher
@@ -57,6 +58,7 @@ import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.search.HotelFilters
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsRequest
 import io.github.rupakc.travelplanner.core.model.search.LayoverRequest
 import io.github.rupakc.travelplanner.core.model.search.SearchResultsState
 import io.github.rupakc.travelplanner.core.model.search.SectionResult
@@ -82,6 +84,7 @@ import io.github.rupakc.travelplanner.core.ui.watch.WatchSheetEvent
 import io.github.rupakc.travelplanner.core.ui.watch.applyTo
 import io.github.rupakc.travelplanner.feature.results.sections.info.StressRecheckController
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -131,6 +134,7 @@ class ResultsViewModel
         private val journey: PlanJourney,
         private val quickWatcher: QuickWatcher,
         private val carbon: CarbonRepository,
+        private val journeyFlags: JourneyFlagsRepository,
     ) : ViewModel() {
         private val local = MutableStateFlow(LocalState())
         private val builder = ResultsStateBuilder()
@@ -207,6 +211,7 @@ class ResultsViewModel
             combine(
                 combine(source, plan.draft, local, health.capabilities, visibleFeatures) { sourced, draft, l, caps, visible ->
                     builder.build(sourced, draft, l, caps, visible, clock.today())
+                        .copy(layoverDetails = l.layoverDetails, layoverDetailsAvailable = l.layoverDetailsAvailable)
                 },
                 completeness,
                 carbonView,
@@ -258,6 +263,10 @@ class ResultsViewModel
             viewModelScope.launch(dispatchers.default) { attachToDraft() }
             viewModelScope.launch { rememberExtras() }
             viewModelScope.launch { resolvePlaceNames() }
+            viewModelScope.launch {
+                // `features.layover_details`: turns on the per-layover info icon. Read once; off against an older backend.
+                if (journeyFlags.flags().layoverDetails) local.update { it.copy(layoverDetailsAvailable = true) }
+            }
         }
 
         /**
@@ -469,6 +478,14 @@ class ResultsViewModel
 
                 ResultsEvent.CloseLayover -> {
                     local.update { it.copy(layover = null) }
+                }
+
+                is ResultsEvent.OpenLayoverDetails -> {
+                    openLayoverDetails(event.ref)
+                }
+
+                ResultsEvent.CloseLayoverDetails -> {
+                    local.update { it.copy(layoverDetails = null) }
                 }
 
                 ResultsEvent.WatchFare -> {
@@ -706,6 +723,25 @@ class ResultsViewModel
             }
         }
 
+        private fun openLayoverDetails(ref: LayoverRef) {
+            local.update { it.copy(layoverDetails = LayoverDetailsUi(ref, LoadStatus.LOADING)) }
+            viewModelScope.launch {
+                val minutes = ref.durationHours?.let { (it * MINUTES_PER_HOUR).roundToInt() }?.takeIf { it > 0 }
+                val body = LayoverDetailsRequest(airportCode = ref.airportCode, city = ref.city, layoverMinutes = minutes, airline = ref.airline)
+                val r = search.layoverDetails(body)
+                local.update { l ->
+                    if (l.layoverDetails?.ref != ref) {
+                        l
+                    } else {
+                        when (r) {
+                            is AppResult.Success -> l.copy(layoverDetails = LayoverDetailsUi(ref, LoadStatus.DONE, details = r.value))
+                            is AppResult.Failure -> l.copy(layoverDetails = LayoverDetailsUi(ref, LoadStatus.ERROR, error = r.error))
+                        }
+                    }
+                }
+            }
+        }
+
         // ── watches: Team G's sheets over their dialog controllers (web FareWatchDialog / PriceWatchDialog) ──
 
         private val sheet = MutableStateFlow<WatchSheet?>(null)
@@ -922,6 +958,7 @@ class ResultsViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
+            const val MINUTES_PER_HOUR = 60
             const val QUICK_SURFACE = "results"
             const val KEY_EXTRAS_SEARCH = "results_extras_search"
             const val KEY_CONFIDENCE = "results_confidence"

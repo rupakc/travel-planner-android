@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +24,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
+import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
@@ -154,6 +158,7 @@ internal fun FlightCard(
     perLeg: Boolean,
     onToggle: () -> Unit,
     onLayover: (io.github.rupakc.travelplanner.core.model.section.FlightLayover) -> Unit,
+    onLayoverDetails: (io.github.rupakc.travelplanner.feature.results.LayoverRef) -> Unit,
     modifier: Modifier = Modifier,
     travellers: Int = 1,
 ) {
@@ -192,10 +197,10 @@ internal fun FlightCard(
                     )
                 }
             }
-            FlightLegRow(flight.outbound ?: flatLeg(flight), outbound = true, onLayover = onLayover)
+            FlightLegRow(flight.outbound ?: flatLeg(flight), outbound = true, onLayover = onLayover, onLayoverDetails = onLayoverDetails)
             returnLeg?.let {
                 HorizontalDivider(color = TravelTheme.colors.outlineVariant)
-                FlightLegRow(it, outbound = false, onLayover = onLayover)
+                FlightLegRow(it, outbound = false, onLayover = onLayover, onLayoverDetails = onLayoverDetails)
             }
             val emissions = remember(flight) { flight.timEmissions() }
             EmissionsChip(emissions)
@@ -268,9 +273,15 @@ private fun flatLeg(f: Flight): FlightLeg {
     )
 }
 
-@Suppress("CyclomaticComplexMethod")
+@Suppress("CyclomaticComplexMethod", "LongMethod")
 @Composable
-private fun FlightLegRow(leg: FlightLeg, outbound: Boolean, onLayover: (io.github.rupakc.travelplanner.core.model.section.FlightLayover) -> Unit) {
+private fun FlightLegRow(
+    leg: FlightLeg,
+    outbound: Boolean,
+    onLayover: (io.github.rupakc.travelplanner.core.model.section.FlightLayover) -> Unit,
+    onLayoverDetails: (io.github.rupakc.travelplanner.feature.results.LayoverRef) -> Unit,
+) {
+    val layoverDetailsEnabled = LocalCommerceContext.current.layoverDetailsEnabled
     Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Pill(
@@ -310,6 +321,18 @@ private fun FlightLegRow(leg: FlightLeg, outbound: Boolean, onLayover: (io.githu
                         lv.durationHours?.let { stringResource(R.string.results_layover_hours, formatHours(it), place) }
                             ?: stringResource(R.string.results_layover_stop, place)
                     Pill(text, tone = if (long) PillTone.Warning else PillTone.Neutral)
+                    // New feature: a "Layover Details" info icon next to EVERY layover (needs an airport code to look up).
+                    if (layoverDetailsEnabled) {
+                        layoverRefOf(lv, leg, outbound)?.let { ref ->
+                            TpIconButton(onClick = { onLayoverDetails(ref) }, tid = "results.layover_details") {
+                                Icon(
+                                    Icons.Filled.Info,
+                                    contentDescription = stringResource(R.string.results_layover_details_a11y, place),
+                                    tint = TravelTheme.colors.primary,
+                                )
+                            }
+                        }
+                    }
                     if (long) {
                         TpTextButton(onClick = { onLayover(lv) }, tid = "results.results_layover_make_most") {
                             Text(stringResource(R.string.results_layover_make_most), style = TravelTheme.typography.labelMedium)
@@ -323,3 +346,23 @@ private fun FlightLegRow(leg: FlightLeg, outbound: Boolean, onLayover: (io.githu
 
 /** "6" / "6.5" like the web's raw number. */
 internal fun formatHours(hours: Double): String = if (hours % 1.0 == 0.0) hours.toLong().toString() else hours.toString()
+
+/**
+ * A [io.github.rupakc.travelplanner.feature.results.LayoverRef] for the Layover Details request, or null when the
+ * layover has no airport code (the endpoint keys on `airport_code`, so without one there is nothing to look up).
+ * [legKey] is direction + route so the same airport on two legs dedupes as two My Plan entries.
+ */
+internal fun layoverRefOf(
+    lv: io.github.rupakc.travelplanner.core.model.section.FlightLayover,
+    leg: FlightLeg,
+    outbound: Boolean,
+): io.github.rupakc.travelplanner.feature.results.LayoverRef? {
+    val code = lv.airport?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return io.github.rupakc.travelplanner.feature.results.LayoverRef(
+        airportCode = code,
+        city = lv.city,
+        durationHours = lv.durationHours,
+        airline = leg.airline,
+        legKey = "${if (outbound) "out" else "ret"}|${leg.origin.orEmpty()}-${leg.destination.orEmpty()}",
+    )
+}

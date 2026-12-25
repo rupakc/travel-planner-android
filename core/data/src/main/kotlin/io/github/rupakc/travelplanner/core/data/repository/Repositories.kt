@@ -47,6 +47,8 @@ import io.github.rupakc.travelplanner.core.model.search.DiscoveryResponse
 import io.github.rupakc.travelplanner.core.model.search.FareCalendar
 import io.github.rupakc.travelplanner.core.model.search.FlightFilters
 import io.github.rupakc.travelplanner.core.model.search.HotelFilters
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetails
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsRequest
 import io.github.rupakc.travelplanner.core.model.search.LayoverPlan
 import io.github.rupakc.travelplanner.core.model.search.LayoverRequest
 import io.github.rupakc.travelplanner.core.model.search.SearchResultsState
@@ -140,6 +142,9 @@ interface SearchRepository {
     suspend fun stressTest(payload: StressTestPayload): AppResult<StressTestData>
 
     suspend fun layover(request: LayoverRequest): AppResult<LayoverPlan>
+
+    /** `POST /api/layover/details`: verified, sourced layover guidance for the "Layover Details" modal. */
+    suspend fun layoverDetails(request: LayoverDetailsRequest): AppResult<LayoverDetails>
 
     /** `/api/search/sync` (testing only; slow). */
     suspend fun searchSync(request: TravelSearchRequest): AppResult<JsonObject>

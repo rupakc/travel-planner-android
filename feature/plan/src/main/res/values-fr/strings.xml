@@ -2,6 +2,7 @@
 <resources>
     <string name="plan_title">Mes voyages</string>
     <string name="plan_search_hint">Rechercher un voyage par nom ou destination</string>
+    <string name="plan_cat_layovers">Escales</string>
     <string name="plan_search_clear">Effacer la recherche</string>
     <string name="plan_filter_group">Filtrer les voyages</string>
     <string name="plan_filter_upcoming">À venir</string>

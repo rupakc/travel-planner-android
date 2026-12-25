@@ -112,6 +112,7 @@ class ResultsScreenTest {
                 io.github.rupakc.travelplanner.core.testing.fake.FakePlanJourney().journey,
                 io.github.rupakc.travelplanner.core.testing.fake.FakeQuickWatch().watcher,
                 io.github.rupakc.travelplanner.core.testing.fake.FakeCarbonRepository(),
+                io.github.rupakc.travelplanner.core.testing.fake.FakeJourneyFlagsRepository(),
             )
         search.start(request)
         compose.setContent {

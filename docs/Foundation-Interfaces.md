@@ -142,6 +142,8 @@ interface SearchRepository {
 
     suspend fun layover(request: LayoverRequest): AppResult<LayoverPlan>
 
+    suspend fun layoverDetails(request: LayoverDetailsRequest): AppResult<LayoverDetails>
+
     /** `/api/search/sync` (testing only; slow). */
     suspend fun searchSync(request: TravelSearchRequest): AppResult<JsonObject>
 
@@ -527,7 +529,7 @@ the share page, Alerts (fare cards) and trip reminders. Chat needs none: the bac
   Numbers that may be strings use `LenientDouble`/`LenientInt`/`LenientBoolean`/`LenientString`/`LenientStringList`
   typealiases (unparseable → null, never a made-up number).
 - Request models: `TravelSearchRequest` (+ `MustIncludePlace`, `ImportSource`, `FlightFilters`, `HotelFilters`,
-  `ActivityFilters`), `DiscoveryRequest`, `LayoverRequest`, `StressTestPayload`, `ChatRequest`/`ChatMessage`,
+  `ActivityFilters`), `DiscoveryRequest`, `LayoverRequest`, `LayoverDetailsRequest`, `StressTestPayload`, `ChatRequest`/`ChatMessage`,
   `CreateFareWatchRequest`, `CreatePriceWatchRequest` (+ `HotelWatchSpec`, `ActivityWatchSpec`, `TripWatchSpec`
   encoded to `JsonObject`), `ImportRequest`, `ResolvePlaceRequest`, `NearbyRequest`, `LiveCheckRequest`, `RecentSearchIn`, `Preferences`.
 - Section data (`….core.model.section`, all `SectionData` with `error` + `verification`): `FlightsData`(`Flight`,
@@ -546,7 +548,7 @@ the share page, Alerts (fare cards) and trip reminders. Chat needs none: the bac
   `Unknown`; `isTerminal` = Done or PlanningDone.
 - Others: `Plan`, `SharedPlan`, `FareWatch`, `PriceWatch`, `AppNotification`(+`watchId`, `watchKind`),
   `NotificationsPage`, `Health` (capability flags incl. `pushConfigured`), `CompareSummary`, `DiscoveryResponse`,
-  `FareCalendar`, `LayoverPlan`, `ImportPreview`, `ResolvedPlace`, `NearbyResponse`(`NearbyPlace`, `NearbySection`, `NearbyPlaceItem`), `LiveCheckResult`(`LiveQuote`), `GroundingSource`, `Device`,
+  `FareCalendar`, `LayoverPlan`, `LayoverDetails`(`LayoverAirport`, `LayoverSection`, `LayoverSource`, `LayoverDetailsPlan`), `ImportPreview`, `ResolvedPlace`, `NearbyResponse`(`NearbyPlace`, `NearbySection`, `NearbyPlaceItem`), `LiveCheckResult`(`LiveQuote`), `GroundingSource`, `Device`,
   `TasteProfile`, `RecentSearch`, `AppSettings`, `ThemeMode`, `TravellerProfile`, `FeatureOverrides`, `Session`.
 
 ## 4b. API additions in fix round 1 (all additive)

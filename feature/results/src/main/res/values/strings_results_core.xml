@@ -165,6 +165,15 @@
     <string name="results_layover_plan">Your mini-plan</string>
     <string name="results_layover_stop">🛬 Stop in %1$s</string>
     <string name="results_layover_title">✈️ %1$sh layover in %2$s</string>
+    <string name="results_layover_details_a11y">Layover details for %1$s</string>
+    <string name="results_layover_details_title">Layover Details</string>
+    <string name="results_layover_details_subtitle_hours">%1$sh layover in %2$s</string>
+    <string name="results_layover_details_loading">Loading layover details…</string>
+    <string name="results_layover_details_error">Couldn’t load layover details right now — please try again.</string>
+    <string name="results_layover_details_general">General guidance — see sources</string>
+    <string name="results_layover_details_sources">Sources</string>
+    <string name="results_layover_details_empty">No extra layover details are available — check the airport’s official website.</string>
+    <string name="results_layover_details_source_a11y">Open source %1$s</string>
     <string name="results_layover_usable">~%1$sh usable in the city after buffers</string>
     <string name="results_layover_visa_none">No transit visa needed.</string>
     <string name="results_layover_visa_required">Transit visa required.</string>

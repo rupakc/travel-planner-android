@@ -163,6 +163,15 @@
     <string name="results_layover_plan">Tu miniplan</string>
     <string name="results_layover_stop">🛬 Escala en %1$s</string>
     <string name="results_layover_title">✈️ Escala de %1$s h en %2$s</string>
+    <string name="results_layover_details_a11y">Detalles de la escala en %1$s</string>
+    <string name="results_layover_details_title">Detalles de la escala</string>
+    <string name="results_layover_details_subtitle_hours">Escala de %1$s h en %2$s</string>
+    <string name="results_layover_details_loading">Cargando los detalles de la escala…</string>
+    <string name="results_layover_details_error">No se pudieron cargar los detalles de la escala ahora mismo: inténtalo de nuevo.</string>
+    <string name="results_layover_details_general">Orientación general: consulta las fuentes</string>
+    <string name="results_layover_details_sources">Fuentes</string>
+    <string name="results_layover_details_empty">No hay más detalles de la escala disponibles: consulta el sitio web oficial del aeropuerto.</string>
+    <string name="results_layover_details_source_a11y">Abrir la fuente %1$s</string>
     <string name="results_layover_usable">~%1$s h aprovechables en la ciudad tras los márgenes</string>
     <string name="results_layover_visa_none">No necesitas visado de tránsito.</string>
     <string name="results_layover_visa_required">Necesitas visado de tránsito.</string>

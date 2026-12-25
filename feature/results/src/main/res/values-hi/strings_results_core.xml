@@ -57,6 +57,15 @@
     <string name="results_layover_make_most">✨ समय का भरपूर इस्तेमाल करें</string>
     <string name="results_layover_stop">🛬 %1$s में ठहराव</string>
     <string name="results_layover_title">✈️ %2$s में %1$s घंटे का लेओवर</string>
+    <string name="results_layover_details_a11y">%1$s के लिए लेओवर विवरण</string>
+    <string name="results_layover_details_title">लेओवर विवरण</string>
+    <string name="results_layover_details_subtitle_hours">%2$s में %1$s घंटे का लेओवर</string>
+    <string name="results_layover_details_loading">लेओवर विवरण लोड हो रहा है…</string>
+    <string name="results_layover_details_error">अभी लेओवर विवरण लोड नहीं हो सका — कृपया फिर से प्रयास करें।</string>
+    <string name="results_layover_details_general">सामान्य मार्गदर्शन — स्रोत देखें</string>
+    <string name="results_layover_details_sources">स्रोत</string>
+    <string name="results_layover_details_empty">कोई अतिरिक्त लेओवर विवरण उपलब्ध नहीं है — हवाई अड्डे की आधिकारिक वेबसाइट देखें।</string>
+    <string name="results_layover_details_source_a11y">स्रोत %1$s खोलें</string>
     <string name="results_less">कम</string>
     <string name="results_hide_details">विवरण छिपाएँ</string>
     <string name="results_loading_activities">करने लायक चीज़ें खोजी जा रही हैं…</string>

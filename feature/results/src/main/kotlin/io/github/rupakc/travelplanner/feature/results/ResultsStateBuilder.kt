@@ -86,6 +86,9 @@ internal data class LocalState(
     val remix: Pair<RemixPreset, RemixMetrics>? = null,
     val fareCalendar: FareCalendarUi = FareCalendarUi(),
     val layover: LayoverUi? = null,
+    val layoverDetails: LayoverDetailsUi? = null,
+    /** `features.layover_details`, read once from `/api/config`; outlives a new search (a server capability). */
+    val layoverDetailsAvailable: Boolean = false,
     val watches: WatchesUi = WatchesUi(),
     val verificationFor: SectionId? = null,
     val selected: SectionId? = null,
@@ -104,6 +107,7 @@ internal data class LocalState(
             newPlanUndo = newPlanUndo,
             watches = WatchesUi(),
             placeNames = placeNames,
+            layoverDetailsAvailable = layoverDetailsAvailable,
         )
 }
 

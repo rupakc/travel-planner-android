@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import io.github.rupakc.travelplanner.core.domain.itinerary.PlanItinerary
 import io.github.rupakc.travelplanner.core.domain.itinerary.ScheduledDay
 import io.github.rupakc.travelplanner.core.domain.itinerary.SlotEdit
+import io.github.rupakc.travelplanner.core.model.plan.LayoverPick
 import io.github.rupakc.travelplanner.core.model.plan.PlaceFactPick
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
@@ -29,6 +30,7 @@ internal enum class PlanCategory(val section: SectionId) {
     TIPS(SectionId.TIPS),
     PLACE_FACTS(SectionId.PLACE_FACTS),
     EVENTS(SectionId.EVENTS),
+    LAYOVERS(SectionId.FLIGHTS),
     NOTES(SectionId.ITINERARY),
     ITINERARY_SLOTS(SectionId.ITINERARY),
     PACKING_LIST(SectionId.PACKING_LIST),
@@ -67,6 +69,8 @@ internal data class SelectionEntry(
     val packTotal: Int? = null,
     /** A place fact: shown as the web's `SelectedFact` (text, then its source line or the AI label). */
     val fact: PlaceFactPick? = null,
+    /** A layover: shown as title + summary + bullets + source links (Layover Details "Add to Plan"). */
+    val layover: LayoverPick? = null,
     val removal: Removal? = null,
 )
 
@@ -192,6 +196,17 @@ internal object SelectionGroups {
                         title = e.name,
                         details = listOfNotNull(dates.ifEmpty { null }, e.location, e.price),
                         removal = Removal.Item(PlanItem.EventItem(e)),
+                    )
+                },
+            ),
+            group(
+                PlanCategory.LAYOVERS,
+                selections.layovers.map { lp ->
+                    SelectionEntry(
+                        key = "layover|${lp.dedupeKey}",
+                        title = lp.title,
+                        layover = lp,
+                        removal = Removal.Item(PlanItem.LayoverItem(lp)),
                     )
                 },
             ),

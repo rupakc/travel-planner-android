@@ -57,6 +57,15 @@
     <string name="results_layover_make_most">✨ Profitez-en au maximum</string>
     <string name="results_layover_stop">🛬 Arrêt à %1$s</string>
     <string name="results_layover_title">✈️ Escale de %1$s h à %2$s</string>
+    <string name="results_layover_details_a11y">Détails de l’escale à %1$s</string>
+    <string name="results_layover_details_title">Détails de l’escale</string>
+    <string name="results_layover_details_subtitle_hours">Escale de %1$s h à %2$s</string>
+    <string name="results_layover_details_loading">Chargement des détails de l’escale…</string>
+    <string name="results_layover_details_error">Impossible de charger les détails de l’escale pour le moment — veuillez réessayer.</string>
+    <string name="results_layover_details_general">Conseils généraux — voir les sources</string>
+    <string name="results_layover_details_sources">Sources</string>
+    <string name="results_layover_details_empty">Aucun autre détail d’escale disponible — consultez le site officiel de l’aéroport.</string>
+    <string name="results_layover_details_source_a11y">Ouvrir la source %1$s</string>
     <string name="results_less">Moins</string>
     <string name="results_hide_details">Masquer les détails</string>
     <string name="results_loading_activities">Recherche d’activités…</string>

@@ -2,6 +2,7 @@
 <resources>
     <string name="plan_title">Meine Reisen</string>
     <string name="plan_search_hint">Reisen nach Name oder Ziel suchen</string>
+    <string name="plan_cat_layovers">Zwischenstopps</string>
     <string name="plan_search_clear">Suche löschen</string>
     <string name="plan_filter_group">Reisen filtern</string>
     <string name="plan_filter_upcoming">Bevorstehend</string>
