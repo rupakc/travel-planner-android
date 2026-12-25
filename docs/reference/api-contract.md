@@ -323,6 +323,62 @@ Streams whose reader ends without `done`/`planning_done`: web treats `__stream_e
 ```
 Note: **different schema from the search `itinerary`** (slots[] vs morning/afternoon/evening objects).
 
+### 4.4 Co-pilot v2 (ADDITIVE — frozen contract; full design in web `docs/superpowers/plans/2026-12-25-copilot-overhaul.md`)
+
+All of §4.4 is additive and gated by `features.copilot_v2` (`GET /api/config`, default
+true) AND by the client advertising capabilities. An old client that sends none of the new
+fields and ignores the new events sees today's behaviour byte-for-byte.
+
+**Request — new OPTIONAL fields on `ChatRequest` (alongside §4.1):**
+```jsonc
+{ "page_context": {
+    "route": "results|chat|trip|trips|search|home|nearby|preferences|alerts|account|play|you|social|app",
+    "active_section": "hotels|…|null",   // a §3.2/digest section id, or null
+    "surface": "drawer|fullscreen",
+    "search_criteria": { "origin","destination","destinations":[]|null,"departure_date",
+      "return_date"|null,"num_travelers","adults","children","seniors","infants",
+      "budget_usd"|null,"interests":[],"nationality","trip_type","pace"|null,
+      "carbon_appetite"|null } | null,
+    "trip": { "id","phase","title","start_date","end_date" } | null,
+    "auth": { "signed_in":bool, "can_ai":bool } },        // hints; server authoritative
+  "client_capabilities": { "tools":bool, "confirm":bool, "chips_v2":bool },  // absent ⇒ v1
+  "action": { "tool":"<name>", "args":{…}, "confirm_token":"<opaque ≤512>" } | null }
+```
+Server bounds `page_context` the same way it bounds `session_context`. The server builds a
+≤6000-char context digest from `search_results`/`selections`/`page_context`/DB plan; the
+client never sends more than the section objects it already sends. `action` is present only
+when the user tapped an ACTION/confirm chip; it echoes the exact `tool`/`args`/
+`confirm_token` from a prior `confirm_required` event.
+
+**New SSE events (additive; unknown events must be ignored safely by the reducer):**
+| event | fields | meaning |
+|---|---|---|
+| `tool_proposed` | `id, tool, args, side_effect` | the co-pilot chose a tool |
+| `tool_result` | `id, tool, ok, data, summary` | a read-only tool ran, or a confirmed side-effect executed (plan mutations ALSO emit `plan_action`) |
+| `confirm_required` | `id, tool, args, label, confirm_text, confirm_token, expires_in` | show a confirm affordance; on accept, re-POST `/api/chat` with `action{tool,args,confirm_token}` |
+| `chips` | `chips:[ {id, kind:"question"|"action", label, prompt?(question), tool?,args?,confirm?,confirm_text?(action)} ]` | typed follow-up chips; `label`/`confirm_text` are server-localized, render as-is |
+
+`chips` supersedes `suggestions` when both arrive in a turn (dedup: prefer `chips`). The
+server still emits `suggestions` and `plan_action` for back-compat. Chips are
+actions/suggestions, **never a trust/verification signal** — do not style them as the
+verification chip. Terminal stays `done`/`planning_done`.
+
+**New-event order per turn:** read-only tool `tool_proposed → tool_result → delta* →
+chips → done`; side-effect propose `tool_proposed → confirm_required → delta → chips →
+done`; side-effect confirmed `tool_result (+plan_action*) → delta → chips → done` (replan/
+search wrap the planning stream and end on `planning_done`).
+
+**Tools (first set):** read-only (no confirm): `explain_feature, summarize_itinerary,
+explain_section, answer_itinerary_qa, filter_results, list_my_plan, compute_cost,
+preview_best_value`. Side-effectful (confirm required): `add_to_plan, remove_from_plan,
+add_best_value_package, save_plan, update_plan, delete_plan, update_preferences,
+create_fare_watch, create_price_watch, quick_watch, modify_watch, delete_watch,
+update_alert_preferences, start_replan, run_search, refine_search, compare_destinations,
+discover_destinations, import_from_link, create_share_link, revoke_share_link`. Each reuses
+the existing endpoint/service — no parallel path. A side-effect tool mutates only after a
+valid `confirm_token` round-trip; the co-pilot never performs an action the user couldn't
+perform in the UI or that the account state forbids.
+
 ---------------------------------------------------------------------------
 ## 5. My Plan `selections` (what web writes; server stores opaque JSON)
 Server treats `selections` and `search_data` as arbitrary JSON objects; only `taste_db.record_plan_signals` reads them. Web initial/empty value (`EMPTY_SELECTIONS`, `utils/planHelpers.js`):
