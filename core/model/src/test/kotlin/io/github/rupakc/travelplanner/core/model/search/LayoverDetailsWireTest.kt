@@ -48,7 +48,8 @@ class LayoverDetailsWireTest {
         assertNull(d.plan)
         assertNull(d.disclaimer)
         // A section with an unparseable `grounded` becomes null (lenient), never a crash.
-        val s = TravelJson.decodeFromString(LayoverSection.serializer(), """{"key":"other","grounded":"yes"}""")
+        // ("yes"/"y"/"1"/"true" would mean true per LenientBoolean; use a token it cannot parse.)
+        val s = TravelJson.decodeFromString(LayoverSection.serializer(), """{"key":"other","grounded":"maybe"}""")
         assertNull(s.grounded)
         assertTrue(s.tips.isEmpty())
     }
