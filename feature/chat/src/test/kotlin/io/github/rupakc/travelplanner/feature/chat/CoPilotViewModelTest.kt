@@ -97,6 +97,8 @@ class CoPilotViewModelTest {
             assertEquals(PageContext.SURFACE_DRAWER, page?.surface)
             assertEquals("Tokyo", page?.searchCriteria?.destination)
             assertEquals(listOf("Tokyo", "Kyoto"), page?.searchCriteria?.destinations)
+            // The server digest names the trip the traveller is looking at (web parity).
+            assertEquals("Tokyo", page?.trip?.title)
             assertNull(sent.action)
         }
 

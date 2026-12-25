@@ -4,6 +4,7 @@ import io.github.rupakc.travelplanner.core.model.chat.AuthContext
 import io.github.rupakc.travelplanner.core.model.chat.ClientCapabilities
 import io.github.rupakc.travelplanner.core.model.chat.PageContext
 import io.github.rupakc.travelplanner.core.model.chat.SearchCriteria
+import io.github.rupakc.travelplanner.core.model.chat.TripContext
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 
 /**
@@ -40,7 +41,10 @@ object CopilotRequestContext {
 
     /**
      * The page context for a co-pilot surface. [activeSection] is the section wire id in view (or null), [auth] the
-     * sign-in hints (the server re-checks the token). Returns a minimal object when nothing is known — still valid.
+     * sign-in hints (the server re-checks the token). When [request] names a destination and no explicit [trip] is
+     * given, a minimal [TripContext] (title = destination) is attached so the server digest can name the trip the
+     * traveller is looking at — the same "Where" hint the web co-pilot sends. Returns a valid object when nothing is
+     * known.
      */
     fun pageContext(
         route: String,
@@ -48,12 +52,18 @@ object CopilotRequestContext {
         request: TravelSearchRequest?,
         activeSection: String? = null,
         auth: AuthContext? = null,
+        trip: TripContext? = null,
     ): PageContext =
         PageContext(
             route = route,
             activeSection = activeSection,
             surface = surface,
             searchCriteria = searchCriteria(request),
+            trip = trip ?: tripFrom(request),
             auth = auth,
         )
+
+    /** A minimal trip hint from the search on screen (title = destination), or null when there is none. */
+    private fun tripFrom(request: TravelSearchRequest?): TripContext? =
+        request?.destination?.takeIf(String::isNotBlank)?.let { TripContext(title = it) }
 }
