@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -135,17 +136,25 @@ fun SectionScaffold(
                 if (icon != null) {
                     Icon(icon, contentDescription = null, tint = accent.icon, modifier = Modifier.size(20.dp))
                 }
-                // The title truncates (web `flex-1 min-w-0`) so the actions and verification badge share its line
-                // rather than wrapping onto one of their own: a single-row header (web parity), no longer bloated.
+                // The title truncates (web `flex-1 min-w-0`) and the actions + badge sit on its line rather than
+                // wrapping to a row of their own (item 8: single-row header, web parity). They live in their own
+                // weighted column so a crowded header (Flights: fare calendar + watch fare + filters + chip) wraps
+                // them instead of squeezing the title to one letter per line — the regression SectionScaffoldTest
+                // guards; the 2:1 split keeps the title comfortably above its minimum width.
                 Text(
                     title,
                     style = TravelTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).semantics { heading() },
+                    modifier = Modifier.weight(2f).semantics { heading() },
                 )
-                headerActions()
-                badge?.invoke()
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm, Alignment.End),
+                ) {
+                    headerActions()
+                    badge?.invoke()
+                }
                 SectionStatusIndicator(status)
                 Icon(
                     if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
