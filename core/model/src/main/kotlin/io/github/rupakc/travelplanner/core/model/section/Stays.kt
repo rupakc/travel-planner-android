@@ -37,6 +37,12 @@ data class Hotel(
     @SerialName("source_snippet") val sourceSnippet: String? = null,
     @SerialName("link_verified") val linkVerified: LenientBoolean = null,
     val city: String? = null,
+    /**
+     * Multi-city: the index in the request's `destinations` of the city this hotel is in, written by the server
+     * (the app keeps stops as airport codes, which [city] cannot be matched to). Null on a one-city trip, for a
+     * hotel in none of the trip's cities, and on an older backend.
+     */
+    @SerialName("stop_index") val stopIndex: LenientInt = null,
     /** Real image (C5); absent → clients draw a labelled illustration. */
     @Serializable(with = LenientItemImageSerializer::class) val image: ItemImage? = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
@@ -165,6 +171,10 @@ data class WalkingTour(
     @SerialName("top_pick") val topPick: LenientBoolean = null,
     /** Full cleaned detail-page text (C4) when the crawler has it; [description] is the complete provider text. */
     val about: LenientString = null,
+    /** True when the provider's own text ([about], else [description]) reached the backend cut off (shown to its last full sentence). */
+    @SerialName("about_truncated") val aboutTruncated: LenientBoolean = null,
+    /** A fuller text the model wrote from this record for a cut-off provider text. Never the provider's words: always labelled as AI. */
+    @SerialName("about_ai") val aboutAi: LenientString = null,
     @Transient override val raw: JsonObject = EmptyJsonObject,
 ) : RawBacked<WalkingTour> {
     override fun withRaw(raw: JsonObject): WalkingTour = copy(raw = raw)

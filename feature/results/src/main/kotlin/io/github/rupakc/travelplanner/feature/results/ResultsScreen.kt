@@ -353,6 +353,7 @@ private fun LazyListScope.sectionItems(
             cardsOutside = true,
             headerModifier = headerModifier,
             headerActions = { SectionHeaderActions(section.id, state, onEvent, onOpenFilters) },
+            onShowOverBudget = { show -> onEvent(ResultsEvent.ShowOverBudget(section.id, show)) },
         )
     }
     items(rows, key = { it.key }, contentType = { it.contentType }) { row ->

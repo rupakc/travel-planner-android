@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The itinerary review loop: its progress, advisories (what only the traveller can act on), open issues and
+         rule-based fixes (web sections:tripOptimization.review.*). Sentences only; no badge is added for any of it. -->
+    <string name="tripopt_review_progress_start">Revisando los riesgos de tu itinerario…</string>
+    <string name="tripopt_review_progress_checking">Ronda de revisión %1$d de un máximo de %2$d: comprobando el plan revisado</string>
+    <string name="tripopt_review_progress_fallback">Último paso de la revisión: aplicando una corrección directa y comprobando el plan una vez más</string>
+    <string name="tripopt_review_open_note">Nuestra revisión no pudo corregir este punto. Selecciónalo y replanifica, o cambia tú esta parte del plan y vuelve a comprobarlo.</string>
+    <string name="tripopt_review_advisory_title">Solo tú puedes resolver esto</string>
+    <string name="tripopt_review_advisory_blurb">Ningún cambio en el plan diario lo resuelve, así que nuestra revisión dejó el plan como está. Ocúpate de ello antes de reservar.</string>
+    <string name="tripopt_review_advisory_do">Qué hacer: %1$s</string>
+    <string name="tripopt_review_plan_clear">No queda nada por corregir en el plan en sí.</string>
+    <string name="tripopt_review_fix_moved">Se movió «%1$s» del día %2$d al día %3$d.</string>
+    <string name="tripopt_review_fix_swapped">Se intercambió «%1$s» (día %2$d) con «%3$s» (día %4$d).</string>
+    <string name="tripopt_review_fix_removed">Se quitó «%1$s» del día %2$d.</string>
+    <plurals name="tripopt_review_progress_revising">
+        <item quantity="one">Ronda de revisión %1$d de un máximo de %2$d: corrigiendo %3$d riesgo alto</item>
+        <item quantity="many">Ronda de revisión %1$d de un máximo de %2$d: corrigiendo %3$d riesgos altos</item>
+        <item quantity="other">Ronda de revisión %1$d de un máximo de %2$d: corrigiendo %3$d riesgos altos</item>
+    </plurals>
+    <plurals name="tripopt_review_open">
+        <item quantity="one">%1$d problema sigue abierto: nuestra revisión no pudo corregirlo en el plan. Aparece primero más abajo.</item>
+        <item quantity="many">%1$d problemas siguen abiertos: nuestra revisión no pudo corregirlos en el plan. Aparecen primero más abajo.</item>
+        <item quantity="other">%1$d problemas siguen abiertos: nuestra revisión no pudo corregirlos en el plan. Aparecen primero más abajo.</item>
+    </plurals>
+</resources>

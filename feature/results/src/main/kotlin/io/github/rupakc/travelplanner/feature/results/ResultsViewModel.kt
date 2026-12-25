@@ -42,6 +42,7 @@ import io.github.rupakc.travelplanner.core.domain.results.FareCalendarRules
 import io.github.rupakc.travelplanner.core.domain.results.Remix
 import io.github.rupakc.travelplanner.core.domain.results.RemixPreset
 import io.github.rupakc.travelplanner.core.domain.results.WatchSpecs
+import io.github.rupakc.travelplanner.core.domain.results.WithinBudget
 import io.github.rupakc.travelplanner.core.model.alerts.ALERT_ANY_DROP
 import io.github.rupakc.travelplanner.core.model.alerts.ActivityWatchSpec
 import io.github.rupakc.travelplanner.core.model.alerts.CreatePriceWatchRequest
@@ -195,7 +196,8 @@ class ResultsViewModel
             return CarbonRequests.fromResults(
                 search = TravelJson.encodeToJsonElement(TravelSearchRequest.serializer(), request) as? JsonObject,
                 flights = results.sections[SectionId.FLIGHTS]?.raw,
-                hotels = results.sections[SectionId.HOTELS]?.raw,
+                // The estimate reads the first hotel: never one that alone costs more than the whole budget
+                hotels = WithinBudget.hotelsJson(results.sections[SectionId.HOTELS]?.raw, request),
                 itinerary = results.sections[SectionId.ITINERARY]?.raw,
                 diet = CarbonDiet.MIXED,
             )
@@ -394,6 +396,12 @@ class ResultsViewModel
 
                 is ResultsEvent.ShowOnlyFits -> {
                     local.update { it.copy(showOnlyFits = event.on) }
+                }
+
+                is ResultsEvent.ShowOverBudget -> {
+                    local.update {
+                        it.copy(overBudgetShown = if (event.show) it.overBudgetShown + event.section else it.overBudgetShown - event.section)
+                    }
                 }
 
                 ResultsEvent.FindCheaperHotels -> {
@@ -786,10 +794,19 @@ class ResultsViewModel
             val name = hotel.name ?: return
             setHotelWatch(name, WatchState(busy = true))
             viewModelScope.launch {
-                val spec = WatchSpecs.hotelWatchSpec(hotel.copy(city = cityName(hotel.city)), withCityNames(req), clock.today())
+                val named = hotel.copy(city = cityName(hotel.city))
+                val namedReq = withCityNames(req)
+                val spec = WatchSpecs.hotelWatchSpec(named, namedReq, clock.today())
                 if (spec == null) {
                     setHotelWatch(name, null)
                     messageChannel.trySend(ResultsMessage.WatchUnavailable)
+                    return@launch
+                }
+                // A watch made before the app split a multi-city trip like the server has the stay a day off: it
+                // is still this card's watch, so it is shown as watched and no second one is made.
+                val older = WatchSpecs.legacyHotelWatchSpec(named, namedReq, clock.today())?.let { existingHotelWatch(it) }
+                if (older != null) {
+                    setHotelWatch(name, WatchState(watchId = older.id, price = older.baselinePrice ?: older.lastPrice, currency = older.currency))
                     return@launch
                 }
                 val body = TravelJson.encodeToJsonElement(HotelWatchSpec.serializer(), spec) as JsonObject
@@ -801,6 +818,13 @@ class ResultsViewModel
                 }
                 openPriceSheet(PriceWatchKinds.HOTEL, name, body, PricePreview(title = name, estimate = spec.estimateTotal))
             }
+        }
+
+        /** The user's live hotel watch for [spec], or null (none, expired, or the look-up failed). */
+        private suspend fun existingHotelWatch(spec: HotelWatchSpec): PriceWatch? {
+            val body = TravelJson.encodeToJsonElement(HotelWatchSpec.serializer(), spec) as JsonObject
+            val found = (priceWatches.match(PriceWatchKinds.HOTEL, body) as? AppResult.Success)?.value
+            return found?.takeIf { it.status != "expired" }
         }
 
         private fun watchActivity(activity: Activity) {

@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
 import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.withCityNames
 import io.github.rupakc.travelplanner.core.domain.results.BestValuePackage
 import io.github.rupakc.travelplanner.core.domain.results.BudgetAllocation
 import io.github.rupakc.travelplanner.core.domain.results.BudgetPlanner
@@ -17,6 +18,7 @@ import io.github.rupakc.travelplanner.core.domain.results.ResultsTextFilter
 import io.github.rupakc.travelplanner.core.domain.results.SectionArrangement
 import io.github.rupakc.travelplanner.core.domain.results.TripResults
 import io.github.rupakc.travelplanner.core.domain.results.WatchSpecs
+import io.github.rupakc.travelplanner.core.domain.results.WithinBudget
 import io.github.rupakc.travelplanner.core.domain.results.clearPendingVerification
 import io.github.rupakc.travelplanner.core.domain.results.orderSectionByCity
 import io.github.rupakc.travelplanner.core.model.health.Health
@@ -76,6 +78,8 @@ internal data class LocalState(
     val allocation: BudgetAllocation? = null,
     val budgetTouched: Boolean = false,
     val showOnlyFits: Boolean = false,
+    /** Sections in which the traveller asked to see what alone costs more than the whole trip budget. */
+    val overBudgetShown: Set<SectionId> = emptySet(),
     val findingCheaperHotels: Boolean = false,
     val packageUndo: PlanDraft? = null,
     val newPlanUndo: PlanDraft? = null,
@@ -162,12 +166,22 @@ internal class ResultsStateBuilder {
         val effective = effectiveSections(results)
         val done = results.phase == StreamPhase.DONE || fromSnapshot
         val trip = tripResults(effective)
+        // With a budget, whatever alone costs more than the whole trip budget is left out of the default view
+        // (WithinBudget). The helpers that count or pick for the traveller read the same lists: the Budget planner
+        // keeps a list in which nothing fits as it is; the best-value package never picks from one.
+        val affordable = WithinBudget.results(trip, request, keepWhenAllOver = true)
+        val pickable = WithinBudget.results(trip, request)
+        val facts = request.tripFacts()
+        val selections = draft.selections
         val query = local.query
         val sections =
             SectionArrangement.arrange(visible).filter { optionalShown(it.id, effective) }.map { arranged ->
                 val id = arranged.id
                 val entry = effective[id]
-                val (data, count) = entry?.let { (d, raw) -> ResultsTextFilter.filter(d, raw, query) } ?: (null to Int.MAX_VALUE)
+                val (found, count) = entry?.let { (d, raw) -> ResultsTextFilter.filter(d, raw, query) } ?: (null to Int.MAX_VALUE)
+                val revealed = id in local.overBudgetShown
+                val within = WithinBudget.section(found, facts, selections, revealed)
+                val data = within?.data ?: found
                 val filtering = query.isNotBlank()
                 SectionUi(
                     section = ResultsSection.of(id),
@@ -184,11 +198,15 @@ internal class ResultsStateBuilder {
                     notLoaded = stored && entry == null && id !in local.loading,
                     filterError = local.errors[id],
                     activeFilterCount = activeFilters(id, local),
+                    overBudget =
+                        within?.let { w ->
+                            WithinBudget.budgetOf(facts)?.let { OverBudgetNote(w.hidden, w.over, w.allOver, revealed, it) }
+                        },
                 )
             }
         val visibleSections = if (query.isBlank()) sections else sections.filter { it.matchCount > 0 }
-        val selections = draft.selections
-        val total = computePlanCost(selections, request)
+        // Stops are kept as airport codes: the cities already looked up let the ledger place a hotel by its city
+        val total = computePlanCost(selections, request, local.placeNames)
         return ResultsUiState(
             request = request,
             phase = if (fromSnapshot) StreamPhase.DONE else results.phase,
@@ -203,9 +221,9 @@ internal class ResultsStateBuilder {
             query = query,
             hiddenByQuery = sections.size - visibleSections.size,
             selections = selections,
-            plan = PlanSummary(selections.count, total, planBudgetStatus(selections, request.tripFacts()), savedPlanOpen = draft.loadedPlan),
-            bestValue = if (done) bestValue(trip, request, draft, local) else null,
-            budget = if (done) budget(trip, request, local) else null,
+            plan = PlanSummary(selections.count, total, planBudgetStatus(selections, request.tripFacts(local.placeNames)), savedPlanOpen = draft.loadedPlan),
+            bestValue = if (done) bestValue(pickable, affordable, request, draft, local) else null,
+            budget = if (done) budget(affordable, request, local) else null,
             remix = local.remix?.let { (preset, before) -> RemixUi(preset, if (done) Remix.diff(before, Remix.snapshot(trip)) else null) },
             fareCalendar = local.fareCalendar.copy(available = health?.serpapiConfigured == true && request != null && !request.isMultiCity),
             layover = local.layover,
@@ -263,16 +281,23 @@ internal class ResultsStateBuilder {
             }
         }
 
-    private fun bestValue(trip: TripResults, request: TravelSearchRequest?, draft: PlanDraft, local: LocalState): BestValueUi? {
+    /** [pickable]: what the package may pick from; [affordable]: what the Budget planner counts (its caps). */
+    private fun bestValue(
+        pickable: TripResults,
+        affordable: TripResults,
+        request: TravelSearchRequest?,
+        draft: PlanDraft,
+        local: LocalState,
+    ): BestValueUi? {
         val caps =
             if (local.budgetTouched) {
-                budgetAllocation(trip, request, local)?.let { BudgetPlanner.capsFromFit(BudgetPlanner.fitResults(trip, it, request)) }
+                budgetAllocation(affordable, request, local)?.let { BudgetPlanner.capsFromFit(BudgetPlanner.fitResults(affordable, it, request)) }
             } else {
                 null
             }
-        val pkg = BestValuePackage.build(trip, request, caps) ?: return null
+        val pkg = BestValuePackage.build(pickable, request, caps, local.placeNames) ?: return null
         val applied = BestValuePackage.isApplied(draft.selections, pkg)
-        val planTotal = if (applied) computePlanCost(draft.selections, request) else null
+        val planTotal = if (applied) computePlanCost(draft.selections, request, local.placeNames) else null
         return BestValueUi(
             pkg = pkg,
             applied = applied,
@@ -281,7 +306,7 @@ internal class ResultsStateBuilder {
             disabled = draft.loadedPlan,
             planTotal = planTotal?.takeIf { Math.round(it) != Math.round(pkg.total) },
             travellers = request?.numTravelers?.takeIf { it >= 1 } ?: 1,
-            unknown = planCostDetail(pkg.selections, request.tripFacts()).unknown,
+            unknown = planCostDetail(pkg.selections, request.tripFacts(local.placeNames)).unknown.withCityNames(local.placeNames),
         )
     }
 

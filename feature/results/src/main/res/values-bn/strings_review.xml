@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The itinerary review loop: its progress, advisories (what only the traveller can act on), open issues and
+         rule-based fixes (web sections:tripOptimization.review.*). Sentences only; no badge is added for any of it. -->
+    <string name="tripopt_review_progress_start">আপনার ভ্রমণসূচির ঝুঁকি যাচাই করা হচ্ছে…</string>
+    <string name="tripopt_review_progress_checking">পর্যালোচনার দফা %1$d (সর্বোচ্চ %2$d): সংশোধিত পরিকল্পনা যাচাই করা হচ্ছে</string>
+    <string name="tripopt_review_progress_fallback">পর্যালোচনার শেষ ধাপ: সরাসরি সংশোধন করে পরিকল্পনা আরেকবার যাচাই করা হচ্ছে</string>
+    <string name="tripopt_review_open_note">আমাদের পর্যালোচনা এটি ঠিক করতে পারেনি। এটি বেছে নিয়ে আবার পরিকল্পনা করুন, অথবা পরিকল্পনার এই অংশ নিজে বদলে আবার যাচাই করুন।</string>
+    <string name="tripopt_review_advisory_title">এগুলোতে কেবল আপনিই ব্যবস্থা নিতে পারেন</string>
+    <string name="tripopt_review_advisory_blurb">দিনের পরিকল্পনায় কোনো বদল এগুলো ঠিক করে না, তাই আমাদের পর্যালোচনা পরিকল্পনা যেমন ছিল তেমনই রেখেছে। বুকিংয়ের আগে এগুলো দেখে নিন।</string>
+    <string name="tripopt_review_advisory_do">কী করবেন: %1$s</string>
+    <string name="tripopt_review_plan_clear">পরিকল্পনায় আর ঠিক করার কিছু নেই।</string>
+    <string name="tripopt_review_fix_moved">“%1$s” দিন %2$d থেকে দিন %3$d-এ সরানো হয়েছে।</string>
+    <string name="tripopt_review_fix_swapped">“%1$s” (দিন %2$d) ও “%3$s” (দিন %4$d) অদলবদল করা হয়েছে।</string>
+    <string name="tripopt_review_fix_removed">“%1$s” দিন %2$d থেকে বাদ দেওয়া হয়েছে।</string>
+    <plurals name="tripopt_review_progress_revising">
+        <item quantity="one">পর্যালোচনার দফা %1$d (সর্বোচ্চ %2$d): %3$dটি উচ্চ ঝুঁকি ঠিক করা হচ্ছে</item>
+        <item quantity="other">পর্যালোচনার দফা %1$d (সর্বোচ্চ %2$d): %3$dটি উচ্চ ঝুঁকি ঠিক করা হচ্ছে</item>
+    </plurals>
+    <plurals name="tripopt_review_open">
+        <item quantity="one">%1$dটি সমস্যা এখনও খোলা আছে: আমাদের পর্যালোচনা এটি পরিকল্পনায় ঠিক করতে পারেনি। এটি নিচে সবার আগে দেওয়া আছে।</item>
+        <item quantity="other">%1$dটি সমস্যা এখনও খোলা আছে: আমাদের পর্যালোচনা এগুলো পরিকল্পনায় ঠিক করতে পারেনি। এগুলো নিচে সবার আগে দেওয়া আছে।</item>
+    </plurals>
+</resources>

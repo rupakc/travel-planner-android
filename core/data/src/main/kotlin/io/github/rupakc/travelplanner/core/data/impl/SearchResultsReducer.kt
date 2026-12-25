@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.core.data.impl
 
+import io.github.rupakc.travelplanner.core.model.search.ReviewProgress
 import io.github.rupakc.travelplanner.core.model.search.SearchResultsState
 import io.github.rupakc.travelplanner.core.model.search.SectionResult
 import io.github.rupakc.travelplanner.core.model.search.StreamPhase
@@ -28,7 +29,9 @@ object SearchResultsReducer {
 
             is SearchEvent.AgentStatus -> {
                 if (event.agent == SectionId.STRESS_TEST.wire && event.status == "searching") {
-                    state.withStatus(SectionId.STRESS_TEST, SectionStatus.LOADING)
+                    // The itinerary review names its step (phase, round); a bare "searching" keeps the last one.
+                    val progress = event.phase?.takeIf { it.isNotBlank() }?.let { ReviewProgress(it, event.round, event.maxRounds, event.high) }
+                    state.withStatus(SectionId.STRESS_TEST, SectionStatus.LOADING).copy(reviewProgress = progress ?: state.reviewProgress)
                 } else {
                     state
                 }
@@ -45,7 +48,7 @@ object SearchResultsReducer {
 
     /** Stream end: every section not done becomes done (web parity); an optional section that never arrived stays absent. */
     fun finish(state: SearchResultsState, phase: StreamPhase): SearchResultsState =
-        state.copy(statuses = state.statuses.mapValues { SectionStatus.DONE }, phase = phase)
+        state.copy(statuses = state.statuses.mapValues { SectionStatus.DONE }, phase = phase, reviewProgress = null)
 
     /** Sections as `{"flights":{…},…}` — the chat `search_results` / plan draft `search_data` shape. */
     fun sectionsJson(state: SearchResultsState): JsonObject = state.sectionsJson()
@@ -77,7 +80,9 @@ object SearchResultsReducer {
 
                 else -> SectionStatus.DONE
             }
-        return state.copy(sections = sections).withStatus(event.id, status)
+        // The health check's arrival ends the review, whatever it says.
+        val progress = if (event.id == SectionId.STRESS_TEST) null else state.reviewProgress
+        return state.copy(sections = sections, reviewProgress = progress).withStatus(event.id, status)
     }
 
     private fun SearchResultsState.advanceDependents(): SearchResultsState {

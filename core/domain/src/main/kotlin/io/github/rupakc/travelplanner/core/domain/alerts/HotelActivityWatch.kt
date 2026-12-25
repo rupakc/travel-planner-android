@@ -168,22 +168,26 @@ internal fun cityKey(text: String?): String =
         .replace(Regex("\\p{M}+"), "")
         .trim()
 
-/** Days per stop of a multi-city trip (web `allocateDays`, client mirror of backend must_include). */
+/**
+ * Days per stop of a multi-city trip (web `allocateDays`, the backend's `allocate_city_days`). A half goes to
+ * the even number, as Python's `round` does on the server (5 days over 2 stops is 2 + 3, never 3 + 2).
+ */
 internal fun allocateDays(n: Int, totalDays: Int, nights: List<Int?>?): List<Int> {
     val requested = List(n) { i -> nights?.getOrNull(i)?.takeIf { it > 0 } }
-    val fixed = requested.sumOf { it ?: 0 }
+    // Long: nights asked far beyond any trip must fail the fit, not wrap around into one
+    val fixed = requested.sumOf { (it ?: 0).toLong() }
     val free = requested.count { it == null }
     val remaining = totalDays - fixed
-    val fits = remaining >= free && (free > 0 || remaining == 0)
+    val fits = remaining >= free && (free > 0 || remaining == 0L)
     if (requested.any { it != null } && fits) {
         if (free == 0) return requested.map { it!! }
-        val bounds = List(free + 1) { i -> jsRound(i * remaining / free.toDouble()).toInt() }
+        val bounds = List(free + 1) { i -> Math.rint(i * remaining / free.toDouble()).toInt() }
         var k = 0
         return requested.map { d ->
             d ?: (bounds[k + 1] - bounds[k]).also { k++ }
         }
     }
-    val bounds = List(n + 1) { i -> jsRound(i * totalDays / n.toDouble()).toInt() }
+    val bounds = List(n + 1) { i -> Math.rint(i * totalDays / n.toDouble()).toInt() }
     return List(n) { i -> bounds[i + 1] - bounds[i] }
 }
 

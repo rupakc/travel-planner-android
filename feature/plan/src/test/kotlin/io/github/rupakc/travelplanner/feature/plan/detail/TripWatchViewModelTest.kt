@@ -3,6 +3,7 @@ package io.github.rupakc.travelplanner.feature.plan.detail
 import io.github.rupakc.travelplanner.core.common.AppClock
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.alerts.PlanWatchOffers
+import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchOutcome
 import io.github.rupakc.travelplanner.core.domain.plan.computePlanCost
 import io.github.rupakc.travelplanner.core.model.alerts.PriceWatchKinds
@@ -21,6 +22,7 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeAuthRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeHealthRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakePriceWatchesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeQuickWatch
+import io.github.rupakc.travelplanner.core.testing.fake.FakeSearchRepository
 import io.github.rupakc.travelplanner.core.testing.fake.TestUser
 import java.time.Instant
 import java.time.LocalDate
@@ -71,6 +73,7 @@ class TripWatchViewModelTest {
             clock,
             quick.watcher,
             PlanWatchOffers(quick.watcher, quick.alerts, quick.telemetry),
+            PlaceNameLookup(FakeSearchRepository()),
         )
 
     @Test

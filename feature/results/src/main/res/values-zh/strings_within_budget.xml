@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Results within the budget: one plain sentence per section on what alone costs more than the whole trip
+     budget (never a badge), and the text buttons that show or hide those items. Hand-written, from the web's
+     results:budgetFit keys. -->
+<resources>
+    <plurals name="results_within_budget_hidden_flights">
+        <item quantity="other">有 %1$d 个航班的全员票价超过了整个行程预算 %2$s，已隐藏。</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_hotels">
+        <item quantity="other">有 %1$d 家酒店的全程住宿费用超过了整个行程预算 %2$s，已隐藏。</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_activities">
+        <item quantity="other">有 %1$d 项活动的全员费用超过了整个行程预算 %2$s，已隐藏。</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_places">
+        <item quantity="other">有 %1$d 个景点的全员门票超过了整个行程预算 %2$s，已隐藏。</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_events">
+        <item quantity="other">有 %1$d 场活动演出的全员票价超过了整个行程预算 %2$s，已隐藏。</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_flights">
+        <item quantity="other">此列表中有 %1$d 个航班的全员票价超过了整个行程预算 %2$s。</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_hotels">
+        <item quantity="other">此列表中有 %1$d 家酒店的全程住宿费用超过了整个行程预算 %2$s。</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_activities">
+        <item quantity="other">此列表中有 %1$d 项活动的全员费用超过了整个行程预算 %2$s。</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_places">
+        <item quantity="other">此列表中有 %1$d 个景点的全员门票超过了整个行程预算 %2$s。</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_events">
+        <item quantity="other">此列表中有 %1$d 场活动演出的全员票价超过了整个行程预算 %2$s。</item>
+    </plurals>
+    <string name="results_within_budget_none_fits_cheapest">这里找到的选项都超出了整个行程预算 %1$s。以下是最便宜的几个。</string>
+    <string name="results_within_budget_none_fits">这里找到的选项都超出了整个行程预算 %1$s。</string>
+    <string name="results_within_budget_show">显示它们</string>
+    <string name="results_within_budget_show_all">全部显示</string>
+    <string name="results_within_budget_hide">隐藏它们</string>
+</resources>

@@ -502,7 +502,9 @@ objects you received, not by constructing new ones, whenever you have them.
 `SearchResultsState`: `request`, `sections: Map<SectionId, SectionResult(id, data, raw, source)>`,
 `statuses: Map<SectionId, SectionStatus>` (WAITING/LOADING/ENHANCING/DONE — web state machine; the optional
 `PLACE_FACTS` has no entry until its first event, and `readyCount` counts `SectionId.CORE` only),
-`confidence`, `pricingAdvisor`, `phase` (IDLE/STREAMING/DONE/INTERRUPTED/FAILED/CANCELLED), `error`, `retries`;
+`confidence`, `pricingAdvisor`, `phase` (IDLE/STREAMING/DONE/INTERRUPTED/FAILED/CANCELLED), `error`, `retries`,
+`reviewProgress: ReviewProgress(phase, round, maxRounds, high)?` (the itinerary review's current step; null
+before its first round, once the health check arrived or the stream ended, and on an older backend);
 helper `state.section<HotelsData>(SectionId.HOTELS)`. Replace-by-type, keep-old-on-AI-error and one retry
 without `done` are already applied. `SearchResultsReducer.sectionsJson(state)` (in `….core.data.impl`)
 gives the `{"flights":{…}}` object for chat `search_results` and `CurrentPlanStore.attachSearch`.
@@ -536,7 +538,8 @@ the share page, Alerts (fare cards) and trip reminders. Chat needs none: the bac
   `PlaceFactsData`(`PlaceFactsPlace`, `PlaceFact`, `FactCitation`), `UndecodedSection` (raw fallback). `SectionId` enum
   (web order, `wire` names, `staticBacked`, `phaseOne`, `optional`; `CORE` = the 16 non-optional ones). `DataSource` is
   `STATIC`, `CRAWLER` (Place facts Phase 0) or `AI`; `isPhaseZero` covers the first two.
-- `SearchEvent`: `Section(id, source, data, raw)`, `Confidence`, `PricingAdvisor`, `AgentStatus`, `Done`, `Unknown`.
+- `SearchEvent`: `Section(id, source, data, raw)`, `Confidence`, `PricingAdvisor`, `AgentStatus(agent, status, phase?, round?, maxRounds?, high?)`
+  (the last four only for the itinerary review's `stress_test` events), `Done`, `Unknown`.
 - `ChatEvent`: `Delta`, `Suggestions`, `SessionContextUpdate`, `PlanAction(action, field, data)` (+`fieldKind`),
   `PlanningStart`, `TripMap`, `ItineraryGenerating`, `ComprehensiveItinerary(data: ChatItinerary?, error, raw)`,
   `AgentStatus`, `SectionResult`, `ImportLink(url, href)`, `Error`, `Message` (legacy), `PlanningDone`, `Done`,

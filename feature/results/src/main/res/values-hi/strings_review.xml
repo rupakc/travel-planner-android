@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The itinerary review loop: its progress, advisories (what only the traveller can act on), open issues and
+         rule-based fixes (web sections:tripOptimization.review.*). Sentences only; no badge is added for any of it. -->
+    <string name="tripopt_review_progress_start">आपकी यात्रा-योजना में जोखिमों की जाँच हो रही है…</string>
+    <string name="tripopt_review_progress_checking">समीक्षा दौर %1$d (अधिकतम %2$d): संशोधित योजना की जाँच हो रही है</string>
+    <string name="tripopt_review_progress_fallback">समीक्षा का आख़िरी चरण: सीधा सुधार करके योजना की एक बार और जाँच हो रही है</string>
+    <string name="tripopt_review_open_note">हमारी समीक्षा इसे ठीक नहीं कर सकी। इसे चुनकर दोबारा योजना बनाएँ, या योजना का यह हिस्सा ख़ुद बदलकर दोबारा जाँचें।</string>
+    <string name="tripopt_review_advisory_title">इन पर केवल आप ही कुछ कर सकते हैं</string>
+    <string name="tripopt_review_advisory_blurb">दिन की योजना में कोई बदलाव इन्हें ठीक नहीं करता, इसलिए हमारी समीक्षा ने योजना को वैसा ही रखा। बुकिंग से पहले इन पर ध्यान दें।</string>
+    <string name="tripopt_review_advisory_do">क्या करें: %1$s</string>
+    <string name="tripopt_review_plan_clear">योजना में अब ठीक करने को कुछ नहीं बचा।</string>
+    <string name="tripopt_review_fix_moved">“%1$s” को दिन %2$d से दिन %3$d पर ले जाया गया।</string>
+    <string name="tripopt_review_fix_swapped">“%1$s” (दिन %2$d) और “%3$s” (दिन %4$d) की जगह आपस में बदली गई।</string>
+    <string name="tripopt_review_fix_removed">“%1$s” को दिन %2$d से हटाया गया।</string>
+    <plurals name="tripopt_review_progress_revising">
+        <item quantity="one">समीक्षा दौर %1$d (अधिकतम %2$d): %3$d उच्च जोखिम ठीक किया जा रहा है</item>
+        <item quantity="other">समीक्षा दौर %1$d (अधिकतम %2$d): %3$d उच्च जोखिम ठीक किए जा रहे हैं</item>
+    </plurals>
+    <plurals name="tripopt_review_open">
+        <item quantity="one">%1$d समस्या अभी खुली है: हमारी समीक्षा इसे योजना में ठीक नहीं कर सकी। यह नीचे सबसे पहले दी गई है।</item>
+        <item quantity="other">%1$d समस्याएँ अभी खुली हैं: हमारी समीक्षा इन्हें योजना में ठीक नहीं कर सकी। ये नीचे सबसे पहले दी गई हैं।</item>
+    </plurals>
+</resources>

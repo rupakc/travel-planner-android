@@ -88,6 +88,8 @@ data class SharedSearchData(
     val origin: String? = null,
     val destination: String? = null,
     val destinations: List<String>? = null,
+    /** Nights asked per city, aligned with [destinations]; sent only with exact dates, as whole numbers or null (absent on an older backend). */
+    @SerialName("destination_nights") val destinationNights: List<Int?>? = null,
     @SerialName("departure_date") val departureDate: String? = null,
     @SerialName("return_date") val returnDate: String? = null,
     val interests: List<String> = emptyList(),

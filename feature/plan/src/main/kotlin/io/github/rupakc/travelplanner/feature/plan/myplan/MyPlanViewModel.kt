@@ -31,6 +31,7 @@ import io.github.rupakc.travelplanner.core.domain.plan.generatePlanName
 import io.github.rupakc.travelplanner.core.domain.plan.planBudgetStatus
 import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
 import io.github.rupakc.travelplanner.core.domain.plan.tripFacts
+import io.github.rupakc.travelplanner.core.domain.plan.withCityNames
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
@@ -275,7 +276,8 @@ internal class MyPlanViewModel
         private fun contentOf(draft: PlanDraft, names: Map<String, String>): MyPlanContent {
             val request = draft.searchRequest
             // For the whole party (a live fare as read, AI prices × travellers, a hotel × nights × rooms)
-            val cost = planCostDetail(draft.selections, request.tripFacts())
+            // (on a multi-city trip the hotel × its own city's nights; a city without a hotel is named, codes as cities)
+            val cost = planCostDetail(draft.selections, request.tripFacts(names)).withCityNames(names)
             val parts = cost.parts
             val total = cost.total
             return MyPlanContent(

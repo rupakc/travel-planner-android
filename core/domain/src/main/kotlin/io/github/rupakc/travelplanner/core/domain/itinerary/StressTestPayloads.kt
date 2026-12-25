@@ -39,9 +39,12 @@ object StressTestPayloads {
             hotels = hotelPrices(hotels),
         )
 
-    private val HOTEL_PRICE_FIELDS = listOf("name", "price_per_night_usd", "total_price_usd")
+    private val HOTEL_PRICE_FIELDS = listOf("name", "price_per_night_usd", "total_price_usd", "city", "stop_index")
 
-    /** Just the prices: the budget check reads nothing else from a hotel. Null for a missing or failed section. */
+    /**
+     * Just what the budget check reads from a hotel: its prices and, on a multi-city trip, which city it is in
+     * (a stay is priced for its own city's nights). Null for a missing or failed section.
+     */
     internal fun hotelPrices(section: JsonObject?): JsonObject? {
         val results = section?.takeIf { it["error"] == null || it["error"] is JsonNull }?.get("results") as? JsonArray ?: return null
         val trimmed = results.filterIsInstance<JsonObject>().map { h -> JsonObject(h.filterKeys { it in HOTEL_PRICE_FIELDS }) }

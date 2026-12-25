@@ -10,6 +10,7 @@ import io.github.rupakc.travelplanner.core.domain.place.placeRoute
 import io.github.rupakc.travelplanner.core.domain.plan.TripFacts
 import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
 import io.github.rupakc.travelplanner.core.domain.plan.planCostDetail
+import io.github.rupakc.travelplanner.core.domain.plan.stopNamesOf
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.section.Flight
@@ -80,7 +81,9 @@ internal data class SharedTrip(
                         departureDate = sd.departureDate,
                         returnDate = sd.returnDate,
                         travellers = sd.numTravelers?.takeIf { it > 0 },
-                        multiCity = stops.size > 1,
+                        stops = stops,
+                        stopNights = sd.destinationNights,
+                        stopNames = stopNamesOf(stops, names),
                     ),
                 )
             val full = sel.itinerarySnapshot?.get("days") is JsonArray && (sel.itinerarySnapshot?.get("days") as JsonArray).isNotEmpty()

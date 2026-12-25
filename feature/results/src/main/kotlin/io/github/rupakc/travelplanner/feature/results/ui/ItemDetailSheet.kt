@@ -52,6 +52,9 @@ sealed interface DetailRow {
      * paragraph breaks kept, larger reading type, selectable so it can be copied.
      */
     data class About(val title: String?, val text: String) : DetailRow
+
+    /** One plain, muted sentence about the block above it (e.g. who wrote it). Text only: never a badge, chip or pill. */
+    data class Note(val text: String) : DetailRow
 }
 
 /** One provider deep link listed in the sheet (e.g. a flight's Google Flights / Skyscanner / Kayak search). */
@@ -160,7 +163,14 @@ internal fun DetailRowView(row: DetailRow) {
         is DetailRow.Bullets -> BulletsRow(row.title, row.items)
         is DetailRow.Chips -> ChipsRow(row.title, row.items)
         is DetailRow.About -> AboutRow(row.title, row.text)
+        is DetailRow.Note -> NoteRow(row.text)
     }
+}
+
+@Composable
+private fun NoteRow(text: String) {
+    if (text.isBlank()) return
+    Text(text, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
 }
 
 @Composable

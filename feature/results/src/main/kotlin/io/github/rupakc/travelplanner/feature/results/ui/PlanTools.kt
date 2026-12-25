@@ -290,15 +290,13 @@ private fun packageDetail(entry: PackageItem): DetailContent =
 @Composable
 private fun compactPackageDetail(entry: PackageItem): DetailContent {
     val (name, href, price) = describe(entry)
+    val facts = detailFacts(listOf(stringResource(R.string.detail_f_price) to price))
+    val reason = DetailRow.Paragraph(null, reasonText(entry.reason))
     return DetailContent(
         title = name,
         subtitle = price,
         accent = TravelTheme.sectionAccents[entry.sectionId()].bar,
-        rows =
-            listOf(
-                detailFacts(listOf(stringResource(R.string.detail_f_price) to price)),
-                DetailRow.Paragraph(null, reasonText(entry.reason)),
-            ),
+        rows = listOf<DetailRow>(facts, reason),
         bookingUrl = href,
         bookingLabel = stringResource(R.string.detail_book),
     )
@@ -388,7 +386,8 @@ private fun reasonText(reason: PickReason): String =
         }
 
         PickReason.CheaperStay -> {
-            stringResource(R.string.results_reason_cheaper_stay)
+            // Says why the hotel was swapped; never that the package now fits the budget
+            stringResource(R.string.results_wording_reason_cheaper_stay)
         }
 
         is PickReason.ActivityPrice -> {
@@ -513,6 +512,21 @@ internal fun BudgetPlannerCard(
             Text(
                 stringResource(R.string.results_budget_replan_hint),
                 style = TravelTheme.typography.labelSmall,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+        }
+        // What "fits" rests on, as plain sentences (no badge): AI-written prices, and options with no price
+        if (ui.fit.estimated > 0) {
+            Text(
+                pluralStringResource(R.plurals.results_wording_budget_basis, ui.fit.travellers, ui.fit.travellers),
+                style = TravelTheme.typography.bodySmall,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+        }
+        if (ui.fit.unknown > 0) {
+            Text(
+                pluralStringResource(R.plurals.results_wording_budget_unpriced, ui.fit.unknown, ui.fit.unknown),
+                style = TravelTheme.typography.bodySmall,
                 color = TravelTheme.colors.onSurfaceVariant,
             )
         }

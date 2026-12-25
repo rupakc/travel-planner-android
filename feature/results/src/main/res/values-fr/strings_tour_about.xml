@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Walking tour detail sheet: the plain sentence under the About (web results:detailAbout.aiNote / partialNote). Text only, never a badge. -->
+    <string name="detail_about_ai_note">Rédigé par l’IA à partir des informations ci-dessus ; vérifiez sur la page du prestataire.</string>
+    <string name="detail_about_partial_note">Ce n’est que le début de la description du prestataire. La suite se trouve sur sa page.</string>
+</resources>

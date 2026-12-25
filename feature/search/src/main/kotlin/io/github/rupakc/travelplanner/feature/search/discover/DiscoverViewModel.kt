@@ -14,6 +14,7 @@ import io.github.rupakc.travelplanner.core.domain.search.SearchForm
 import io.github.rupakc.travelplanner.core.domain.search.SearchFormIssue
 import io.github.rupakc.travelplanner.core.domain.search.TravellerCounts
 import io.github.rupakc.travelplanner.core.domain.search.canDiscover
+import io.github.rupakc.travelplanner.core.domain.search.discoverParty
 import io.github.rupakc.travelplanner.core.domain.search.toDiscoveryRequest
 import io.github.rupakc.travelplanner.core.domain.search.validateTripDates
 import io.github.rupakc.travelplanner.core.model.search.DiscoveredDestination
@@ -38,6 +39,8 @@ data class DiscoverUiState(
     /** The failure; its message (backend detail) is shown as-is, else the web's fallback copy. */
     val error: AppError? = null,
     val dateIssues: List<SearchFormIssue> = emptyList(),
+    /** The party [destinations] were asked for (the form may change afterwards); a card states a party only when it is this one. */
+    val askedFor: Int? = null,
 ) {
     /** Web: the button is disabled until origin + nationality. */
     val canSubmit: Boolean get() = canDiscover(form) && !loading
@@ -103,8 +106,13 @@ class DiscoverViewModel
             job =
                 viewModelScope.launch {
                     when (val result = discoverRepository.discover(toDiscoveryRequest(s.form, locale))) {
-                        is AppResult.Success -> _state.update { it.copy(loading = false, destinations = result.value.destinations) }
-                        is AppResult.Failure -> _state.update { it.copy(loading = false, error = result.error) }
+                        is AppResult.Success -> {
+                            _state.update { it.copy(loading = false, destinations = result.value.destinations, askedFor = discoverParty(s.form)) }
+                        }
+
+                        is AppResult.Failure -> {
+                            _state.update { it.copy(loading = false, error = result.error) }
+                        }
                     }
                 }
         }

@@ -252,9 +252,30 @@ class WatchSpecsTest {
     }
 
     @Test
+    fun `hotelWatch - a watch made before the trip was split like the server is still looked for (2 cities, 5 nights)`() {
+        // The server gives 2 + 3 nights; this app used to give 3 + 2
+        val multi = searchSd.copy(destination = "Rome", destinations = listOf("Paris", "Rome"), departureDate = "2026-12-10", returnDate = "2026-12-15")
+        assertEquals(Triple("2026-12-10", "2026-12-12", "Paris"), stay(hotel("city" to "Paris"), multi))
+        assertEquals(Triple("2026-12-12", "2026-12-15", "Rome"), stay(hotel("city" to "Rome"), multi))
+        val paris = WatchSpecs.legacyHotelWatchSpec(hotel("city" to "Paris"), multi, today)!!
+        assertEquals(listOf("Lumen Hotel", "Paris", "2026-12-10", "2026-12-13"), listOf(paris.name, paris.city, paris.checkIn, paris.checkOut))
+        val rome = WatchSpecs.legacyHotelWatchSpec(hotel("city" to "Rome"), multi, today)!!
+        assertEquals("2026-12-13" to "2026-12-15", rome.checkIn to rome.checkOut)
+        // no second look when the dates never moved
+        assertNull(WatchSpecs.legacyHotelWatchSpec(hotel(), searchSd, today))
+        assertNull(WatchSpecs.legacyHotelWatchSpec(hotel("city" to "Paris"), multi.copy(returnDate = "2026-12-16"), today))
+        assertNull(WatchSpecs.legacyHotelWatchSpec(hotel("city" to "Paris"), multi.copy(destinationNights = listOf(2, null)), today))
+        assertNull(WatchSpecs.legacyHotelWatchSpec(hotel("city" to "Oslo"), multi, today))
+        assertEquals(listOf(3, 2), WatchSpecs.allocateDays(2, 5, null, halfUp = true))
+    }
+
+    @Test
     fun `allocateDays - honours requested nights when they fit, else spreads evenly`() {
         assertEquals(listOf(3, 1), WatchSpecs.allocateDays(2, 4, listOf(3, null)))
         assertEquals(listOf(2, 2), WatchSpecs.allocateDays(2, 4, null))
         assertEquals(listOf(2, 4, 3), WatchSpecs.allocateDays(3, 9, listOf(2, null, null)))
+        // a half goes to the even number, as on the server: 5 nights over 2 stops is 2 + 3
+        assertEquals(listOf(2, 3), WatchSpecs.allocateDays(2, 5, null))
+        assertEquals(listOf(4, 3), WatchSpecs.allocateDays(2, 7, null))
     }
 }

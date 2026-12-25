@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Results within the budget: one plain sentence per section on what alone costs more than the whole trip
+     budget (never a badge), and the text buttons that show or hide those items. Hand-written, from the web's
+     results:budgetFit keys. -->
+<resources>
+    <plurals name="results_within_budget_hidden_flights">
+        <item quantity="one">%1$d Flug kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s und ist ausgeblendet.</item>
+        <item quantity="other">%1$d Flüge kosten für deine Gruppe mehr als das gesamte Reisebudget von %2$s und sind ausgeblendet.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_hotels">
+        <item quantity="one">%1$d Hotel kostet für den ganzen Aufenthalt mehr als das gesamte Reisebudget von %2$s und ist ausgeblendet.</item>
+        <item quantity="other">%1$d Hotels kosten für den ganzen Aufenthalt mehr als das gesamte Reisebudget von %2$s und sind ausgeblendet.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_activities">
+        <item quantity="one">%1$d Aktivität kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s und ist ausgeblendet.</item>
+        <item quantity="other">%1$d Aktivitäten kosten für deine Gruppe mehr als das gesamte Reisebudget von %2$s und sind ausgeblendet.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_places">
+        <item quantity="one">Der Eintritt zu %1$d Ort kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s; er ist ausgeblendet.</item>
+        <item quantity="other">Der Eintritt zu %1$d Orten kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s; sie sind ausgeblendet.</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_events">
+        <item quantity="one">%1$d Veranstaltung kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s und ist ausgeblendet.</item>
+        <item quantity="other">%1$d Veranstaltungen kosten für deine Gruppe mehr als das gesamte Reisebudget von %2$s und sind ausgeblendet.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_flights">
+        <item quantity="one">%1$d Flug in dieser Liste kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s.</item>
+        <item quantity="other">%1$d Flüge in dieser Liste kosten für deine Gruppe mehr als das gesamte Reisebudget von %2$s.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_hotels">
+        <item quantity="one">%1$d Hotel in dieser Liste kostet für den ganzen Aufenthalt mehr als das gesamte Reisebudget von %2$s.</item>
+        <item quantity="other">%1$d Hotels in dieser Liste kosten für den ganzen Aufenthalt mehr als das gesamte Reisebudget von %2$s.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_activities">
+        <item quantity="one">%1$d Aktivität in dieser Liste kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s.</item>
+        <item quantity="other">%1$d Aktivitäten in dieser Liste kosten für deine Gruppe mehr als das gesamte Reisebudget von %2$s.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_places">
+        <item quantity="one">Der Eintritt zu %1$d Ort in dieser Liste kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s.</item>
+        <item quantity="other">Der Eintritt zu %1$d Orten in dieser Liste kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s.</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_events">
+        <item quantity="one">%1$d Veranstaltung in dieser Liste kostet für deine Gruppe mehr als das gesamte Reisebudget von %2$s.</item>
+        <item quantity="other">%1$d Veranstaltungen in dieser Liste kosten für deine Gruppe mehr als das gesamte Reisebudget von %2$s.</item>
+    </plurals>
+    <string name="results_within_budget_none_fits_cheapest">Nichts von dem, was hier gefunden wurde, passt in das gesamte Reisebudget von %1$s. Das sind die günstigsten Optionen.</string>
+    <string name="results_within_budget_none_fits">Nichts von dem, was hier gefunden wurde, passt in das gesamte Reisebudget von %1$s.</string>
+    <string name="results_within_budget_show">Anzeigen</string>
+    <string name="results_within_budget_show_all">Alle anzeigen</string>
+    <string name="results_within_budget_hide">Ausblenden</string>
+</resources>

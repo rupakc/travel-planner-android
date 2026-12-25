@@ -268,6 +268,50 @@ class BudgetPlannerTest {
     }
 
     @Test
+    fun `fitResults - counts what fits rests on - unpriced options and AI-written prices`() {
+        val live = flight("LIVE", 600, "live_fare" to true)
+        val ai = flight("AI", 300) // per person, written by AI
+        val junk = flight("J", "tbd")
+        val res =
+            r(
+                "flights" to fl(live, ai, junk),
+                "hotels" to hl(hotel("Cheap", 100), hotel("Junk", "varies"), hotel("", 90)),
+                "activities" to mapOf("results" to listOf(activity("Walk", 0, 0.9), activity("Tour", 40, 0.8), activity("Mystery", "varies", 0.7))),
+            )
+        val fit = BudgetPlanner.fitResults(res, alloc, search("2026-04-01", "2026-04-08", 3000.0, numTravelers = 2))
+        // flights: the live fare is observed, the AI fare is an estimate, one has no price
+        assertEquals(listOf(2, 1, 1), listOf(fit.flights.total, fit.flights.estimated, fit.flights.unknown))
+        // hotels: every judged rate is AI-written; no price and no name are unknown
+        assertEquals(listOf(1, 1, 2), listOf(fit.hotels.total, fit.hotels.estimated, fit.hotels.unknown))
+        // activities: two priced (a free one is still an AI-written price), one unknown
+        assertEquals(listOf(2, 1), listOf(fit.activities.estimated, fit.activities.unknown))
+        assertEquals(4, fit.unknown)
+        assertEquals(4, fit.estimated)
+        // A fit built without these counts (older callers, tests) claims nothing
+        val bare = BudgetFit(FitSet(setOf("a"), emptySet()), FitSet(emptySet(), emptySet()), ActivityFit(emptySet(), 0.0), nights = 7)
+        assertEquals(0, bare.unknown)
+        assertEquals(0, bare.estimated)
+    }
+
+    @Test
+    fun `fitResults - a leg with no priced fare is unknown as a whole`() {
+        val res =
+            r(
+                "flights" to
+                    mapOf(
+                        "legs" to
+                            listOf(
+                                mapOf("leg_index" to 0, "results" to listOf(flight("A", 100, "leg_index" to 0))),
+                                mapOf("leg_index" to 1, "results" to listOf(flight("B", "tbd", "leg_index" to 1), flight("C", null, "leg_index" to 1))),
+                            ),
+                    ),
+            )
+        val fit = BudgetPlanner.fitResults(res, alloc, sd())
+        assertEquals(2, fit.flights.unknown)
+        assertEquals(1, fit.flights.total)
+    }
+
+    @Test
     fun `fitResults - multi-city - each leg gets the flights share in proportion to its cheapest fare`() {
         // cheapest: leg0 300, leg1 100 → total 400; share 600 → leg0 cap 450, leg1 cap 150
         val a0 = flight("A0", 300, "leg_index" to 0)

@@ -158,7 +158,9 @@ class PlanEditingUiTest {
         expandDays()
         compose.onNodeWithText("Senso-ji").assertExists()
         compose.onNodeWithText("09:00–11:00").assertExists()
-        compose.onNodeWithText("Est. itinerary cost: $560").assertExists()
+        compose
+            .onNodeWithText("Est. itinerary cost: $560 per person (AI estimate: activities and meals, without flights or the hotel)")
+            .assertExists()
         compose.onNodeWithText("Times are estimates based on typical durations and distances.").assertExists()
     }
 

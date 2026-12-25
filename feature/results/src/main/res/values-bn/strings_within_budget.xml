@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Results within the budget: one plain sentence per section on what alone costs more than the whole trip
+     budget (never a badge), and the text buttons that show or hide those items. Hand-written, from the web's
+     results:budgetFit keys. -->
+<resources>
+    <plurals name="results_within_budget_hidden_flights">
+        <item quantity="one">%1$dটি ফ্লাইটের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেটি লুকানো আছে।</item>
+        <item quantity="other">%1$dটি ফ্লাইটের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেগুলো লুকানো আছে।</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_hotels">
+        <item quantity="one">%1$dটি হোটেলে পুরো থাকার খরচ পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেটি লুকানো আছে।</item>
+        <item quantity="other">%1$dটি হোটেলে পুরো থাকার খরচ পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেগুলো লুকানো আছে।</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_activities">
+        <item quantity="one">%1$dটি কার্যকলাপের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেটি লুকানো আছে।</item>
+        <item quantity="other">%1$dটি কার্যকলাপের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেগুলো লুকানো আছে।</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_places">
+        <item quantity="one">%1$dটি জায়গার প্রবেশমূল্য আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেটি লুকানো আছে।</item>
+        <item quantity="other">%1$dটি জায়গার প্রবেশমূল্য আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেগুলো লুকানো আছে।</item>
+    </plurals>
+    <plurals name="results_within_budget_hidden_events">
+        <item quantity="one">%1$dটি অনুষ্ঠানের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেটি লুকানো আছে।</item>
+        <item quantity="other">%1$dটি অনুষ্ঠানের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি, তাই সেগুলো লুকানো আছে।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_flights">
+        <item quantity="one">এই তালিকার %1$dটি ফ্লাইটের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+        <item quantity="other">এই তালিকার %1$dটি ফ্লাইটের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_hotels">
+        <item quantity="one">এই তালিকার %1$dটি হোটেলে পুরো থাকার খরচ পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+        <item quantity="other">এই তালিকার %1$dটি হোটেলে পুরো থাকার খরচ পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_activities">
+        <item quantity="one">এই তালিকার %1$dটি কার্যকলাপের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+        <item quantity="other">এই তালিকার %1$dটি কার্যকলাপের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_places">
+        <item quantity="one">এই তালিকার %1$dটি জায়গার প্রবেশমূল্য আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+        <item quantity="other">এই তালিকার %1$dটি জায়গার প্রবেশমূল্য আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+    </plurals>
+    <plurals name="results_within_budget_shown_events">
+        <item quantity="one">এই তালিকার %1$dটি অনুষ্ঠানের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+        <item quantity="other">এই তালিকার %1$dটি অনুষ্ঠানের দাম আপনার দলের জন্য পুরো ভ্রমণের বাজেট %2$s-এর চেয়ে বেশি।</item>
+    </plurals>
+    <string name="results_within_budget_none_fits_cheapest">এখানে পাওয়া কিছুই পুরো ভ্রমণের বাজেট %1$s-এর মধ্যে পড়ে না। এগুলো সবচেয়ে সস্তা বিকল্প।</string>
+    <string name="results_within_budget_none_fits">এখানে পাওয়া কিছুই পুরো ভ্রমণের বাজেট %1$s-এর মধ্যে পড়ে না।</string>
+    <string name="results_within_budget_show">এগুলো দেখান</string>
+    <string name="results_within_budget_show_all">সব দেখান</string>
+    <string name="results_within_budget_hide">এগুলো লুকান</string>
+</resources>

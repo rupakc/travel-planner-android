@@ -24,6 +24,7 @@ import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.plan.fareForParty
+import io.github.rupakc.travelplanner.core.domain.plan.isPartyFare
 import io.github.rupakc.travelplanner.core.domain.results.airlineName
 import io.github.rupakc.travelplanner.core.domain.results.flightNo
 import io.github.rupakc.travelplanner.core.domain.results.outboundMinutes
@@ -47,6 +48,7 @@ import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.ResultsEvent
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.BookViaCaption
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.BudgetNote
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.FareCalendarStrip
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.FlightBookingTargets
@@ -163,7 +165,11 @@ internal fun FlightCard(
     var detail by remember { mutableStateOf<DetailContent?>(null) }
     val detailContent = flightDetail(flight, name, oneWay, booking)
     TpCard(modifier, selected = selected, accent = accent, onClick = onToggle) {
-        if (over) Pill(stringResource(R.string.results_budget_over_flight), tone = PillTone.Warning)
+        if (over) {
+            Pill(stringResource(R.string.results_budget_over_flight), tone = PillTone.Warning)
+            // A live fare is an observed price; any other fare was written by AI, and this sentence says so
+            if (!flight.isPartyFare()) BudgetNote(stringResource(R.string.results_wording_note_est))
+        }
         Column(Modifier.alpha(if (over && !selected) DIM_ALPHA else 1f), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Row(verticalAlignment = Alignment.Top) {
                 ChipRow(Modifier.weight(1f)) {

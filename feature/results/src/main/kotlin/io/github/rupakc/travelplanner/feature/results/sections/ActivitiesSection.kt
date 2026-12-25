@@ -30,6 +30,7 @@ import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.feature.results.R
+import io.github.rupakc.travelplanner.feature.results.sections.commerce.BudgetNote
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.ChipRow
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.CityChip
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
@@ -154,6 +155,8 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
                 if (outdoor && poorDays > 0) Pill(stringResource(R.string.results_badge_check_weather), tone = PillTone.Warning)
                 if (outdoor && poorDays == 0 && weatherLoaded) Pill(stringResource(R.string.results_badge_good_weather), tone = PillTone.Positive)
             }
+            // What the "Fits your budget" pill rests on: the planner's activities share, on AI-written prices
+            if (fits) BudgetNote(stringResource(R.string.results_wording_note_activity_fits))
             ChipRow {
                 ViewDetailsButton(itemName = name, tag = "activity_details", onClick = { detail = detailContent })
                 BookingLinkButton(activity.bookingUrl, accessibilityLabel = stringResource(R.string.results_book_a11y, name))

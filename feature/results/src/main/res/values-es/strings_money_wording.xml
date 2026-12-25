@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_wording_advisor_footer">📊 Una estimación de la IA a partir de lo que sabe en general sobre cómo se mueven las tarifas. No es el historial de precios de esta ruta ni un precio en directo.</string>
+    <string name="results_wording_advisor_chart_caption">Esbozo de la IA de cómo suelen moverse las tarifas antes de la salida. No es el historial de precios de esta ruta.</string>
+    <string name="results_wording_advisor_chart_a11y">Esbozo de la IA del nivel habitual de las tarifas en las semanas previas a la salida, con el día de hoy marcado. No son precios medidos.</string>
+    <string name="results_wording_advisor_above">Estimación de la IA: por encima de lo habitual</string>
+    <string name="results_wording_advisor_below">Estimación de la IA: por debajo de lo habitual</string>
+    <string name="results_wording_advisor_average">Estimación de la IA: más o menos lo habitual</string>
+    <string name="results_wording_advisor_book_now">✓ Consejo de la IA: reserva ya</string>
+    <string name="results_wording_advisor_wait">⏳ Consejo de la IA: quizá convenga esperar</string>
+    <string name="results_wording_advisor_confidence">Confianza de la propia IA: %1$s</string>
+    <string name="results_wording_level_high">alto</string>
+    <string name="results_wording_level_medium">medio</string>
+    <string name="results_wording_level_low">bajo</string>
+    <string name="results_wording_note_est">Según estimaciones: este precio lo escribió la IA y no es un precio en directo.</string>
+    <string name="results_wording_note_activity_fits">Según estimaciones: dentro de la parte de actividades de tu presupuesto. Los precios los escribió la IA.</string>
+    <plurals name="results_wording_budget_basis">
+        <item quantity="one">Lo que cabe se calcula para %1$d viajero con los precios de tus resultados. Los precios de hoteles y actividades los escribió la IA, igual que cualquier tarifa no marcada como en directo: es un cálculo según estimaciones.</item>
+        <item quantity="many">Lo que cabe se calcula para los %1$d viajeros juntos con los precios de tus resultados. Los precios de hoteles y actividades los escribió la IA, igual que cualquier tarifa no marcada como en directo: es un cálculo según estimaciones.</item>
+        <item quantity="other">Lo que cabe se calcula para los %1$d viajeros juntos con los precios de tus resultados. Los precios de hoteles y actividades los escribió la IA, igual que cualquier tarifa no marcada como en directo: es un cálculo según estimaciones.</item>
+    </plurals>
+    <plurals name="results_wording_budget_unpriced">
+        <item quantity="one">%1$d opción no tiene precio, así que no podemos saber si cabe.</item>
+        <item quantity="many">%1$d opciones no tienen precio, así que no podemos saber si caben.</item>
+        <item quantity="other">%1$d opciones no tienen precio, así que no podemos saber si caben.</item>
+    </plurals>
+    <string name="results_wording_reason_cheaper_stay">Alojamiento más barato, elegido porque el paquete superaba tu presupuesto según estimaciones</string>
+    <string name="results_wording_itin_total_cost">Coste estimado del itinerario: %1$s por persona (estimación de la IA: actividades y comidas, sin vuelos ni hotel)</string>
+    <string name="results_wording_itin_total_cost_edited">Coste estimado del itinerario: %1$s por persona (estimaciones de la IA y los costes que has introducido: actividades y comidas, sin vuelos ni hotel)</string>
+</resources>
