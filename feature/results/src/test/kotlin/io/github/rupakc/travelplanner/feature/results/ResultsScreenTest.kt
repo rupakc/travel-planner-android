@@ -132,26 +132,12 @@ class ResultsScreenTest {
         compose.waitForIdle()
     }
 
-    // DIAGNOSTIC (temporary): each passing = finding TRUE (absent from the FAILED list), each failing = finding FALSE.
-    // Reads cleanly from the console FAILED list without needing the assertion message (report artifact is unreachable).
-    @Test
-    fun `zzz diag a toast overlay present after setup`() {
-        val toastNodes = compose.onAllNodesWithText("Your travel plan is ready", substring = true).fetchSemanticsNodes().size
-        assertTrue(toastNodes > 0)
-    }
-
-    @Test
-    fun `zzz diag b showonlyfits handler updates state on direct dispatch`() {
-        vm.onEvent(ResultsEvent.ShowOnlyFits(true))
+    // The one-shot "plan is ready" toast (item 9) overlays the bottom of the content for ~3s after the stream finishes.
+    // A control that performScrollTo aligns to the viewport's bottom edge then sits under it, so a coordinate tap lands
+    // on the toast instead. Advancing the clock past the toast (as the real 3s timer would) clears it before tapping.
+    private fun dismissReadyToast() {
+        compose.mainClock.advanceTimeBy(3_500)
         compose.waitForIdle()
-        assertTrue(vm.state.value.budget?.showOnlyFits == true)
-    }
-
-    @Test
-    fun `zzz diag c apply handler updates plan on direct dispatch`() {
-        vm.onEvent(ResultsEvent.ApplyPackage)
-        compose.waitForIdle()
-        assertTrue(plan.draft.value.selections.count > 0)
     }
 
     @Test
@@ -180,6 +166,7 @@ class ResultsScreenTest {
 
     @Test
     fun `best value apply then undo`() {
+        dismissReadyToast()
         scrollTo("best_value")
         compose.onNodeWithText("Add all to My Plan").performScrollTo().assertIsEnabled().performClick()
         compose.waitForIdle()
@@ -206,6 +193,7 @@ class ResultsScreenTest {
 
     @Test
     fun `budget planner show only what fits is a switch`() {
+        dismissReadyToast()
         scrollTo("budget")
         val toggle =
             compose.onNode(
