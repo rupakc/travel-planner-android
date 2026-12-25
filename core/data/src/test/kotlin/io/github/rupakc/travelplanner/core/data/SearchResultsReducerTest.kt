@@ -127,4 +127,27 @@ class SearchResultsReducerTest {
         assertNull(SearchResultsReducer.reduce(revising, SearchEvent.Done).reviewProgress)
         assertNull(SearchResultsReducer.finish(revising, StreamPhase.INTERRUPTED).reviewProgress)
     }
+
+    @Test
+    fun `the layover_details event is folded into the state and re-streams merge`() {
+        val first =
+            event(
+                """{"type":"layover_details","data":{"airports":[
+                   {"airport_code":"ICN","city":"Seoul","buckets":{"medium":{"overview":"old","plan":{"headline":"4h"}}}}]}}""",
+            )
+        val s1 = SearchResultsReducer.reduce(SearchResultsState(), first)
+        assertEquals("4h", s1.layoverDetails("ICN", "medium")?.plan?.headline)
+
+        // Enrichment re-streams more buckets/airports: the new batch merges in (new wins, old kept).
+        val next =
+            event(
+                """{"type":"layover_details","data":{"airports":[
+                   {"airport_code":"ICN","buckets":{"long":{"overview":"8h","plan":{"headline":"8h"}}}},
+                   {"airport_code":"HND","buckets":{"short":{"overview":"90m"}}}]}}""",
+            )
+        val s2 = SearchResultsReducer.reduce(s1, next)
+        assertEquals("4h", s2.layoverDetails("ICN", "medium")?.plan?.headline)
+        assertEquals("8h", s2.layoverDetails("ICN", "long")?.plan?.headline)
+        assertEquals("90m", s2.layoverDetails("HND", "short")?.overview)
+    }
 }

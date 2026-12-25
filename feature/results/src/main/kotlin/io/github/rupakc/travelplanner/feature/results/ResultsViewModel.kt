@@ -58,6 +58,7 @@ import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.search.HotelFilters
+import io.github.rupakc.travelplanner.core.model.search.LayoverBuckets
 import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsRequest
 import io.github.rupakc.travelplanner.core.model.search.LayoverRequest
 import io.github.rupakc.travelplanner.core.model.search.SearchResultsState
@@ -724,6 +725,14 @@ class ResultsViewModel
         }
 
         private fun openLayoverDetails(ref: LayoverRef) {
+            // Layover Details v2: read the pre-fetched entry for this airport + duration bucket out of the already-loaded
+            // results and show it instantly (SLA < 2 s, no network). Only on a miss (older saved plan, cache gap, older
+            // backend) fall back to the on-demand endpoint below.
+            val prefetched = results.value.layoverDetails(ref.airportCode, LayoverBuckets.of(ref.durationHours))
+            if (prefetched != null && prefetched.error == null) {
+                local.update { it.copy(layoverDetails = LayoverDetailsUi(ref, LoadStatus.DONE, details = prefetched)) }
+                return
+            }
             local.update { it.copy(layoverDetails = LayoverDetailsUi(ref, LoadStatus.LOADING)) }
             viewModelScope.launch {
                 val minutes = ref.durationHours?.let { (it * MINUTES_PER_HOUR).roundToInt() }?.takeIf { it > 0 }

@@ -41,7 +41,16 @@ data class SearchResultsState(
      * its first round, once the health check has arrived or the stream ended, and on an older backend.
      */
     val reviewProgress: ReviewProgress? = null,
+    /**
+     * Pre-fetched Layover Details (Layover Details v2, the `layover_details` stream event), keyed by
+     * `(airport_code, bucket)`, so opening a layover's sheet is instant. Null on an older backend or a search
+     * that had no layovers; then the sheet falls back to `POST /api/layover/details`.
+     */
+    val layoverPrefetch: LayoverDetailsBatch? = null,
 ) {
+    /** The pre-fetched [LayoverDetails] for one airport + duration bucket, or null on a miss (the sheet then fetches on demand). */
+    fun layoverDetails(airportCode: String?, bucket: String): LayoverDetails? = layoverPrefetch?.lookup(airportCode, bucket)
+
     /** Ready sections among [SectionId.CORE] (an optional section never moves the progress count). */
     val readyCount: Int get() = statuses.count { !it.key.optional && (it.value == SectionStatus.DONE || it.value == SectionStatus.ENHANCING) }
 

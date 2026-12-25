@@ -66,6 +66,8 @@
     <string name="results_layover_details_sources">स्रोत</string>
     <string name="results_layover_details_empty">कोई अतिरिक्त लेओवर विवरण उपलब्ध नहीं है — हवाई अड्डे की आधिकारिक वेबसाइट देखें।</string>
     <string name="results_layover_details_source_a11y">स्रोत %1$s खोलें</string>
+    <string name="results_layover_details_view">लेओवर विवरण देखें</string>
+    <string name="results_layover_details_personalized">आपकी रुचियों के अनुसार: %1$s</string>
     <string name="results_less">कम</string>
     <string name="results_hide_details">विवरण छिपाएँ</string>
     <string name="results_loading_activities">करने लायक चीज़ें खोजी जा रही हैं…</string>

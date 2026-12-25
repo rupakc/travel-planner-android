@@ -37,6 +37,11 @@ object SearchResultsReducer {
                 }
             }
 
+            is SearchEvent.LayoverDetailsPrefetch -> {
+                // Pre-fetched Layover Details; fold a re-streamed batch into the state (enrichment adds more).
+                state.copy(layoverPrefetch = state.layoverPrefetch?.mergeWith(event.data) ?: event.data)
+            }
+
             SearchEvent.Done -> {
                 finish(state, StreamPhase.DONE)
             }
