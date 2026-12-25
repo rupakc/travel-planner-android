@@ -132,23 +132,26 @@ class ResultsScreenTest {
         compose.waitForIdle()
     }
 
-    // DIAGNOSTIC (temporary): dumps, in one failure line, whether the ready-toast overlay is showing after setUp and
-    // whether the ShowOnlyFits / ApplyPackage handlers update state when dispatched directly (bypassing the UI click).
+    // DIAGNOSTIC (temporary): each passing = finding TRUE (absent from the FAILED list), each failing = finding FALSE.
+    // Reads cleanly from the console FAILED list without needing the assertion message (report artifact is unreachable).
     @Test
-    fun `zzz diagnostic evidence`() {
-        val toastNodes =
-            compose.onAllNodesWithText("Your travel plan is ready", substring = true).fetchSemanticsNodes().size
-        val bv = vm.state.value.bestValue
-        val bvInfo = "bv=${bv != null} disabled=${bv?.disabled} pkgItems=${bv?.pkg?.items?.size} applied=${bv?.applied}"
+    fun `zzz diag a toast overlay present after setup`() {
+        val toastNodes = compose.onAllNodesWithText("Your travel plan is ready", substring = true).fetchSemanticsNodes().size
+        assertTrue(toastNodes > 0)
+    }
+
+    @Test
+    fun `zzz diag b showonlyfits handler updates state on direct dispatch`() {
         vm.onEvent(ResultsEvent.ShowOnlyFits(true))
         compose.waitForIdle()
-        val directShowOnlyFits = vm.state.value.budget?.showOnlyFits
+        assertTrue(vm.state.value.budget?.showOnlyFits == true)
+    }
+
+    @Test
+    fun `zzz diag c apply handler updates plan on direct dispatch`() {
         vm.onEvent(ResultsEvent.ApplyPackage)
         compose.waitForIdle()
-        val directApplyCount = plan.draft.value.selections.count
-        throw AssertionError(
-            "DIAG toastNodes=$toastNodes | $bvInfo | directShowOnlyFits=$directShowOnlyFits | directApplyCount=$directApplyCount",
-        )
+        assertTrue(plan.draft.value.selections.count > 0)
     }
 
     @Test
