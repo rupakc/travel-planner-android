@@ -132,6 +132,25 @@ class ResultsScreenTest {
         compose.waitForIdle()
     }
 
+    // DIAGNOSTIC (temporary): dumps, in one failure line, whether the ready-toast overlay is showing after setUp and
+    // whether the ShowOnlyFits / ApplyPackage handlers update state when dispatched directly (bypassing the UI click).
+    @Test
+    fun `zzz diagnostic evidence`() {
+        val toastNodes =
+            compose.onAllNodesWithText("Your travel plan is ready", substring = true).fetchSemanticsNodes().size
+        val bv = vm.state.value.bestValue
+        val bvInfo = "bv=${bv != null} disabled=${bv?.disabled} pkgItems=${bv?.pkg?.items?.size} applied=${bv?.applied}"
+        vm.onEvent(ResultsEvent.ShowOnlyFits(true))
+        compose.waitForIdle()
+        val directShowOnlyFits = vm.state.value.budget?.showOnlyFits
+        vm.onEvent(ResultsEvent.ApplyPackage)
+        compose.waitForIdle()
+        val directApplyCount = plan.draft.value.selections.count
+        throw AssertionError(
+            "DIAG toastNodes=$toastNodes | $bvInfo | directShowOnlyFits=$directShowOnlyFits | directApplyCount=$directApplyCount",
+        )
+    }
+
     @Test
     fun `section header exposes expanded state and collapses on tap`() {
         // Sections start collapsed (item 6): the header offers Expand, toggles to Collapse, and back.
@@ -159,8 +178,6 @@ class ResultsScreenTest {
     @Test
     fun `best value apply then undo`() {
         scrollTo("best_value")
-        compose.onNode(stateDescription("Expand Best Value Package")).performClick()
-        compose.waitForIdle()
         compose.onNodeWithText("Add all to My Plan").performScrollTo().assertIsEnabled().performClick()
         compose.waitForIdle()
         assertTrue(plan.draft.value.selections.count > 0)
@@ -187,8 +204,6 @@ class ResultsScreenTest {
     @Test
     fun `budget planner show only what fits is a switch`() {
         scrollTo("budget")
-        compose.onNode(stateDescription("Expand Budget Planner")).performClick()
-        compose.waitForIdle()
         val toggle =
             compose.onNode(
                 hasText("Show only what fits").and(SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState)),
