@@ -150,4 +150,8 @@
     <string name="copilot_quick_rain">What should I do if it rains?</string>
     <string name="copilot_quick_food">What local food should I try?</string>
     <string name="copilot_quick_hidden">Any hidden gems locals love?</string>
+    <!-- Co-pilot v2: typed follow-up chips and tool activity -->
+    <string name="copilot_action_confirm">Confirm</string>
+    <string name="copilot_action_cancel">Cancel</string>
+    <string name="copilot_working">Working on it…</string>
 </resources>

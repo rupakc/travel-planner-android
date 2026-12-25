@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.data.repository.ChatThread
 import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchOutcome
+import io.github.rupakc.travelplanner.core.model.chat.CopilotAction
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
@@ -58,6 +59,15 @@ data class ChatUiState(
 sealed interface ChatUiEvent {
     /** Send [text] (composer, starter prompt or suggestion chip). */
     data class Send(val text: String) : ChatUiEvent
+
+    /** A question chip was tapped: send its prompt as a new message (Co-pilot v2). */
+    data class AskChip(val prompt: String) : ChatUiEvent
+
+    /**
+     * An action chip was run (Co-pilot v2): a read-only tool, or a side-effect the user confirmed inline (then
+     * [CopilotAction.confirmToken] is set). Re-posts `/api/chat` with `action{}`.
+     */
+    data class RunAction(val action: CopilotAction) : ChatUiEvent
 
     data object Stop : ChatUiEvent
 

@@ -2,6 +2,8 @@ package io.github.rupakc.travelplanner.feature.chat.model
 
 import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.domain.chat.extractDoneChips
+import io.github.rupakc.travelplanner.core.model.chat.ChipKind
+import io.github.rupakc.travelplanner.core.model.chat.CopilotChip
 import io.github.rupakc.travelplanner.core.model.section.DataSource
 import io.github.rupakc.travelplanner.core.model.stream.ChatEvent
 
@@ -97,6 +99,25 @@ object ChatStreamReducer {
                 state.copy(turn = turn.copy(suggestions = event.chips))
             }
 
+            is ChatEvent.ToolProposed -> {
+                state.copy(structuredReceived = true, turn = turn.copy(toolRunning = true))
+            }
+
+            is ChatEvent.ToolResult -> {
+                val summaries = event.summary?.takeIf { event.ok && it.isNotBlank() }?.let { turn.toolSummaries + it } ?: turn.toolSummaries
+                state.copy(structuredReceived = true, turn = turn.copy(toolRunning = false, toolSummaries = summaries))
+            }
+
+            is ChatEvent.ConfirmRequired -> {
+                // Awaiting the user's tap: stop the running line and keep the token to send back with `action{}`.
+                val confirm = ChatConfirm(event.tool, event.args, event.label, event.confirmText, event.confirmToken, event.expiresIn)
+                state.copy(structuredReceived = true, turn = turn.copy(toolRunning = false, confirms = turn.confirms + confirm))
+            }
+
+            is ChatEvent.Chips -> {
+                state.copy(structuredReceived = true, turn = turn.copy(chips = enrich(event.chips, turn.confirms)))
+            }
+
             is ChatEvent.Error -> {
                 // The stream goes on to `done`; [finish] ends it.
                 state.copy(errorReceived = true, turn = turn.copy(error = TurnError.STREAM))
@@ -124,11 +145,16 @@ object ChatStreamReducer {
     fun finish(state: StreamState): StreamState {
         val turn = state.turn
         val empty = turn.content.isBlank() && !state.structuredReceived && !state.planActionsReceived && !state.errorReceived
+        // Defensive: a confirm_required that never got its chips still shows a confirm affordance (api-contract §6
+        // guarantees chips follows it, so this is a belt-and-suspenders fallback, never the normal path).
+        val chips = turn.chips.ifEmpty { fallbackChips(turn.confirms) }
         return state.copy(
             turn =
                 turn.copy(
                     streaming = false,
                     itineraryGenerating = false,
+                    toolRunning = false,
+                    chips = chips,
                     error = turn.error ?: if (empty) TurnError.EMPTY else null,
                 ),
         )
@@ -136,10 +162,51 @@ object ChatStreamReducer {
 
     /** The request failed: web replaces the turn with the error ("Sorry, something went wrong…"). */
     fun fail(state: StreamState, error: AppError): StreamState =
-        state.copy(turn = state.turn.copy(streaming = false, itineraryGenerating = false, error = TurnError.REQUEST, errorDetail = error.message))
+        state.copy(
+            turn =
+                state.turn.copy(
+                    streaming = false,
+                    itineraryGenerating = false,
+                    toolRunning = false,
+                    error = TurnError.REQUEST,
+                    errorDetail = error.message,
+                ),
+        )
 
     /** The user pressed Stop: keep what arrived, mark it stopped. */
-    fun stop(state: StreamState): StreamState = state.copy(turn = state.turn.copy(streaming = false, itineraryGenerating = false, stopped = true))
+    fun stop(state: StreamState): StreamState =
+        state.copy(turn = state.turn.copy(streaming = false, itineraryGenerating = false, toolRunning = false, stopped = true))
+
+    /**
+     * Pairs each confirm-required ACTION chip with the token from its matching `confirm_required` event (the chip
+     * itself carries no token on the wire, api-contract §5.1). Matches by tool and args, then tool alone.
+     */
+    private fun enrich(chips: List<CopilotChip>, confirms: List<ChatConfirm>): List<CopilotChip> {
+        if (confirms.isEmpty()) return chips
+        return chips.map { chip ->
+            if (chip.kind != ChipKind.ACTION || !chip.confirm || chip.confirmToken != null) {
+                chip
+            } else {
+                val match = confirms.firstOrNull { it.tool == chip.tool && it.args == chip.args } ?: confirms.firstOrNull { it.tool == chip.tool }
+                if (match == null) chip else chip.copy(confirmToken = match.confirmToken, confirmText = chip.confirmText ?: match.confirmText)
+            }
+        }
+    }
+
+    /** Action chips synthesized from `confirm_required` events the normal `chips` event did not carry. */
+    private fun fallbackChips(confirms: List<ChatConfirm>): List<CopilotChip> =
+        confirms.mapIndexed { index, c ->
+            CopilotChip(
+                id = "confirm-$index-${c.tool}",
+                kind = ChipKind.ACTION,
+                label = c.label?.takeIf { it.isNotBlank() } ?: c.confirmText?.takeIf { it.isNotBlank() } ?: c.tool,
+                tool = c.tool,
+                args = c.args,
+                confirm = true,
+                confirmText = c.confirmText,
+                confirmToken = c.confirmToken,
+            )
+        }
 
     private fun withDoneChips(state: StreamState): StreamState {
         val split = extractDoneChips(state.turn.content) ?: return state

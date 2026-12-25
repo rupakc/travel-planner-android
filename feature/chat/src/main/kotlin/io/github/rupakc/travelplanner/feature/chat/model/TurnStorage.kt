@@ -2,6 +2,8 @@ package io.github.rupakc.travelplanner.feature.chat.model
 
 import io.github.rupakc.travelplanner.core.data.repository.StoredChatMessage
 import io.github.rupakc.travelplanner.core.model.chat.ChatItinerary
+import io.github.rupakc.travelplanner.core.model.chat.ChipKind
+import io.github.rupakc.travelplanner.core.model.chat.CopilotChip
 import io.github.rupakc.travelplanner.core.model.chat.TripMapCity
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.section.SectionDecoder
@@ -21,6 +23,8 @@ internal data class TurnExtras(
     val sections: List<StoredSection> = emptyList(),
     @SerialName("pending_agents") val pendingAgents: List<String> = emptyList(),
     val suggestions: List<String> = emptyList(),
+    /** Co-pilot v2 typed chips (question + read-only action chips only; confirm chips are transient and dropped). */
+    val chips: List<CopilotChip> = emptyList(),
     val planning: Boolean = false,
     @SerialName("planning_done") val planningDone: Boolean = false,
     @SerialName("plan_destination") val planDestination: String? = null,
@@ -55,6 +59,9 @@ internal fun encodeExtras(turn: ChatTurn): String? {
             sections = turn.sectionOrder.mapNotNull { name -> turn.sections[name]?.let { StoredSection(name, it.raw, it.status) } },
             pendingAgents = turn.pendingAgents,
             suggestions = turn.suggestions,
+            // A confirm chip's token expires in minutes, so persisting it would leave a dead button; keep only the
+            // chips that are still safe to tap after a reload (questions and read-only actions).
+            chips = turn.chips.filter { it.kind == ChipKind.QUESTION || !it.confirm },
             planning = turn.planning,
             planningDone = turn.planningDone,
             planDestination = turn.planDestination,
@@ -91,6 +98,7 @@ internal fun StoredChatMessage.toTurn(): ChatTurn {
         sectionOrder = extras.sections.map { it.name },
         pendingAgents = extras.pendingAgents,
         suggestions = extras.suggestions,
+        chips = extras.chips,
         planning = extras.planning,
         planningDone = extras.planningDone,
         planDestination = extras.planDestination,

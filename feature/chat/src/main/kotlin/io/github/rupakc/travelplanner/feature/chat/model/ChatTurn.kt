@@ -5,6 +5,7 @@ import io.github.rupakc.travelplanner.core.domain.chat.HistoryTurn
 import io.github.rupakc.travelplanner.core.domain.chat.TripRoute
 import io.github.rupakc.travelplanner.core.model.chat.ChatItinerary
 import io.github.rupakc.travelplanner.core.model.chat.ChatMessage
+import io.github.rupakc.travelplanner.core.model.chat.CopilotChip
 import io.github.rupakc.travelplanner.core.model.chat.TripMapCity
 import io.github.rupakc.travelplanner.core.model.section.SectionData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
@@ -28,6 +29,20 @@ enum class ChatSectionStatus { LOADING, ENHANCING, DONE }
 /** One `section_result` kept on a turn: [raw] is persisted, [data] is decoded once for display. */
 @Immutable
 data class ChatSection(val name: String, val id: SectionId?, val data: SectionData?, val raw: JsonObject, val status: ChatSectionStatus)
+
+/**
+ * A `confirm_required` event kept on its turn (Co-pilot v2): the token to send back with `action{}` when the user
+ * taps Confirm, plus the server-localized [label]/[confirmText] to show. Transient — never persisted (tokens expire).
+ */
+@Immutable
+data class ChatConfirm(
+    val tool: String,
+    val args: JsonObject,
+    val label: String?,
+    val confirmText: String?,
+    val confirmToken: String,
+    val expiresIn: Int?,
+)
 
 /** The `trip_map` event, kept on its turn. Coordinates may be null. */
 @Immutable
@@ -62,6 +77,14 @@ data class ChatTurn(
     val sectionOrder: List<String> = emptyList(),
     val pendingAgents: List<String> = emptyList(),
     val suggestions: List<String> = emptyList(),
+    /** Co-pilot v2 typed follow-up chips (api-contract §4.4); when present they supersede [suggestions] in the UI. */
+    val chips: List<CopilotChip> = emptyList(),
+    /** Pending `confirm_required` affordances (Co-pilot v2); transient, not persisted. */
+    val confirms: List<ChatConfirm> = emptyList(),
+    /** A co-pilot tool is running right now (show a neutral "working" line); tool names are never shown to the user. */
+    val toolRunning: Boolean = false,
+    /** Server-written one-line summaries from `tool_result` (safe to show; tool names are not). */
+    val toolSummaries: List<String> = emptyList(),
     val planning: Boolean = false,
     val planningDone: Boolean = false,
     val planDestination: String? = null,

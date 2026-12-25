@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.model.stream
 
 import io.github.rupakc.travelplanner.core.model.chat.ChatItinerary
+import io.github.rupakc.travelplanner.core.model.chat.CopilotChip
 import io.github.rupakc.travelplanner.core.model.chat.TripMapCity
 import io.github.rupakc.travelplanner.core.model.section.DataSource
 import io.github.rupakc.travelplanner.core.model.section.SectionData
@@ -55,6 +56,35 @@ sealed interface ChatEvent {
 
     /** "Open Plan from a link" with [url]; [href] is a web route, ignore on Android. */
     data class ImportLink(val url: String, val href: String?) : ChatEvent
+
+    /**
+     * Co-pilot v2 (api-contract §4.4): the co-pilot chose a tool. [sideEffect] true ⇒ a `confirm_required` follows
+     * before anything mutates. Ignored by an old client.
+     */
+    data class ToolProposed(val id: String, val tool: String, val args: JsonObject, val sideEffect: Boolean) : ChatEvent
+
+    /**
+     * Co-pilot v2: a read-only tool ran, or a confirmed side-effect executed (plan mutations ALSO emit
+     * [PlanAction]). [data] is the tool's payload; [summary] a short human line.
+     */
+    data class ToolResult(val id: String, val tool: String, val ok: Boolean, val data: JsonObject?, val summary: String?) : ChatEvent
+
+    /**
+     * Co-pilot v2: show a confirm affordance before a side-effect runs. On accept, the client re-posts `/api/chat`
+     * with `action{tool,args,confirmToken}`. [confirmText]/[label] are server-localized, rendered as-is.
+     */
+    data class ConfirmRequired(
+        val id: String,
+        val tool: String,
+        val args: JsonObject,
+        val label: String?,
+        val confirmText: String?,
+        val confirmToken: String,
+        val expiresIn: Int?,
+    ) : ChatEvent
+
+    /** Co-pilot v2: typed follow-up chips. Supersede [Suggestions] when both arrive in a turn (prefer these). */
+    data class Chips(val chips: List<CopilotChip>) : ChatEvent
 
     /** Stream failure text (followed by `done`). */
     data class Error(val text: String?) : ChatEvent

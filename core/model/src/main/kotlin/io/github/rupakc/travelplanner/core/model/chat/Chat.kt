@@ -25,6 +25,22 @@ data class ChatRequest(
      * Null for an ordinary typed message. Older backends ignore it.
      */
     val intent: String? = null,
+    /**
+     * Trip Co-pilot v2 additive context (api-contract §4.4): the page/section the user is on, the search that
+     * produced the results, the trip in view and sign-in hints. Null ⇒ the server behaves as before. Hints only;
+     * the server bounds all of it and stays authoritative.
+     */
+    @SerialName("page_context") val pageContext: PageContext? = null,
+    /**
+     * What this client can render (`tools`/`confirm`/`chips_v2`). Absent ⇒ the server assumes v1 and emits none of
+     * the new `tool_*`/`confirm_required`/`chips` events, so an old client paired with a new backend is unchanged.
+     */
+    @SerialName("client_capabilities") val clientCapabilities: ClientCapabilities? = null,
+    /**
+     * Present ONLY when the user tapped an ACTION / confirm chip: the exact `tool`/`args`/`confirm_token` the
+     * server proposed. Null for an ordinary typed message. Older backends ignore it.
+     */
+    val action: CopilotAction? = null,
 )
 
 @Serializable

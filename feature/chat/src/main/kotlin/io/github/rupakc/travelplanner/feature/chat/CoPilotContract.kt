@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.feature.chat
 
 import androidx.compose.runtime.Immutable
+import io.github.rupakc.travelplanner.core.model.chat.CopilotAction
 import io.github.rupakc.travelplanner.feature.chat.model.ChatTurn
 
 /**
@@ -25,6 +26,15 @@ sealed interface CoPilotEvent {
 
     /** Send the localized prompt of quick action [key] (one of [CoPilotQuickActions.ALL]). */
     data class QuickAction(val key: String) : CoPilotEvent
+
+    /** A question chip was tapped: send its prompt as a new message (Co-pilot v2). */
+    data class AskChip(val prompt: String) : CoPilotEvent
+
+    /**
+     * An action chip was run (Co-pilot v2): a read-only tool, or a side-effect the user already confirmed in the
+     * inline two-step (then [CopilotAction.confirmToken] is set). Re-posts `/api/chat` with `action{}`.
+     */
+    data class RunAction(val action: CopilotAction) : CoPilotEvent
 
     data object Stop : CoPilotEvent
 

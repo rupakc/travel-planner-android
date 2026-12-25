@@ -15,6 +15,7 @@ import io.github.rupakc.travelplanner.core.data.plan.CurrentPlanStore
 import io.github.rupakc.travelplanner.core.data.repository.ChatRepository
 import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchOutcome
 import io.github.rupakc.travelplanner.core.domain.alerts.QuickWatchSpecs
+import io.github.rupakc.travelplanner.core.domain.chat.CopilotRequestContext
 import io.github.rupakc.travelplanner.core.domain.chat.applyPlanAction
 import io.github.rupakc.travelplanner.core.domain.chat.buildApiHistory
 import io.github.rupakc.travelplanner.core.domain.chat.chatItinerarySlots
@@ -23,6 +24,8 @@ import io.github.rupakc.travelplanner.core.domain.chat.chatTripSearchRequest
 import io.github.rupakc.travelplanner.core.domain.chat.parseFollowUps
 import io.github.rupakc.travelplanner.core.model.chat.ChatMessage
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
+import io.github.rupakc.travelplanner.core.model.chat.CopilotAction
+import io.github.rupakc.travelplanner.core.model.chat.PageContext
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
@@ -166,6 +169,8 @@ class ChatViewModel
             when (event) {
                 is ChatUiEvent.WatchItem -> watchItem(event.item)
                 is ChatUiEvent.Send -> send(event.text)
+                is ChatUiEvent.AskChip -> send(event.prompt)
+                is ChatUiEvent.RunAction -> runAction(event.action)
                 ChatUiEvent.Stop -> stop()
                 is ChatUiEvent.Retry -> retry(event.turnId)
                 is ChatUiEvent.TogglePlanItem -> planStore.toggle(event.item)
@@ -268,6 +273,21 @@ class ChatViewModel
                 }.also(::clearPlaceholderOnEnd)
         }
 
+        /**
+         * A tool chip was invoked (Co-pilot v2): stream a reply into the current thread carrying `action{}`, with no
+         * new user message. A side-effect action already holds a valid confirm token from the inline two-step; the
+         * server re-checks it, so a stale/forged action safely gets a refusal, not a mutation. Needs an open thread.
+         */
+        private fun runAction(action: CopilotAction) {
+            if (isStreaming()) return
+            val threadId = currentThread.value ?: return
+            streamingTurn.value = ChatStreamReducer.start().turn
+            streamJob =
+                viewModelScope.launch {
+                    stream(threadId, loadTurns(threadId), action)
+                }.also(::clearPlaceholderOnEnd)
+        }
+
         /** A Stop before the first event leaves no reply to save: drop the placeholder bubble. */
         private fun clearPlaceholderOnEnd(job: Job) {
             job.invokeOnCompletion { streamingTurn.update { turn -> turn?.takeUnless { it.streaming } } }
@@ -291,14 +311,22 @@ class ChatViewModel
         private suspend fun loadTurns(threadId: Long): List<ChatTurn> =
             withContext(dispatchers.default) { chat.messages(threadId).first().map { it.toTurn() } }
 
-        /** Streams one assistant turn for [history] (ending with the user's question) and saves it. */
-        private suspend fun stream(threadId: Long, history: List<ChatTurn>) {
+        /** Streams one assistant turn for [history] (ending with the user's question, or an [action] chip) and saves it. */
+        private suspend fun stream(threadId: Long, history: List<ChatTurn>, action: CopilotAction? = null) {
             val request =
                 ChatRequest(
                     messages = buildApiHistory(history.map { it.toHistory() }),
                     selections = planStore.draft.value.selections,
                     searchResults = latestSections(history),
                     sessionContext = sessionContext,
+                    pageContext =
+                        CopilotRequestContext.pageContext(
+                            PageContext.ROUTE_CHAT,
+                            PageContext.SURFACE_FULLSCREEN,
+                            planStore.draft.value.searchRequest,
+                        ),
+                    clientCapabilities = CopilotRequestContext.CAPABILITIES,
+                    action = action,
                 )
             var state = ChatStreamReducer.start()
             try {

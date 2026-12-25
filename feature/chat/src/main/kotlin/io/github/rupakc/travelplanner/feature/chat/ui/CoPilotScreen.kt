@@ -113,7 +113,7 @@ internal fun CoPilotContent(
             if (state.isEmpty) {
                 CoPilotIntro(enabled = !state.isStreaming, onQuickAction = { onEvent(CoPilotEvent.QuickAction(it)) })
             } else {
-                CoPilotMessages(state, onOpenLink)
+                CoPilotMessages(state, onOpenLink, onEvent)
             }
         }
         ReplyAnnouncer(state.announcement, onShown = { onEvent(CoPilotEvent.AnnouncementShown(it)) })
@@ -169,7 +169,7 @@ private fun CoPilotIntro(enabled: Boolean, onQuickAction: (String) -> Unit) {
 }
 
 @Composable
-private fun CoPilotMessages(state: CoPilotUiState, onOpenLink: (String) -> Unit) {
+private fun CoPilotMessages(state: CoPilotUiState, onOpenLink: (String) -> Unit, onEvent: (CoPilotEvent) -> Unit) {
     val listState = rememberLazyListState()
     // Reverse layout: index 0 is the newest message, so a growing reply stays anchored at the bottom.
     val reversed = remember(state.messages) { state.messages.asReversed() }
@@ -184,18 +184,26 @@ private fun CoPilotMessages(state: CoPilotUiState, onOpenLink: (String) -> Unit)
     ) {
         items(reversed, key = { it.id }, contentType = { if (it.isUser) "user" else "assistant" }) { turn ->
             val width = Modifier.widthIn(max = ChatDimens.MaxConversationWidth).fillMaxWidth()
-            if (turn.isUser) UserBubble(turn, width) else CoPilotReply(turn, onOpenLink, width)
+            if (turn.isUser) UserBubble(turn, width) else CoPilotReply(turn, onOpenLink, onEvent, width)
         }
     }
 }
 
 /** An assistant reply: Markdown text with a caret while it streams, a thinking line before the first token, or the error copy. */
 @Composable
-private fun CoPilotReply(turn: ChatTurn, onOpenLink: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun CoPilotReply(turn: ChatTurn, onOpenLink: (String) -> Unit, onEvent: (CoPilotEvent) -> Unit, modifier: Modifier = Modifier) {
     Surface(modifier, shape = TravelShape.ItemCard, color = TravelTheme.colors.surfaceVariant, contentColor = TravelTheme.colors.onSurface) {
         Column(Modifier.padding(TravelTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             if (turn.content.isNotBlank() && !(turn.showsErrorCopy && turn.error != TurnError.STREAM)) {
                 MarkdownText(turn.content, onOpenLink = onOpenLink, color = TravelTheme.colors.onSurface)
+            }
+            CoPilotToolActivity(running = turn.toolRunning && turn.streaming, summaries = turn.toolSummaries)
+            if (!turn.streaming && turn.chips.isNotEmpty()) {
+                CoPilotChipRow(
+                    chips = turn.chips,
+                    onQuestion = { onEvent(CoPilotEvent.AskChip(it)) },
+                    onRunAction = { onEvent(CoPilotEvent.RunAction(it)) },
+                )
             }
             if (turn.streaming) {
                 if (turn.content.isBlank()) {

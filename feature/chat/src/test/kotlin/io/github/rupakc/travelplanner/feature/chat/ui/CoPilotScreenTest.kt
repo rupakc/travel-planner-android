@@ -19,6 +19,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.chat.ChipKind
+import io.github.rupakc.travelplanner.core.model.chat.CopilotChip
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.feature.chat.CoPilotEvent
 import io.github.rupakc.travelplanner.feature.chat.CoPilotQuickActions
@@ -124,6 +126,76 @@ class CoPilotScreenTest {
         compose.onNodeWithTag(ChatTags.ANNOUNCER)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
             .assert(hasContentDescription("Assistant: Visit a museum."))
+    }
+
+    @Test
+    fun `a question chip sends its prompt and a read-only action chip runs at once (Co-pilot v2)`() {
+        val question = CopilotChip("q1", ChipKind.QUESTION, "Best time?", prompt = "When is the best time to visit?")
+        val readOnly =
+            CopilotChip(
+                "a1",
+                ChipKind.ACTION,
+                "Explain hotels",
+                tool = "explain_section",
+                args = kotlinx.serialization.json.buildJsonObject { put("section", kotlinx.serialization.json.JsonPrimitive("hotels")) },
+            )
+        show(
+            CoPilotUiState(
+                messages = listOf(ChatTurn(1, "user", "hi"), ChatTurn(2, "assistant", "Tokyo is lovely.", chips = listOf(question, readOnly))),
+            ),
+        )
+        compose.onNodeWithText("Best time?").performClick()
+        assertEquals(CoPilotEvent.AskChip("When is the best time to visit?"), events.last())
+        compose.onNodeWithText("Explain hotels").performClick()
+        val run = events.last() as CoPilotEvent.RunAction
+        assertEquals("explain_section", run.action.tool)
+        assertEquals(null, run.action.confirmToken)
+    }
+
+    @Test
+    fun `a confirm action chip is a two-step Confirm sends the action with its token (Co-pilot v2)`() {
+        val action =
+            CopilotChip(
+                "a2",
+                ChipKind.ACTION,
+                "Add flight",
+                tool = "add_to_plan",
+                args = kotlinx.serialization.json.buildJsonObject { put("ref", kotlinx.serialization.json.JsonPrimitive("F1")) },
+                confirm = true,
+                confirmText = "Add ANA 7h non-stop to your plan?",
+                confirmToken = "tok-123",
+            )
+        show(CoPilotUiState(messages = listOf(ChatTurn(1, "user", "cheapest?"), ChatTurn(2, "assistant", "ANA is cheapest.", chips = listOf(action)))))
+        // Step one: nothing runs yet, the confirm copy is not shown.
+        compose.onNodeWithText("Add ANA 7h non-stop to your plan?").assertDoesNotExist()
+        compose.onNodeWithText("Add flight").performClick()
+        assertTrue(events.none { it is CoPilotEvent.RunAction })
+        // Step two: the server's confirm copy and the Confirm / Cancel pair.
+        compose.onNodeWithText("Add ANA 7h non-stop to your plan?").assertExists()
+        compose.onNodeWithText("Confirm").performClick()
+        val run = events.last() as CoPilotEvent.RunAction
+        assertEquals("add_to_plan", run.action.tool)
+        assertEquals("tok-123", run.action.confirmToken)
+    }
+
+    @Test
+    fun `Cancel backs out of a confirm without running the action (Co-pilot v2)`() {
+        val action =
+            CopilotChip(
+                "a2",
+                ChipKind.ACTION,
+                "Add flight",
+                tool = "add_to_plan",
+                args = kotlinx.serialization.json.buildJsonObject { put("ref", kotlinx.serialization.json.JsonPrimitive("F1")) },
+                confirm = true,
+                confirmText = "Add the flight to your plan?",
+                confirmToken = "tok-123",
+            )
+        show(CoPilotUiState(messages = listOf(ChatTurn(1, "user", "x"), ChatTurn(2, "assistant", "ok", chips = listOf(action)))))
+        compose.onNodeWithText("Add flight").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        assertTrue(events.none { it is CoPilotEvent.RunAction })
+        compose.onNodeWithText("Add flight").assertExists()
     }
 
     @Test
