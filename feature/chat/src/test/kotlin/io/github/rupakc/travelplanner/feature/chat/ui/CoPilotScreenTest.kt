@@ -153,7 +153,7 @@ class CoPilotScreenTest {
     }
 
     @Test
-    fun `a confirm action chip is a two-step; Confirm sends the action with its token (Co-pilot v2)`() {
+    fun `a confirm action chip is a two-step Confirm sends the action with its token (Co-pilot v2)`() {
         val action =
             CopilotChip(
                 "a2",
