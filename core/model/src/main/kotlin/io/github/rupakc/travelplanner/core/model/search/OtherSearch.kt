@@ -213,7 +213,7 @@ data class LayoverDetails(
     val overview: String? = null,
     val sections: List<LayoverSection> = emptyList(),
     val sources: List<LayoverSource> = emptyList(),
-    /** What "Add to Plan" stores (title + summary + bullets). */
+    /** v2 personalized mini-itinerary (additive; absent on an older backend). "Add to Plan" derives its stored entry from this. */
     val plan: LayoverDetailsPlan? = null,
     val disclaimer: String? = null,
     val error: String? = null,
@@ -252,13 +252,115 @@ data class LayoverSource(
     @SerialName("as_of") val asOf: String? = null,
 )
 
-/** The `plan` object of [LayoverDetails]: exactly what "Add to Plan" keeps. */
+/**
+ * The additive `plan` object of [LayoverDetails] (Layover Details v2, frozen contract 2026-12-25): a personalized,
+ * duration-aware mini layover itinerary that SELECTS, ORDERS and PHRASES the grounded [LayoverDetails.sections] +
+ * the user's taste/interests/duration. It invents no new facts — it is planning/suggestion, shown without a badge.
+ * [grounded] is true only when it rests on grounded sections; [canLeaveAirport] is null when transit rules are
+ * ungrounded/unknown. Absent on an older backend (an older client ignores it and still shows the v1 sections).
+ */
 @Serializable
 data class LayoverDetailsPlan(
+    val headline: String? = null,
+    @SerialName("duration_bucket") val durationBucket: String? = null,
+    @SerialName("can_leave_airport") val canLeaveAirport: LenientBoolean = null,
+    @SerialName("leave_airport_note") val leaveAirportNote: String? = null,
+    val steps: List<LayoverPlanStep> = emptyList(),
+    /** Echo of the user's interests that shaped the plan (not a claim). */
+    @SerialName("personalized_for") val personalizedFor: LenientStringList = emptyList(),
+    val grounded: LenientBoolean = null,
+    /**
+     * v1 superset fields the backend ALWAYS populates (with server-side fallbacks), in addition to the v2 fields
+     * above, and present on an older backend too. These — NOT the v2 display fields — are exactly what
+     * "Add to Plan" stores in `selections.layovers`, byte-identical cross-platform and to v1.
+     */
     val title: String? = null,
     val summary: String? = null,
     val bullets: LenientStringList = emptyList(),
 )
+
+/** One ordered step of the [LayoverDetailsPlan] mini-itinerary. [tie] names the grounded section it draws on, or null. */
+@Serializable
+data class LayoverPlanStep(
+    val title: String? = null,
+    val detail: String? = null,
+    val tie: String? = null,
+)
+
+/**
+ * Payload of the `layover_details` SSE event on `POST /api/search` (Layover Details v2, frozen contract): pre-fetched
+ * [LayoverDetails] for every distinct `(airport_code, bucket)` across all flight layovers (outbound + return + every
+ * multi-city leg), so opening the sheet reads already-loaded data with no network call (SLA < 2 s). Streamed after
+ * flights are known and cached with the 30-min search cache; re-streamed when enrichment adds more. Only the buckets
+ * actually present in the results are included.
+ */
+@Serializable
+data class LayoverDetailsBatch(val airports: List<LayoverAirportDetails> = emptyList()) {
+    /** The pre-fetched details for one airport + duration bucket, or null on a miss (then the client falls back). */
+    fun lookup(airportCode: String?, bucket: String): LayoverDetails? {
+        val code = airportCode?.trim()?.takeIf(String::isNotEmpty) ?: return null
+        return airports.firstOrNull { it.airportCode.equals(code, ignoreCase = true) }?.buckets?.get(bucket)
+    }
+
+    /**
+     * Fold a re-streamed batch into this one (enrichment adds more): an airport in [next] replaces its buckets
+     * by key (new wins), airports only in the old batch are kept, order is old-first then any new airports.
+     */
+    fun mergeWith(next: LayoverDetailsBatch): LayoverDetailsBatch {
+        if (airports.isEmpty()) return next
+        if (next.airports.isEmpty()) return this
+
+        fun key(a: LayoverAirportDetails) = a.airportCode?.trim()?.uppercase().orEmpty()
+        val byKey = LinkedHashMap<String, LayoverAirportDetails>()
+        airports.forEach { byKey[key(it)] = it }
+        next.airports.forEach { incoming ->
+            val k = key(incoming)
+            val existing = byKey[k]
+            byKey[k] =
+                existing?.copy(
+                    buckets = existing.buckets + incoming.buckets,
+                    city = incoming.city ?: existing.city,
+                    country =
+                        incoming.country ?: existing.country,
+                )
+                    ?: incoming
+        }
+        return LayoverDetailsBatch(byKey.values.toList())
+    }
+}
+
+/** One airport's pre-fetched Layover Details, keyed by duration bucket (short | medium | long | extended). */
+@Serializable
+data class LayoverAirportDetails(
+    @SerialName("airport_code") val airportCode: String? = null,
+    val city: String? = null,
+    val country: String? = null,
+    val buckets: Map<String, LayoverDetails> = emptyMap(),
+)
+
+/**
+ * Duration-aware layover buckets (frozen contract, hours half-open): short `[0,3)`, medium `[3,6)`, long `[6,12)`,
+ * extended `[12,∞)`. The client picks the bucket from the layover's own `duration_hours`; an unknown duration falls
+ * to the most conservative (airside-only) [SHORT] bucket.
+ */
+object LayoverBuckets {
+    const val SHORT = "short"
+    const val MEDIUM = "medium"
+    const val LONG = "long"
+    const val EXTENDED = "extended"
+
+    private const val MEDIUM_FROM = 3.0
+    private const val LONG_FROM = 6.0
+    private const val EXTENDED_FROM = 12.0
+
+    fun of(durationHours: Double?): String =
+        when {
+            durationHours == null || durationHours < MEDIUM_FROM -> SHORT
+            durationHours < LONG_FROM -> MEDIUM
+            durationHours < EXTENDED_FROM -> LONG
+            else -> EXTENDED
+        }
+}
 
 @Serializable
 data class LayoverStep(

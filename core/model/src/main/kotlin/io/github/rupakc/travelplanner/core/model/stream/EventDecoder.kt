@@ -7,6 +7,7 @@ import io.github.rupakc.travelplanner.core.model.chat.TripMapCity
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.json.lenientDouble
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsBatch
 import io.github.rupakc.travelplanner.core.model.section.ConfidenceData
 import io.github.rupakc.travelplanner.core.model.section.DataSource
 import io.github.rupakc.travelplanner.core.model.section.PricingAdvisorData
@@ -61,6 +62,12 @@ object EventDecoder {
                     round = obj.int("round"),
                     maxRounds = obj.int("max_rounds"),
                     high = obj.int("high"),
+                )
+            }
+
+            "layover_details" -> {
+                SearchEvent.LayoverDetailsPrefetch(
+                    runCatching { json.decodeFromJsonElement(LayoverDetailsBatch.serializer(), data) }.getOrElse { LayoverDetailsBatch() },
                 )
             }
 

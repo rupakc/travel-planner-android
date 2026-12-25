@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.core.model.stream
 
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsBatch
 import io.github.rupakc.travelplanner.core.model.section.ConfidenceData
 import io.github.rupakc.travelplanner.core.model.section.DataSource
 import io.github.rupakc.travelplanner.core.model.section.PricingAdvisorData
@@ -40,6 +41,13 @@ sealed interface SearchEvent {
         val maxRounds: Int? = null,
         val high: Int? = null,
     ) : SearchEvent
+
+    /**
+     * Pre-fetched Layover Details for the search's layovers (Layover Details v2, frozen contract). Streamed after
+     * flights are known and re-streamed when enrichment adds more; the reducer folds each batch into the state so
+     * opening a layover's sheet is instant. Absent on an older backend.
+     */
+    data class LayoverDetailsPrefetch(val data: LayoverDetailsBatch) : SearchEvent
 
     /** Terminal event. */
     data object Done : SearchEvent

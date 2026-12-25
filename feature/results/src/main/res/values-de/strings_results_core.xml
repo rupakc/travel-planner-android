@@ -66,6 +66,8 @@
     <string name="results_layover_details_sources">Quellen</string>
     <string name="results_layover_details_empty">Keine weiteren Zwischenstopp-Details verfügbar – siehe die offizielle Website des Flughafens.</string>
     <string name="results_layover_details_source_a11y">Quelle %1$s öffnen</string>
+    <string name="results_layover_details_view">Zwischenstopp-Details ansehen</string>
+    <string name="results_layover_details_personalized">Auf deine Interessen abgestimmt: %1$s</string>
     <string name="results_less">Weniger</string>
     <string name="results_hide_details">Details ausblenden</string>
     <string name="results_loading_activities">Aktivitäten werden gesucht …</string>

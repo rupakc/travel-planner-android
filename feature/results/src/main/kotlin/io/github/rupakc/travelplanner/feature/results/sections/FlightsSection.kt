@@ -321,7 +321,8 @@ private fun FlightLegRow(
                         lv.durationHours?.let { stringResource(R.string.results_layover_hours, formatHours(it), place) }
                             ?: stringResource(R.string.results_layover_stop, place)
                     Pill(text, tone = if (long) PillTone.Warning else PillTone.Neutral)
-                    // New feature: a "Layover Details" info icon next to EVERY layover (needs an airport code to look up).
+                    // New feature: a "Layover Details" info icon + a "View Layover Details" label next to EVERY layover
+                    // (needs an airport code to look up). The label opens the SAME sheet as the icon.
                     if (layoverDetailsEnabled) {
                         layoverRefOf(lv, leg, outbound)?.let { ref ->
                             TpIconButton(onClick = { onLayoverDetails(ref) }, tid = "results.layover_details") {
@@ -330,6 +331,9 @@ private fun FlightLegRow(
                                     contentDescription = stringResource(R.string.results_layover_details_a11y, place),
                                     tint = TravelTheme.colors.primary,
                                 )
+                            }
+                            TpTextButton(onClick = { onLayoverDetails(ref) }, tid = "results.layover_details_label") {
+                                Text(stringResource(R.string.results_layover_details_view), style = TravelTheme.typography.labelMedium)
                             }
                         }
                     }

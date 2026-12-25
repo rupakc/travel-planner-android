@@ -29,6 +29,7 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.plan.LayoverPick
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.search.LayoverDetails
+import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsPlan
 import io.github.rupakc.travelplanner.core.model.search.LayoverSection
 import io.github.rupakc.travelplanner.core.model.search.LayoverSource
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
@@ -127,7 +128,7 @@ private fun LayoverDetailsBody(details: LayoverDetails) {
         !details.overview.isNullOrBlank() ||
             details.sections.any { !it.title.isNullOrBlank() || !it.body.isNullOrBlank() || it.tips.any(String::isNotBlank) } ||
             details.sources.isNotEmpty() ||
-            details.plan != null
+            details.plan.hasContent()
     Column(
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
@@ -143,6 +144,8 @@ private fun LayoverDetailsBody(details: LayoverDetails) {
         details.overview?.takeIf(String::isNotBlank)?.let {
             Text(it, style = TravelTheme.typography.bodyMedium)
         }
+        // v2: the personalized, duration-aware mini layover itinerary (planning/suggestion, no badge), before the facts.
+        details.plan?.takeIf { it.hasContent() }?.let { LayoverPlanView(it) }
         val ordered = details.sections.sortedBy { s -> SECTION_ORDER.indexOf(s.key).takeIf { it >= 0 } ?: SECTION_ORDER.size }
         ordered.forEach { section -> LayoverSectionView(section) }
         if (details.sources.isNotEmpty()) {
@@ -150,6 +153,64 @@ private fun LayoverDetailsBody(details: LayoverDetails) {
             LayoverSources(details.sources)
         }
         details.disclaimer?.takeIf(String::isNotBlank)?.let {
+            Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+        }
+    }
+}
+
+/** True when the plan has anything worth rendering (headline, feasibility note, steps or interests echo). */
+private fun LayoverDetailsPlan?.hasContent(): Boolean =
+    this != null &&
+        (
+            !headline.isNullOrBlank() || !leaveAirportNote.isNullOrBlank() || steps.any { !it.title.isNullOrBlank() || !it.detail.isNullOrBlank() } ||
+                personalizedFor.any(String::isNotBlank)
+        )
+
+/**
+ * The v2 mini-itinerary: headline, feasibility (can you leave the airport), the ordered steps and an echo of the
+ * interests that shaped it. Honest "general guidance" when the plan does not rest on grounded sections. NO badge.
+ */
+@Composable
+private fun LayoverPlanView(plan: LayoverDetailsPlan) {
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        plan.headline?.takeIf(String::isNotBlank)?.let {
+            Text(it, style = TravelTheme.typography.titleSmall, modifier = Modifier.semantics { heading() }.readsWithoutEmoji(it))
+        }
+        plan.leaveAirportNote?.takeIf(String::isNotBlank)?.let {
+            Text(it, style = TravelTheme.typography.bodyMedium)
+        }
+        // grounded:false (or absent) → general AI guidance: a plain honest note, NEVER a trust/verification badge.
+        if (plan.grounded != true) {
+            Text(
+                stringResource(R.string.results_layover_details_general),
+                style = TravelTheme.typography.labelMedium,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+        }
+        val steps = plan.steps.filter { !it.title.isNullOrBlank() || !it.detail.isNullOrBlank() }
+        if (steps.isNotEmpty()) {
+            val planLabel = stringResource(R.string.results_layover_plan)
+            Text(planLabel, style = TravelTheme.typography.titleSmall, modifier = Modifier.readsWithoutEmoji(planLabel))
+            steps.forEachIndexed { index, step -> LayoverPlanStepView(index + 1, step.title, step.detail) }
+        }
+        val interests = plan.personalizedFor.filter(String::isNotBlank)
+        if (interests.isNotEmpty()) {
+            Text(
+                stringResource(R.string.results_layover_details_personalized, interests.joinToString(", ")),
+                style = TravelTheme.typography.labelMedium,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LayoverPlanStepView(number: Int, title: String?, detail: String?) {
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+        title?.takeIf(String::isNotBlank)?.let {
+            Text("$number. $it", style = TravelTheme.typography.bodyMedium, modifier = Modifier.readsWithoutEmoji("$number. $it"))
+        }
+        detail?.takeIf(String::isNotBlank)?.let {
             Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
         }
     }
@@ -237,14 +298,22 @@ private fun LayoverDetailsFooter(
     }
 }
 
-/** Builds the [LayoverPick] that Add to Plan stores: the `plan` object plus the dedupe key and the sources. */
-internal fun pickOf(details: LayoverDetails, ref: LayoverRef): LayoverPick =
-    LayoverPick(
+/**
+ * Builds the [LayoverPick] that Add to Plan stores — the v1 canonical shape (`airport_code`, `leg_key`, `title`,
+ * `summary`, `bullets`, `sources`), byte-identical cross-platform and to v1. The backend v2 `plan` is a SUPERSET
+ * that always populates the v1 fields [LayoverDetailsPlan.title]/[LayoverDetailsPlan.summary]/[LayoverDetailsPlan.bullets]
+ * (with server-side fallbacks), present on an older backend too, so the stored entry is built from THOSE — never from
+ * the v2 display fields (headline/steps). Only the sheet's rendering uses the v2 fields.
+ */
+internal fun pickOf(details: LayoverDetails, ref: LayoverRef): LayoverPick {
+    val plan = details.plan
+    return LayoverPick(
         // The pill's own airport code first (web stores ctx.airport), so the dedupe key matches web byte-for-byte.
         airportCode = ref.airportCode ?: details.airport?.code,
         legKey = ref.legKey,
-        title = details.plan?.title,
-        summary = details.plan?.summary,
-        bullets = details.plan?.bullets.orEmpty(),
+        title = plan?.title,
+        summary = plan?.summary,
+        bullets = plan?.bullets.orEmpty(),
         sources = details.sources,
     )
+}

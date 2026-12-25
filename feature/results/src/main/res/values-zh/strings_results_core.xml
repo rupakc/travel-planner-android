@@ -66,6 +66,8 @@
     <string name="results_layover_details_sources">来源</string>
     <string name="results_layover_details_empty">暂无更多中转详情 — 请查看机场官方网站。</string>
     <string name="results_layover_details_source_a11y">打开来源 %1$s</string>
+    <string name="results_layover_details_view">查看中转详情</string>
+    <string name="results_layover_details_personalized">根据你的兴趣定制：%1$s</string>
     <string name="results_less">收起</string>
     <string name="results_hide_details">隐藏详情</string>
     <string name="results_loading_activities">正在发现好玩的活动…</string>
