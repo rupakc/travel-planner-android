@@ -54,14 +54,6 @@ val NotStubbed: AppResult.Failure = AppResult.Failure(AppError.Unknown("not stub
 
 val TestUser = User(username = "alice", isAdmin = false, requiresPasswordChange = false, email = null)
 
-/** Fake `/api/config` feature gates: returns [flags] (default everything off). */
-class FakeJourneyFlagsRepository(
-    var flags: io.github.rupakc.travelplanner.core.domain.server.JourneyFlags = io.github.rupakc.travelplanner.core.domain.server.JourneyFlags.OFF,
-) :
-    io.github.rupakc.travelplanner.core.data.repository.JourneyFlagsRepository {
-    override suspend fun flags(): io.github.rupakc.travelplanner.core.domain.server.JourneyFlags = flags
-}
-
 /** Fake auth: [sessionFlow] drives [session]; login succeeds with [loginResult] and stores a session. */
 class FakeAuthRepository(initial: Session? = null) : AuthRepository {
     val sessionFlow = MutableStateFlow(initial)
