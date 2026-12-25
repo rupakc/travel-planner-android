@@ -123,10 +123,23 @@ private fun LayoverDetailsHeader(ui: LayoverDetailsUi) {
 
 @Composable
 private fun LayoverDetailsBody(details: LayoverDetails) {
+    val hasContent =
+        !details.overview.isNullOrBlank() ||
+            details.sections.any { !it.title.isNullOrBlank() || !it.body.isNullOrBlank() || it.tips.any(String::isNotBlank) } ||
+            details.sources.isNotEmpty() ||
+            details.plan != null
     Column(
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
     ) {
+        if (!hasContent) {
+            Text(
+                stringResource(R.string.results_layover_details_empty),
+                style = TravelTheme.typography.bodyMedium,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+            return@Column
+        }
         details.overview?.takeIf(String::isNotBlank)?.let {
             Text(it, style = TravelTheme.typography.bodyMedium)
         }
@@ -227,7 +240,8 @@ private fun LayoverDetailsFooter(
 /** Builds the [LayoverPick] that Add to Plan stores: the `plan` object plus the dedupe key and the sources. */
 internal fun pickOf(details: LayoverDetails, ref: LayoverRef): LayoverPick =
     LayoverPick(
-        airportCode = details.airport?.code ?: ref.airportCode,
+        // The pill's own airport code first (web stores ctx.airport), so the dedupe key matches web byte-for-byte.
+        airportCode = ref.airportCode ?: details.airport?.code,
         legKey = ref.legKey,
         title = details.plan?.title,
         summary = details.plan?.summary,

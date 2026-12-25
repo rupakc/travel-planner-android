@@ -1,6 +1,8 @@
 package io.github.rupakc.travelplanner.core.domain.export
 
+import io.github.rupakc.travelplanner.core.model.plan.LayoverPick
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
+import io.github.rupakc.travelplanner.core.model.search.LayoverSource
 import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.FlightLeg
@@ -72,5 +74,29 @@ class PlanShareTextTest {
     @Test
     fun `empty plan is just its name`() {
         assertEquals("T", PlanShareText.build("T", emptyList(), PlanSelections(), emptyList(), 0.0, labels))
+    }
+
+    @Test
+    fun `exports an added layover with its summary, bullets and source links`() {
+        val sel =
+            PlanSelections(
+                layovers =
+                    listOf(
+                        LayoverPick(
+                            airportCode = "ICN",
+                            legKey = "out|JFK-ICN",
+                            title = "Layover at ICN (3h)",
+                            summary = "You can relax airside.",
+                            bullets = listOf("Terminal 1 to T2 by shuttle"),
+                            sources = listOf(LayoverSource(title = "Incheon — Transit", url = "https://airport.kr", publisher = "ICN")),
+                        ),
+                    ),
+            )
+        val text = PlanShareText.build("T", emptyList(), sel, emptyList(), null, labels.copy(layovers = "Layovers", source = { "Source: $it" }))
+        assertTrue(text.contains("Layovers\n  • Layover at ICN (3h)"))
+        assertTrue(text.contains("You can relax airside."))
+        assertTrue(text.contains("- Terminal 1 to T2 by shuttle"))
+        assertTrue(text.contains("Source: Incheon — Transit"))
+        assertTrue(text.contains("https://airport.kr"))
     }
 }

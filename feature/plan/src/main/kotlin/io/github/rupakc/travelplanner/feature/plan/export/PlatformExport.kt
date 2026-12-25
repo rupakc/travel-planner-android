@@ -127,6 +127,7 @@ internal object PlatformExport {
                 perNight = { r.getString(R.string.plan_per_night, it) },
                 estimate = r.getString(R.string.plan_text_estimate),
                 placeFacts = r.getString(R.string.plan_cat_place_facts),
+                layovers = r.getString(R.string.plan_cat_layovers),
                 aiFact = r.getString(CoreUiR.string.facts_ai_label),
                 source = { r.getString(CoreUiR.string.facts_source, it) },
                 asOf = { r.getString(CoreUiR.string.facts_as_of, it) },

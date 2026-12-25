@@ -64,6 +64,7 @@
     <string name="results_layover_details_error">Die Zwischenstopp-Details konnten gerade nicht geladen werden – bitte versuche es erneut.</string>
     <string name="results_layover_details_general">Allgemeine Hinweise – siehe Quellen</string>
     <string name="results_layover_details_sources">Quellen</string>
+    <string name="results_layover_details_empty">Keine weiteren Zwischenstopp-Details verfügbar – siehe die offizielle Website des Flughafens.</string>
     <string name="results_layover_details_source_a11y">Quelle %1$s öffnen</string>
     <string name="results_less">Weniger</string>
     <string name="results_hide_details">Details ausblenden</string>

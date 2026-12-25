@@ -64,6 +64,7 @@
     <string name="results_layover_details_error">अभी लेओवर विवरण लोड नहीं हो सका — कृपया फिर से प्रयास करें।</string>
     <string name="results_layover_details_general">सामान्य मार्गदर्शन — स्रोत देखें</string>
     <string name="results_layover_details_sources">स्रोत</string>
+    <string name="results_layover_details_empty">कोई अतिरिक्त लेओवर विवरण उपलब्ध नहीं है — हवाई अड्डे की आधिकारिक वेबसाइट देखें।</string>
     <string name="results_layover_details_source_a11y">स्रोत %1$s खोलें</string>
     <string name="results_less">कम</string>
     <string name="results_hide_details">विवरण छिपाएँ</string>

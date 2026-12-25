@@ -64,6 +64,7 @@
     <string name="results_layover_details_error">এই মুহূর্তে লেওভার বিবরণ লোড করা গেল না — অনুগ্রহ করে আবার চেষ্টা করুন।</string>
     <string name="results_layover_details_general">সাধারণ নির্দেশনা — সূত্র দেখুন</string>
     <string name="results_layover_details_sources">সূত্র</string>
+    <string name="results_layover_details_empty">অতিরিক্ত কোনো লেওভার বিবরণ নেই — বিমানবন্দরের অফিসিয়াল ওয়েবসাইট দেখুন।</string>
     <string name="results_layover_details_source_a11y">সূত্র %1$s খুলুন</string>
     <string name="results_less">কম</string>
     <string name="results_hide_details">বিবরণ লুকান</string>
