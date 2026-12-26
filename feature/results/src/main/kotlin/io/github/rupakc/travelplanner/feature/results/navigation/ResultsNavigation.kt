@@ -64,6 +64,7 @@ fun NavGraphBuilder.resultsGraph(
     onOpenAlerts: () -> Unit = {},
     coPilotAvailable: Boolean = false,
     optimizationReplan: Boolean = false,
+    itemImagesEnabled: Boolean = false,
 ) {
     composable<ResultsRoute> {
         ResultsRoute(
@@ -72,6 +73,7 @@ fun NavGraphBuilder.resultsGraph(
             onOpenAlerts = onOpenAlerts,
             coPilotAvailable = coPilotAvailable,
             optimizationReplan = optimizationReplan,
+            itemImagesEnabled = itemImagesEnabled,
         )
     }
 }
@@ -84,6 +86,7 @@ internal fun ResultsRoute(
     onOpenAlerts: () -> Unit,
     coPilotAvailable: Boolean = false,
     optimizationReplan: Boolean = false,
+    itemImagesEnabled: Boolean = false,
     viewModel: ResultsViewModel = hiltViewModel(),
     photoRepository: ItemPhotosRepository = hiltViewModel<ItemPhotosViewModel>().photos,
 ) {
@@ -121,7 +124,12 @@ internal fun ResultsRoute(
     }
     // The co-pilot sheet is hosted app-wide (web `CoPilotProvider`); Results' top-bar launcher opens it through the shell.
     val openCoPilot = LocalCoPilotOpen.current
-    val photos = remember(photoRepository, state.isStreaming) { ItemPhotos(ready = !state.isStreaming, find = photoRepository::find) }
+    // When hero images are off (features.item_images), provide no finder: cards then show no hero and never ask
+    // /item-images — the same calm, photo-less cards the web client renders when the flag is off.
+    val photos =
+        remember(photoRepository, state.isStreaming, itemImagesEnabled) {
+            if (itemImagesEnabled) ItemPhotos(ready = !state.isStreaming, find = photoRepository::find) else null
+        }
     CompositionLocalProvider(LocalItemPhotos provides photos) {
         ResultsScreen(
             state = state,

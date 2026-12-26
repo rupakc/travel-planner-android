@@ -80,6 +80,12 @@ data class FeaturesDto(
      * with at least one fact, which a backend with the feature off (or an older one) never does.
      */
     @SerialName("place_facts") val placeFacts: LenientInt = null,
+    /**
+     * Hero images on result cards (`1`/`0`): off by default on the free production VM, which has no budget-viable image
+     * source within SLA. When `0` the backend attaches no photo and clients neither show a hero nor ask `/item-images`.
+     * Absent on older backends (treated as off, mirroring the web client), which simply keeps cards photo-less.
+     */
+    @SerialName("item_images") val itemImages: LenientInt = null,
     /** Workspace v2 (the trip co-pilot); absent or false on older backends. */
     @SerialName("workspace_v2") val workspaceV2: Boolean = false,
     /** The backend reads `trip_type` (round trip / one way) on search requests; absent (false) on older backends. */

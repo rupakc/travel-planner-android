@@ -88,6 +88,7 @@ fun MainUiState.shellMode(): ShellMode =
         coPilot = flags.workspaceV2,
         mapTiles = flags.mapTiles,
         optimizationReplan = flags.optimizationReplan,
+        itemImages = flags.itemImages,
     )
 
 private const val HTTP_NOT_FOUND = 404

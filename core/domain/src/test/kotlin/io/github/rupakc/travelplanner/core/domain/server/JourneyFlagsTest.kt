@@ -75,6 +75,16 @@ class JourneyFlagsTest {
     }
 
     @Test
+    fun `item images need features item_images of at least 1`() {
+        val on = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true,"item_images":1}}""")
+        assertTrue(JourneyFlags(on).itemImages)
+        val off = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true,"item_images":0}}""")
+        assertFalse(JourneyFlags(off).itemImages)
+        val absent = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true}}""")
+        assertFalse(JourneyFlags(absent).itemImages)
+    }
+
+    @Test
     fun `workspace v2 is on only when the backend says so`() {
         val on = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true,"workspace_v2":true}}""")
         assertTrue(JourneyFlags(on).workspaceV2)

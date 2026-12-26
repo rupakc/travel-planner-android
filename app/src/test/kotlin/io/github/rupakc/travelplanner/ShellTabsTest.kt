@@ -100,4 +100,10 @@ class ShellTabsTest {
         assertEquals(false, MainUiState().shellMode().sharing)
         assertEquals(true, MainUiState(flags = JourneyFlags(sharing = true)).shellMode().sharing)
     }
+
+    @Test
+    fun `the shell follows the item-images flag`() {
+        assertEquals(false, MainUiState().shellMode().itemImages)
+        assertEquals(true, MainUiState(flags = JourneyFlags(itemImages = true)).shellMode().itemImages)
+    }
 }

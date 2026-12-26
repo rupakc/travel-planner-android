@@ -103,15 +103,17 @@ class TripOptionsWireTest {
         assertFalse(old.carbonAppetite == true)
         assertFalse(old.carbonReplan == true)
         assertFalse(old.optimizationReplan == true)
+        assertNull(old.itemImages) // absent on older backends
         val now =
             TravelJson
                 .decodeFromString(
                     ClientConfigDto.serializer(),
-                    """{"features":{"trip_type":true,"carbon_appetite":1,"carbon_replan":"true","optimization_replan":true}}""",
+                    """{"features":{"trip_type":true,"carbon_appetite":1,"carbon_replan":"true","optimization_replan":true,"item_images":0}}""",
                 ).features!!
         assertTrue(now.tripType == true)
         assertTrue(now.carbonAppetite == true)
         assertTrue(now.carbonReplan == true)
         assertTrue(now.optimizationReplan == true)
+        assertEquals(0, now.itemImages) // hero images off by default on the free infra
     }
 }

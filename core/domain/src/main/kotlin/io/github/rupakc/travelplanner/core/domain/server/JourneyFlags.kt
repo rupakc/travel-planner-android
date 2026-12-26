@@ -38,6 +38,11 @@ data class JourneyFlags(
     /** Trip co-pilot on Results (`features.workspace_v2`); off hides the entry point. */
     val workspaceV2: Boolean = false,
     /**
+     * Hero images on result cards (`features.item_images >= 1`); off by default on the free production VM. When off,
+     * the cards show no hero and never ask `/item-images` (mirrors the web client), so the modal and lists stay calm.
+     */
+    val itemImages: Boolean = false,
+    /**
      * The `map` block (tile provider with English labels, Google-Maps-like look); null against an older backend, where the maps
      * keep OpenStreetMap. Not a gate and not persisted by the shell cache: it arrives with every fresh config answer.
      */
@@ -87,6 +92,7 @@ data class JourneyFlags(
                 play = (f.play ?: 0) >= 1,
                 carbon = (f.carbon ?: 0) >= 1,
                 workspaceV2 = f.workspaceV2,
+                itemImages = (f.itemImages ?: 0) >= 1,
                 mapTiles = config.map,
                 optimizationReplan = f.optimizationReplan == true,
                 carbonReplan = f.carbonReplan == true,

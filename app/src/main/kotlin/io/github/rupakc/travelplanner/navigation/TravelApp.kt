@@ -264,6 +264,8 @@ data class ShellMode(
     val mapTiles: MapTilesConfig? = null,
     /** Trip Optimization can re-plan with selected suggestions (`features.optimization_replan`). */
     val optimizationReplan: Boolean = false,
+    /** Hero images on result cards (`features.item_images`); off keeps cards photo-less with no `/item-images` asks. */
+    val itemImages: Boolean = false,
 )
 
 /** The non-modal consent card: first run (no close button), reopened choices (current choice selected), or nothing. */
@@ -414,6 +416,7 @@ private fun TravelAppContent(gate: AuthGate, startDestination: AppRoute, navCont
                 onOpenAlerts = { navController.navigateToTopLevel(TopLevelDestination.ALERTS) },
                 coPilotAvailable = shell.coPilot,
                 optimizationReplan = shell.optimizationReplan,
+                itemImagesEnabled = shell.itemImages,
             )
             planGraph(
                 onOpenPlan = { navController.navigate(PlanDetailRoute(it)) },
