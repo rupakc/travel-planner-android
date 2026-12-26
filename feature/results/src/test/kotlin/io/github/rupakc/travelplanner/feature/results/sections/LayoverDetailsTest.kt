@@ -205,6 +205,45 @@ class LayoverDetailsTest {
     }
 
     @Test
+    fun `the AI-generated disclaimer is shown once content is rendered`() {
+        renderSheet(cdgDetails())
+        compose.onNodeWithText("may contain mistakes", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `AI-knowledge items render without a source link or Official marker when source is absent`() {
+        // v3.1: a section item from the agent's own knowledge carries no source. No "Official"/"Verified" marker and
+        // no source catalogue should render; the item itself (name, hours · cost) still shows.
+        val aiOnly =
+            LayoverDetails(
+                airport = io.github.rupakc.travelplanner.core.model.search.LayoverAirport(code = "ICN", city = "Seoul"),
+                sections =
+                    listOf(
+                        LayoverSection(
+                            key = "lounges",
+                            title = "Lounges",
+                            items =
+                                listOf(
+                                    // No `source` → AI-knowledge item.
+                                    LayoverItem(name = "Matina Lounge", location = "Terminal 1, Gate 10", hours = "07:00–22:00", cost = "≈$40"),
+                                ),
+                        ),
+                    ),
+                plan = LayoverDetailsPlan(title = "Layover at ICN", summary = "Relax.", bullets = listOf("Matina Lounge")),
+            )
+        renderSheet(aiOnly)
+        // The AI item renders.
+        compose.onNodeWithText("Matina Lounge", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("07:00–22:00 · ≈$40", useUnmergedTree = true).assertExists()
+        // No "Official"/"Verified" marker and no "Sources" catalogue (nothing is sourced here).
+        compose.onAllNodesWithText("Official", useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Verified", useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Sources", useUnmergedTree = true).assertCountEquals(0)
+        // But the AI-generated disclaimer still covers it.
+        compose.onNodeWithText("may contain mistakes", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun `empty sections are hidden`() {
         renderSheet(cdgDetails())
         // The "Amenities" section has no items, so its title must not render.

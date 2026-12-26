@@ -60,14 +60,16 @@ private val SECTION_ORDER =
     listOf("terminal_transfer", "transit", "shopping_dining", "lounges", "amenities", "accessibility", "good_to_know")
 
 /**
- * The "Layover Details" modal (owner's feature, frozen contract v3 2026-12-26): airport-specific, sourced guidance on
+ * The "Layover Details" modal (owner's feature, frozen contract v3.1 2026-12-26): airport-specific guidance on
  * transit/entry rules, terminal transfers, dining, lounges, amenities, accessibility and good-to-know facts for one
- * layover, with Close and Add to Plan. Each section is an expandable, interactive list of sourced items; the `transit`
- * block (visa-agent + crawler entry rules) is rendered prominently with source links and a small textual "Official"
- * marker — NEVER a trust/verification badge. There is no generic filler copy: a section
- * with no sourced item is omitted by the backend and never shown. Sources are tappable http/https links via the shared
- * Custom Tab pattern. Add to Plan stores the `plan` object's v1 fields plus the sources and a dedupe key in
- * `selections.layovers`.
+ * layover, with Close and Add to Plan. In v3.1 the section content is written from the layover agent's own
+ * (independently reviewed) knowledge — NO web scrape — so AI-knowledge items render WITHOUT a source link and WITHOUT
+ * any "Official"/"Verified" marker, covered by the clearly-shown AI-generated disclaimer. Only the `transit` block
+ * (visa-agent + crawler entry rules) stays genuinely sourced and is rendered prominently with its per-rule source
+ * links and a small textual "Official" marker — NEVER a trust/verification badge. There is no generic filler copy: a
+ * section the backend genuinely returns empty is omitted and never shown. Sources are tappable http/https links via
+ * the shared Custom Tab pattern. Add to Plan stores the `plan` object's v1 fields plus the sources and a dedupe key in
+ * `selections.layovers` (byte-identical cross-platform).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -167,7 +169,22 @@ private fun LayoverDetailsBody(details: LayoverDetails) {
             HorizontalDivider(color = TravelTheme.colors.outlineVariant)
             LayoverSources(details.sources)
         }
+        // AI-generated disclaimer: covers the whole modal's non-transit content (the AI-knowledge sections and the
+        // mini-plan). Transit/entry rules above stay genuinely sourced. Always shown once content is rendered.
+        LayoverDetailsDisclaimer()
     }
+}
+
+/** The clearly-shown AI-generated disclaimer (v3.1): the airport sections come from AI knowledge and may be wrong. */
+@Composable
+private fun LayoverDetailsDisclaimer() {
+    val text = stringResource(R.string.results_layover_details_disclaimer)
+    Text(
+        text,
+        style = TravelTheme.typography.labelMedium,
+        color = TravelTheme.colors.onSurfaceVariant,
+        modifier = Modifier.readsWithoutEmoji(text),
+    )
 }
 
 private fun LayoverItem.hasContent(): Boolean =
@@ -316,11 +333,13 @@ private fun LayoverItemView(item: LayoverItem, sectionSources: List<LayoverSourc
         item.detail?.takeIf(String::isNotBlank)?.let {
             Text(it, style = TravelTheme.typography.bodySmall)
         }
-        // Hours + cost appear only when the backend sourced them (never invented).
+        // Hours + cost appear only when present (never invented).
         val meta = listOfNotNull(item.hours?.takeIf(String::isNotBlank), item.cost?.takeIf(String::isNotBlank))
         if (meta.isNotEmpty()) {
             Text(meta.joinToString(" · "), style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant)
         }
+        // v3.1: AI-knowledge items carry no [source], so nothing renders here — no link, no "Official" marker.
+        // A legacy/transit-style source index still resolves for backward compatibility.
         sourceAt(item.source, responseSources, sectionSources)?.let { LayoverSourceLink(it) }
     }
 }

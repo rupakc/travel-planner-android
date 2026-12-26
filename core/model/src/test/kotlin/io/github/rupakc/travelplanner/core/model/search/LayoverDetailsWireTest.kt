@@ -83,6 +83,43 @@ class LayoverDetailsWireTest {
     }
 
     @Test
+    fun `v3_1 AI-knowledge section items carry no source yet transit stays sourced`() {
+        // v3.1: section items come from the agent's own knowledge (no web scrape), so `source` is ABSENT on them;
+        // only transit rules + response sources remain sourced. The decode must tolerate the missing index cleanly.
+        val json =
+            """
+            {"airport":{"code":"ICN","name":"Incheon","city":"Seoul","country":"South Korea"},
+             "sections":[
+               {"key":"lounges","title":"Lounges","items":[
+                  {"name":"Matina Lounge","location":"Terminal 1, near Gate 10","detail":"Pay-per-use; Priority Pass accepted",
+                   "hours":"07:00–22:00","cost":"≈$40"},
+                  {"name":"SPA on Air","location":"Terminal 1, basement","detail":"Showers, sauna and nap rooms"}]},
+               {"key":"good_to_know","title":"Good to know","items":[
+                  {"name":"Free transit tours","detail":"Short guided city tours for transit passengers"}]}],
+             "transit":{"can_leave_airport":true,"nationality":"American",
+                "rules":[{"text":"US passport holders can enter visa-free for up to 90 days.","source":0}],
+                "sources":[{"title":"Korea — visa","url":"https://www.visitkorea.or.kr","publisher":"Korea Tourism","official":true}]},
+             "sources":[{"title":"Korea — visa","url":"https://www.visitkorea.or.kr","publisher":"Korea Tourism","official":true}],
+             "plan":{"title":"Layover at ICN","summary":"Relax airside at Incheon.","bullets":["Matina Lounge near Gate 10"]}}
+            """.trimIndent()
+        val d = TravelJson.decodeFromString(LayoverDetails.serializer(), json)
+        val lounges = d.sections.first { it.key == "lounges" }
+        assertEquals(2, lounges.items.size)
+        // AI-knowledge items keep their hours/cost but carry NO source index (so the UI renders no link/marker).
+        assertEquals("07:00–22:00", lounges.items[0].hours)
+        assertEquals("≈$40", lounges.items[0].cost)
+        assertNull(lounges.items[0].source)
+        assertNull(lounges.items[1].source)
+        assertNull(d.sections.first { it.key == "good_to_know" }.items[0].source)
+        // Transit stays genuinely sourced: its rule indexes an official source.
+        assertEquals(0, d.transit?.rules?.single()?.source)
+        assertEquals(true, d.transit?.sources?.single()?.official)
+        // Response sources hold only the transit/visa source in v3.1.
+        assertEquals(1, d.sources.size)
+        assertEquals(true, d.sources[0].official)
+    }
+
+    @Test
     fun `a minimal response with missing optionals decodes to safe defaults`() {
         val d = TravelJson.decodeFromString(LayoverDetails.serializer(), """{"airport":{"code":"CDG"}}""")
         assertEquals("CDG", d.airport?.code)
