@@ -74,6 +74,7 @@
     <string name="results_layover_details_source_a11y">Quelle %1$s öffnen</string>
     <string name="results_layover_details_view">Zwischenstopp-Details ansehen</string>
     <string name="results_layover_details_personalized">Auf deine Interessen abgestimmt: %1$s</string>
+    <string name="results_layover_details_disclaimer">Diese Flughafen-Angaben sind KI-generiert und können Fehler enthalten – prüfe Öffnungszeiten und Preise, bevor du dich darauf verlässt. Transit- und Einreiseregeln stammen aus offiziellen Quellen.</string>
     <string name="results_less">Weniger</string>
     <string name="results_hide_details">Details ausblenden</string>
     <string name="results_loading_activities">Aktivitäten werden gesucht …</string>

@@ -74,6 +74,7 @@
     <string name="results_layover_details_source_a11y">Ouvrir la source %1$s</string>
     <string name="results_layover_details_view">Voir les détails de l’escale</string>
     <string name="results_layover_details_personalized">Adapté à vos centres d’intérêt : %1$s</string>
+    <string name="results_layover_details_disclaimer">Ces informations sur l’aéroport sont générées par IA et peuvent contenir des erreurs : vérifiez les horaires et les prix avant de vous y fier. Les règles de transit et d’entrée proviennent de sources officielles.</string>
     <string name="results_less">Moins</string>
     <string name="results_hide_details">Masquer les détails</string>
     <string name="results_loading_activities">Recherche d’activités…</string>

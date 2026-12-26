@@ -202,26 +202,28 @@ data class LayoverDetailsRequest(
 )
 
 /**
- * `POST /api/layover/details` response (frozen contract, Layover Details v3 2026-12-26). Every field is
+ * `POST /api/layover/details` response (frozen contract, Layover Details v3.1 2026-12-26). Every field is
  * additive/optional so an older client ignores unknown keys and a newer client tolerates a backend that omits them.
  * A failure comes back as [error] + [errorCode] like other single-agent routes (spend-cap → `ai_limit`); the UI then
  * shows an honest "couldn't load details" state.
  *
- * v3 drops the v2 generic text (`overview`, `disclaimer`, section `body`/`tips`/`grounded`) and makes each
- * [LayoverSection] a list of sourced, airport-specific [items][LayoverItem]. The [transit] object carries the
- * visa-agent / crawler transit-and-entry rules (feasibility + rules + sources), rendered prominently. The backend
- * omits any section with no sourced item (HIDE EMPTY SECTIONS); the client renders only what arrives. No generic
- * filler copy exists anywhere in the contract or the UI.
+ * v3.1 keeps the v3 shape but changes where the section content comes from: each [LayoverSection] is a list of
+ * airport-specific [items][LayoverItem] written from the layover agent's own knowledge (independently reviewed, NO web
+ * scrape), so an AI-knowledge item carries NO [LayoverItem.source] and NO "Official"/"Verified" marker — it is covered
+ * by the sheet's AI-generated disclaimer. Only the [transit] object stays genuinely sourced (visa-agent / crawler
+ * transit-and-entry rules: feasibility + rules + per-rule sources, rendered prominently). Response [sources] therefore
+ * holds only the transit/visa sources. The backend omits any section it genuinely returns empty (hide-empty safety
+ * net); the client renders only what arrives. No generic filler copy exists anywhere in the contract or the UI.
  */
 @Serializable
 data class LayoverDetails(
     val airport: LayoverAirport? = null,
     @SerialName("layover_minutes") val layoverMinutes: LenientInt = null,
-    /** Only sections with ≥1 sourced, airport-specific item; the backend omits empty ones. */
+    /** Airport-specific sections (AI-knowledge items, v3.1); the backend omits any it genuinely returns empty. */
     val sections: List<LayoverSection> = emptyList(),
     /** The visa-agent + crawler transit/entry rules for this airport's country + the traveller (v3; absent on an older backend). */
     val transit: LayoverTransit? = null,
-    /** Response-level sources; [LayoverItem.source] and [LayoverTransitRule.source] index into this list. */
+    /** Response-level sources — transit/visa only in v3.1 (AI-knowledge items carry none); [LayoverTransitRule.source] indexes into this list. */
     val sources: List<LayoverSource> = emptyList(),
     /** Personalized mini-itinerary (additive; absent on an older backend). "Add to Plan" derives its stored entry from this. */
     val plan: LayoverDetailsPlan? = null,
@@ -238,25 +240,27 @@ data class LayoverAirport(
 )
 
 /**
- * One block of airport-specific layover guidance (v3). [key] is one of
+ * One block of airport-specific layover guidance (v3.1). [key] is one of
  * `terminal_transfer|transit|shopping_dining|lounges|amenities|accessibility|good_to_know`. The section carries a
- * list of sourced [items]; a section with no item is omitted by the backend and never rendered. No `body`/`grounded`
- * generic text and NEVER a trust/verification badge (owner's rule).
+ * list of AI-knowledge [items] (no source); a section the backend genuinely returns empty is omitted and never
+ * rendered. No `body`/`grounded` generic text and NEVER a trust/verification badge (owner's rule).
  */
 @Serializable
 data class LayoverSection(
     val key: String? = null,
     val title: String? = null,
     val items: List<LayoverItem> = emptyList(),
-    /** Optional section-level sources (in addition to the per-item [LayoverItem.source] index). */
+    /** Optional section-level sources (unused by AI-knowledge sections in v3.1; retained for backward compatibility). */
     val sources: List<LayoverSource> = emptyList(),
 )
 
 /**
- * One airport-specific, sourced item inside a [LayoverSection] (v3): a named shop/restaurant/lounge/amenity/feature
- * with where/how to access it, a one-line detail, and — when sourced — its hours and cost. [source] indexes into the
- * response-level [LayoverDetails.sources] (or the section's own [LayoverSection.sources]). Volatile hours/cost appear
- * only when sourced; an outlet with no sourceable hours/cost is shown without them (never invented).
+ * One airport-specific item inside a [LayoverSection] (v3.1): a named shop/restaurant/lounge/amenity/feature with
+ * where/how to access it, a one-line detail, and — when the agent genuinely knows them — its hours and cost. In v3.1
+ * these come from the layover agent's own (independently reviewed) knowledge, so [source] is ABSENT (null): an
+ * AI-knowledge item renders WITHOUT a source link and WITHOUT any "Official"/"Verified" marker, covered by the sheet's
+ * AI-generated disclaimer. [source] remains optional for backward compatibility (a legacy/transit-style index into
+ * [LayoverDetails.sources] still resolves). Hours/cost are shown only when present (never invented).
  */
 @Serializable
 data class LayoverItem(

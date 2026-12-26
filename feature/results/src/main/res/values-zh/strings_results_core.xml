@@ -74,6 +74,7 @@
     <string name="results_layover_details_source_a11y">打开来源 %1$s</string>
     <string name="results_layover_details_view">查看中转详情</string>
     <string name="results_layover_details_personalized">根据你的兴趣定制：%1$s</string>
+    <string name="results_layover_details_disclaimer">这些机场信息由 AI 生成，可能存在错误——在依赖之前请核对营业时间和价格。中转和入境规则来自官方来源。</string>
     <string name="results_less">收起</string>
     <string name="results_hide_details">隐藏详情</string>
     <string name="results_loading_activities">正在发现好玩的活动…</string>
