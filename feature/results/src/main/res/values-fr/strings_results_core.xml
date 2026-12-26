@@ -62,8 +62,14 @@
     <string name="results_layover_details_subtitle_hours">Escale de %1$s h à %2$s</string>
     <string name="results_layover_details_loading">Chargement des détails de l’escale…</string>
     <string name="results_layover_details_error">Impossible de charger les détails de l’escale pour le moment — veuillez réessayer.</string>
-    <string name="results_layover_details_general">Conseils généraux — voir les sources</string>
     <string name="results_layover_details_sources">Sources</string>
+    <string name="results_layover_details_transit_title">Transit et règles d’entrée</string>
+    <string name="results_layover_details_transit_for">Règles pour les voyageurs de nationalité %1$s</string>
+    <string name="results_layover_details_can_leave">Vous pouvez quitter l’aéroport pendant cette escale.</string>
+    <string name="results_layover_details_stay_airside">Mieux vaut rester côté piste pendant cette escale.</string>
+    <string name="results_layover_details_official">Officiel</string>
+    <string name="results_layover_details_section_expanded">Développé</string>
+    <string name="results_layover_details_section_collapsed">Réduit</string>
     <string name="results_layover_details_empty">Aucun autre détail d’escale disponible — consultez le site officiel de l’aéroport.</string>
     <string name="results_layover_details_source_a11y">Ouvrir la source %1$s</string>
     <string name="results_layover_details_view">Voir les détails de l’escale</string>

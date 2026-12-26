@@ -168,8 +168,14 @@
     <string name="results_layover_details_subtitle_hours">Escala de %1$s h en %2$s</string>
     <string name="results_layover_details_loading">Cargando los detalles de la escala…</string>
     <string name="results_layover_details_error">No se pudieron cargar los detalles de la escala ahora mismo: inténtalo de nuevo.</string>
-    <string name="results_layover_details_general">Orientación general: consulta las fuentes</string>
     <string name="results_layover_details_sources">Fuentes</string>
+    <string name="results_layover_details_transit_title">Tránsito y normas de entrada</string>
+    <string name="results_layover_details_transit_for">Normas para viajeros de nacionalidad %1$s</string>
+    <string name="results_layover_details_can_leave">Puedes salir del aeropuerto durante esta escala.</string>
+    <string name="results_layover_details_stay_airside">Es mejor permanecer en la zona de embarque durante esta escala.</string>
+    <string name="results_layover_details_official">Oficial</string>
+    <string name="results_layover_details_section_expanded">Expandido</string>
+    <string name="results_layover_details_section_collapsed">Contraído</string>
     <string name="results_layover_details_empty">No hay más detalles de la escala disponibles: consulta el sitio web oficial del aeropuerto.</string>
     <string name="results_layover_details_source_a11y">Abrir la fuente %1$s</string>
     <string name="results_layover_details_view">Ver detalles de la escala</string>

@@ -202,20 +202,29 @@ data class LayoverDetailsRequest(
 )
 
 /**
- * `POST /api/layover/details` response (frozen contract). Every field is additive/optional so an older client ignores
- * unknown keys and a newer client tolerates a backend that omits them. A failure comes back as [error] + [errorCode]
- * like other single-agent routes (spend-cap → `ai_limit`); the UI then shows an honest "couldn't load details" state.
+ * `POST /api/layover/details` response (frozen contract, Layover Details v3 2026-12-26). Every field is
+ * additive/optional so an older client ignores unknown keys and a newer client tolerates a backend that omits them.
+ * A failure comes back as [error] + [errorCode] like other single-agent routes (spend-cap → `ai_limit`); the UI then
+ * shows an honest "couldn't load details" state.
+ *
+ * v3 drops the v2 generic text (`overview`, `disclaimer`, section `body`/`tips`/`grounded`) and makes each
+ * [LayoverSection] a list of sourced, airport-specific [items][LayoverItem]. The [transit] object carries the
+ * visa-agent / crawler transit-and-entry rules (feasibility + rules + sources), rendered prominently. The backend
+ * omits any section with no sourced item (HIDE EMPTY SECTIONS); the client renders only what arrives. No generic
+ * filler copy exists anywhere in the contract or the UI.
  */
 @Serializable
 data class LayoverDetails(
     val airport: LayoverAirport? = null,
     @SerialName("layover_minutes") val layoverMinutes: LenientInt = null,
-    val overview: String? = null,
+    /** Only sections with ≥1 sourced, airport-specific item; the backend omits empty ones. */
     val sections: List<LayoverSection> = emptyList(),
+    /** The visa-agent + crawler transit/entry rules for this airport's country + the traveller (v3; absent on an older backend). */
+    val transit: LayoverTransit? = null,
+    /** Response-level sources; [LayoverItem.source] and [LayoverTransitRule.source] index into this list. */
     val sources: List<LayoverSource> = emptyList(),
-    /** v2 personalized mini-itinerary (additive; absent on an older backend). "Add to Plan" derives its stored entry from this. */
+    /** Personalized mini-itinerary (additive; absent on an older backend). "Add to Plan" derives its stored entry from this. */
     val plan: LayoverDetailsPlan? = null,
-    val disclaimer: String? = null,
     val error: String? = null,
     @SerialName("error_code") val errorCode: String? = null,
 )
@@ -229,57 +238,98 @@ data class LayoverAirport(
 )
 
 /**
- * One block of layover guidance. [key] is one of
- * `transit_terminals|regulations|shopping_dining|lounges|amenities|accessibility|other`. [grounded] is true when the
- * section cites a retrieved source; false means general AI guidance, shown with a plain "general guidance" note and
- * NEVER a trust/verification badge (owner's rule).
+ * One block of airport-specific layover guidance (v3). [key] is one of
+ * `terminal_transfer|transit|shopping_dining|lounges|amenities|accessibility|good_to_know`. The section carries a
+ * list of sourced [items]; a section with no item is omitted by the backend and never rendered. No `body`/`grounded`
+ * generic text and NEVER a trust/verification badge (owner's rule).
  */
 @Serializable
 data class LayoverSection(
     val key: String? = null,
     val title: String? = null,
-    val body: String? = null,
-    val tips: LenientStringList = emptyList(),
-    val grounded: LenientBoolean = null,
+    val items: List<LayoverItem> = emptyList(),
+    /** Optional section-level sources (in addition to the per-item [LayoverItem.source] index). */
+    val sources: List<LayoverSource> = emptyList(),
 )
 
-/** A source behind a grounded specific; shown as a tappable http/https link in the modal and in My Plan. */
+/**
+ * One airport-specific, sourced item inside a [LayoverSection] (v3): a named shop/restaurant/lounge/amenity/feature
+ * with where/how to access it, a one-line detail, and — when sourced — its hours and cost. [source] indexes into the
+ * response-level [LayoverDetails.sources] (or the section's own [LayoverSection.sources]). Volatile hours/cost appear
+ * only when sourced; an outlet with no sourceable hours/cost is shown without them (never invented).
+ */
+@Serializable
+data class LayoverItem(
+    val name: String? = null,
+    val location: String? = null,
+    val detail: String? = null,
+    val hours: String? = null,
+    val cost: String? = null,
+    val source: LenientInt = null,
+)
+
+/**
+ * The v3 `transit` object: authoritative entry/exit/transit rules for the layover airport's country and the
+ * request's traveller, from the existing visa agent + the crawler's `official_entry`. [canLeaveAirport] is derived
+ * server-side from the rules + the layover duration, and is null when truly undeterminable (no generic note is
+ * emitted then). Each [rules] entry cites a source by index into [sources]; a source with `official:true` renders a
+ * small textual "Official" marker (NOT a badge/chip). Absent on an older backend.
+ */
+@Serializable
+data class LayoverTransit(
+    @SerialName("can_leave_airport") val canLeaveAirport: LenientBoolean = null,
+    val nationality: String? = null,
+    val rules: List<LayoverTransitRule> = emptyList(),
+    val sources: List<LayoverSource> = emptyList(),
+)
+
+/** One transit/entry rule; [source] indexes into [LayoverTransit.sources]. */
+@Serializable
+data class LayoverTransitRule(
+    val text: String? = null,
+    val source: LenientInt = null,
+)
+
+/**
+ * A source behind a sourced item/rule; shown as a tappable http/https link in the modal and in My Plan. [official] is
+ * true when the fact comes from the authority's own record (visa agent / crawler `official_entry`); it drives the
+ * small textual "Official" marker on transit rules and is NEVER serialized into the stored `selections.layovers`
+ * entry (which keeps only `{title,url,publisher,as_of}`, byte-identical cross-platform).
+ */
 @Serializable
 data class LayoverSource(
     val title: String? = null,
     val url: String? = null,
     val publisher: String? = null,
     @SerialName("as_of") val asOf: String? = null,
+    val official: LenientBoolean = null,
 )
 
 /**
- * The additive `plan` object of [LayoverDetails] (Layover Details v2, frozen contract 2026-12-25): a personalized,
- * duration-aware mini layover itinerary that SELECTS, ORDERS and PHRASES the grounded [LayoverDetails.sections] +
- * the user's taste/interests/duration. It invents no new facts — it is planning/suggestion, shown without a badge.
- * [grounded] is true only when it rests on grounded sections; [canLeaveAirport] is null when transit rules are
- * ungrounded/unknown. Absent on an older backend (an older client ignores it and still shows the v1 sections).
+ * The additive `plan` object of [LayoverDetails] (frozen contract): a personalized, duration-aware mini layover
+ * itinerary that SELECTS, ORDERS and PHRASES the airport-specific [sections][LayoverDetails.sections] + the user's
+ * taste/interests/duration. It invents no new facts — it is planning/suggestion, shown without a badge and without
+ * any generic filler wording. Absent on an older backend (an older client ignores it and still shows the
+ * sections).
  */
 @Serializable
 data class LayoverDetailsPlan(
     val headline: String? = null,
     @SerialName("duration_bucket") val durationBucket: String? = null,
-    @SerialName("can_leave_airport") val canLeaveAirport: LenientBoolean = null,
-    @SerialName("leave_airport_note") val leaveAirportNote: String? = null,
     val steps: List<LayoverPlanStep> = emptyList(),
     /** Echo of the user's interests that shaped the plan (not a claim). */
     @SerialName("personalized_for") val personalizedFor: LenientStringList = emptyList(),
-    val grounded: LenientBoolean = null,
     /**
-     * v1 superset fields the backend ALWAYS populates (with server-side fallbacks), in addition to the v2 fields
-     * above, and present on an older backend too. These — NOT the v2 display fields — are exactly what
-     * "Add to Plan" stores in `selections.layovers`, byte-identical cross-platform and to v1.
+     * v1 superset fields the backend ALWAYS populates (with server-side fallbacks), in addition to the display fields
+     * above, and present on an older backend too. These — NOT the display fields — are exactly what "Add to Plan"
+     * stores in `selections.layovers`, byte-identical cross-platform and to v1/v2.
      */
     val title: String? = null,
     val summary: String? = null,
     val bullets: LenientStringList = emptyList(),
 )
 
-/** One ordered step of the [LayoverDetailsPlan] mini-itinerary. [tie] names the grounded section it draws on, or null. */
+/** One ordered step of the [LayoverDetailsPlan] mini-itinerary. [tie] names the airport-specific section it draws on, or null. */
 @Serializable
 data class LayoverPlanStep(
     val title: String? = null,

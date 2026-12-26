@@ -7,70 +7,101 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * `POST /api/layover/details` + the `layover_details` search event decoding (Layover Details v2, frozen contract
- * 2026-12-25). Every field is optional so a thin backend answer and a full one both decode, unknown keys are ignored,
- * and the additive `plan` mini-itinerary and the pre-fetch batch decode too.
+ * `POST /api/layover/details` + the `layover_details` search event decoding (Layover Details v3, frozen contract
+ * 2026-12-26). Each section now carries sourced `items[]` (not `body`/`tips`), a new `transit` object carries the
+ * visa-agent/crawler entry rules, response sources carry an `official` flag, and the `plan` keeps its v1 superset
+ * fields. Every field is optional so a thin backend answer and a full one both decode, unknown keys are ignored, and
+ * unparseable scalars become null (never a crash).
  */
 class LayoverDetailsWireTest {
     @Test
-    fun `a full response decodes every field including the v2 plan`() {
+    fun `a full v3 response decodes items, transit, official sources and the plan`() {
         val json =
             """
-            {"airport":{"code":"ICN","name":"Incheon Intl","city":"Seoul","country":"South Korea"},
-             "layover_minutes":240,"overview":"You have time to relax airside.",
+            {"airport":{"code":"CDG","name":"Paris–Charles de Gaulle","city":"Paris","country":"France"},
+             "layover_minutes":240,
              "sections":[
-               {"key":"transit_terminals","title":"Switching terminals","body":"Take the shuttle.","tips":["Allow 20 min"],"grounded":true},
-               {"key":"regulations","title":"Transit rules","body":"Rules vary — check official sources.","grounded":false}],
-             "sources":[{"title":"Incheon — Transit","url":"https://airport.kr","publisher":"Incheon Intl Airport","as_of":"2026-12"}],
-             "plan":{"headline":"Your 4-hour layover at Incheon","duration_bucket":"medium","can_leave_airport":true,
-                     "leave_airport_note":"Transit visa-free up to 24h — confirm officially",
-                     "steps":[{"title":"Freshen up in a lounge","detail":"T1 has a spa","tie":"lounges"},
-                              {"title":"Try Korean food","detail":"Food court landside","tie":"shopping_dining"}],
-                     "personalized_for":["food","architecture"],"grounded":true,
-                     "title":"Layover at ICN (4h)","summary":"Relax airside.","bullets":["T1 to T2 by shuttle","Lounges available"]},
-             "disclaimer":"General guidance — confirm with the airport.","future_key":"ignored"}
+               {"key":"shopping_dining","title":"Shopping & dining","items":[
+                  {"name":"Ladurée","location":"Terminal 2E, Hall L (after security)","detail":"Macaron patisserie & café",
+                   "hours":"06:00–21:30","cost":"€€","source":2},
+                  {"name":"Relay","location":"Terminal 2E, Hall K (before security)","detail":"News & convenience"}]},
+               {"key":"lounges","title":"Lounges","items":[
+                  {"name":"Air France Lounge","location":"Terminal 2E, Hall M","detail":"Priority Pass accepted","source":1}]}],
+             "transit":{"can_leave_airport":true,"nationality":"American",
+                "rules":[{"text":"Visa-free airside transit; a short-stay Schengen visa is required to clear immigration.","source":0}],
+                "sources":[{"title":"France — Schengen transit","url":"https://france-visas.gouv.fr","publisher":"France-Visas",
+                            "as_of":"2026-12","official":true}]},
+             "sources":[
+               {"title":"France — Schengen transit","url":"https://france-visas.gouv.fr","publisher":"France-Visas","as_of":"2026-12","official":true},
+               {"title":"CDG lounges","url":"https://parisaeroport.fr/lounges","publisher":"Paris Aéroport","as_of":"2026-12","official":false},
+               {"title":"CDG dining","url":"https://parisaeroport.fr/dining","publisher":"Paris Aéroport","as_of":"2026-12"}],
+             "plan":{"headline":"Your 4 hours at Paris–Charles de Gaulle","duration_bucket":"medium",
+                     "steps":[{"title":"Freshen up in a lounge","detail":"Hall M","tie":"lounges"},
+                              {"title":"Macarons at Ladurée","detail":"Hall L","tie":"shopping_dining"}],
+                     "personalized_for":["food"],
+                     "title":"Layover at CDG (4h)","summary":"Relax airside at Paris CDG.","bullets":["Air France Lounge in Hall M","Ladurée in Hall L"]},
+             "future_key":"ignored"}
             """.trimIndent()
         val d = TravelJson.decodeFromString(LayoverDetails.serializer(), json)
-        assertEquals("ICN", d.airport?.code)
+        assertEquals("CDG", d.airport?.code)
         assertEquals(240, d.layoverMinutes)
         assertEquals(2, d.sections.size)
-        assertEquals(true, d.sections[0].grounded)
-        assertEquals(false, d.sections[1].grounded)
-        assertEquals(listOf("Allow 20 min"), d.sections[0].tips)
-        assertEquals("https://airport.kr", d.sources.single().url)
-        assertEquals("Your 4-hour layover at Incheon", d.plan?.headline)
+        // Section items decode with every field; the source index is a 0-based int into the response sources.
+        val dining = d.sections.first { it.key == "shopping_dining" }
+        assertEquals("Shopping & dining", dining.title)
+        assertEquals(2, dining.items.size)
+        assertEquals("Ladurée", dining.items[0].name)
+        assertEquals("Terminal 2E, Hall L (after security)", dining.items[0].location)
+        assertEquals("06:00–21:30", dining.items[0].hours)
+        assertEquals("€€", dining.items[0].cost)
+        assertEquals(2, dining.items[0].source)
+        // An item without sourced hours/cost keeps them null (never invented).
+        assertNull(dining.items[1].hours)
+        assertNull(dining.items[1].cost)
+        assertNull(dining.items[1].source)
+        // The transit object: feasibility, nationality, rules (with source index) and official sources.
+        assertEquals(true, d.transit?.canLeaveAirport)
+        assertEquals("American", d.transit?.nationality)
+        assertEquals(1, d.transit?.rules?.size)
+        assertEquals(0, d.transit?.rules?.first()?.source)
+        assertEquals(true, d.transit?.sources?.first()?.official)
+        // Response-level sources carry the official flag (true, false, or absent → null).
+        assertEquals(3, d.sources.size)
+        assertEquals(true, d.sources[0].official)
+        assertEquals(false, d.sources[1].official)
+        assertNull(d.sources[2].official)
+        // The plan keeps the display fields and the v1 superset fields (what Add to Plan stores).
+        assertEquals("Your 4 hours at Paris–Charles de Gaulle", d.plan?.headline)
         assertEquals("medium", d.plan?.durationBucket)
-        assertEquals(true, d.plan?.canLeaveAirport)
         assertEquals(2, d.plan?.steps?.size)
-        assertEquals("Freshen up in a lounge", d.plan?.steps?.first()?.title)
         assertEquals("lounges", d.plan?.steps?.first()?.tie)
-        assertEquals(listOf("food", "architecture"), d.plan?.personalizedFor)
-        assertEquals(true, d.plan?.grounded)
-        // v1 superset fields (what Add to Plan stores) decode alongside the v2 fields.
-        assertEquals("Layover at ICN (4h)", d.plan?.title)
-        assertEquals("Relax airside.", d.plan?.summary)
-        assertEquals(listOf("T1 to T2 by shuttle", "Lounges available"), d.plan?.bullets)
+        assertEquals(listOf("food"), d.plan?.personalizedFor)
+        assertEquals("Layover at CDG (4h)", d.plan?.title)
+        assertEquals("Relax airside at Paris CDG.", d.plan?.summary)
+        assertEquals(listOf("Air France Lounge in Hall M", "Ladurée in Hall L"), d.plan?.bullets)
         assertNull(d.error)
     }
 
     @Test
     fun `a minimal response with missing optionals decodes to safe defaults`() {
-        val d = TravelJson.decodeFromString(LayoverDetails.serializer(), """{"overview":"General guidance only."}""")
-        assertEquals("General guidance only.", d.overview)
-        assertNull(d.airport)
+        val d = TravelJson.decodeFromString(LayoverDetails.serializer(), """{"airport":{"code":"CDG"}}""")
+        assertEquals("CDG", d.airport?.code)
         assertNull(d.layoverMinutes)
         assertTrue(d.sections.isEmpty())
+        assertNull(d.transit)
         assertTrue(d.sources.isEmpty())
         assertNull(d.plan)
-        assertNull(d.disclaimer)
-        // A plan with an unparseable `can_leave_airport`/`grounded` becomes null (lenient), never a crash.
-        val p = TravelJson.decodeFromString(LayoverDetailsPlan.serializer(), """{"headline":"x","can_leave_airport":"maybe","grounded":"maybe"}""")
-        assertNull(p.canLeaveAirport)
-        assertNull(p.grounded)
-        assertTrue(p.steps.isEmpty())
-        val s = TravelJson.decodeFromString(LayoverSection.serializer(), """{"key":"other","grounded":"maybe"}""")
-        assertNull(s.grounded)
-        assertTrue(s.tips.isEmpty())
+        // Unparseable scalars become null (lenient), never a crash.
+        val t = TravelJson.decodeFromString(LayoverTransit.serializer(), """{"can_leave_airport":"maybe","rules":[{"text":"x","source":"two"}]}""")
+        assertNull(t.canLeaveAirport)
+        assertNull(t.rules.single().source)
+        val item = TravelJson.decodeFromString(LayoverItem.serializer(), """{"name":"x","source":"two"}""")
+        assertNull(item.source)
+        val src = TravelJson.decodeFromString(LayoverSource.serializer(), """{"title":"x","official":"maybe"}""")
+        assertNull(src.official)
+        val s = TravelJson.decodeFromString(LayoverSection.serializer(), """{"key":"lounges"}""")
+        assertTrue(s.items.isEmpty())
+        assertTrue(s.sources.isEmpty())
     }
 
     @Test
@@ -95,8 +126,8 @@ class LayoverDetailsWireTest {
             {"airports":[
               {"airport_code":"ICN","city":"Seoul","country":"South Korea",
                "buckets":{
-                 "medium":{"overview":"4h airside","plan":{"headline":"Your 4-hour layover","duration_bucket":"medium"}},
-                 "long":{"overview":"8h — you may exit","plan":{"headline":"Your 8-hour layover","duration_bucket":"long"}}
+                 "medium":{"plan":{"headline":"Your 4-hour layover","duration_bucket":"medium"}},
+                 "long":{"plan":{"headline":"Your 8-hour layover","duration_bucket":"long"}}
                }}
             ]}
             """.trimIndent()
@@ -127,7 +158,13 @@ class LayoverDetailsWireTest {
     fun `a re-streamed batch merges buckets by airport, new winning`() {
         val first =
             LayoverDetailsBatch(
-                listOf(LayoverAirportDetails(airportCode = "ICN", city = "Seoul", buckets = mapOf("medium" to LayoverDetails(overview = "old")))),
+                listOf(
+                    LayoverAirportDetails(
+                        airportCode = "ICN",
+                        city = "Seoul",
+                        buckets = mapOf("medium" to LayoverDetails(plan = LayoverDetailsPlan(headline = "old"))),
+                    ),
+                ),
             )
         val next =
             LayoverDetailsBatch(
@@ -136,18 +173,18 @@ class LayoverDetailsWireTest {
                         airportCode = "ICN",
                         buckets =
                             mapOf(
-                                "medium" to LayoverDetails(overview = "new"),
-                                "long" to LayoverDetails(overview = "long"),
+                                "medium" to LayoverDetails(plan = LayoverDetailsPlan(headline = "new")),
+                                "long" to LayoverDetails(plan = LayoverDetailsPlan(headline = "long")),
                             ),
                     ),
-                    LayoverAirportDetails(airportCode = "HND", buckets = mapOf("short" to LayoverDetails(overview = "hnd"))),
+                    LayoverAirportDetails(airportCode = "HND", buckets = mapOf("short" to LayoverDetails(plan = LayoverDetailsPlan(headline = "hnd")))),
                 ),
             )
         val merged = first.mergeWith(next)
         assertEquals(2, merged.airports.size)
-        assertEquals("new", merged.lookup("ICN", "medium")?.overview)
-        assertEquals("long", merged.lookup("ICN", "long")?.overview)
+        assertEquals("new", merged.lookup("ICN", "medium")?.plan?.headline)
+        assertEquals("long", merged.lookup("ICN", "long")?.plan?.headline)
         assertEquals("Seoul", merged.airports.first { it.airportCode == "ICN" }.city) // kept from the old batch
-        assertEquals("hnd", merged.lookup("HND", "short")?.overview)
+        assertEquals("hnd", merged.lookup("HND", "short")?.plan?.headline)
     }
 }

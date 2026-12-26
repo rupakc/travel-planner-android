@@ -62,8 +62,14 @@
     <string name="results_layover_details_subtitle_hours">%1$s Std. Zwischenstopp in %2$s</string>
     <string name="results_layover_details_loading">Zwischenstopp-Details werden geladen…</string>
     <string name="results_layover_details_error">Die Zwischenstopp-Details konnten gerade nicht geladen werden – bitte versuche es erneut.</string>
-    <string name="results_layover_details_general">Allgemeine Hinweise – siehe Quellen</string>
     <string name="results_layover_details_sources">Quellen</string>
+    <string name="results_layover_details_transit_title">Transit &amp; Einreiseregeln</string>
+    <string name="results_layover_details_transit_for">Regeln für Reisende mit Staatsangehörigkeit %1$s</string>
+    <string name="results_layover_details_can_leave">Du kannst den Flughafen während dieses Zwischenstopps verlassen.</string>
+    <string name="results_layover_details_stay_airside">Bei diesem Zwischenstopp bleibst du besser im Sicherheitsbereich.</string>
+    <string name="results_layover_details_official">Offiziell</string>
+    <string name="results_layover_details_section_expanded">Ausgeklappt</string>
+    <string name="results_layover_details_section_collapsed">Eingeklappt</string>
     <string name="results_layover_details_empty">Keine weiteren Zwischenstopp-Details verfügbar – siehe die offizielle Website des Flughafens.</string>
     <string name="results_layover_details_source_a11y">Quelle %1$s öffnen</string>
     <string name="results_layover_details_view">Zwischenstopp-Details ansehen</string>

@@ -170,8 +170,14 @@
     <string name="results_layover_details_subtitle_hours">%1$sh layover in %2$s</string>
     <string name="results_layover_details_loading">Loading layover details…</string>
     <string name="results_layover_details_error">Couldn’t load layover details right now — please try again.</string>
-    <string name="results_layover_details_general">General guidance — see sources</string>
     <string name="results_layover_details_sources">Sources</string>
+    <string name="results_layover_details_transit_title">Transit &amp; entry rules</string>
+    <string name="results_layover_details_transit_for">Rules for %1$s travellers</string>
+    <string name="results_layover_details_can_leave">You can leave the airport during this layover.</string>
+    <string name="results_layover_details_stay_airside">Best to stay airside for this layover.</string>
+    <string name="results_layover_details_official">Official</string>
+    <string name="results_layover_details_section_expanded">Expanded</string>
+    <string name="results_layover_details_section_collapsed">Collapsed</string>
     <string name="results_layover_details_empty">No extra layover details are available — check the airport’s official website.</string>
     <string name="results_layover_details_source_a11y">Open source %1$s</string>
     <string name="results_layover_details_view">View Layover Details</string>

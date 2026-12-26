@@ -134,7 +134,11 @@ class ResultsCarbonTest {
         runTest(timeout = 30.seconds) {
             val ref = LayoverRef(airportCode = "ICN", city = "Seoul", durationHours = 3.0, legKey = "out|JFK-ICN")
             search.layoverDetailsResult =
-                AppResult.Success(io.github.rupakc.travelplanner.core.model.search.LayoverDetails(overview = "Relax airside."))
+                AppResult.Success(
+                    io.github.rupakc.travelplanner.core.model.search.LayoverDetails(
+                        airport = io.github.rupakc.travelplanner.core.model.search.LayoverAirport(code = "ICN", city = "Seoul"),
+                    ),
+                )
             val vm = vm()
             vm.state.test {
                 search.start(request)
@@ -143,7 +147,7 @@ class ResultsCarbonTest {
                 main.testDispatcher.scheduler.advanceUntilIdle()
                 val s = expectMostRecentItem()
                 assertEquals(LoadStatus.DONE, s.layoverDetails?.status)
-                assertEquals("Relax airside.", s.layoverDetails?.details?.overview)
+                assertEquals("ICN", s.layoverDetails?.details?.airport?.code)
                 cancelAndIgnoreRemainingEvents()
             }
             val sent = search.layoverDetailsCalls.single()

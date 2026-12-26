@@ -62,8 +62,14 @@
     <string name="results_layover_details_subtitle_hours">%2$s में %1$s घंटे का लेओवर</string>
     <string name="results_layover_details_loading">लेओवर विवरण लोड हो रहा है…</string>
     <string name="results_layover_details_error">अभी लेओवर विवरण लोड नहीं हो सका — कृपया फिर से प्रयास करें।</string>
-    <string name="results_layover_details_general">सामान्य मार्गदर्शन — स्रोत देखें</string>
     <string name="results_layover_details_sources">स्रोत</string>
+    <string name="results_layover_details_transit_title">ट्रांज़िट और प्रवेश नियम</string>
+    <string name="results_layover_details_transit_for">%1$s नागरिकता के यात्रियों के लिए नियम</string>
+    <string name="results_layover_details_can_leave">इस लेओवर के दौरान आप हवाई अड्डे से बाहर जा सकते हैं।</string>
+    <string name="results_layover_details_stay_airside">इस लेओवर के लिए सुरक्षा क्षेत्र के अंदर ही रहना बेहतर है।</string>
+    <string name="results_layover_details_official">आधिकारिक</string>
+    <string name="results_layover_details_section_expanded">विस्तारित</string>
+    <string name="results_layover_details_section_collapsed">संक्षिप्त</string>
     <string name="results_layover_details_empty">कोई अतिरिक्त लेओवर विवरण उपलब्ध नहीं है — हवाई अड्डे की आधिकारिक वेबसाइट देखें।</string>
     <string name="results_layover_details_source_a11y">स्रोत %1$s खोलें</string>
     <string name="results_layover_details_view">लेओवर विवरण देखें</string>

@@ -7,13 +7,22 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,17 +30,22 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.LoadingIndicator
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
+import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.component.readsWithoutEmoji
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.plan.LayoverPick
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.search.LayoverDetails
 import io.github.rupakc.travelplanner.core.model.search.LayoverDetailsPlan
+import io.github.rupakc.travelplanner.core.model.search.LayoverItem
 import io.github.rupakc.travelplanner.core.model.search.LayoverSection
 import io.github.rupakc.travelplanner.core.model.search.LayoverSource
+import io.github.rupakc.travelplanner.core.model.search.LayoverTransit
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.feature.results.LayoverDetailsUi
@@ -43,16 +57,19 @@ import io.github.rupakc.travelplanner.feature.results.sections.formatHours
 
 /** Section keys in the order the modal lists them (unknown keys fall to the end, keeping their incoming order). */
 private val SECTION_ORDER =
-    listOf("transit_terminals", "regulations", "shopping_dining", "lounges", "amenities", "accessibility", "other")
+    listOf("terminal_transfer", "transit", "shopping_dining", "lounges", "amenities", "accessibility", "good_to_know")
 
 /**
- * The "Layover Details" modal (owner's feature, frozen contract 2026-12-25): verified, sourced guidance on transit,
- * regulations, dining, lounges, amenities and accessibility for one layover, with Close and Add to Plan. A section
- * marked `grounded:false` is shown as general guidance with a plain note and NEVER a trust/verification badge. Sources
- * are tappable http/https links via the shared Custom Tab pattern. Add to Plan stores the `plan` object plus the
- * sources and a dedupe key in `selections.layovers`.
+ * The "Layover Details" modal (owner's feature, frozen contract v3 2026-12-26): airport-specific, sourced guidance on
+ * transit/entry rules, terminal transfers, dining, lounges, amenities, accessibility and good-to-know facts for one
+ * layover, with Close and Add to Plan. Each section is an expandable, interactive list of sourced items; the `transit`
+ * block (visa-agent + crawler entry rules) is rendered prominently with source links and a small textual "Official"
+ * marker — NEVER a trust/verification badge. There is no generic filler copy: a section
+ * with no sourced item is omitted by the backend and never shown. Sources are tappable http/https links via the shared
+ * Custom Tab pattern. Add to Plan stores the `plan` object's v1 fields plus the sources and a dedupe key in
+ * `selections.layovers`.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LayoverDetailsSheet(
     ui: LayoverDetailsUi,
@@ -124,16 +141,15 @@ private fun LayoverDetailsHeader(ui: LayoverDetailsUi) {
 
 @Composable
 private fun LayoverDetailsBody(details: LayoverDetails) {
+    val sections = details.sections.filter { it.items.any(LayoverItem::hasContent) }
     val hasContent =
-        !details.overview.isNullOrBlank() ||
-            details.sections.any { !it.title.isNullOrBlank() || !it.body.isNullOrBlank() || it.tips.any(String::isNotBlank) } ||
-            details.sources.isNotEmpty() ||
-            details.plan.hasContent()
+        details.transit.hasContent() || sections.isNotEmpty() || details.sources.isNotEmpty() || details.plan.hasContent()
     Column(
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
     ) {
         if (!hasContent) {
+            // Honest, neutral empty state — NEVER a generic-guidance phrase.
             Text(
                 stringResource(R.string.results_layover_details_empty),
                 style = TravelTheme.typography.bodyMedium,
@@ -141,51 +157,83 @@ private fun LayoverDetailsBody(details: LayoverDetails) {
             )
             return@Column
         }
-        details.overview?.takeIf(String::isNotBlank)?.let {
-            Text(it, style = TravelTheme.typography.bodyMedium)
-        }
-        // v2: the personalized, duration-aware mini layover itinerary (planning/suggestion, no badge), before the facts.
+        // v3: transit/entry rules first (feasibility — can you even leave), then the personalized mini-itinerary,
+        // then the airport-specific, sourced sections.
+        details.transit?.takeIf { it.hasContent() }?.let { LayoverTransitView(it) }
         details.plan?.takeIf { it.hasContent() }?.let { LayoverPlanView(it) }
-        val ordered = details.sections.sortedBy { s -> SECTION_ORDER.indexOf(s.key).takeIf { it >= 0 } ?: SECTION_ORDER.size }
-        ordered.forEach { section -> LayoverSectionView(section) }
+        val ordered = sections.sortedBy { s -> SECTION_ORDER.indexOf(s.key).takeIf { it >= 0 } ?: SECTION_ORDER.size }
+        ordered.forEach { section -> LayoverSectionView(section, details.sources) }
         if (details.sources.isNotEmpty()) {
             HorizontalDivider(color = TravelTheme.colors.outlineVariant)
             LayoverSources(details.sources)
         }
-        details.disclaimer?.takeIf(String::isNotBlank)?.let {
-            Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+    }
+}
+
+private fun LayoverItem.hasContent(): Boolean =
+    !name.isNullOrBlank() || !location.isNullOrBlank() || !detail.isNullOrBlank() || !hours.isNullOrBlank() || !cost.isNullOrBlank()
+
+/** True when the plan has anything worth rendering (headline, steps or interests echo). */
+private fun LayoverDetailsPlan?.hasContent(): Boolean =
+    this != null &&
+        (
+            !headline.isNullOrBlank() ||
+                steps.any { !it.title.isNullOrBlank() || !it.detail.isNullOrBlank() } ||
+                personalizedFor.any(String::isNotBlank)
+        )
+
+/** True when the transit block has a feasibility verdict or at least one rule to show. */
+private fun LayoverTransit?.hasContent(): Boolean =
+    this != null && (canLeaveAirport != null || rules.any { !it.text.isNullOrBlank() })
+
+/**
+ * The visa-agent + crawler transit/entry rules, rendered prominently: feasibility (can you leave the airport), the
+ * traveller it is scoped to, and each rule with its source link and a small textual "Official" marker when the source
+ * is the authority's own record. NO badge/chip, no generic text.
+ */
+@Composable
+private fun LayoverTransitView(transit: LayoverTransit) {
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        val title = stringResource(R.string.results_layover_details_transit_title)
+        Text(title, style = TravelTheme.typography.titleSmall, modifier = Modifier.semantics { heading() }.readsWithoutEmoji(title))
+        transit.nationality?.takeIf(String::isNotBlank)?.let {
+            Text(
+                stringResource(R.string.results_layover_details_transit_for, it),
+                style = TravelTheme.typography.labelMedium,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+        }
+        when (transit.canLeaveAirport) {
+            true -> {
+                Text(stringResource(R.string.results_layover_details_can_leave), style = TravelTheme.typography.bodyMedium)
+            }
+
+            false -> {
+                Text(stringResource(R.string.results_layover_details_stay_airside), style = TravelTheme.typography.bodyMedium)
+            }
+
+            null -> {
+                Unit
+            } // undeterminable — emit nothing (never a generic note)
+        }
+        transit.rules.filter { !it.text.isNullOrBlank() }.forEach { rule ->
+            Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+                Text("• ${rule.text}", style = TravelTheme.typography.bodyMedium)
+                sourceAt(rule.source, transit.sources, transit.sources)?.let { LayoverSourceLink(it) }
+            }
         }
     }
 }
 
-/** True when the plan has anything worth rendering (headline, feasibility note, steps or interests echo). */
-private fun LayoverDetailsPlan?.hasContent(): Boolean =
-    this != null &&
-        (
-            !headline.isNullOrBlank() || !leaveAirportNote.isNullOrBlank() || steps.any { !it.title.isNullOrBlank() || !it.detail.isNullOrBlank() } ||
-                personalizedFor.any(String::isNotBlank)
-        )
-
 /**
- * The v2 mini-itinerary: headline, feasibility (can you leave the airport), the ordered steps and an echo of the
- * interests that shaped it. Honest "general guidance" when the plan does not rest on grounded sections. NO badge.
+ * The personalized, duration-aware mini-itinerary: headline, the ordered steps and an echo of the interests that
+ * shaped it. Planning/suggestion only — NO badge and no generic filler wording.
  */
 @Composable
 private fun LayoverPlanView(plan: LayoverDetailsPlan) {
     Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         plan.headline?.takeIf(String::isNotBlank)?.let {
             Text(it, style = TravelTheme.typography.titleSmall, modifier = Modifier.semantics { heading() }.readsWithoutEmoji(it))
-        }
-        plan.leaveAirportNote?.takeIf(String::isNotBlank)?.let {
-            Text(it, style = TravelTheme.typography.bodyMedium)
-        }
-        // grounded:false (or absent) → general AI guidance: a plain honest note, NEVER a trust/verification badge.
-        if (plan.grounded != true) {
-            Text(
-                stringResource(R.string.results_layover_details_general),
-                style = TravelTheme.typography.labelMedium,
-                color = TravelTheme.colors.onSurfaceVariant,
-            )
         }
         val steps = plan.steps.filter { !it.title.isNullOrBlank() || !it.detail.isNullOrBlank() }
         if (steps.isNotEmpty()) {
@@ -216,24 +264,106 @@ private fun LayoverPlanStepView(number: Int, title: String?, detail: String?) {
     }
 }
 
+/**
+ * One airport-specific section as a titled, interactive (expandable) list of sourced items. Starts expanded so the
+ * content is visible; tapping the header collapses/expands it. NEVER a trust/verification badge.
+ */
 @Composable
-private fun LayoverSectionView(section: LayoverSection) {
+private fun LayoverSectionView(section: LayoverSection, responseSources: List<LayoverSource>) {
     val title = section.title?.takeIf(String::isNotBlank)
-    val body = section.body?.takeIf(String::isNotBlank)
-    val tips = section.tips.filter(String::isNotBlank)
-    if (title == null && body == null && tips.isEmpty()) return
+    val items = section.items.filter(LayoverItem::hasContent)
+    if (title == null && items.isEmpty()) return
+    var expanded by rememberSaveable(section.key, title) { mutableStateOf(true) }
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        if (title != null) {
+            val stateText =
+                stringResource(if (expanded) R.string.results_layover_details_section_expanded else R.string.results_layover_details_section_collapsed)
+            TpTextButton(
+                onClick = { expanded = !expanded },
+                tid = "results.layover_details_section",
+                modifier = Modifier.fillMaxWidth().semantics { stateDescription = stateText },
+            ) {
+                Text(
+                    title,
+                    style = TravelTheme.typography.titleSmall,
+                    color = TravelTheme.colors.onSurface,
+                    modifier = Modifier.weight(1f).semantics { heading() }.readsWithoutEmoji(title),
+                )
+                Icon(
+                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = TravelTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        if (expanded) {
+            items.forEach { item -> LayoverItemView(item, section.sources, responseSources) }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LayoverItemView(item: LayoverItem, sectionSources: List<LayoverSource>, responseSources: List<LayoverSource>) {
     Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
-        title?.let { Text(it, style = TravelTheme.typography.titleSmall, modifier = Modifier.readsWithoutEmoji(it)) }
-        // grounded:false (or absent) is general AI guidance: a plain honest note, NEVER a trust/verification badge.
-        if (section.grounded != true) {
+        item.name?.takeIf(String::isNotBlank)?.let {
+            Text(it, style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurface, modifier = Modifier.readsWithoutEmoji(it))
+        }
+        item.location?.takeIf(String::isNotBlank)?.let {
+            Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+        }
+        item.detail?.takeIf(String::isNotBlank)?.let {
+            Text(it, style = TravelTheme.typography.bodySmall)
+        }
+        // Hours + cost appear only when the backend sourced them (never invented).
+        val meta = listOfNotNull(item.hours?.takeIf(String::isNotBlank), item.cost?.takeIf(String::isNotBlank))
+        if (meta.isNotEmpty()) {
+            Text(meta.joinToString(" · "), style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant)
+        }
+        sourceAt(item.source, responseSources, sectionSources)?.let { LayoverSourceLink(it) }
+    }
+}
+
+/** Resolve a 0-based source index into [primary] (response-level), falling back to [fallback] (section-level). */
+private fun sourceAt(index: Int?, primary: List<LayoverSource>, fallback: List<LayoverSource>): LayoverSource? {
+    val i = index ?: return null
+    primary.getOrNull(i)?.let { return it }
+    return fallback.getOrNull(i)
+}
+
+/**
+ * One source rendered as a tappable http/https link, with a small textual "Official" marker when the source is the
+ * authority's own record. [showOfficial] is false for the response-level catalogue at the foot of the sheet (where
+ * the marker would be redundant), true for transit rules and item sources.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LayoverSourceLink(source: LayoverSource, showOfficial: Boolean = true) {
+    val url = source.url?.trim()
+    val label = listOfNotNull(source.title, source.publisher).firstOrNull()?.takeIf(String::isNotBlank)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showOfficial && source.official == true) {
             Text(
-                stringResource(R.string.results_layover_details_general),
+                stringResource(R.string.results_layover_details_official),
                 style = TravelTheme.typography.labelMedium,
                 color = TravelTheme.colors.onSurfaceVariant,
             )
         }
-        body?.let { Text(it, style = TravelTheme.typography.bodyMedium) }
-        tips.forEach { Text("• $it", style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
+        if (url != null && (url.startsWith("https://", true) || url.startsWith("http://", true))) {
+            BookingLinkButton(
+                url = url,
+                providerName = label,
+                variant = TpButtonVariant.Text,
+                accessibilityLabel = stringResource(R.string.results_layover_details_source_a11y, label ?: url),
+            )
+        } else if (label != null) {
+            Text(label, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+        }
     }
 }
 
@@ -241,20 +371,7 @@ private fun LayoverSectionView(section: LayoverSection) {
 private fun LayoverSources(sources: List<LayoverSource>) {
     Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
         Text(stringResource(R.string.results_layover_details_sources), style = TravelTheme.typography.titleSmall)
-        sources.forEach { source ->
-            val url = source.url?.trim()
-            val label = listOfNotNull(source.title, source.publisher).firstOrNull()?.takeIf(String::isNotBlank)
-            if (url != null && (url.startsWith("https://", true) || url.startsWith("http://", true))) {
-                BookingLinkButton(
-                    url = url,
-                    providerName = label,
-                    variant = TpButtonVariant.Text,
-                    accessibilityLabel = stringResource(R.string.results_layover_details_source_a11y, label ?: url),
-                )
-            } else if (label != null) {
-                Text(label, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
-            }
-        }
+        sources.forEach { source -> LayoverSourceLink(source, showOfficial = false) }
     }
 }
 
@@ -300,10 +417,11 @@ private fun LayoverDetailsFooter(
 
 /**
  * Builds the [LayoverPick] that Add to Plan stores — the v1 canonical shape (`airport_code`, `leg_key`, `title`,
- * `summary`, `bullets`, `sources`), byte-identical cross-platform and to v1. The backend v2 `plan` is a SUPERSET
- * that always populates the v1 fields [LayoverDetailsPlan.title]/[LayoverDetailsPlan.summary]/[LayoverDetailsPlan.bullets]
- * (with server-side fallbacks), present on an older backend too, so the stored entry is built from THOSE — never from
- * the v2 display fields (headline/steps). Only the sheet's rendering uses the v2 fields.
+ * `summary`, `bullets`, `sources`), byte-identical cross-platform and to v1/v2. The backend `plan` always populates
+ * the v1 fields [LayoverDetailsPlan.title]/[LayoverDetailsPlan.summary]/[LayoverDetailsPlan.bullets] (with server-side
+ * fallbacks), present on an older backend too, so the stored entry is built from THOSE — never from the display fields
+ * (headline/steps). The response sources are stored as `{title,url,publisher,as_of}`; the v3 [LayoverSource.official]
+ * flag is stripped so the stored entry stays byte-identical to the web and to v2.
  */
 internal fun pickOf(details: LayoverDetails, ref: LayoverRef): LayoverPick {
     val plan = details.plan
@@ -314,6 +432,6 @@ internal fun pickOf(details: LayoverDetails, ref: LayoverRef): LayoverPick {
         title = plan?.title,
         summary = plan?.summary,
         bullets = plan?.bullets.orEmpty(),
-        sources = details.sources,
+        sources = details.sources.map { it.copy(official = null) },
     )
 }
