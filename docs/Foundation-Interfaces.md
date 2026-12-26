@@ -538,6 +538,8 @@ the share page, Alerts (fare cards) and trip reminders. Chat needs none: the bac
   `SimData`(`SimPlan`; SIM v2 additive `PortableWifi`(`PortableWifiItem`), `Starlink` — portable routers / pocket-WiFi
   and Starlink availability with informational location tags, never selectable, no trust badge),
   `TipsData`(`Tip`), `EmergencyCardData`, `GettingAroundData`(`TransportOption`), `ForexData`, `ItineraryData`
+  `PlacesData`(`PlaceToSee`), `WalkingToursData`, `EventsData`(`TravelEvent`), `VisaData`, `SimData`(`SimPlan`),
+  `TipsData`(`Tip`), `EmergencyCardData`, `GettingAroundData`(`TransportOption`; v2 additive `RentalCars`(`RentalCarItem`) + `AirportTransfer`(`TransferOption`), display-only), `ForexData`, `ItineraryData`
   (`ItineraryDay`, `ItinerarySlot`), `StressTestData`, `PackingListData`; plus `ConfidenceData`, `PricingAdvisorData`,
   `PlaceFactsData`(`PlaceFactsPlace`, `PlaceFact`, `FactCitation`), `UndecodedSection` (raw fallback). `SectionId` enum
   (web order, `wire` names, `staticBacked`, `phaseOne`, `optional`; `CORE` = the 16 non-optional ones). `DataSource` is

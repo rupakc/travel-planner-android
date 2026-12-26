@@ -100,4 +100,17 @@
     <string name="sim_starlink_unknown">Abdeckung unbestätigt</string>
     <string name="sim_starlink_service">Dienst:</string>
     <string name="sim_starlink_as_of">Abdeckung Stand %1$s</string>
+    <!-- Getting around v2: Rental cars + Airport transfers -->
+    <string name="transport_book">Buchen</string>
+    <string name="transport_rental_title">Mietwagen</string>
+    <string name="transport_rental_tag">MIET</string>
+    <string name="transport_rental_location">Wo:</string>
+    <string name="transport_rental_requirements">Voraussetzungen:</string>
+    <string name="transport_rental_driving">Fahren:</string>
+    <string name="transport_rental_not_practical">Ein Mietwagen ist hier kaum praktisch</string>
+    <string name="transport_transfers_title">Flughafen ↔ Zentrum</string>
+    <string name="transport_transfers_duration">Dauer:</string>
+    <string name="transport_transfers_frequency">Takt:</string>
+    <string name="transport_transfers_how_to">So geht\'s:</string>
+    <string name="transport_transfers_both_ways">Fährt in beide Richtungen:</string>
 </resources>

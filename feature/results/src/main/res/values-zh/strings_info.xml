@@ -99,4 +99,17 @@
     <string name="sim_starlink_unknown">覆盖情况未确认</string>
     <string name="sim_starlink_service">服务：</string>
     <string name="sim_starlink_as_of">覆盖截至 %1$s</string>
+    <!-- Getting around v2: Rental cars + Airport transfers -->
+    <string name="transport_book">预订</string>
+    <string name="transport_rental_title">租车</string>
+    <string name="transport_rental_tag">租车</string>
+    <string name="transport_rental_location">地点：</string>
+    <string name="transport_rental_requirements">要求：</string>
+    <string name="transport_rental_driving">驾驶：</string>
+    <string name="transport_rental_not_practical">在这里租车不太实用</string>
+    <string name="transport_transfers_title">机场 ↔ 市中心</string>
+    <string name="transport_transfers_duration">时长：</string>
+    <string name="transport_transfers_frequency">班次：</string>
+    <string name="transport_transfers_how_to">方式：</string>
+    <string name="transport_transfers_both_ways">往返同样适用：</string>
 </resources>

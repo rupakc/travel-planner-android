@@ -100,4 +100,17 @@
     <string name="sim_starlink_unknown">कवरेज अपुष्ट</string>
     <string name="sim_starlink_service">सेवा:</string>
     <string name="sim_starlink_as_of">%1$s तक की कवरेज</string>
+    <!-- Getting around v2: Rental cars + Airport transfers -->
+    <string name="transport_book">बुक करें</string>
+    <string name="transport_rental_title">किराये की कार</string>
+    <string name="transport_rental_tag">कार</string>
+    <string name="transport_rental_location">कहाँ:</string>
+    <string name="transport_rental_requirements">आवश्यकताएँ:</string>
+    <string name="transport_rental_driving">ड्राइविंग:</string>
+    <string name="transport_rental_not_practical">यहाँ कार किराये पर लेना ज़्यादा व्यावहारिक नहीं है</string>
+    <string name="transport_transfers_title">हवाई अड्डा ↔ शहर केंद्र</string>
+    <string name="transport_transfers_duration">अवधि:</string>
+    <string name="transport_transfers_frequency">आवृत्ति:</string>
+    <string name="transport_transfers_how_to">कैसे:</string>
+    <string name="transport_transfers_both_ways">दोनों दिशाओं में चलती है:</string>
 </resources>
