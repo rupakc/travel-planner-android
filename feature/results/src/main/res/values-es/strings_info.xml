@@ -155,6 +155,19 @@
     <string name="transport_hours">Horario:</string>
     <string name="transport_tourist_pass">Pase turístico:</string>
     <string name="transport_more_info">Más información</string>
+    <!-- Getting around v2: Rental cars + Airport transfers -->
+    <string name="transport_book">Reservar</string>
+    <string name="transport_rental_title">Coches de alquiler</string>
+    <string name="transport_rental_tag">ALQ</string>
+    <string name="transport_rental_location">Dónde:</string>
+    <string name="transport_rental_requirements">Requisitos:</string>
+    <string name="transport_rental_driving">Conducción:</string>
+    <string name="transport_rental_not_practical">Alquilar un coche no es muy práctico aquí</string>
+    <string name="transport_transfers_title">Aeropuerto ↔ centro</string>
+    <string name="transport_transfers_duration">Duración:</string>
+    <string name="transport_transfers_frequency">Frecuencia:</string>
+    <string name="transport_transfers_how_to">Cómo:</string>
+    <string name="transport_transfers_both_ways">Funciona en ambos sentidos:</string>
 
     <string name="forex_unavailable">Información de divisas no disponible: consulta xe.com para tipos en directo</string>
     <string name="forex_your_currency">Tu moneda</string>

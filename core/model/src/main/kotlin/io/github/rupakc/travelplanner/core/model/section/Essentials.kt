@@ -8,6 +8,7 @@ import io.github.rupakc.travelplanner.core.model.json.LenientString
 import io.github.rupakc.travelplanner.core.model.json.LenientStringList
 import io.github.rupakc.travelplanner.core.model.json.RawBacked
 import io.github.rupakc.travelplanner.core.model.json.RawBackedListSerializer
+import io.github.rupakc.travelplanner.core.model.json.TolerantListSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -258,10 +259,15 @@ data class LocalLaw(
     val severity: String? = null,
 )
 
-/** §3.4.12 getting around. */
+/** §3.4.12 getting around. v2 adds additive [rentalCars] + [airportTransfers] (older backends omit both). */
 @Serializable
 data class GettingAroundData(
     @Serializable(with = TransportOptionListSerializer::class) val options: List<TransportOption> = emptyList(),
+    /** Renting a car at the destination: practicality, provider desks and driving notes. Null when the backend omits it. */
+    @SerialName("rental_cars") val rentalCars: RentalCars? = null,
+    /** Airport↔city-center transfer options, one entry per relevant airport; both directions covered via each entry's note. */
+    @Serializable(with = AirportTransferListSerializer::class)
+    @SerialName("airport_transfers") val airportTransfers: List<AirportTransfer> = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
@@ -285,6 +291,78 @@ data class TransportOption(
 }
 
 object TransportOptionListSerializer : RawBackedListSerializer<TransportOption>(TransportOption.serializer())
+
+/**
+ * Getting Around v2 — Rental Cars. [available] says whether renting is practical at the destination
+ * (false + a [notes] reason is a valid "don't bother" answer); [items] are provider desks; [notes]
+ * carries driving-side/tolls/parking/fuel/seasonal rules. Display-only (not a My Plan selection).
+ */
+@Serializable
+data class RentalCars(
+    val available: LenientBoolean = null,
+    @Serializable(with = RentalCarItemListSerializer::class) val items: List<RentalCarItem> = emptyList(),
+    val notes: LenientString = null,
+)
+
+@Serializable
+data class RentalCarItem(
+    val name: String? = null,
+    val location: LenientString = null,
+    @SerialName("price_info") val priceInfo: LenientString = null,
+    val requirements: LenientString = null,
+    /** Only a real enriched http(s) URL; the model never writes this (null otherwise). */
+    @SerialName("booking_url") val bookingUrl: String? = null,
+    val tips: LenientString = null,
+) {
+    /** True once this item carries anything worth rendering (an empty object is dropped by the UI). */
+    val hasContent: Boolean
+        get() =
+            !name.isNullOrBlank() || !location.isNullOrBlank() || !priceInfo.isNullOrBlank() ||
+                !requirements.isNullOrBlank() || !tips.isNullOrBlank() || !bookingUrl.isNullOrBlank()
+}
+
+/**
+ * Getting Around v2 — one airport's transfer options to/from the city center. Both directions are
+ * covered: [options] are listed once and [notes] states they run in reverse plus any asymmetries.
+ * Multi-airport/multi-city produces one entry per airport. Display-only (not a My Plan selection).
+ */
+@Serializable
+data class AirportTransfer(
+    val airport: String? = null,
+    @SerialName("airport_name") val airportName: String? = null,
+    @Serializable(with = TransferOptionListSerializer::class) val options: List<TransferOption> = emptyList(),
+    val notes: LenientString = null,
+) {
+    /** A human title: the airport name, its code, both, or null when neither is present. */
+    val title: String?
+        get() =
+            when {
+                !airportName.isNullOrBlank() && !airport.isNullOrBlank() -> "$airportName ($airport)"
+                !airportName.isNullOrBlank() -> airportName
+                !airport.isNullOrBlank() -> airport
+                else -> null
+            }
+}
+
+@Serializable
+data class TransferOption(
+    /** train | metro | bus | shuttle | taxi | rideshare | ferry (others tolerated). */
+    val mode: String? = null,
+    val name: String? = null,
+    val duration: LenientString = null,
+    @SerialName("price_info") val priceInfo: LenientString = null,
+    val frequency: LenientString = null,
+    val hours: LenientString = null,
+    @SerialName("how_to") val howTo: LenientString = null,
+    /** Only a real enriched http(s) URL; the model never writes this (null otherwise). */
+    @SerialName("booking_url") val bookingUrl: String? = null,
+)
+
+object RentalCarItemListSerializer : TolerantListSerializer<RentalCarItem>(RentalCarItem.serializer())
+
+object AirportTransferListSerializer : TolerantListSerializer<AirportTransfer>(AirportTransfer.serializer())
+
+object TransferOptionListSerializer : TolerantListSerializer<TransferOption>(TransferOption.serializer())
 
 /** §3.4.13 forex. */
 @Serializable

@@ -166,6 +166,19 @@
     <string name="transport_hours">Hours:</string>
     <string name="transport_tourist_pass">Tourist Pass:</string>
     <string name="transport_more_info">More Info</string>
+    <!-- Getting around v2: Rental cars + Airport transfers -->
+    <string name="transport_book">Book</string>
+    <string name="transport_rental_title">Rental cars</string>
+    <string name="transport_rental_tag">RENT</string>
+    <string name="transport_rental_location">Where:</string>
+    <string name="transport_rental_requirements">Requirements:</string>
+    <string name="transport_rental_driving">Driving:</string>
+    <string name="transport_rental_not_practical">Renting a car isn\'t really practical here</string>
+    <string name="transport_transfers_title">Airport ↔ city center</string>
+    <string name="transport_transfers_duration">Duration:</string>
+    <string name="transport_transfers_frequency">Frequency:</string>
+    <string name="transport_transfers_how_to">How to:</string>
+    <string name="transport_transfers_both_ways">Runs both ways:</string>
 
     <!-- Forex -->
     <string name="forex_unavailable">Currency info unavailable — check xe.com for live rates</string>

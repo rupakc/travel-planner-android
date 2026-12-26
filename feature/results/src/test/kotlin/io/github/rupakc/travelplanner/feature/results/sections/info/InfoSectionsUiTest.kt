@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.section.AirportTransfer
 import io.github.rupakc.travelplanner.core.model.section.BaggageSource
 import io.github.rupakc.travelplanner.core.model.section.EmergencyCardData
 import io.github.rupakc.travelplanner.core.model.section.EventsData
@@ -33,11 +35,14 @@ import io.github.rupakc.travelplanner.core.model.section.PackingListData
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
 import io.github.rupakc.travelplanner.core.model.section.PortableWifi
 import io.github.rupakc.travelplanner.core.model.section.PortableWifiItem
+import io.github.rupakc.travelplanner.core.model.section.RentalCarItem
+import io.github.rupakc.travelplanner.core.model.section.RentalCars
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.Starlink
 import io.github.rupakc.travelplanner.core.model.section.Tip
 import io.github.rupakc.travelplanner.core.model.section.TipsData
+import io.github.rupakc.travelplanner.core.model.section.TransferOption
 import io.github.rupakc.travelplanner.core.model.section.VisaData
 import io.github.rupakc.travelplanner.core.model.section.WalkingToursData
 import io.github.rupakc.travelplanner.core.model.section.WeatherAdvice
@@ -424,6 +429,57 @@ class InfoSectionsUiTest {
         assertEquals(listOf("Tokyo Metro"), actions.value.gettingAround.map { it.name })
         show { GettingAroundSectionContent(GettingAroundData(), FakeSectionActions()) }
         compose.onNodeWithText("No transport info available — check local transit apps on arrival").assertExists()
+    }
+
+    @Test
+    fun `getting around v2 renders rental cars and airport transfers`() {
+        val data =
+            GettingAroundData(
+                rentalCars =
+                    RentalCars(
+                        available = true,
+                        items =
+                            listOf(
+                                RentalCarItem(
+                                    name = "Hertz",
+                                    location = "Airport, Arrivals",
+                                    priceInfo = "from ≈€40/day",
+                                    requirements = "Home licence; min age 21",
+                                    bookingUrl = "https://www.hertz.com",
+                                ),
+                            ),
+                        notes = "Drives on the right; motorway tolls common.",
+                    ),
+                airportTransfers =
+                    listOf(
+                        AirportTransfer(
+                            airport = "CDG",
+                            airportName = "Paris Charles de Gaulle",
+                            options = listOf(TransferOption(mode = "train", name = "RER B", duration = "≈35 min", priceInfo = "≈€11.80")),
+                            notes = "The same options run city→airport in reverse.",
+                        ),
+                    ),
+            )
+        show { GettingAroundSectionContent(data, FakeSectionActions()) }
+        compose.onNodeWithText("Rental cars").assertExists()
+        compose.onNodeWithText("Hertz").performScrollTo().assertExists()
+        compose.onNodeWithText("Driving:", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("Airport ↔ city center").performScrollTo().assertExists()
+        compose.onNodeWithText("Paris Charles de Gaulle (CDG)").performScrollTo().assertExists()
+        compose.onNodeWithText("RER B").performScrollTo().assertExists()
+        compose.onNodeWithText("Runs both ways:", substring = true).performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `getting around v2 shows not-practical when renting is unavailable and hides absent subsections`() {
+        val data =
+            GettingAroundData(
+                rentalCars = RentalCars(available = false, notes = "The center is walkable and parking is scarce."),
+            )
+        show { GettingAroundSectionContent(data, FakeSectionActions()) }
+        compose.onNodeWithText("Renting a car isn't really practical here", substring = true).performScrollTo().assertExists()
+        // No transfers supplied, so that subsection's heading never appears.
+        compose.onAllNodesWithText("Airport ↔ city center").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
     }
 
     @Test

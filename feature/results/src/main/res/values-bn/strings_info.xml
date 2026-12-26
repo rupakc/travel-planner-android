@@ -100,4 +100,17 @@
     <string name="sim_starlink_unknown">কভারেজ অনিশ্চিত</string>
     <string name="sim_starlink_service">পরিষেবা:</string>
     <string name="sim_starlink_as_of">%1$s পর্যন্ত কভারেজ</string>
+    <!-- Getting around v2: Rental cars + Airport transfers -->
+    <string name="transport_book">বুক করুন</string>
+    <string name="transport_rental_title">ভাড়ার গাড়ি</string>
+    <string name="transport_rental_tag">গাড়ি</string>
+    <string name="transport_rental_location">কোথায়:</string>
+    <string name="transport_rental_requirements">প্রয়োজনীয়তা:</string>
+    <string name="transport_rental_driving">ড্রাইভিং:</string>
+    <string name="transport_rental_not_practical">এখানে গাড়ি ভাড়া নেওয়া তেমন ব্যবহারিক নয়</string>
+    <string name="transport_transfers_title">বিমানবন্দর ↔ শহরকেন্দ্র</string>
+    <string name="transport_transfers_duration">সময়কাল:</string>
+    <string name="transport_transfers_frequency">ফ্রিকোয়েন্সি:</string>
+    <string name="transport_transfers_how_to">কীভাবে:</string>
+    <string name="transport_transfers_both_ways">উভয় দিকেই চলে:</string>
 </resources>

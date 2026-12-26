@@ -22,9 +22,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.rupakc.travelplanner.core.designsystem.component.EmptyState
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
+import io.github.rupakc.travelplanner.core.designsystem.theme.SectionAccent
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
+import io.github.rupakc.travelplanner.core.model.section.AirportTransfer
 import io.github.rupakc.travelplanner.core.model.section.AtmInfo
 import io.github.rupakc.travelplanner.core.model.section.CardAcceptance
 import io.github.rupakc.travelplanner.core.model.section.CashAdvice
@@ -34,8 +36,11 @@ import io.github.rupakc.travelplanner.core.model.section.ForexData
 import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
 import io.github.rupakc.travelplanner.core.model.section.LocalCurrency
 import io.github.rupakc.travelplanner.core.model.section.MoneyTip
+import io.github.rupakc.travelplanner.core.model.section.RentalCarItem
+import io.github.rupakc.travelplanner.core.model.section.RentalCars
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.Tipping
+import io.github.rupakc.travelplanner.core.model.section.TransferOption
 import io.github.rupakc.travelplanner.core.model.section.TransportOption
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
@@ -72,6 +77,30 @@ internal fun transportGroups(options: List<TransportOption>): List<Pair<Int, Lis
         R.string.transport_other to options.filter { it.scope != "intra_city" && it.scope != "inter_city" },
     ).filter { it.second.isNotEmpty() }
 
+/** Short mode tag for an airport transfer option (shown in the tinted square, "?" for unknown modes). */
+internal fun transferTag(mode: String?): String =
+    when (mode) {
+        "train" -> "RAIL"
+        "metro" -> "MRT"
+        "bus" -> "BUS"
+        "shuttle" -> "SHTL"
+        "taxi" -> "TAXI"
+        "rideshare" -> "RIDE"
+        "ferry" -> "FERRY"
+        else -> "?"
+    }
+
+/**
+ * True when the Rental Cars block carries anything worth showing: at least one usable desk, a driving
+ * note, or an explicit "not practical here" ([available] == false). A bare `available: true` with no
+ * items or notes is hidden (honest empty-section handling, never a lone heading).
+ */
+private fun RentalCars.hasContent(): Boolean = items.any { it.hasContent } || !notes.isNullOrBlank() || available == false
+
+/** Transfer entries with a usable option, note or title (empty entries are dropped). */
+private fun List<AirportTransfer>.usable(): List<AirportTransfer> =
+    filter { it.options.isNotEmpty() || !it.notes.isNullOrBlank() || it.title != null }
+
 @Composable
 internal fun GettingAroundBody(
     data: GettingAroundData,
@@ -80,7 +109,9 @@ internal fun GettingAroundBody(
     onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (data.options.isEmpty()) {
+    val rental = data.rentalCars?.takeIf { it.hasContent() }
+    val transfers = data.airportTransfers.usable()
+    if (data.options.isEmpty() && rental == null && transfers.isEmpty()) {
         EmptyState(stringResource(R.string.transport_empty), modifier)
         return
     }
@@ -94,7 +125,114 @@ internal fun GettingAroundBody(
                 }
             }
         }
+        rental?.let { RentalCarsSubsection(it, onOpenLink) }
+        if (transfers.isNotEmpty()) AirportTransfersSubsection(transfers, onOpenLink)
     }
+}
+
+// ---- Getting around v2: Rental Cars -------------------------------------------------------
+
+@Composable
+private fun RentalCarsSubsection(rental: RentalCars, onOpenLink: (String) -> Unit) {
+    val accent = TravelTheme.sectionAccents[SectionId.GETTING_AROUND]
+    val items = rental.items.filter { it.hasContent }
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        SubHeading(stringResource(R.string.transport_rental_title))
+        // A clear "not practical here" answer when the backend says so and lists no desks.
+        if (rental.available == false && items.isEmpty()) {
+            Callout(
+                listOfNotNull(stringResource(R.string.transport_rental_not_practical), rental.notes?.takeIf { it.isNotBlank() }).joinToString(" — "),
+                tone = Tone.Warning,
+            )
+            return@Column
+        }
+        if (items.isNotEmpty()) {
+            AdaptiveGrid(items) { item, cell -> RentalCarCard(item, accent, onOpenLink, cell) }
+        }
+        rental.notes?.takeIf { it.isNotBlank() }?.let {
+            Callout("${stringResource(R.string.transport_rental_driving)} $it", tone = Tone.Info)
+        }
+    }
+}
+
+@Composable
+private fun RentalCarCard(item: RentalCarItem, accent: SectionAccent, onOpenLink: (String) -> Unit, modifier: Modifier) {
+    TpCard(modifier.fillMaxWidth(), accent = accent.bar) {
+        Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md), verticalAlignment = Alignment.CenterVertically) {
+                TypeSquare(stringResource(R.string.transport_rental_tag), accent)
+                Text(item.name.orEmpty(), style = TravelTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            }
+            LabeledLine(stringResource(R.string.transport_rental_location), item.location)
+            LabeledLine(stringResource(R.string.transport_price), item.priceInfo)
+            LabeledLine(stringResource(R.string.transport_rental_requirements), item.requirements)
+            item.tips?.takeIf {
+                it.isNotBlank()
+            }?.let { Text(it, style = TravelTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = TravelTheme.colors.onSurfaceVariant) }
+            LinkButton(stringResource(R.string.transport_book), item.bookingUrl, onOpenLink)
+        }
+    }
+}
+
+// ---- Getting around v2: Airport transfers -------------------------------------------------
+
+@Composable
+private fun AirportTransfersSubsection(transfers: List<AirportTransfer>, onOpenLink: (String) -> Unit) {
+    val accent = TravelTheme.sectionAccents[SectionId.GETTING_AROUND]
+    Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+        SubHeading(stringResource(R.string.transport_transfers_title))
+        transfers.forEach { entry ->
+            Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+                entry.title?.let { SubHeading(it, color = accent.text) }
+                if (entry.options.isNotEmpty()) {
+                    AdaptiveGrid(entry.options) { option, cell -> TransferOptionCard(option, accent, onOpenLink, cell) }
+                }
+                entry.notes?.takeIf { it.isNotBlank() }?.let {
+                    Callout("${stringResource(R.string.transport_transfers_both_ways)} $it", tone = Tone.Info)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TransferOptionCard(option: TransferOption, accent: SectionAccent, onOpenLink: (String) -> Unit, modifier: Modifier) {
+    TpCard(modifier.fillMaxWidth(), accent = accent.bar) {
+        Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md), verticalAlignment = Alignment.CenterVertically) {
+                TypeSquare(transferTag(option.mode), accent, describedBy = option.mode?.replace('_', ' '))
+                Column(Modifier.weight(1f)) {
+                    Text(option.name.orEmpty(), style = TravelTheme.typography.titleSmall)
+                    option.mode?.replace('_', ' ')?.takeIf {
+                        it.isNotBlank()
+                    }?.let { InfoPill(it, tone = Tone.Accent, section = SectionId.GETTING_AROUND) }
+                }
+            }
+            LabeledLine(stringResource(R.string.transport_transfers_duration), option.duration)
+            LabeledLine(stringResource(R.string.transport_price), option.priceInfo)
+            LabeledLine(stringResource(R.string.transport_transfers_frequency), option.frequency)
+            LabeledLine(stringResource(R.string.transport_hours), option.hours)
+            LabeledLine(stringResource(R.string.transport_transfers_how_to), option.howTo)
+            LinkButton(stringResource(R.string.transport_book), option.bookingUrl, onOpenLink)
+        }
+    }
+}
+
+/** The tinted rounded square that fronts a transport/rental/transfer card (web typeIcons square). */
+@Composable
+private fun TypeSquare(tag: String, accent: SectionAccent, describedBy: String? = null) {
+    Text(
+        tag,
+        style = TravelTheme.typography.labelMedium,
+        color = accent.text,
+        textAlign = TextAlign.Center,
+        modifier =
+            Modifier
+                .defaultMinSize(minWidth = InfoDimens.TypeTagMinWidth)
+                .background(accent.tint, TravelShape.Input)
+                .padding(TravelTheme.spacing.sm)
+                .semantics { contentDescription = describedBy.orEmpty() },
+    )
 }
 
 @Composable
@@ -365,6 +503,42 @@ private val previewTransport =
             listOf(
                 TransportOption(name = "Lisbon Metro", type = "metro", scope = "intra_city", priceInfo = "€1.85 per ride", operatingHours = "06:30–01:00"),
                 TransportOption(name = "CP Alfa Pendular", type = "train", scope = "inter_city", bookingUrl = "https://www.cp.pt"),
+            ),
+        rentalCars =
+            RentalCars(
+                available = true,
+                items =
+                    listOf(
+                        RentalCarItem(
+                            name = "Hertz",
+                            location = "Airport, Arrivals",
+                            priceInfo = "from ≈€40/day",
+                            requirements = "Home licence; min age 21",
+                            bookingUrl = "https://www.hertz.com",
+                            tips = "Book ahead in summer.",
+                        ),
+                    ),
+                notes = "Drives on the right; motorway tolls are common; paid street parking in the centre.",
+            ),
+        airportTransfers =
+            listOf(
+                AirportTransfer(
+                    airport = "LIS",
+                    airportName = "Lisbon Humberto Delgado",
+                    options =
+                        listOf(
+                            TransferOption(
+                                mode = "metro",
+                                name = "Red Line metro",
+                                duration = "≈20 min",
+                                priceInfo = "≈€1.80",
+                                frequency = "every 6–9 min",
+                                hours = "06:30–01:00",
+                                howTo = "Follow the Metro signs from Arrivals.",
+                            ),
+                        ),
+                    notes = "The same options run city→airport in reverse; allow extra time at peak.",
+                ),
             ),
     )
 
