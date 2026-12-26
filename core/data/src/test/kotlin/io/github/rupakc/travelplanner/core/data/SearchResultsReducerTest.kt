@@ -133,7 +133,7 @@ class SearchResultsReducerTest {
         val first =
             event(
                 """{"type":"layover_details","data":{"airports":[
-                   {"airport_code":"ICN","city":"Seoul","buckets":{"medium":{"overview":"old","plan":{"headline":"4h"}}}}]}}""",
+                   {"airport_code":"ICN","city":"Seoul","buckets":{"medium":{"plan":{"headline":"4h"}}}}]}}""",
             )
         val s1 = SearchResultsReducer.reduce(SearchResultsState(), first)
         assertEquals("4h", s1.layoverDetails("ICN", "medium")?.plan?.headline)
@@ -142,12 +142,12 @@ class SearchResultsReducerTest {
         val next =
             event(
                 """{"type":"layover_details","data":{"airports":[
-                   {"airport_code":"ICN","buckets":{"long":{"overview":"8h","plan":{"headline":"8h"}}}},
-                   {"airport_code":"HND","buckets":{"short":{"overview":"90m"}}}]}}""",
+                   {"airport_code":"ICN","buckets":{"long":{"plan":{"headline":"8h"}}}},
+                   {"airport_code":"HND","buckets":{"short":{"plan":{"headline":"90m"}}}}]}}""",
             )
         val s2 = SearchResultsReducer.reduce(s1, next)
         assertEquals("4h", s2.layoverDetails("ICN", "medium")?.plan?.headline)
         assertEquals("8h", s2.layoverDetails("ICN", "long")?.plan?.headline)
-        assertEquals("90m", s2.layoverDetails("HND", "short")?.overview)
+        assertEquals("90m", s2.layoverDetails("HND", "short")?.plan?.headline)
     }
 }

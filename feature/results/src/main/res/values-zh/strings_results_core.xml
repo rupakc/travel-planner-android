@@ -62,8 +62,14 @@
     <string name="results_layover_details_subtitle_hours">在%2$s中转 %1$s 小时</string>
     <string name="results_layover_details_loading">正在加载中转详情…</string>
     <string name="results_layover_details_error">暂时无法加载中转详情 — 请重试。</string>
-    <string name="results_layover_details_general">一般指引 — 请查看来源</string>
     <string name="results_layover_details_sources">来源</string>
+    <string name="results_layover_details_transit_title">中转与入境规定</string>
+    <string name="results_layover_details_transit_for">适用于 %1$s 国籍旅客的规定</string>
+    <string name="results_layover_details_can_leave">本次中转期间你可以离开机场。</string>
+    <string name="results_layover_details_stay_airside">本次中转建议留在安检区内。</string>
+    <string name="results_layover_details_official">官方</string>
+    <string name="results_layover_details_section_expanded">已展开</string>
+    <string name="results_layover_details_section_collapsed">已折叠</string>
     <string name="results_layover_details_empty">暂无更多中转详情 — 请查看机场官方网站。</string>
     <string name="results_layover_details_source_a11y">打开来源 %1$s</string>
     <string name="results_layover_details_view">查看中转详情</string>
