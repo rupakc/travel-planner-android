@@ -534,7 +534,9 @@ the share page, Alerts (fare cards) and trip reminders. Chat needs none: the bac
   encoded to `JsonObject`), `ImportRequest`, `ResolvePlaceRequest`, `NearbyRequest`, `LiveCheckRequest`, `RecentSearchIn`, `Preferences`.
 - Section data (`….core.model.section`, all `SectionData` with `error` + `verification`): `FlightsData`(`Flight`,
   `FlightLeg`, `FlightLegGroup`), `WeatherData`, `HotelsData`(`Hotel`), `ActivitiesData`(`Activity`),
-  `PlacesData`(`PlaceToSee`), `WalkingToursData`, `EventsData`(`TravelEvent`), `VisaData`, `SimData`(`SimPlan`),
+  `PlacesData`(`PlaceToSee`), `WalkingToursData`, `EventsData`(`TravelEvent`), `VisaData`,
+  `SimData`(`SimPlan`; SIM v2 additive `PortableWifi`(`PortableWifiItem`), `Starlink` — portable routers / pocket-WiFi
+  and Starlink availability with informational location tags, never selectable, no trust badge),
   `TipsData`(`Tip`), `EmergencyCardData`, `GettingAroundData`(`TransportOption`), `ForexData`, `ItineraryData`
   (`ItineraryDay`, `ItinerarySlot`), `StressTestData`, `PackingListData`; plus `ConfidenceData`, `PricingAdvisorData`,
   `PlaceFactsData`(`PlaceFactsPlace`, `PlaceFact`, `FactCitation`), `UndecodedSection` (raw fallback). `SectionId` enum

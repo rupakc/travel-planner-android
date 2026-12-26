@@ -85,4 +85,19 @@
     <string name="packing_baggage_source_airline">এয়ারলাইন</string>
     <string name="packing_baggage_source_authority">কর্তৃপক্ষ</string>
     <string name="packing_baggage_source_open_a11y">%1$s খুলুন — %2$s (ব্রাউজারে খোলে)</string>
+
+    <!-- SIM v2: পোর্টেবল ওয়াইফাই / পকেট রাউটার + স্টারলিংক -->
+    <string name="sim_portable_wifi_title">পোর্টেবল ওয়াইফাই ও পকেট রাউটার</string>
+    <string name="sim_wifi_rental">ভাড়া</string>
+    <string name="sim_wifi_purchase">কিনুন</string>
+    <string name="sim_wifi_where">কোথায়:</string>
+    <string name="sim_wifi_coverage">কভারেজ:</string>
+    <string name="sim_wifi_device">ডিভাইস:</string>
+    <string name="sim_wifi_book">ডিভাইস বুক করুন</string>
+    <string name="sim_starlink_title">স্টারলিংক</string>
+    <string name="sim_starlink_available">উপলব্ধ</string>
+    <string name="sim_starlink_unavailable">উপলব্ধ নয়</string>
+    <string name="sim_starlink_unknown">কভারেজ অনিশ্চিত</string>
+    <string name="sim_starlink_service">পরিষেবা:</string>
+    <string name="sim_starlink_as_of">%1$s পর্যন্ত কভারেজ</string>
 </resources>

@@ -31,8 +31,11 @@ import io.github.rupakc.travelplanner.core.model.section.PackingCategory
 import io.github.rupakc.travelplanner.core.model.section.PackingItem
 import io.github.rupakc.travelplanner.core.model.section.PackingListData
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
+import io.github.rupakc.travelplanner.core.model.section.PortableWifi
+import io.github.rupakc.travelplanner.core.model.section.PortableWifiItem
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SimData
+import io.github.rupakc.travelplanner.core.model.section.Starlink
 import io.github.rupakc.travelplanner.core.model.section.Tip
 import io.github.rupakc.travelplanner.core.model.section.TipsData
 import io.github.rupakc.travelplanner.core.model.section.VisaData
@@ -273,6 +276,86 @@ class InfoSectionsUiTest {
         assertEquals("Airalo", actions.value.sim?.provider)
         show { SimSectionContent(SimData(), FakeSectionActions()) }
         compose.onNodeWithText("No SIM plans found — check local carriers on arrival").assertExists()
+    }
+
+    @Test
+    fun `sim v2 renders portable wifi and starlink with location tags`() {
+        val data =
+            SimData(
+                portableWifi =
+                    PortableWifi(
+                        available = true,
+                        items =
+                            listOf(
+                                PortableWifiItem(
+                                    name = "NINJA WiFi",
+                                    type = "rental",
+                                    providerLocation = "Narita & Haneda counters",
+                                    priceInfo = "≈¥900/day",
+                                    coverage = "nationwide 4G/5G",
+                                    device = "pocket router, up to 10 devices",
+                                    locations = listOf("Osaka"),
+                                ),
+                            ),
+                        notes = "Pocket WiFi suits groups.",
+                    ),
+                starlink =
+                    Starlink(
+                        available = true,
+                        service = "Roam",
+                        locations = listOf("Japan"),
+                        notes = "Needs a dish + active subscription.",
+                        asOf = "2026",
+                    ),
+            )
+        show { SimSectionContent(data, FakeSectionActions()) }
+        // Portable WiFi block with its details.
+        compose.onNodeWithText("Portable WiFi & pocket routers").performScrollTo().assertExists()
+        compose.onNodeWithText("NINJA WiFi").performScrollTo().assertExists()
+        compose.onNodeWithText("≈¥900/day").performScrollTo().assertExists()
+        compose.onNodeWithText("Rental").performScrollTo().assertExists()
+        // Starlink block: an availability line, the service, the as-of label and notes.
+        compose.onNodeWithText("Starlink").performScrollTo().assertExists()
+        compose.onNodeWithText("Available").performScrollTo().assertExists()
+        compose.onNodeWithText("Coverage as of 2026").performScrollTo().assertExists()
+        compose.onNodeWithText("Needs a dish + active subscription.").performScrollTo().assertExists()
+        // Informational location-tag chips render in each block (not trust badges).
+        compose.onNodeWithText("Osaka").performScrollTo().assertExists()
+        compose.onNodeWithText("Japan").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `sim v2 shows starlink uncertain state honestly when available is null`() {
+        val data =
+            SimData(
+                starlink =
+                    Starlink(
+                        available = null,
+                        locations = listOf("Bhutan"),
+                        notes = "Coverage could not be confirmed.",
+                        asOf = "2026",
+                    ),
+            )
+        show { SimSectionContent(data, FakeSectionActions()) }
+        compose.onNodeWithText("Coverage unconfirmed").performScrollTo().assertExists()
+        compose.onNodeWithText("Available").assertDoesNotExist()
+        compose.onNodeWithText("Not available").assertDoesNotExist()
+        compose.onNodeWithText("Coverage as of 2026").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `sim v2 renders extras even when there are no plans and hides empty objects`() {
+        val onlyExtras =
+            SimData(starlink = Starlink(available = false, locations = listOf("Antarctica"), asOf = "2026"))
+        show { SimSectionContent(onlyExtras, FakeSectionActions()) }
+        // No plans, but the Starlink block still shows and the empty message does not.
+        compose.onNodeWithText("No SIM plans found — check local carriers on arrival").assertDoesNotExist()
+        compose.onNodeWithText("Not available").performScrollTo().assertExists()
+        // Empty connectivity objects collapse back to the empty state.
+        show { SimSectionContent(SimData(portableWifi = PortableWifi(), starlink = Starlink()), FakeSectionActions()) }
+        compose.onNodeWithText("No SIM plans found — check local carriers on arrival").assertExists()
+        compose.onNodeWithText("Portable WiFi & pocket routers").assertDoesNotExist()
+        compose.onNodeWithText("Starlink").assertDoesNotExist()
     }
 
     @Test
