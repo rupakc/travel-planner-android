@@ -86,4 +86,19 @@
     <string name="packing_baggage_source_airline">Compagnie</string>
     <string name="packing_baggage_source_authority">Officiel</string>
     <string name="packing_baggage_source_open_a11y">Ouvrir %1$s — %2$s (s\'ouvre dans le navigateur)</string>
+
+    <!-- SIM v2 : WiFi portable / routeurs de poche + Starlink -->
+    <string name="sim_portable_wifi_title">WiFi portable et routeurs de poche</string>
+    <string name="sim_wifi_rental">Location</string>
+    <string name="sim_wifi_purchase">Acheter</string>
+    <string name="sim_wifi_where">Où :</string>
+    <string name="sim_wifi_coverage">Couverture :</string>
+    <string name="sim_wifi_device">Appareil :</string>
+    <string name="sim_wifi_book">Réserver l\'appareil</string>
+    <string name="sim_starlink_title">Starlink</string>
+    <string name="sim_starlink_available">Disponible</string>
+    <string name="sim_starlink_unavailable">Non disponible</string>
+    <string name="sim_starlink_unknown">Couverture non confirmée</string>
+    <string name="sim_starlink_service">Service :</string>
+    <string name="sim_starlink_as_of">Couverture au %1$s</string>
 </resources>

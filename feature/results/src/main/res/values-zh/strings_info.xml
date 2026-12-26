@@ -84,4 +84,19 @@
     <string name="packing_baggage_source_airline">航空公司</string>
     <string name="packing_baggage_source_authority">官方</string>
     <string name="packing_baggage_source_open_a11y">打开 %1$s — %2$s（在浏览器中打开）</string>
+
+    <!-- SIM v2：便携式 WiFi / 随身路由器 + 星链 -->
+    <string name="sim_portable_wifi_title">便携式 WiFi 和随身路由器</string>
+    <string name="sim_wifi_rental">租赁</string>
+    <string name="sim_wifi_purchase">购买</string>
+    <string name="sim_wifi_where">地点：</string>
+    <string name="sim_wifi_coverage">覆盖：</string>
+    <string name="sim_wifi_device">设备：</string>
+    <string name="sim_wifi_book">预订设备</string>
+    <string name="sim_starlink_title">星链</string>
+    <string name="sim_starlink_available">可用</string>
+    <string name="sim_starlink_unavailable">不可用</string>
+    <string name="sim_starlink_unknown">覆盖情况未确认</string>
+    <string name="sim_starlink_service">服务：</string>
+    <string name="sim_starlink_as_of">覆盖截至 %1$s</string>
 </resources>

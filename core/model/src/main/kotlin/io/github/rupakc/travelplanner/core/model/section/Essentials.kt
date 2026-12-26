@@ -63,13 +63,74 @@ data class DutyFreeAllowances(
     val gifts: LenientString = null,
 )
 
-/** §3.4.9 SIM / eSIM plans. */
+/** §3.4.9 SIM / eSIM plans. SIM v2 adds optional [portableWifi] + [starlink] (additive, independent-deploy safe). */
 @Serializable
 data class SimData(
     @Serializable(with = SimPlanListSerializer::class) val plans: List<SimPlan> = emptyList(),
+    @SerialName("portable_wifi") val portableWifi: PortableWifi? = null,
+    val starlink: Starlink? = null,
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
+
+/**
+ * SIM v2 — portable routers / pocket-WiFi at the destination. Additive and optional: an older backend
+ * omits it (then null). Rendered as its own block in the SIM section, never selectable into My Plan.
+ */
+@Serializable
+data class PortableWifi(
+    /** Whether portable WiFi is offered at the destination (null when not stated). */
+    val available: LenientBoolean = null,
+    val items: List<PortableWifiItem> = emptyList(),
+    val notes: LenientString = null,
+) {
+    /** Something worth showing: a real option, or a note explaining availability. */
+    val hasContent: Boolean get() = items.any { it.hasContent } || !notes.isNullOrBlank()
+}
+
+@Serializable
+data class PortableWifiItem(
+    val name: String? = null,
+    /** rental | purchase */
+    val type: String? = null,
+    @SerialName("provider_location") val providerLocation: LenientString = null,
+    /** Labelled price estimate, e.g. "≈¥900/day". */
+    @SerialName("price_info") val priceInfo: LenientString = null,
+    val coverage: LenientString = null,
+    val device: LenientString = null,
+    /** Only a real enriched http(s) URL; the model never writes one, so often null. */
+    @SerialName("booking_url") val bookingUrl: String? = null,
+    val tips: LenientString = null,
+    /** Informational location tags (precise places this option applies), rendered as place chips. */
+    val locations: LenientStringList = emptyList(),
+) {
+    val hasContent: Boolean
+        get() =
+            !name.isNullOrBlank() || !providerLocation.isNullOrBlank() || !coverage.isNullOrBlank() ||
+                !device.isNullOrBlank() || !priceInfo.isNullOrBlank() || locations.isNotEmpty()
+}
+
+/**
+ * SIM v2 — whether Starlink is usable at the destination. [available] is `true|false|null`, where null
+ * means coverage could not be determined (shown honestly, never guessed). [asOf] is always carried
+ * because coverage changes. Additive and optional: an older backend omits the whole object (then null).
+ */
+@Serializable
+data class Starlink(
+    val available: LenientBoolean = null,
+    /** The Starlink service that applies, e.g. "Roam" / "Mini". */
+    val service: LenientString = null,
+    /** Informational location tags (precise countries/regions where it is available). */
+    val locations: LenientStringList = emptyList(),
+    val notes: LenientString = null,
+    /** The as-of year of the coverage claim (coverage changes). */
+    @SerialName("as_of") val asOf: LenientString = null,
+) {
+    val hasContent: Boolean
+        get() =
+            available != null || !service.isNullOrBlank() || locations.isNotEmpty() ||
+                !notes.isNullOrBlank() || !asOf.isNullOrBlank()
+}
 
 @Serializable
 data class SimPlan(

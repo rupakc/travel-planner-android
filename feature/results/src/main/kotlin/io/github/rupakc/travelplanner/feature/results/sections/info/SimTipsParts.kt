@@ -34,9 +34,12 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.section.NetworkQuality
+import io.github.rupakc.travelplanner.core.model.section.PortableWifi
+import io.github.rupakc.travelplanner.core.model.section.PortableWifiItem
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.SimPlan
+import io.github.rupakc.travelplanner.core.model.section.Starlink
 import io.github.rupakc.travelplanner.core.model.section.Tip
 import io.github.rupakc.travelplanner.core.model.section.TipsData
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -63,13 +66,123 @@ internal fun SimBody(
     onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (data.plans.isEmpty()) {
+    val wifi = data.portableWifi?.takeIf { it.hasContent }
+    val starlink = data.starlink?.takeIf { it.hasContent }
+    // SIM v2: the section is empty only when there are no plans AND no connectivity extras.
+    if (data.plans.isEmpty() && wifi == null && starlink == null) {
         EmptyState(stringResource(R.string.sim_empty), modifier)
         return
     }
-    AdaptiveGrid(data.plans, modifier) { plan, cell ->
-        val item = PlanItem.SimItem(plan)
-        SimCard(plan, isSelected(item), { onToggle(item) }, onOpenLink, cell)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.lg)) {
+        if (data.plans.isNotEmpty()) {
+            AdaptiveGrid(data.plans) { plan, cell ->
+                val item = PlanItem.SimItem(plan)
+                SimCard(plan, isSelected(item), { onToggle(item) }, onOpenLink, cell)
+            }
+        }
+        wifi?.let { PortableWifiBlock(it, onOpenLink) }
+        starlink?.let { StarlinkBlock(it) }
+    }
+}
+
+// ---- SIM v2: portable WiFi / pocket routers --------------------------------------------------
+
+/** rental / purchase label + tone; text always carries the meaning (colour is never the only signal). */
+internal enum class WifiType(val tone: Tone, val label: Int) {
+    RENTAL(Tone.Info, R.string.sim_wifi_rental),
+    PURCHASE(Tone.Violet, R.string.sim_wifi_purchase),
+    ;
+
+    companion object {
+        fun of(type: String?): WifiType? =
+            when (type?.trim()?.lowercase()) {
+                "rental" -> RENTAL
+                "purchase" -> PURCHASE
+                else -> null
+            }
+    }
+}
+
+@Composable
+private fun PortableWifiBlock(wifi: PortableWifi, onOpenLink: (String) -> Unit) {
+    Column(Modifier.testTag("sim_portable_wifi"), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        SubHeading(stringResource(R.string.sim_portable_wifi_title))
+        if (wifi.items.isNotEmpty()) {
+            AdaptiveGrid(wifi.items) { item, cell -> PortableWifiCard(item, onOpenLink, cell) }
+        }
+        wifi.notes?.takeIf { it.isNotBlank() }?.let { Callout(it, tone = Tone.Info) }
+    }
+}
+
+@Composable
+private fun PortableWifiCard(item: PortableWifiItem, onOpenLink: (String) -> Unit, modifier: Modifier) {
+    TpCard(modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                Text(item.name.orEmpty(), style = TravelTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                item.priceInfo?.takeIf { it.isNotBlank() }?.let { MetaText(it) }
+            }
+            WifiType.of(item.type)?.let { InfoPill(stringResource(it.label), tone = it.tone) }
+            LabeledLine(stringResource(R.string.sim_wifi_where), item.providerLocation.orEmpty().takeIf { it.isNotBlank() })
+            LabeledLine(stringResource(R.string.sim_wifi_coverage), item.coverage.orEmpty().takeIf { it.isNotBlank() })
+            LabeledLine(stringResource(R.string.sim_wifi_device), item.device.orEmpty().takeIf { it.isNotBlank() })
+            item.tips?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+            }
+            LocationTags(item.locations)
+            LinkButton(stringResource(R.string.sim_wifi_book), item.bookingUrl, onOpenLink)
+        }
+    }
+}
+
+// ---- SIM v2: Starlink -----------------------------------------------------------------------
+
+@Composable
+private fun StarlinkBlock(sl: Starlink) {
+    // Honest availability status: true / false / null (null = coverage could not be determined).
+    val (statusLabel, statusTone) =
+        when (sl.available) {
+            true -> R.string.sim_starlink_available to Tone.Success
+            false -> R.string.sim_starlink_unavailable to Tone.Neutral
+            null -> R.string.sim_starlink_unknown to Tone.Warning
+        }
+    Column(Modifier.testTag("sim_starlink"), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        SubHeading(stringResource(R.string.sim_starlink_title))
+        TpCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    InfoPill(stringResource(statusLabel), tone = statusTone)
+                    sl.asOf?.takeIf { it.isNotBlank() }?.let { MetaText(stringResource(R.string.sim_starlink_as_of, it)) }
+                }
+                LabeledLine(stringResource(R.string.sim_starlink_service), sl.service.orEmpty().takeIf { it.isNotBlank() })
+                LocationTags(sl.locations)
+                sl.notes?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Informational place chips (where an option applies) — NOT trust/verification badges. Reuses the
+ * [CityChip] place look; chips wrap onto as many rows as needed and never scroll off-screen.
+ */
+@Composable
+private fun LocationTags(locations: List<String>, modifier: Modifier = Modifier) {
+    val tags = locations.map { it.trim() }.filter { it.isNotEmpty() }
+    if (tags.isEmpty()) return
+    FlowRow(
+        modifier.testTag("sim_location_tags"),
+        horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        tags.forEach { CityChip(it) }
     }
 }
 
@@ -269,6 +382,32 @@ private val previewSim =
                     priceUsd = 9.5,
                     networkQuality = NetworkQuality("4G/5G", "excellent"),
                 ),
+            ),
+        portableWifi =
+            PortableWifi(
+                available = true,
+                items =
+                    listOf(
+                        PortableWifiItem(
+                            name = "Vodafone pocket router",
+                            type = "rental",
+                            providerLocation = "Lisbon airport counters; online pre-order",
+                            priceInfo = "≈€6/day",
+                            coverage = "nationwide 4G/5G",
+                            device = "pocket router, up to 10 devices, ~8h battery",
+                            tips = "Reserve online, collect at the airport counter.",
+                            locations = listOf("Portugal"),
+                        ),
+                    ),
+                notes = "Pocket WiFi suits groups; one device covers several phones.",
+            ),
+        starlink =
+            Starlink(
+                available = true,
+                service = "Roam",
+                locations = listOf("Portugal"),
+                notes = "Needs a dish + active subscription; best for remote/rural stays. Not a substitute for a local SIM in cities.",
+                asOf = "2026",
             ),
     )
 
