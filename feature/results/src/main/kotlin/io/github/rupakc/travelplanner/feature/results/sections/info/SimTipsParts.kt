@@ -190,7 +190,7 @@ private fun SimSourcesRow(sources: List<SimSource>, onOpenLink: (String) -> Unit
  */
 private fun Starlink.toTransportOption(): TransportOption =
     TransportOption(
-        name = "Starlink Satellite Internet" + (service?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
+        name = "Starlink Satellite Internet" + (service?.trim()?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
         type = "satellite_internet",
         scope = "starlink",
         tips = notes,
