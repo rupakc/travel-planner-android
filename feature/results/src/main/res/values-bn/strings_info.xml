@@ -94,12 +94,13 @@
     <string name="sim_wifi_coverage">কভারেজ:</string>
     <string name="sim_wifi_device">ডিভাইস:</string>
     <string name="sim_wifi_book">ডিভাইস বুক করুন</string>
-    <string name="sim_starlink_title">স্টারলিংক</string>
+    <string name="sim_starlink_title">স্টারলিংক স্যাটেলাইট ইন্টারনেট</string>
     <string name="sim_starlink_available">উপলব্ধ</string>
     <string name="sim_starlink_unavailable">উপলব্ধ নয়</string>
     <string name="sim_starlink_unknown">কভারেজ অনিশ্চিত</string>
     <string name="sim_starlink_service">পরিষেবা:</string>
     <string name="sim_starlink_as_of">%1$s পর্যন্ত কভারেজ</string>
+    <string name="sim_sources">সূত্র</string>
     <!-- Getting around v2: Rental cars + Airport transfers -->
     <string name="transport_book">বুক করুন</string>
     <string name="transport_rental_title">ভাড়ার গাড়ি</string>

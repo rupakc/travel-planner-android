@@ -93,12 +93,13 @@
     <string name="sim_wifi_coverage">覆盖：</string>
     <string name="sim_wifi_device">设备：</string>
     <string name="sim_wifi_book">预订设备</string>
-    <string name="sim_starlink_title">星链</string>
+    <string name="sim_starlink_title">星链卫星互联网</string>
     <string name="sim_starlink_available">可用</string>
     <string name="sim_starlink_unavailable">不可用</string>
     <string name="sim_starlink_unknown">覆盖情况未确认</string>
     <string name="sim_starlink_service">服务：</string>
     <string name="sim_starlink_as_of">覆盖截至 %1$s</string>
+    <string name="sim_sources">来源</string>
     <!-- Getting around v2: Rental cars + Airport transfers -->
     <string name="transport_book">预订</string>
     <string name="transport_rental_title">租车</string>

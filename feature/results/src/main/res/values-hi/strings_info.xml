@@ -94,12 +94,13 @@
     <string name="sim_wifi_coverage">कवरेज:</string>
     <string name="sim_wifi_device">डिवाइस:</string>
     <string name="sim_wifi_book">डिवाइस बुक करें</string>
-    <string name="sim_starlink_title">स्टारलिंक</string>
+    <string name="sim_starlink_title">स्टारलिंक सैटेलाइट इंटरनेट</string>
     <string name="sim_starlink_available">उपलब्ध</string>
     <string name="sim_starlink_unavailable">उपलब्ध नहीं</string>
     <string name="sim_starlink_unknown">कवरेज अपुष्ट</string>
     <string name="sim_starlink_service">सेवा:</string>
     <string name="sim_starlink_as_of">%1$s तक की कवरेज</string>
+    <string name="sim_sources">स्रोत</string>
     <!-- Getting around v2: Rental cars + Airport transfers -->
     <string name="transport_book">बुक करें</string>
     <string name="transport_rental_title">किराये की कार</string>
