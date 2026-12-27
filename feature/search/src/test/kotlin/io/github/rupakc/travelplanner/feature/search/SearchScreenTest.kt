@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -332,7 +333,10 @@ class SearchScreenTest {
     @Test
     fun `trip pace sits below the carbon footprint dial`() {
         show(SearchUiState(today = TestToday, carbonDialEnabled = true))
-        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_carbon_slider"))
+        // Scroll to the pace selector (the lower of the two) so it is laid out with real bounds inside the
+        // clipped LazyColumn viewport; the carbon dial sits just above it in the same form item, so its bounds
+        // are available for the comparison too. (Scrolling only to the carbon slider leaves pace off-screen.)
+        compose.onNodeWithTag("search_list").performScrollToNode(hasText("Trip Pace"))
         val carbon = compose.onNodeWithTag("search_carbon_slider").fetchSemanticsNode().boundsInRoot
         val pace = compose.onNodeWithText("Trip Pace").fetchSemanticsNode().boundsInRoot
         assertTrue(pace.top > carbon.bottom)
