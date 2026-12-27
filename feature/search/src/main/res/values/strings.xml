@@ -15,7 +15,7 @@
     <!-- Fields -->
     <string name="search_from">From</string>
     <string name="search_to">To</string>
-    <string name="search_flying_from">Flying from</string>
+    <string name="search_flying_from">Flying From</string>
     <string name="search_city_or_airport">City or airport…</string>
     <string name="search_stopover_city">Stopover city…</string>
     <string name="search_stop_label">Stop %1$d — on the way</string>
@@ -43,10 +43,10 @@
     <string name="search_nationality">Nationality</string>
     <string name="search_nationality_placeholder">American, Indian…</string>
     <string name="search_budget">Budget (USD)</string>
-    <string name="search_budget_optional">Budget (USD, optional)</string>
+    <string name="search_budget_optional">Budget (USD, Optional)</string>
     <string name="search_usd_prefix">$</string>
     <string name="search_budget_placeholder">Optional</string>
-    <string name="search_budget_total_placeholder">Total trip budget</string>
+    <string name="search_budget_total_placeholder">Total Trip Budget</string>
     <string name="search_travelers">Travelers</string>
     <string name="search_travelers_edit">Change travelers and accessibility needs</string>
     <string name="search_adults">Adults</string>
@@ -64,9 +64,9 @@
     <string name="search_access_visual">👁️ Visual impairment</string>
     <string name="search_access_hearing">🦻 Hearing impairment</string>
     <string name="search_access_cognitive">🧠 Cognitive / Neurodivergent</string>
-    <string name="search_residence_permits">🏠 Residence Permits (if any)</string>
+    <string name="search_residence_permits">🏠 Residence Permits (If Any)</string>
     <string name="search_residence_placeholder">Schengen, UK, UAE…</string>
-    <string name="search_existing_visas">📋 Existing Visas (if any)</string>
+    <string name="search_existing_visas">📋 Existing Visas (If Any)</string>
     <string name="search_visas_placeholder">US, Japan, Canada…</string>
     <string name="search_tag_hint">Press Enter or comma to add</string>
     <string name="search_tag_remove">Remove %1$s</string>
@@ -82,14 +82,14 @@
     <string name="search_interest_wellness">🧘 Wellness</string>
     <string name="search_interest_art">🎨 Art</string>
     <string name="search_interest_family">👨‍👩‍👧 Family</string>
-    <string name="search_discovery_style">🎯 Discovery style</string>
+    <string name="search_discovery_style">🎯 Discovery Style</string>
     <string name="search_style_classics">🏛️ Famous classics</string>
     <string name="search_style_balanced">⚖️ Balanced mix</string>
     <string name="search_style_gems">💎 Hidden gems</string>
     <string name="search_style_start">Iconic must-sees</string>
     <string name="search_style_end">Off the beaten path</string>
     <string name="search_serendipity_label">Serendipity dial: classics to hidden gems</string>
-    <string name="search_pace">Trip pace</string>
+    <string name="search_pace">Trip Pace</string>
     <string name="search_pace_relaxed">Relaxed</string>
     <string name="search_pace_balanced">Balanced</string>
     <string name="search_pace_packed">Packed</string>

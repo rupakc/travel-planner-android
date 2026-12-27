@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_criteria_title">Criterios de búsqueda</string>
+    <string name="results_criteria_trip_type">Tipo de viaje</string>
+    <string name="results_criteria_trip_round">Ida y vuelta</string>
+    <string name="results_criteria_trip_one_way">Solo ida</string>
+    <string name="results_criteria_from">Origen</string>
+    <string name="results_criteria_to">Destino</string>
+    <string name="results_criteria_travelers">Viajeros</string>
+    <string name="results_criteria_budget">Presupuesto (USD)</string>
+    <string name="results_criteria_nationality">Nacionalidad</string>
+    <string name="results_criteria_permits">🏠 Permisos de residencia (si tienes)</string>
+    <string name="results_criteria_visas">📋 Visados vigentes (si tienes)</string>
+    <string name="results_criteria_interests">Intereses</string>
+    <string name="results_criteria_discovery_style">🎯 Estilo de descubrimiento</string>
+    <string name="results_criteria_carbon">🌱 Huella de carbono</string>
+    <string name="results_criteria_pace">Ritmo del viaje</string>
+    <string name="results_criteria_accessibility">Necesidades de accesibilidad</string>
+    <string name="results_criteria_style_classics">🏛️ Clásicos famosos</string>
+    <string name="results_criteria_style_balanced">⚖️ Mezcla equilibrada</string>
+    <string name="results_criteria_style_gems">💎 Joyas ocultas</string>
+    <string name="results_criteria_carbon_low">🌱 Bajo en carbono</string>
+    <string name="results_criteria_carbon_balanced">⚖️ Equilibrado</string>
+    <string name="results_criteria_carbon_flexible">✈️ Flexible</string>
+    <string name="results_criteria_pace_relaxed">Tranquilo</string>
+    <string name="results_criteria_pace_balanced">Equilibrado</string>
+    <string name="results_criteria_pace_packed">Intenso</string>
+    <string name="results_criteria_access_wheelchair">♿ Silla de ruedas / ayuda a la movilidad</string>
+    <string name="results_criteria_access_visual">👁️ Discapacidad visual</string>
+    <string name="results_criteria_access_hearing">🦻 Discapacidad auditiva</string>
+    <string name="results_criteria_access_cognitive">🧠 Cognitiva / neurodivergente</string>
+    <string name="results_criteria_adults">Adultos</string>
+    <string name="results_criteria_children">Niños</string>
+    <string name="results_criteria_seniors">Mayores</string>
+    <string name="results_criteria_infants">Bebés</string>
+    <string name="results_criteria_count">%1$s · %2$d</string>
+    <plurals name="results_criteria_nights">
+        <item quantity="one">%1$d noche</item>
+        <item quantity="many">%1$d noches</item>
+        <item quantity="other">%1$d noches</item>
+    </plurals>
+</resources>

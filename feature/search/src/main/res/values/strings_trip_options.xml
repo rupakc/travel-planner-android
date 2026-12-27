@@ -9,7 +9,7 @@
     <string name="search_trip_ends_open">Open-ended</string>
     <string name="search_return_pick">Select date</string>
     <string name="search_issue_return_required">Pick a return date, or switch to One way.</string>
-    <string name="search_carbon_label">🌱 Carbon footprint</string>
+    <string name="search_carbon_label">🌱 Carbon Footprint</string>
     <string name="search_carbon_low">🌱 Low-carbon</string>
     <string name="search_carbon_balanced">⚖️ Balanced</string>
     <string name="search_carbon_flexible">✈️ Flexible</string>

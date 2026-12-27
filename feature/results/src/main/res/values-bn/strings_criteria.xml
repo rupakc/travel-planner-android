@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_criteria_title">সার্চের শর্ত</string>
+    <string name="results_criteria_trip_type">ভ্রমণের ধরন</string>
+    <string name="results_criteria_trip_round">যাওয়া-আসা</string>
+    <string name="results_criteria_trip_one_way">একমুখী</string>
+    <string name="results_criteria_from">কোথা থেকে</string>
+    <string name="results_criteria_to">কোথায়</string>
+    <string name="results_criteria_travelers">যাত্রী</string>
+    <string name="results_criteria_budget">বাজেট (USD)</string>
+    <string name="results_criteria_nationality">জাতীয়তা</string>
+    <string name="results_criteria_permits">🏠 বসবাসের অনুমতি (যদি থাকে)</string>
+    <string name="results_criteria_visas">📋 আগে থেকে থাকা ভিসা (যদি থাকে)</string>
+    <string name="results_criteria_interests">আগ্রহ</string>
+    <string name="results_criteria_discovery_style">🎯 আবিষ্কারের ধরন</string>
+    <string name="results_criteria_carbon">🌱 কার্বন ফুটপ্রিন্ট</string>
+    <string name="results_criteria_pace">ভ্রমণের গতি</string>
+    <string name="results_criteria_accessibility">অ্যাক্সেসিবিলিটির প্রয়োজন</string>
+    <string name="results_criteria_style_classics">🏛️ বিখ্যাত ক্লাসিক</string>
+    <string name="results_criteria_style_balanced">⚖️ সুষম মিশ্রণ</string>
+    <string name="results_criteria_style_gems">💎 লুকানো রত্ন</string>
+    <string name="results_criteria_carbon_low">🌱 কম-কার্বন</string>
+    <string name="results_criteria_carbon_balanced">⚖️ ভারসাম্যপূর্ণ</string>
+    <string name="results_criteria_carbon_flexible">✈️ নমনীয়</string>
+    <string name="results_criteria_pace_relaxed">ধীরে-সুস্থে</string>
+    <string name="results_criteria_pace_balanced">ভারসাম্যপূর্ণ</string>
+    <string name="results_criteria_pace_packed">ঠাসা</string>
+    <string name="results_criteria_access_wheelchair">♿ হুইলচেয়ার / চলাচলের সহায়ক</string>
+    <string name="results_criteria_access_visual">👁️ দৃষ্টিপ্রতিবন্ধিতা</string>
+    <string name="results_criteria_access_hearing">🦻 শ্রবণপ্রতিবন্ধিতা</string>
+    <string name="results_criteria_access_cognitive">🧠 জ্ঞানীয় / নিউরোডাইভার্জেন্ট</string>
+    <string name="results_criteria_adults">প্রাপ্তবয়স্ক</string>
+    <string name="results_criteria_children">শিশু</string>
+    <string name="results_criteria_seniors">প্রবীণ</string>
+    <string name="results_criteria_infants">কোলের শিশু</string>
+    <string name="results_criteria_count">%1$s · %2$d</string>
+    <plurals name="results_criteria_nights">
+        <item quantity="one">%1$d রাত</item>
+        <item quantity="other">%1$d রাত</item>
+    </plurals>
+</resources>

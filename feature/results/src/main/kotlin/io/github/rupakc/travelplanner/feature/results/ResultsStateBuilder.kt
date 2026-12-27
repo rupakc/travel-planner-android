@@ -154,7 +154,7 @@ internal class ResultsStateBuilder {
         return (if (resolved === r.raw) r.data else SectionDecoder.decode(id, resolved)) to resolved
     }
 
-    @Suppress("LongParameterList", "CyclomaticComplexMethod")
+    @Suppress("LongParameterList", "CyclomaticComplexMethod", "LongMethod")
     fun build(
         sourced: SourcedResults,
         draft: PlanDraft,
@@ -169,6 +169,11 @@ internal class ResultsStateBuilder {
         val request = results.request
         val effective = effectiveSections(results)
         val done = results.phase == StreamPhase.DONE || fromSnapshot
+        // The Studio extras (Best Value, Budget planner) are shown for an active stream (LIVE, whether streaming or
+        // done) and a restored snapshot, but never for a saved search with no results yet (RUN_SAVED): the planner's
+        // default allocation is non-null the moment a budget is set, so without this guard it would appear on the
+        // "Run this search" screen before anything streamed.
+        val showExtras = sourced.source == ResultsSource.LIVE || sourced.source == ResultsSource.SNAPSHOT
         val trip = tripResults(effective)
         // With a budget, whatever alone costs more than the whole trip budget is left out of the default view
         // (WithinBudget). The helpers that count or pick for the traveller read the same lists: the Budget planner
@@ -226,8 +231,13 @@ internal class ResultsStateBuilder {
             hiddenByQuery = sections.size - visibleSections.size,
             selections = selections,
             plan = PlanSummary(selections.count, total, planBudgetStatus(selections, request.tripFacts(local.placeNames)), savedPlanOpen = draft.loadedPlan),
-            bestValue = if (done) bestValue(pickable, affordable, request, draft, local) else null,
-            budget = if (done) budget(affordable, request, local) else null,
+            // Itinerary Studio incremental streaming (web parity): the Best Value package and Budget planner are
+            // computed on every emission for an active stream or snapshot ([showExtras]), not gated behind stream
+            // completion. Each still returns null until it has enough inputs — BestValuePackage.build until a
+            // flight/hotel exists, BudgetPlanner.defaultAllocation until a budget is set — and refines as more
+            // sections stream in. RUN_SAVED is excluded so no planner appears before the saved search is run.
+            bestValue = if (showExtras) bestValue(pickable, affordable, request, draft, local) else null,
+            budget = if (showExtras) budget(affordable, request, local) else null,
             remix = local.remix?.let { (preset, before) -> RemixUi(preset, if (done) Remix.diff(before, Remix.snapshot(trip)) else null) },
             fareCalendar = local.fareCalendar.copy(available = health?.serpapiConfigured == true && request != null && !request.isMultiCity),
             layover = local.layover,

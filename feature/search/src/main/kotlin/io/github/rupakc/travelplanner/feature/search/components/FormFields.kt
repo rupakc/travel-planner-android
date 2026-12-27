@@ -328,7 +328,7 @@ internal fun BudgetField(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
         TpOutlinedTextField(
             value = value,
-            onValueChange = { onValueChange(it.filter { c -> c.isDigit() || c == '.' }) },
+            onValueChange = { onValueChange(it.filter(Char::isDigit)) },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(label) },
             placeholder = { Text(placeholder) },
@@ -337,7 +337,7 @@ internal fun BudgetField(
             isError = errorText != null,
             supportingText = errorText?.let { { Text(it) } },
             shape = TravelShape.Input,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
             tid = "search.search_usd_prefix",
         )
         Text(

@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.EmptyState
+import io.github.rupakc.travelplanner.core.designsystem.component.SkeletonList
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButtonVariant
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
@@ -66,6 +67,7 @@ import io.github.rupakc.travelplanner.core.model.section.FlightsData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
+import io.github.rupakc.travelplanner.core.model.section.SectionStatus
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
 import io.github.rupakc.travelplanner.core.ui.CollapsibleCard
 import io.github.rupakc.travelplanner.core.ui.R as CoreUiR
@@ -97,6 +99,7 @@ import io.github.rupakc.travelplanner.feature.results.ui.QuickJumpRow
 import io.github.rupakc.travelplanner.feature.results.ui.RemixBar
 import io.github.rupakc.travelplanner.feature.results.ui.RemixComparisonBanner
 import io.github.rupakc.travelplanner.feature.results.ui.ResultsSearchField
+import io.github.rupakc.travelplanner.feature.results.ui.SearchCriteriaCard
 import io.github.rupakc.travelplanner.feature.results.ui.SectionNavRow
 import io.github.rupakc.travelplanner.feature.results.ui.StreamBanner
 import io.github.rupakc.travelplanner.feature.results.ui.TravelEaseBanner
@@ -114,10 +117,10 @@ private val EXPANDED_WIDTH = 840.dp
 private val LIST_PANE_WIDTH = 380.dp
 
 /**
- * Number of lazy items above the first section: summary, banner, remix ×2, best value, budget,
- * carbon, ease, search.
+ * Number of lazy items above the first section: summary, search criteria, banner, remix ×2, best value,
+ * budget, carbon, ease, search.
  */
-private const val HEADER_ITEMS = 9
+private const val HEADER_ITEMS = 10
 
 /** How long the one-shot "plan is ready" toast stays up (web parity: ~3s), fired from [ResultsScreen]. */
 private const val READY_TOAST_MS = 3000L
@@ -379,6 +382,7 @@ private fun LazyListScope.sectionItems(
 /** The fixed items above the sections; always exactly [HEADER_ITEMS] (empty ones render nothing). */
 private fun LazyListScope.headerItems(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, actions: SectionActions) {
     summaryItem(state)
+    criteriaItem(state)
     bannerItem(state, onEvent)
     remixItems(state, onEvent, withEase = false)
     bestValueItem(state, onEvent, actions)
@@ -390,6 +394,11 @@ private fun LazyListScope.headerItems(state: ResultsUiState, onEvent: (ResultsEv
 
 private fun LazyListScope.summaryItem(state: ResultsUiState) {
     item(key = "summary", contentType = "summary") { TripSummary(state) }
+}
+
+/** A collapsible, read-only recap of every field the search was run with (web parity: the Search Criteria panel). */
+private fun LazyListScope.criteriaItem(state: ResultsUiState) {
+    item(key = "criteria", contentType = "criteria") { state.request?.let { SearchCriteriaCard(it, state.placeNames) } }
 }
 
 private fun LazyListScope.bannerItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit) {
@@ -407,10 +416,11 @@ private fun LazyListScope.remixItems(state: ResultsUiState, onEvent: (ResultsEve
 
 /**
  * On the Itinerary Studio tab the best-value/budget/carbon extras render inside a [CollapsibleCard] that
- * matches the agent section cards (closed by default); elsewhere they render inline.
+ * matches the agent section cards (closed by default); elsewhere they render inline. [status] drives the
+ * header status chip so a still-streaming extra reads like an agent section (spinner while loading).
  */
 @Composable
-private fun ExtraCollapsible(title: String, tid: String, content: @Composable () -> Unit) {
+private fun ExtraCollapsible(title: String, tid: String, status: SectionStatus? = null, content: @Composable () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     CollapsibleCard(
         title = title,
@@ -419,8 +429,15 @@ private fun ExtraCollapsible(title: String, tid: String, content: @Composable ()
         accent = TravelTheme.sectionAccents[SectionId.ITINERARY],
         tid = tid,
         showSectionFooter = true,
+        status = status,
         content = content,
     )
+}
+
+/** Loading body for a Studio extra whose data is still streaming in (reused shimmer skeleton). */
+@Composable
+private fun StudioExtraPlaceholder() {
+    SkeletonList(modifier = Modifier.fillMaxWidth())
 }
 
 private fun LazyListScope.bestValueItem(
@@ -430,28 +447,42 @@ private fun LazyListScope.bestValueItem(
     collapsible: Boolean = false,
 ) {
     item(key = "best_value", contentType = "best_value") {
-        state.bestValue?.let { bv ->
-            if (collapsible) {
-                ExtraCollapsible(stringResource(R.string.results_best_value), "results.best_value_toggle") {
-                    BestValueCard(bv, onEvent, onOpenLink = actions::onOpenLink, embedded = true)
-                }
-            } else {
-                BestValueCard(bv, onEvent, onOpenLink = actions::onOpenLink)
+        val bv = state.bestValue
+        if (collapsible) {
+            // Itinerary Studio: the Best Value card is always on screen. While the package is still forming (no
+            // flight/hotel yet) the header keeps a loading chip over a skeleton body; the real card replaces it
+            // once [ResultsStateBuilder] can build one from the streamed results.
+            ExtraCollapsible(
+                stringResource(R.string.results_best_value),
+                "results.best_value_toggle",
+                status = if (bv == null) SectionStatus.LOADING else SectionStatus.DONE,
+            ) {
+                if (bv != null) BestValueCard(bv, onEvent, onOpenLink = actions::onOpenLink, embedded = true) else StudioExtraPlaceholder()
             }
+        } else {
+            bv?.let { BestValueCard(it, onEvent, onOpenLink = actions::onOpenLink) }
         }
     }
 }
 
 private fun LazyListScope.budgetItem(state: ResultsUiState, onEvent: (ResultsEvent) -> Unit, collapsible: Boolean = false) {
     item(key = "budget", contentType = "budget") {
-        state.budget?.let { budget ->
-            if (collapsible) {
-                ExtraCollapsible(stringResource(R.string.results_budget_planner), "results.budget_planner_toggle") {
-                    BudgetPlannerCard(budget, onEvent, embedded = true)
+        val budget = state.budget
+        if (collapsible) {
+            // The Budget planner only applies when the traveller set a budget (web parity). Once it does, the card is
+            // always on screen: a skeleton while the allocation is still being derived, the real planner once ready.
+            val budgetSet = state.request?.budgetUsd?.let { it > 0 } == true
+            if (budget != null || budgetSet) {
+                ExtraCollapsible(
+                    stringResource(R.string.results_budget_planner),
+                    "results.budget_planner_toggle",
+                    status = if (budget == null) SectionStatus.LOADING else SectionStatus.DONE,
+                ) {
+                    if (budget != null) BudgetPlannerCard(budget, onEvent, embedded = true) else StudioExtraPlaceholder()
                 }
-            } else {
-                BudgetPlannerCard(budget, onEvent)
             }
+        } else {
+            budget?.let { BudgetPlannerCard(it, onEvent) }
         }
     }
 }
@@ -460,8 +491,20 @@ private fun LazyListScope.carbonItem(state: ResultsUiState, onEvent: (ResultsEve
     item(key = "carbon", contentType = "carbon") {
         val carbon = state.carbon
         if (collapsible) {
+            // The footprint card streams in once FLIGHTS are done (see ResultsViewModel.carbonBody): until then it is
+            // Hidden and nothing shows, as the carbon feature may be off. Its own Loading/Ready states are the body;
+            // the header chip mirrors them (spinner while loading, enhancing while a newer diet is in flight).
             if (carbon !is CarbonCardState.Hidden) {
-                ExtraCollapsible(stringResource(CoreUiR.string.carbon_title), "results.carbon_toggle") {
+                ExtraCollapsible(
+                    stringResource(CoreUiR.string.carbon_title),
+                    "results.carbon_toggle",
+                    status =
+                        when (carbon) {
+                            is CarbonCardState.Loading -> SectionStatus.LOADING
+                            is CarbonCardState.Ready -> if (carbon.refreshing) SectionStatus.ENHANCING else SectionStatus.DONE
+                            else -> null
+                        },
+                ) {
                     Column {
                         CarbonFootprintCard(
                             carbon,
@@ -535,6 +578,7 @@ private fun WorkspaceLayout(state: ResultsUiState, onEvent: (ResultsEvent) -> Un
             verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md),
         ) {
             summaryItem(state)
+            criteriaItem(state)
             bannerItem(state, onEvent)
             searchItem(state, onEvent)
             if (tab == WorkspaceTab.Discover) remixItems(state, onEvent, withEase = true)

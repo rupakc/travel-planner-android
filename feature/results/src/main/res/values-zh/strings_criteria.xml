@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_criteria_title">搜索条件</string>
+    <string name="results_criteria_trip_type">行程类型</string>
+    <string name="results_criteria_trip_round">往返</string>
+    <string name="results_criteria_trip_one_way">单程</string>
+    <string name="results_criteria_from">出发地</string>
+    <string name="results_criteria_to">目的地</string>
+    <string name="results_criteria_travelers">旅客</string>
+    <string name="results_criteria_budget">预算（美元）</string>
+    <string name="results_criteria_nationality">国籍</string>
+    <string name="results_criteria_permits">🏠 居留许可（如有）</string>
+    <string name="results_criteria_visas">📋 已有签证（如有）</string>
+    <string name="results_criteria_interests">兴趣</string>
+    <string name="results_criteria_discovery_style">🎯 探索风格</string>
+    <string name="results_criteria_carbon">🌱 碳足迹</string>
+    <string name="results_criteria_pace">行程节奏</string>
+    <string name="results_criteria_accessibility">无障碍需求</string>
+    <string name="results_criteria_style_classics">🏛️ 知名经典</string>
+    <string name="results_criteria_style_balanced">⚖️ 均衡搭配</string>
+    <string name="results_criteria_style_gems">💎 小众宝藏</string>
+    <string name="results_criteria_carbon_low">🌱 低碳</string>
+    <string name="results_criteria_carbon_balanced">⚖️ 均衡</string>
+    <string name="results_criteria_carbon_flexible">✈️ 灵活</string>
+    <string name="results_criteria_pace_relaxed">悠闲</string>
+    <string name="results_criteria_pace_balanced">均衡</string>
+    <string name="results_criteria_pace_packed">紧凑</string>
+    <string name="results_criteria_access_wheelchair">♿ 轮椅/助行设备</string>
+    <string name="results_criteria_access_visual">👁️ 视力障碍</string>
+    <string name="results_criteria_access_hearing">🦻 听力障碍</string>
+    <string name="results_criteria_access_cognitive">🧠 认知障碍/神经多样性</string>
+    <string name="results_criteria_adults">成人</string>
+    <string name="results_criteria_children">儿童</string>
+    <string name="results_criteria_seniors">老人</string>
+    <string name="results_criteria_infants">婴儿</string>
+    <string name="results_criteria_count">%1$s · %2$d</string>
+    <plurals name="results_criteria_nights">
+        <item quantity="other">%1$d 晚</item>
+    </plurals>
+</resources>

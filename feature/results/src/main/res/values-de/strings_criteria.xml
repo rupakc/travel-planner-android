@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_criteria_title">Suchkriterien</string>
+    <string name="results_criteria_trip_type">Reiseart</string>
+    <string name="results_criteria_trip_round">Hin- und Rückflug</string>
+    <string name="results_criteria_trip_one_way">Nur Hinflug</string>
+    <string name="results_criteria_from">Von</string>
+    <string name="results_criteria_to">Nach</string>
+    <string name="results_criteria_travelers">Reisende</string>
+    <string name="results_criteria_budget">Budget (USD)</string>
+    <string name="results_criteria_nationality">Staatsangehörigkeit</string>
+    <string name="results_criteria_permits">🏠 Aufenthaltstitel (falls vorhanden)</string>
+    <string name="results_criteria_visas">📋 Vorhandene Visa (falls vorhanden)</string>
+    <string name="results_criteria_interests">Interessen</string>
+    <string name="results_criteria_discovery_style">🎯 Entdeckerstil</string>
+    <string name="results_criteria_carbon">🌱 CO₂-Fußabdruck</string>
+    <string name="results_criteria_pace">Reisetempo</string>
+    <string name="results_criteria_accessibility">Barrierefreiheit</string>
+    <string name="results_criteria_style_classics">🏛️ Berühmte Klassiker</string>
+    <string name="results_criteria_style_balanced">⚖️ Ausgewogener Mix</string>
+    <string name="results_criteria_style_gems">💎 Versteckte Perlen</string>
+    <string name="results_criteria_carbon_low">🌱 CO₂-arm</string>
+    <string name="results_criteria_carbon_balanced">⚖️ Ausgewogen</string>
+    <string name="results_criteria_carbon_flexible">✈️ Flexibel</string>
+    <string name="results_criteria_pace_relaxed">Entspannt</string>
+    <string name="results_criteria_pace_balanced">Ausgewogen</string>
+    <string name="results_criteria_pace_packed">Straff</string>
+    <string name="results_criteria_access_wheelchair">♿ Rollstuhl / Gehhilfe</string>
+    <string name="results_criteria_access_visual">👁️ Sehbeeinträchtigung</string>
+    <string name="results_criteria_access_hearing">🦻 Hörbeeinträchtigung</string>
+    <string name="results_criteria_access_cognitive">🧠 Kognitiv / neurodivergent</string>
+    <string name="results_criteria_adults">Erwachsene</string>
+    <string name="results_criteria_children">Kinder</string>
+    <string name="results_criteria_seniors">Senioren</string>
+    <string name="results_criteria_infants">Babys</string>
+    <string name="results_criteria_count">%1$s · %2$d</string>
+    <plurals name="results_criteria_nights">
+        <item quantity="one">%1$d Nacht</item>
+        <item quantity="other">%1$d Nächte</item>
+    </plurals>
+</resources>

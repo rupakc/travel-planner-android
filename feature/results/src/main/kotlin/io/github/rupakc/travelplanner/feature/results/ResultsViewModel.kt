@@ -177,9 +177,13 @@ class ResultsViewModel
         private val carbonRetries = MutableStateFlow(0)
 
         /**
-         * Web: the Results card appears once the stream is done (or results came from the draft), from the cheapest flight.
-         * Kept for the ViewModel's life (not restarted with the screen's subscription): coming back to the screen shows the
-         * last card at once, without a fresh POST, and a remembered 404 stays remembered.
+         * Web parity (Itinerary Studio incremental streaming): the Carbon footprint estimate is requested as soon as the
+         * FLIGHTS section is done — during the stream, not only once it finishes — so the card streams in alongside the
+         * other Studio extras instead of popping in a minute later. A snapshot (restored draft) still shows its stored
+         * card at once, and the done stream re-emits to pick up later enhancements (hotels, itinerary). Gating on flights
+         * (rather than every section) keeps this to one extra POST during the stream; the repository's 350 ms debounce and
+         * `refreshing` state absorb the enhancement re-emits. Kept for the ViewModel's life (not restarted with the
+         * screen's subscription): coming back shows the last card at once, without a fresh POST, and a remembered 404 stays.
          */
         private val carbonCard: Flow<CarbonCardState> =
             carbon
@@ -196,7 +200,11 @@ class ResultsViewModel
 
         private fun carbonBody(sourced: SourcedResults): JsonObject? {
             val results = sourced.results
-            if (results.phase != StreamPhase.DONE && sourced.source != ResultsSource.SNAPSHOT) return null
+            // Emit the body once the estimate has something to stand on: the finished stream, a restored snapshot, or —
+            // new for incremental streaming — a live stream whose FLIGHTS section is already done (the biggest emitter).
+            val flightsReady = results.statuses[SectionId.FLIGHTS] == SectionStatus.DONE
+            val streamingWithFlights = results.phase == StreamPhase.STREAMING && flightsReady
+            if (results.phase != StreamPhase.DONE && sourced.source != ResultsSource.SNAPSHOT && !streamingWithFlights) return null
             val request = results.request ?: return null
             return CarbonRequests.fromResults(
                 search = TravelJson.encodeToJsonElement(TravelSearchRequest.serializer(), request) as? JsonObject,
