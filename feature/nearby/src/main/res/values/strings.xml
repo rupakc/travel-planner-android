@@ -37,6 +37,35 @@
     <string name="nearby_open_maps">Open in Google Maps</string>
     <string name="nearby_open_maps_a11y">Open %1$s in Google Maps</string>
     <string name="nearby_no_maps_app">No app on this phone can open maps.</string>
-    <string name="nearby_sources">Sources</string>
     <string name="nearby_background_note">If you turn on nearby suggestions in Settings, we may remind you to open Near me during a trip. For that we keep only a rough area (about 5 km) from your last visit here, for 24 hours; nothing is looked up in the background.</string>
+    <string name="nearby_section_count">%1$s (%2$d)</string>
+    <string name="nearby_personalize">Personalize</string>
+    <string name="nearby_personalize_hint">Tuned to your tastes</string>
+    <string name="nearby_serendipity">Serendipity</string>
+    <string name="nearby_serendipity_hint">Hidden gems &amp; surprises</string>
+    <string name="nearby_bucket_personalized">For you</string>
+    <string name="nearby_bucket_gem">Hidden gem</string>
+    <string name="nearby_pill_free">Free</string>
+    <string name="nearby_pill_open_now">Open now</string>
+    <string name="nearby_pill_closed">Closed</string>
+    <string name="nearby_pill_dist_m">%1$s m</string>
+    <string name="nearby_pill_dist_km">%1$s km</string>
+    <string name="nearby_details">View details</string>
+    <string name="nearby_details_a11y">View details for %1$s</string>
+    <string name="nearby_detail_rating">Rating</string>
+    <string name="nearby_detail_rating_value">%1$s (%2$s)</string>
+    <string name="nearby_detail_price">Price</string>
+    <string name="nearby_detail_distance">Distance</string>
+    <string name="nearby_detail_status">Status</string>
+    <string name="nearby_detail_address">Address</string>
+    <string name="nearby_detail_about">About</string>
+    <string name="nearby_detail_why">Why go</string>
+    <string name="nearby_detail_hours">Opening hours</string>
+    <string name="nearby_detail_reviews">What people say</string>
+    <string name="nearby_detail_website">Website</string>
+    <string name="nearby_detail_close">Close</string>
+    <plurals name="nearby_pill_reviews">
+        <item quantity="one">%1$s review</item>
+        <item quantity="other">%1$s reviews</item>
+    </plurals>
 </resources>

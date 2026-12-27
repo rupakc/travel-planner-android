@@ -23,6 +23,7 @@ import io.github.rupakc.travelplanner.core.model.grounding.GroundingSource
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyPlace
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyPlaceItem
 import io.github.rupakc.travelplanner.core.model.nearby.NearbyResponse
+import io.github.rupakc.travelplanner.core.model.nearby.NearbyReviewQuote
 import io.github.rupakc.travelplanner.core.model.nearby.NearbySection
 import io.github.rupakc.travelplanner.core.model.settings.AppSettings
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
@@ -52,9 +53,13 @@ class NearbyTest {
         /** When set, [current] waits for it (to observe the Locating phase). */
         var gate: CompletableDeferred<Unit>? = null
 
+        /** How many times a location fix was requested (a toggle must not add one). */
+        var currentCalls = 0
+
         override fun hasPermission() = permitted
 
         override suspend fun current(): LocationFix {
+            currentCalls++
             gate?.await()
             return if (permitted) fix else LocationFix.NoPermission
         }
@@ -63,7 +68,23 @@ class NearbyTest {
     private val nearbyOn = FakeSettingsRepository(AppSettings(nearbyNotifications = true))
 
     private val lisbon = NearbyPlace(name = "Lisbon", country = "Portugal", distanceKm = 0.4)
-    private val market = NearbyPlaceItem("Time Out Market", "Food hall with local chefs", "https://maps.google.com/?cid=1", "ChIJ1", "eat")
+    private val market =
+        NearbyPlaceItem(
+            name = "Time Out Market",
+            summary = "Food hall with local chefs",
+            mapsUri = "https://maps.google.com/?cid=1",
+            placeId = "ChIJ1",
+            category = "eat",
+            bucket = "popular",
+            description = "A landmark food hall gathering Lisbon's best chefs.",
+            rating = 4.6,
+            reviewCount = 12000,
+            priceLevel = 2,
+            distanceM = 350,
+            openNow = true,
+            address = "Av. 24 de Julho 49",
+            reviewQuotes = listOf(NearbyReviewQuote(text = "Great variety of stalls.", author = "Ana", whenText = "a month ago")),
+        )
     private val v2 =
         NearbyResponse(
             place = lisbon,
@@ -134,6 +155,9 @@ class NearbyTest {
             assertEquals(1, repo.requests.size)
             assertEquals(38.72, repo.requests.single().lat, 0.0)
             assertEquals(6, repo.requests.single().limit)
+            // Default (no switches) asks for the popular & trending set.
+            assertEquals(false, repo.requests.single().personalize)
+            assertEquals(false, repo.requests.single().serendipity)
             assertEquals(lisbon, s.place)
             assertEquals("Google Maps", s.attribution)
             // Only http(s) sources are listed.
@@ -153,6 +177,41 @@ class NearbyTest {
             assertEquals(2, repo.requests.size)
             // Not remembered while nearby suggestions are off.
             assertNull(repo.last)
+        }
+
+    @Test
+    fun `toggling a switch re-runs the search with the flag and no new location fix`() =
+        runTest(timeout = 30.seconds) {
+            val location = FakeLocation(true)
+            val repo = FakeNearbyRepository(AppResult.Success(v2))
+            val vm = nearbyVm(location, repo, FakeSettingsRepository())
+            advanceUntilIdle()
+            assertEquals(1, repo.requests.size)
+            assertEquals(1, location.currentCalls)
+
+            vm.onEvent(NearbyEvent.TogglePersonalize)
+            advanceUntilIdle()
+            assertTrue(vm.state.value.personalize)
+            assertEquals(2, repo.requests.size)
+            assertEquals(true, repo.requests.last().personalize)
+            assertEquals(false, repo.requests.last().serendipity)
+            // No second location prompt: the same remembered spot is reused.
+            assertEquals(1, location.currentCalls)
+
+            vm.onEvent(NearbyEvent.ToggleSerendipity)
+            advanceUntilIdle()
+            assertTrue(vm.state.value.personalize && vm.state.value.serendipity)
+            assertEquals(3, repo.requests.size)
+            assertEquals(true, repo.requests.last().personalize)
+            assertEquals(true, repo.requests.last().serendipity)
+            assertEquals(1, location.currentCalls)
+
+            // Turning it back off re-runs again and the flag clears.
+            vm.onEvent(NearbyEvent.TogglePersonalize)
+            advanceUntilIdle()
+            assertEquals(4, repo.requests.size)
+            assertEquals(false, repo.requests.last().personalize)
+            assertTrue(!vm.state.value.personalize && vm.state.value.serendipity)
         }
 
     @Test
@@ -208,12 +267,13 @@ class NearbyTest {
 
     private fun show(
         state: NearbyUiState,
+        onEvent: (NearbyEvent) -> Unit = {},
         onPermission: () -> Unit = {},
         onSettings: () -> Unit = {},
         onMaps: (NearbyCard) -> Unit = {},
-        onSource: (String) -> Unit = {},
+        onLink: (String) -> Unit = {},
     ) = compose.setContent {
-        TravelTheme(themeMode = ThemeMode.LIGHT) { NearbyScreen(state, {}, {}, onPermission, onSettings, {}, onMaps, onSource) }
+        TravelTheme(themeMode = ThemeMode.LIGHT) { NearbyScreen(state, onEvent, {}, onPermission, onSettings, {}, onMaps, onLink) }
     }
 
     @Test
@@ -235,33 +295,39 @@ class NearbyTest {
     }
 
     @Test
-    fun `loaded screen shows four sections, empty states, attribution, maps button and sources`() {
+    fun `loaded screen shows switches, sections, pills, maps button and no Sources block`() {
         var opened: NearbyCard? = null
-        var source: String? = null
-        val state =
-            NearbyUiState(
-                NearbyPhase.Loaded,
-                lisbon,
-                sectionsOf(v2),
-                "Google Maps",
-                listOf(GroundingSource("Time Out Market source", "https://maps.google.com/?cid=1")),
-            )
-        show(state, onMaps = { opened = it }, onSource = { source = it })
+        val state = NearbyUiState(NearbyPhase.Loaded, lisbon, sectionsOf(v2), "Google Maps")
+        show(state, onMaps = { opened = it })
         compose.onNodeWithText("Lisbon, Portugal").assertIsDisplayed()
         compose.onNodeWithText("0.4 km from you").assertIsDisplayed()
         compose.onNodeWithText("Places from Google Maps").assertIsDisplayed()
-        compose.onNodeWithText("Places to see").assertIsDisplayed()
-        scrollTo(hasText("Food hall with local chefs"))
+        // The two result switches are at the top.
+        compose.onNodeWithText("Personalize").assertIsDisplayed()
+        compose.onNodeWithText("Serendipity").assertIsDisplayed()
+        // Section headers carry a count now.
+        compose.onNodeWithText("Places to see", substring = true).assertIsDisplayed()
+        // Pills from the enriched item.
+        scrollTo(hasText("12,000 reviews"))
+        scrollTo(hasText("Open now"))
         scrollTo(hasContentDescription("Open Time Out Market in Google Maps"))
         compose.onAllNodes(hasContentDescription("Open Time Out Market in Google Maps"))[0].performClick()
         assertEquals("Time Out Market", opened?.name)
         assertEquals("https://maps.google.com/?cid=1", opened?.mapsUri)
-        scrollTo(hasText("Places to stay"))
-        compose.onNodeWithText("Places to stay").assertIsDisplayed()
+        scrollTo(hasText("Places to stay", substring = true))
         compose.onAllNodesWithText("Nothing found nearby for this one.")[0].assertExists()
-        scrollTo(hasText("Time Out Market source"))
-        compose.onNodeWithText("Time Out Market source").performClick()
-        assertEquals("https://maps.google.com/?cid=1", source)
+        // The Sources block was removed — each card already links to Maps.
+        compose.onAllNodesWithText("Sources").assertCountEquals(0)
+    }
+
+    @Test
+    fun `view details opens a rich sheet with facts, about and a review`() {
+        show(NearbyUiState(NearbyPhase.Loaded, lisbon, sectionsOf(v2), "Google Maps"))
+        scrollTo(hasContentDescription("View details for Time Out Market"))
+        compose.onAllNodes(hasContentDescription("View details for Time Out Market"))[0].performClick()
+        compose.onNodeWithText("A landmark food hall gathering Lisbon's best chefs.").assertIsDisplayed()
+        compose.onNodeWithText("Av. 24 de Julho 49").assertIsDisplayed()
+        compose.onNodeWithText("Great variety of stalls.").assertIsDisplayed()
     }
 
     @Test

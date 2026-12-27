@@ -67,6 +67,9 @@ data class NearbyUiState(
     /** "Google Maps", shown as sent. */
     val attribution: String? = null,
     val sources: List<GroundingSource> = emptyList(),
+    /** The two result switches (both off = most popular & trending). Toggling re-runs the search. */
+    val personalize: Boolean = false,
+    val serendipity: Boolean = false,
     /** Trips an "I'm here" can go on (empty = the action is hidden). */
     val hereTrips: List<HereTrip> = emptyList(),
     /** Card key waiting for the user to pick a trip. */
@@ -84,6 +87,12 @@ sealed interface NearbyEvent {
     data class PermissionResult(val granted: Boolean) : NearbyEvent
 
     data object Refresh : NearbyEvent
+
+    /** Flip "Personalize"; re-runs the search for the same spot with the new flags. */
+    data object TogglePersonalize : NearbyEvent
+
+    /** Flip "Serendipity"; re-runs the search for the same spot with the new flags. */
+    data object ToggleSerendipity : NearbyEvent
 
     /** "I'm here" on the card with this key. */
     data class ImHere(val cardKey: String) : NearbyEvent
@@ -123,12 +132,39 @@ class NearbyViewModel
 
         fun onEvent(event: NearbyEvent) {
             when (event) {
-                is NearbyEvent.PermissionResult -> if (event.granted) load() else mutable.update { it.copy(phase = NearbyPhase.Denied) }
-                NearbyEvent.Refresh -> if (location.hasPermission()) load() else mutable.update { it.copy(phase = NearbyPhase.NeedsPermission) }
-                is NearbyEvent.ImHere -> imHere(event.cardKey)
-                is NearbyEvent.PickTrip -> mutable.value.pickingFor?.let { key -> record(key, event.tripId) }
-                NearbyEvent.DismissPicker -> mutable.update { it.copy(pickingFor = null) }
-                NearbyEvent.HereMessageShown -> mutable.update { it.copy(hereFailed = false) }
+                is NearbyEvent.PermissionResult -> {
+                    if (event.granted) load() else mutable.update { it.copy(phase = NearbyPhase.Denied) }
+                }
+
+                NearbyEvent.Refresh -> {
+                    if (location.hasPermission()) load() else mutable.update { it.copy(phase = NearbyPhase.NeedsPermission) }
+                }
+
+                NearbyEvent.TogglePersonalize -> {
+                    mutable.update { it.copy(personalize = !it.personalize) }
+                    reload()
+                }
+
+                NearbyEvent.ToggleSerendipity -> {
+                    mutable.update { it.copy(serendipity = !it.serendipity) }
+                    reload()
+                }
+
+                is NearbyEvent.ImHere -> {
+                    imHere(event.cardKey)
+                }
+
+                is NearbyEvent.PickTrip -> {
+                    mutable.value.pickingFor?.let { key -> record(key, event.tripId) }
+                }
+
+                NearbyEvent.DismissPicker -> {
+                    mutable.update { it.copy(pickingFor = null) }
+                }
+
+                NearbyEvent.HereMessageShown -> {
+                    mutable.update { it.copy(hereFailed = false) }
+                }
             }
         }
 
@@ -167,6 +203,7 @@ class NearbyViewModel
             mutable.update { it.copy(hereTrips = choices) }
         }
 
+        /** A fresh search: get a location fix, then ask the server with the current switch flags. */
         private fun load() {
             job?.cancel()
             job =
@@ -182,34 +219,63 @@ class NearbyViewModel
                     lastFix = fix
                     // Remembered as a ~5 km cell to gate the background invitation, only while it is turned on.
                     if (settings.settings.first().nearbyNotifications) nearby.rememberLocation(fix.lat, fix.lng)
-                    mutable.update { it.copy(phase = NearbyPhase.Loading) }
-                    when (val result = nearby.nearby(fix.lat, fix.lng, NearbyRequest.DEFAULT_LIMIT, Locale.getDefault().language.ifBlank { null })) {
-                        is AppResult.Success -> {
-                            val r = result.value
-                            mutable.update {
-                                NearbyUiState(
-                                    phase = NearbyPhase.Loaded,
-                                    place = r.place,
-                                    sections = sectionsOf(r),
-                                    attribution = r.attribution?.takeIf(String::isNotBlank),
-                                    sources = r.sources.filter { s -> safeWebUri(s.uri) != null },
-                                )
-                            }
-                            loadTrips()
-                        }
-
-                        is AppResult.Failure -> {
-                            val e = result.error.toLiveError()
-                            val phase =
-                                if (e.failure == LiveFailure.NOT_FOUND && e.code == LiveErrorCodes.NO_PLACE) {
-                                    NearbyPhase.NoPlace(e.message)
-                                } else {
-                                    NearbyPhase.Failed(e.message, e.failure)
-                                }
-                            // A failed refresh drops the old answer too: nothing stale is shown as current.
-                            mutable.update { NearbyUiState(phase = phase) }
-                        }
-                    }
+                    fetch(fix)
                 }
+        }
+
+        /**
+         * Re-run the search for the same spot when a switch flips: no new location prompt. Falls back
+         * to a full [load] if there is no remembered fix yet (e.g. a toggle before the first answer).
+         */
+        private fun reload() {
+            val fix = lastFix ?: return load()
+            job?.cancel()
+            job = viewModelScope.launch { fetch(fix) }
+        }
+
+        /** Ask `/api/nearby` for [fix] with the current switches, then render (or show the failure). */
+        private suspend fun fetch(fix: LocationFix.Found) {
+            val personalize = mutable.value.personalize
+            val serendipity = mutable.value.serendipity
+            mutable.update { it.copy(phase = NearbyPhase.Loading) }
+            when (
+                val result =
+                    nearby.nearby(
+                        fix.lat,
+                        fix.lng,
+                        NearbyRequest.DEFAULT_LIMIT,
+                        Locale.getDefault().language.ifBlank { null },
+                        personalize = personalize,
+                        serendipity = serendipity,
+                    )
+            ) {
+                is AppResult.Success -> {
+                    val r = result.value
+                    mutable.update {
+                        NearbyUiState(
+                            phase = NearbyPhase.Loaded,
+                            place = r.place,
+                            sections = sectionsOf(r),
+                            attribution = r.attribution?.takeIf(String::isNotBlank),
+                            sources = r.sources.filter { s -> safeWebUri(s.uri) != null },
+                            personalize = personalize,
+                            serendipity = serendipity,
+                        )
+                    }
+                    loadTrips()
+                }
+
+                is AppResult.Failure -> {
+                    val e = result.error.toLiveError()
+                    val phase =
+                        if (e.failure == LiveFailure.NOT_FOUND && e.code == LiveErrorCodes.NO_PLACE) {
+                            NearbyPhase.NoPlace(e.message)
+                        } else {
+                            NearbyPhase.Failed(e.message, e.failure)
+                        }
+                    // A failed refresh drops the old answer too: nothing stale is shown as current, but keep the switches.
+                    mutable.update { NearbyUiState(phase = phase, personalize = personalize, serendipity = serendipity) }
+                }
+            }
         }
     }

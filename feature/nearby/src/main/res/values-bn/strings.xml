@@ -29,4 +29,34 @@
     <string name="nearby_open_maps_a11y">%1$s Google Maps-এ খুলুন</string>
     <string name="nearby_no_maps_app">এই ফোনে কোনো অ্যাপ ম্যাপ খুলতে পারে না।</string>
     <string name="nearby_background_note">আপনি সেটিংসে কাছাকাছি পরামর্শ চালু করলে ভ্রমণের সময় আমরা আপনাকে “আমার কাছে” খুলতে মনে করিয়ে দিতে পারি। এজন্য এখানে আপনার শেষ ভিজিটের শুধু একটি মোটামুটি এলাকা (প্রায় ৫ কিমি) ২৪ ঘণ্টার জন্য রাখা হয়; ব্যাকগ্রাউন্ডে কিছুই খোঁজা হয় না।</string>
+    <string name="nearby_section_count">%1$s (%2$d)</string>
+    <string name="nearby_personalize">ব্যক্তিগতকৃত করুন</string>
+    <string name="nearby_personalize_hint">আপনার পছন্দ অনুযায়ী</string>
+    <string name="nearby_serendipity">অপ্রত্যাশিত আবিষ্কার</string>
+    <string name="nearby_serendipity_hint">লুকানো রত্ন ও চমক</string>
+    <string name="nearby_bucket_personalized">আপনার জন্য</string>
+    <string name="nearby_bucket_gem">লুকানো রত্ন</string>
+    <string name="nearby_pill_free">বিনামূল্যে</string>
+    <string name="nearby_pill_open_now">এখন খোলা</string>
+    <string name="nearby_pill_closed">বন্ধ</string>
+    <string name="nearby_pill_dist_m">%1$s মিটার</string>
+    <string name="nearby_pill_dist_km">%1$s কিমি</string>
+    <string name="nearby_details">বিস্তারিত দেখুন</string>
+    <string name="nearby_details_a11y">%1$s এর বিস্তারিত দেখুন</string>
+    <string name="nearby_detail_rating">রেটিং</string>
+    <string name="nearby_detail_rating_value">%1$s (%2$s)</string>
+    <string name="nearby_detail_price">মূল্য</string>
+    <string name="nearby_detail_distance">দূরত্ব</string>
+    <string name="nearby_detail_status">অবস্থা</string>
+    <string name="nearby_detail_address">ঠিকানা</string>
+    <string name="nearby_detail_about">পরিচিতি</string>
+    <string name="nearby_detail_why">কেন যাবেন</string>
+    <string name="nearby_detail_hours">খোলার সময়</string>
+    <string name="nearby_detail_reviews">মানুষ যা বলছে</string>
+    <string name="nearby_detail_website">ওয়েবসাইট</string>
+    <string name="nearby_detail_close">বন্ধ করুন</string>
+    <plurals name="nearby_pill_reviews">
+        <item quantity="one">%1$sটি রিভিউ</item>
+        <item quantity="other">%1$sটি রিভিউ</item>
+    </plurals>
 </resources>

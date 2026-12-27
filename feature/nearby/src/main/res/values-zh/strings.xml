@@ -29,4 +29,33 @@
     <string name="nearby_open_maps_a11y">在 Google 地图中打开 %1$s</string>
     <string name="nearby_no_maps_app">此手机上没有可打开地图的应用。</string>
     <string name="nearby_background_note">如果你在设置中开启附近推荐，我们可能会在旅途中提醒你打开“附近”。为此，我们只会保留你上次访问此处时的大致区域（约 5 公里），保留 24 小时；不会在后台查询任何内容。</string>
+    <string name="nearby_section_count">%1$s (%2$d)</string>
+    <string name="nearby_personalize">个性化</string>
+    <string name="nearby_personalize_hint">贴合你的喜好</string>
+    <string name="nearby_serendipity">意外惊喜</string>
+    <string name="nearby_serendipity_hint">隐藏宝藏与惊喜</string>
+    <string name="nearby_bucket_personalized">为你推荐</string>
+    <string name="nearby_bucket_gem">隐藏宝藏</string>
+    <string name="nearby_pill_free">免费</string>
+    <string name="nearby_pill_open_now">正在营业</string>
+    <string name="nearby_pill_closed">已关闭</string>
+    <string name="nearby_pill_dist_m">%1$s 米</string>
+    <string name="nearby_pill_dist_km">%1$s 公里</string>
+    <string name="nearby_details">查看详情</string>
+    <string name="nearby_details_a11y">查看 %1$s 的详情</string>
+    <string name="nearby_detail_rating">评分</string>
+    <string name="nearby_detail_rating_value">%1$s（%2$s）</string>
+    <string name="nearby_detail_price">价格</string>
+    <string name="nearby_detail_distance">距离</string>
+    <string name="nearby_detail_status">状态</string>
+    <string name="nearby_detail_address">地址</string>
+    <string name="nearby_detail_about">简介</string>
+    <string name="nearby_detail_why">为何推荐</string>
+    <string name="nearby_detail_hours">营业时间</string>
+    <string name="nearby_detail_reviews">大家怎么说</string>
+    <string name="nearby_detail_website">网站</string>
+    <string name="nearby_detail_close">关闭</string>
+    <plurals name="nearby_pill_reviews">
+        <item quantity="other">%1$s 条评价</item>
+    </plurals>
 </resources>
