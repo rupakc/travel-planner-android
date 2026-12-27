@@ -166,6 +166,23 @@ class ItemHeroTest {
     }
 
     @Test
+    fun `with no photo finder a card without a photo stays calm and asks nothing`() {
+        // features.item_images off -> LocalItemPhotos is null (the results screen provides no finder). A card
+        // with no photo of its own renders nothing at all: no shimmer, and there is nothing to ask.
+        show(null) // photos defaults to null
+        compose.waitForIdle()
+        compose.onNodeWithTag(ItemHeroTags.LOADING).assertDoesNotExist()
+        compose.onNodeWithTag(ItemHeroTags.PHOTO).assertDoesNotExist()
+    }
+
+    @Test
+    fun `with no photo finder a card still shows its own photo`() {
+        show(ItemImage(url = "https://x.org/a.jpg")) // photos null, but the item carries its own photo
+        compose.waitForIdle()
+        compose.onNodeWithTag(ItemHeroTags.PHOTO).assertExists()
+    }
+
+    @Test
     fun `a stock library's watermarked picture is never shown`() {
         listOf("https://c8.alamy.com/a.jpg", "https://media.gettyimages.co.uk/a.jpg", "https://t3.ftcdn.net/a.jpg").forEach {
             assertNull(heroPhotoUrl(ItemImage(url = it)))
