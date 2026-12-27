@@ -3,8 +3,11 @@ package io.github.rupakc.travelplanner.core.model.nearby
 import io.github.rupakc.travelplanner.core.model.grounding.GroundingSource
 import io.github.rupakc.travelplanner.core.model.grounding.GroundingSourceListSerializer
 import io.github.rupakc.travelplanner.core.model.grounding.TolerantListSerializer
+import io.github.rupakc.travelplanner.core.model.json.LenientBoolean
 import io.github.rupakc.travelplanner.core.model.json.LenientDouble
+import io.github.rupakc.travelplanner.core.model.json.LenientInt
 import io.github.rupakc.travelplanner.core.model.json.LenientString
+import io.github.rupakc.travelplanner.core.model.json.LenientStringList
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -13,6 +16,11 @@ import kotlinx.serialization.Serializable
  * Google Maps–grounded sections. [lat]/[lng] are rounded to 3 decimals (~100 m) by the repository.
  * [limit] is per section (1..10). [language] is the UI language
  * for the one-line summaries (null = the server default).
+ *
+ * [personalize]/[serendipity] are the two result switches (both default off = the most popular
+ * and currently trending places). Personalize leans the picks toward the signed-in user's own
+ * tastes; serendipity asks for hidden gems off the beaten track; both on = a half-and-half mix.
+ * Both default false so old call sites and cache keys are unchanged.
  */
 @Serializable
 data class NearbyRequest(
@@ -21,6 +29,8 @@ data class NearbyRequest(
     val limit: Int = DEFAULT_LIMIT,
     val sections: Boolean = true,
     val language: String? = null,
+    val personalize: Boolean = false,
+    val serendipity: Boolean = false,
 ) {
     companion object {
         /** Per section; the backend's own default. */
@@ -62,7 +72,14 @@ data class NearbySection(
     @Serializable(with = NearbyPlaceItemListSerializer::class) val items: List<NearbyPlaceItem> = emptyList(),
 )
 
-/** A place from a Google Maps grounding chunk; [summary] is the grounded one-liner, shown unmodified. */
+/**
+ * A place from a Google Maps grounding chunk, optionally enriched with Google Places details.
+ * [summary] is the grounded one-liner, shown unmodified; [description] is Google's fuller text.
+ * [bucket] is `popular` / `personalized` / `gem` (which switch surfaced it). Every enrichment
+ * field ([rating], [reviewCount], [priceLevel], [distanceM], [openNow], [address], [hours],
+ * [website], [primaryType], …) is present only when the backend actually had it — the client
+ * never invents one. All optional so a backend without Places enrichment still decodes.
+ */
 @Serializable
 data class NearbyPlaceItem(
     val name: LenientString = null,
@@ -70,7 +87,34 @@ data class NearbyPlaceItem(
     @SerialName("maps_uri") val mapsUri: LenientString = null,
     @SerialName("place_id") val placeId: LenientString = null,
     val category: LenientString = null,
+    val description: LenientString = null,
+    val bucket: LenientString = null,
+    val rating: LenientDouble = null,
+    @SerialName("review_count") val reviewCount: LenientInt = null,
+    @SerialName("price_level") val priceLevel: LenientInt = null,
+    @SerialName("price_label") val priceLabel: LenientString = null,
+    @SerialName("distance_m") val distanceM: LenientInt = null,
+    @SerialName("open_now") val openNow: LenientBoolean = null,
+    val address: LenientString = null,
+    val hours: LenientStringList = emptyList(),
+    val website: LenientString = null,
+    @SerialName("google_maps_uri") val googleMapsUri: LenientString = null,
+    val editorial: LenientString = null,
+    @SerialName("primary_type") val primaryType: LenientString = null,
+    @Serializable(with = NearbyReviewQuoteListSerializer::class)
+    @SerialName("review_quotes") val reviewQuotes: List<NearbyReviewQuote> = emptyList(),
 )
+
+/** One real Google review quote attached to a Maps grounding chunk; shown as-is, never stored. */
+@Serializable
+data class NearbyReviewQuote(
+    val text: LenientString = null,
+    val author: LenientString = null,
+    @SerialName("when") val whenText: LenientString = null,
+    val uri: LenientString = null,
+)
+
+object NearbyReviewQuoteListSerializer : TolerantListSerializer<NearbyReviewQuote>(NearbyReviewQuote.serializer())
 
 /** The four v2 section ids, in display order. */
 object NearbySectionIds {

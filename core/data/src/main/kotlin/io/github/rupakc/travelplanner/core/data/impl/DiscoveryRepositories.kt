@@ -196,8 +196,27 @@ class NearbyRepositoryImpl
         private val clock: AppClock,
         private val lastLocationStore: LastLocationStore,
     ) : NearbyRepository {
-        override suspend fun nearby(lat: Double, lng: Double, limit: Int, language: String?): AppResult<NearbyResponse> =
-            apiCall { api.nearby(NearbyRequest(lat = roundCoordinate(lat), lng = roundCoordinate(lng), limit = limit, sections = true, language = language)) }
+        override suspend fun nearby(
+            lat: Double,
+            lng: Double,
+            limit: Int,
+            language: String?,
+            personalize: Boolean,
+            serendipity: Boolean,
+        ): AppResult<NearbyResponse> =
+            apiCall {
+                api.nearby(
+                    NearbyRequest(
+                        lat = roundCoordinate(lat),
+                        lng = roundCoordinate(lng),
+                        limit = limit,
+                        sections = true,
+                        language = language,
+                        personalize = personalize,
+                        serendipity = serendipity,
+                    ),
+                )
+            }
 
         override suspend fun nearbyItems(lat: Double, lng: Double, limit: Int): AppResult<NearbyItemsResponse> =
             apiCall { api.items(NearbyItemsRequest(lat = roundCoordinate(lat), lng = roundCoordinate(lng), limit = limit)) }

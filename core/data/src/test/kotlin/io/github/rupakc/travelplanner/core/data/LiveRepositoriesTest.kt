@@ -28,6 +28,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -75,6 +76,23 @@ class LiveRepositoriesTest {
             assertEquals("ChIJ1", market.placeId)
             assertEquals("Google Maps", value.attribution)
             assertEquals("https://maps.google.com/?cid=1", value.sources.single().uri)
+        }
+
+    @Test
+    fun `nearby sends the personalize and serendipity switches, defaulting both off`() =
+        runTest {
+            respond(200, V2_BODY)
+            nearby.nearby(38.72, -9.14)
+            request().let { (_, body) ->
+                assertFalse(body.getValue("personalize").jsonPrimitive.boolean)
+                assertFalse(body.getValue("serendipity").jsonPrimitive.boolean)
+            }
+            respond(200, V2_BODY)
+            nearby.nearby(38.72, -9.14, personalize = true, serendipity = true)
+            request().let { (_, body) ->
+                assertTrue(body.getValue("personalize").jsonPrimitive.boolean)
+                assertTrue(body.getValue("serendipity").jsonPrimitive.boolean)
+            }
         }
 
     @Test
