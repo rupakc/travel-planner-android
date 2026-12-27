@@ -113,4 +113,9 @@
     <string name="transport_transfers_frequency">Takt:</string>
     <string name="transport_transfers_how_to">So geht\'s:</string>
     <string name="transport_transfers_both_ways">Fährt in beide Richtungen:</string>
+    <string name="transport_transfers_sources">Quellen</string>
+    <string name="transport_transfers_contact">Kontakt</string>
+    <string name="transport_transfers_website">Website</string>
+    <string name="transport_transfers_phone">Telefon:</string>
+    <string name="transport_transfers_email">E-Mail:</string>
 </resources>

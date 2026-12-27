@@ -114,4 +114,9 @@
     <string name="transport_transfers_frequency">Fréquence :</string>
     <string name="transport_transfers_how_to">Comment :</string>
     <string name="transport_transfers_both_ways">Fonctionne dans les deux sens :</string>
+    <string name="transport_transfers_sources">Sources</string>
+    <string name="transport_transfers_contact">Contact</string>
+    <string name="transport_transfers_website">Site web</string>
+    <string name="transport_transfers_phone">Téléphone :</string>
+    <string name="transport_transfers_email">E-mail :</string>
 </resources>

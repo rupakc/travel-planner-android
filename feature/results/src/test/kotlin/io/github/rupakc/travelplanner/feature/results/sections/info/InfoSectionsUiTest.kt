@@ -42,7 +42,9 @@ import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.Starlink
 import io.github.rupakc.travelplanner.core.model.section.Tip
 import io.github.rupakc.travelplanner.core.model.section.TipsData
+import io.github.rupakc.travelplanner.core.model.section.TransferContact
 import io.github.rupakc.travelplanner.core.model.section.TransferOption
+import io.github.rupakc.travelplanner.core.model.section.TransferSource
 import io.github.rupakc.travelplanner.core.model.section.VisaData
 import io.github.rupakc.travelplanner.core.model.section.WalkingToursData
 import io.github.rupakc.travelplanner.core.model.section.WeatherAdvice
@@ -480,6 +482,82 @@ class InfoSectionsUiTest {
         compose.onNodeWithText("Renting a car isn't really practical here", substring = true).performScrollTo().assertExists()
         // No transfers supplied, so that subsection's heading never appears.
         compose.onAllNodesWithText("Airport ↔ city center").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+    }
+
+    @Test
+    fun `getting around v2_1 rental and transfer cards add the mapped transport option to the plan`() {
+        val actions = FakeSectionActions()
+        val car = RentalCarItem(name = "Hertz", priceInfo = "from ≈€40/day", tips = "Book ahead", bookingUrl = "https://www.hertz.com")
+        val rer = TransferOption(mode = "train", name = "RER B", priceInfo = "≈€11.80", hours = "05:00–23:50", howTo = "Follow the signs")
+        val data =
+            GettingAroundData(
+                rentalCars = RentalCars(available = true, items = listOf(car)),
+                airportTransfers = listOf(AirportTransfer(airport = "CDG", airportName = "Paris Charles de Gaulle", options = listOf(rer))),
+            )
+        show { GettingAroundSectionContent(data, actions) }
+        compose.onNodeWithContentDescription("Add Hertz to My Plan").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Add RER B (CDG) to My Plan").performScrollTo().performClick()
+        val added = actions.value.gettingAround
+        // Rental mapping: type=car_rental, scope=rental, price/tips/booking carried through.
+        val hertz = added.single { it.name == "Hertz" }
+        assertEquals("car_rental", hertz.type)
+        assertEquals("rental", hertz.scope)
+        assertEquals("from ≈€40/day", hertz.priceInfo)
+        assertEquals("Book ahead", hertz.tips)
+        assertEquals("https://www.hertz.com", hertz.bookingUrl)
+        // Transfer mapping: airport-qualified name, type=mode, scope=airport_transfer, hours→operating_hours, how_to→tips.
+        val addedRer = added.single { it.name == "RER B (CDG)" }
+        assertEquals("train", addedRer.type)
+        assertEquals("airport_transfer", addedRer.scope)
+        assertEquals("≈€11.80", addedRer.priceInfo)
+        assertEquals("05:00–23:50", addedRer.operatingHours)
+        assertEquals("Follow the signs", addedRer.tips)
+    }
+
+    @Test
+    fun `getting around v2_1 transfer option renders grounded sources and contact and opens them`() {
+        val actions = FakeSectionActions()
+        val data =
+            GettingAroundData(
+                airportTransfers =
+                    listOf(
+                        AirportTransfer(
+                            airport = "CDG",
+                            options =
+                                listOf(
+                                    TransferOption(
+                                        mode = "train",
+                                        name = "RER B",
+                                        sources =
+                                            listOf(
+                                                TransferSource(title = "RER B timetable", url = "https://www.ratp.fr/en/rer-b", publisher = "RATP"),
+                                            ),
+                                        contact = TransferContact(website = "https://www.ratp.fr", phone = "+33 1 23 45 67 89", email = "info@ratp.fr"),
+                                    ),
+                                ),
+                        ),
+                    ),
+            )
+        show { GettingAroundSectionContent(data, actions) }
+        compose.onNodeWithText("Sources").performScrollTo().assertExists()
+        compose.onNodeWithText("RATP").performScrollTo().performClick()
+        compose.onNodeWithText("Contact").performScrollTo().assertExists()
+        compose.onNodeWithText("+33 1 23 45 67 89", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("info@ratp.fr", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("Website").performScrollTo().performClick()
+        assertEquals(listOf("https://www.ratp.fr/en/rer-b", "https://www.ratp.fr"), actions.opened)
+    }
+
+    @Test
+    fun `getting around v2_1 transfer option without sources or contact shows neither row`() {
+        val data =
+            GettingAroundData(
+                airportTransfers = listOf(AirportTransfer(airport = "CDG", options = listOf(TransferOption(mode = "train", name = "RER B")))),
+            )
+        show { GettingAroundSectionContent(data, FakeSectionActions()) }
+        compose.onNodeWithText("RER B").performScrollTo().assertExists()
+        compose.onNodeWithText("Sources").assertDoesNotExist()
+        compose.onNodeWithText("Contact").assertDoesNotExist()
     }
 
     @Test

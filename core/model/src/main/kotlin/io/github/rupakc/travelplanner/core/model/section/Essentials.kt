@@ -295,7 +295,8 @@ object TransportOptionListSerializer : RawBackedListSerializer<TransportOption>(
 /**
  * Getting Around v2 — Rental Cars. [available] says whether renting is practical at the destination
  * (false + a [notes] reason is a valid "don't bother" answer); [items] are provider desks; [notes]
- * carries driving-side/tolls/parking/fuel/seasonal rules. Display-only (not a My Plan selection).
+ * carries driving-side/tolls/parking/fuel/seasonal rules. v2.1: each desk is addable to My Plan via the
+ * existing `selections.getting_around` path (the UI maps it to a [TransportOption]); the wire shape is unchanged.
  */
 @Serializable
 data class RentalCars(
@@ -324,7 +325,8 @@ data class RentalCarItem(
 /**
  * Getting Around v2 — one airport's transfer options to/from the city center. Both directions are
  * covered: [options] are listed once and [notes] states they run in reverse plus any asymmetries.
- * Multi-airport/multi-city produces one entry per airport. Display-only (not a My Plan selection).
+ * Multi-airport/multi-city produces one entry per airport. v2.1: each option is addable to My Plan via the
+ * existing `selections.getting_around` path (the UI maps it to an airport-qualified [TransportOption]).
  */
 @Serializable
 data class AirportTransfer(
@@ -356,6 +358,38 @@ data class TransferOption(
     @SerialName("how_to") val howTo: LenientString = null,
     /** Only a real enriched http(s) URL; the model never writes this (null otherwise). */
     @SerialName("booking_url") val bookingUrl: String? = null,
+    /**
+     * Getting Around v2.1 — grounded provenance for the availability/schedule claim. Mirrors the layover
+     * source shape ({title,url,publisher,as_of}). Empty on older backends; malformed entries are skipped.
+     */
+    @Serializable(with = TransferSourceListSerializer::class) val sources: List<TransferSource> = emptyList(),
+    /** Getting Around v2.1 — grounded operator contact. Absent on older backends. */
+    val contact: TransferContact? = null,
+)
+
+/**
+ * Getting Around v2.1 — a grounded source behind a transfer option's availability/schedule claim, shown as a
+ * tappable http/https link. Kept getting-around-local (byte-identical to the layover source shape on the wire)
+ * so this module does not couple to the layover search models.
+ */
+@Serializable
+data class TransferSource(
+    val title: String? = null,
+    val url: String? = null,
+    val publisher: String? = null,
+    @SerialName("as_of") val asOf: String? = null,
+)
+
+/**
+ * Getting Around v2.1 — grounded contact for a transfer operator. [website] is the operator's official site
+ * (grounded/verified via search, like [TransferOption.bookingUrl]); [phone]/[email] are present ONLY when the
+ * backend grounded them from a cited source and are null otherwise — the model never fabricates them.
+ */
+@Serializable
+data class TransferContact(
+    val website: String? = null,
+    val phone: LenientString = null,
+    val email: LenientString = null,
 )
 
 object RentalCarItemListSerializer : TolerantListSerializer<RentalCarItem>(RentalCarItem.serializer())
@@ -363,6 +397,8 @@ object RentalCarItemListSerializer : TolerantListSerializer<RentalCarItem>(Renta
 object AirportTransferListSerializer : TolerantListSerializer<AirportTransfer>(AirportTransfer.serializer())
 
 object TransferOptionListSerializer : TolerantListSerializer<TransferOption>(TransferOption.serializer())
+
+object TransferSourceListSerializer : TolerantListSerializer<TransferSource>(TransferSource.serializer())
 
 /** §3.4.13 forex. */
 @Serializable

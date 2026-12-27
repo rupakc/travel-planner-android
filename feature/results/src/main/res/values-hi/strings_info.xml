@@ -113,4 +113,9 @@
     <string name="transport_transfers_frequency">आवृत्ति:</string>
     <string name="transport_transfers_how_to">कैसे:</string>
     <string name="transport_transfers_both_ways">दोनों दिशाओं में चलती है:</string>
+    <string name="transport_transfers_sources">स्रोत</string>
+    <string name="transport_transfers_contact">संपर्क</string>
+    <string name="transport_transfers_website">वेबसाइट</string>
+    <string name="transport_transfers_phone">फ़ोन:</string>
+    <string name="transport_transfers_email">ईमेल:</string>
 </resources>
