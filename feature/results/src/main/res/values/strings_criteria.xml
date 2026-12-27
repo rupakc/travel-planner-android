@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Search Criteria card (web parity: the ResultsPage Search Criteria panel). feature:results cannot reference
+  feature:search R, so the field labels are duplicated here from the search form's already-translated copy, across
+  all 7 locales. Chip/value labels mirror the form exactly so the recap reads like the form.
+-->
+<resources>
+    <string name="results_criteria_title">Search Criteria</string>
+    <string name="results_criteria_trip_type">Trip type</string>
+    <string name="results_criteria_trip_round">Round trip</string>
+    <string name="results_criteria_trip_one_way">One way</string>
+    <string name="results_criteria_from">From</string>
+    <string name="results_criteria_to">To</string>
+    <string name="results_criteria_travelers">Travelers</string>
+    <string name="results_criteria_budget">Budget (USD)</string>
+    <string name="results_criteria_nationality">Nationality</string>
+    <string name="results_criteria_permits">🏠 Residence Permits (If Any)</string>
+    <string name="results_criteria_visas">📋 Existing Visas (If Any)</string>
+    <string name="results_criteria_interests">Interests</string>
+    <string name="results_criteria_discovery_style">🎯 Discovery Style</string>
+    <string name="results_criteria_carbon">🌱 Carbon Footprint</string>
+    <string name="results_criteria_pace">Trip Pace</string>
+    <string name="results_criteria_accessibility">Accessibility Needs</string>
+    <string name="results_criteria_style_classics">🏛️ Famous classics</string>
+    <string name="results_criteria_style_balanced">⚖️ Balanced mix</string>
+    <string name="results_criteria_style_gems">💎 Hidden gems</string>
+    <string name="results_criteria_carbon_low">🌱 Low-carbon</string>
+    <string name="results_criteria_carbon_balanced">⚖️ Balanced</string>
+    <string name="results_criteria_carbon_flexible">✈️ Flexible</string>
+    <string name="results_criteria_pace_relaxed">Relaxed</string>
+    <string name="results_criteria_pace_balanced">Balanced</string>
+    <string name="results_criteria_pace_packed">Packed</string>
+    <string name="results_criteria_access_wheelchair">♿ Wheelchair / Mobility aid</string>
+    <string name="results_criteria_access_visual">👁️ Visual impairment</string>
+    <string name="results_criteria_access_hearing">🦻 Hearing impairment</string>
+    <string name="results_criteria_access_cognitive">🧠 Cognitive / Neurodivergent</string>
+    <string name="results_criteria_adults">Adults</string>
+    <string name="results_criteria_children">Children</string>
+    <string name="results_criteria_seniors">Seniors</string>
+    <string name="results_criteria_infants">Infants</string>
+    <string name="results_criteria_count">%1$s · %2$d</string>
+    <plurals name="results_criteria_nights">
+        <item quantity="one">%1$d night</item>
+        <item quantity="other">%1$d nights</item>
+    </plurals>
+</resources>

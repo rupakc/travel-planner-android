@@ -95,6 +95,35 @@ class ResultsWorkspaceTest {
     }
 
     @Test
+    fun `itinerary studio shows the extras and trip optimization while still streaming`() {
+        // Incremental Studio: with the stream still running (STREAMING) the three extras are always on screen even
+        // before their data is computed (best value / budget are still null here), and Trip Optimization streams as a
+        // normal section card. Each extra is a collapsible header closed by default.
+        val streaming =
+            state.copy(
+                request = TestRequest.copy(budgetUsd = 4000.0),
+                phase = StreamPhase.STREAMING,
+                sections = listOf(SectionId.ITINERARY, SectionId.STRESS_TEST).map(::section),
+                carbon = CarbonCardState.Loading(CarbonDiet.MIXED),
+            )
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                ResultsScreen(streaming, onEvent = {}, actions = NoOpSectionActions, onBack = {}, onOpenMyPlan = {}, workspaceV2 = true)
+            }
+        }
+        tab(WorkspaceTab.ItineraryStudio).performClick()
+        val list = compose.onNodeWithTag("results_list")
+        list.performScrollToKey("STRESS_TEST")
+        heading("Trip Optimization").assertExists()
+        list.performScrollToKey("best_value")
+        heading("Best Value Package").assertExists()
+        list.performScrollToKey("budget")
+        heading("Budget Planner").assertExists()
+        list.performScrollToKey("carbon")
+        heading("Trip Carbon Footprint").assertExists()
+    }
+
+    @Test
     fun `forTab keeps only the tab's sections in screen order`() {
         // Flights now lead Discover; forTab preserves the order sections arrive in (state.sections).
         assertEquals(listOf(SectionId.FLIGHTS, SectionId.WEATHER), state.sections.forTab(WorkspaceTab.Discover).map { it.id })

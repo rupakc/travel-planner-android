@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_criteria_title">खोज की जानकारी</string>
+    <string name="results_criteria_trip_type">यात्रा का प्रकार</string>
+    <string name="results_criteria_trip_round">आना-जाना</string>
+    <string name="results_criteria_trip_one_way">एक तरफ़ा</string>
+    <string name="results_criteria_from">कहाँ से</string>
+    <string name="results_criteria_to">कहाँ तक</string>
+    <string name="results_criteria_travelers">यात्री</string>
+    <string name="results_criteria_budget">बजट (USD)</string>
+    <string name="results_criteria_nationality">राष्ट्रीयता</string>
+    <string name="results_criteria_permits">🏠 निवास परमिट (अगर हों)</string>
+    <string name="results_criteria_visas">📋 मौजूदा वीज़ा (अगर हों)</string>
+    <string name="results_criteria_interests">रुचियाँ</string>
+    <string name="results_criteria_discovery_style">🎯 खोज का अंदाज़</string>
+    <string name="results_criteria_carbon">🌱 कार्बन फ़ुटप्रिंट</string>
+    <string name="results_criteria_pace">यात्रा की रफ़्तार</string>
+    <string name="results_criteria_accessibility">एक्सेसिबिलिटी की ज़रूरतें</string>
+    <string name="results_criteria_style_classics">🏛️ मशहूर क्लासिक</string>
+    <string name="results_criteria_style_balanced">⚖️ संतुलित मिश्रण</string>
+    <string name="results_criteria_style_gems">💎 छिपे रत्न</string>
+    <string name="results_criteria_carbon_low">🌱 कम-कार्बन</string>
+    <string name="results_criteria_carbon_balanced">⚖️ संतुलित</string>
+    <string name="results_criteria_carbon_flexible">✈️ लचीला</string>
+    <string name="results_criteria_pace_relaxed">आराम से</string>
+    <string name="results_criteria_pace_balanced">संतुलित</string>
+    <string name="results_criteria_pace_packed">ठसाठस</string>
+    <string name="results_criteria_access_wheelchair">♿ व्हीलचेयर / चलने में मदद के साधन</string>
+    <string name="results_criteria_access_visual">👁️ देखने में दिक्कत</string>
+    <string name="results_criteria_access_hearing">🦻 सुनने में दिक्कत</string>
+    <string name="results_criteria_access_cognitive">🧠 सोचने-समझने में दिक्कत / न्यूरोडाइवर्जेंट</string>
+    <string name="results_criteria_adults">वयस्क</string>
+    <string name="results_criteria_children">बच्चे</string>
+    <string name="results_criteria_seniors">वरिष्ठ</string>
+    <string name="results_criteria_infants">शिशु</string>
+    <string name="results_criteria_count">%1$s · %2$d</string>
+    <plurals name="results_criteria_nights">
+        <item quantity="one">%1$d रात</item>
+        <item quantity="other">%1$d रातें</item>
+    </plurals>
+</resources>
