@@ -310,4 +310,31 @@ class SearchScreenTest {
         state = SearchUiState(today = TestToday, preferences = Preferences(budgetCategory = "low"), spendingStyleEnabled = false)
         compose.onNodeWithTag("search_budget_help").assertTextEquals(covers)
     }
+
+    @Test
+    fun `the budget field takes any integer, filters out a decimal point, and stays optional when blank`() {
+        show(SearchUiState(today = TestToday))
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_budget_help"))
+        // Any integer is accepted in full — no upper cap, no step snapping.
+        compose.onNodeWithText("Budget (USD)").performTextInput("1234567")
+        compose.waitForIdle()
+        assertEquals("1234567", (events.last() as SearchFormEvent.UpdateForm).form.budgetUsd)
+        // A decimal point is filtered out — integer only.
+        compose.onNodeWithText("Budget (USD)").performTextReplacement("12.34")
+        compose.waitForIdle()
+        assertEquals("1234", (events.last() as SearchFormEvent.UpdateForm).form.budgetUsd)
+        // Clearing it is allowed — the budget is optional.
+        compose.onNodeWithText("Budget (USD)").performTextReplacement("")
+        compose.waitForIdle()
+        assertEquals("", (events.last() as SearchFormEvent.UpdateForm).form.budgetUsd)
+    }
+
+    @Test
+    fun `trip pace sits below the carbon footprint dial`() {
+        show(SearchUiState(today = TestToday, carbonDialEnabled = true))
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_carbon_slider"))
+        val carbon = compose.onNodeWithTag("search_carbon_slider").fetchSemanticsNode().boundsInRoot
+        val pace = compose.onNodeWithText("Trip Pace").fetchSemanticsNode().boundsInRoot
+        assertTrue(pace.top > carbon.bottom)
+    }
 }
