@@ -102,7 +102,11 @@ private fun CriteriaValue(value: String) {
 
 /** A field group whose value is a chip row; nothing is shown when [items] is empty (optional fields). */
 @Composable
-private fun ChipGroup(@StringRes labelRes: Int, items: List<String>, chip: @Composable (String) -> Unit) {
+private fun ChipGroup(
+    @StringRes labelRes: Int,
+    items: List<String>,
+    chip: @Composable (String) -> Unit,
+) {
     if (items.isEmpty()) return
     CriteriaGroup(stringResource(labelRes)) { ChipRow { items.forEach { chip(it) } } }
 }
