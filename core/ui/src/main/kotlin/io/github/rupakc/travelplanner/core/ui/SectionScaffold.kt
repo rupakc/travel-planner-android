@@ -180,8 +180,9 @@ fun SectionScaffold(
 /**
  * A collapsible card that matches [SectionScaffold] for non-section content (the best-value,
  * budget and carbon extras on the Itinerary Studio tab): the same accent bar and title that
- * toggles collapse, with [content] shown only when [expanded]. No status indicator; the title
- * comes from the caller rather than a [SectionId].
+ * toggles collapse, with [content] shown only when [expanded]. The title comes from the caller
+ * rather than a [SectionId]. Pass [status] to show the same [SectionStatusIndicator] chip as an
+ * agent section card (e.g. a spinner while a Studio extra is still streaming); null shows none.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -193,6 +194,7 @@ fun CollapsibleCard(
     modifier: Modifier = Modifier,
     tid: String = "ui.collapsible_card_clickable",
     showSectionFooter: Boolean = false,
+    status: SectionStatus? = null,
     content: @Composable () -> Unit,
 ) {
     val stateText = stringResource(if (expanded) R.string.section_collapse else R.string.section_expand, title)
@@ -225,6 +227,10 @@ fun CollapsibleCard(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 Spacer(Modifier.width(TravelTheme.spacing.sm))
+                if (status != null) {
+                    SectionStatusIndicator(status)
+                    Spacer(Modifier.width(TravelTheme.spacing.sm))
+                }
                 Icon(
                     if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
