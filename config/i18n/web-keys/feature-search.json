@@ -169,7 +169,7 @@
     "search_nationality": "search:form.nationality",
     "search_nationality_placeholder": "search:form.nationalityPlaceholder",
     "search_one_way": "results:flights.oneWay",
-    "search_pace": "account:prefs.signal.pace",
+    "search_pace": "search:pace.label",
     "search_plan_this_trip": "misc:compare.planThis",
     "search_recent_again": "search:recent.searchAgain",
     "search_recent_again_passed": "search:recent.rerunPassedTitle",

@@ -15,7 +15,7 @@
     <!-- Fields -->
     <string name="search_from">From</string>
     <string name="search_to">To</string>
-    <string name="search_flying_from">Flying from</string>
+    <string name="search_flying_from">Flying From</string>
     <string name="search_city_or_airport">City or airport…</string>
     <string name="search_stopover_city">Stopover city…</string>
     <string name="search_stop_label">Stop %1$d — on the way</string>
@@ -43,10 +43,10 @@
     <string name="search_nationality">Nationality</string>
     <string name="search_nationality_placeholder">American, Indian…</string>
     <string name="search_budget">Budget (USD)</string>
-    <string name="search_budget_optional">Budget (USD, optional)</string>
+    <string name="search_budget_optional">Budget (USD, Optional)</string>
     <string name="search_usd_prefix">$</string>
     <string name="search_budget_placeholder">Optional</string>
-    <string name="search_budget_total_placeholder">Total trip budget</string>
+    <string name="search_budget_total_placeholder">Total Trip Budget</string>
     <string name="search_travelers">Travelers</string>
     <string name="search_travelers_edit">Change travelers and accessibility needs</string>
     <string name="search_adults">Adults</string>
@@ -59,7 +59,7 @@
     <string name="search_infants_sub">0–4</string>
     <string name="search_add_one">Add one: %1$s</string>
     <string name="search_remove_one">Remove one: %1$s</string>
-    <string name="search_accessibility_needs">Accessibility Needs</string>
+    <string name="search_accessibility_needs">Accessibility needs</string>
     <string name="search_access_wheelchair">♿ Wheelchair / Mobility aid</string>
     <string name="search_access_visual">👁️ Visual impairment</string>
     <string name="search_access_hearing">🦻 Hearing impairment</string>
