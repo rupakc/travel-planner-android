@@ -112,4 +112,9 @@
     <string name="transport_transfers_frequency">班次：</string>
     <string name="transport_transfers_how_to">方式：</string>
     <string name="transport_transfers_both_ways">往返同样适用：</string>
+    <string name="transport_transfers_sources">来源</string>
+    <string name="transport_transfers_contact">联系方式</string>
+    <string name="transport_transfers_website">网站</string>
+    <string name="transport_transfers_phone">电话：</string>
+    <string name="transport_transfers_email">邮箱：</string>
 </resources>

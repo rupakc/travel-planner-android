@@ -40,7 +40,9 @@ import io.github.rupakc.travelplanner.core.model.section.RentalCarItem
 import io.github.rupakc.travelplanner.core.model.section.RentalCars
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.Tipping
+import io.github.rupakc.travelplanner.core.model.section.TransferContact
 import io.github.rupakc.travelplanner.core.model.section.TransferOption
+import io.github.rupakc.travelplanner.core.model.section.TransferSource
 import io.github.rupakc.travelplanner.core.model.section.TransportOption
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
@@ -125,15 +127,20 @@ internal fun GettingAroundBody(
                 }
             }
         }
-        rental?.let { RentalCarsSubsection(it, onOpenLink) }
-        if (transfers.isNotEmpty()) AirportTransfersSubsection(transfers, onOpenLink)
+        rental?.let { RentalCarsSubsection(it, isSelected, onToggle, onOpenLink) }
+        if (transfers.isNotEmpty()) AirportTransfersSubsection(transfers, isSelected, onToggle, onOpenLink)
     }
 }
 
 // ---- Getting around v2: Rental Cars -------------------------------------------------------
 
 @Composable
-private fun RentalCarsSubsection(rental: RentalCars, onOpenLink: (String) -> Unit) {
+private fun RentalCarsSubsection(
+    rental: RentalCars,
+    isSelected: (PlanItem) -> Boolean,
+    onToggle: (PlanItem) -> Unit,
+    onOpenLink: (String) -> Unit,
+) {
     val accent = TravelTheme.sectionAccents[SectionId.GETTING_AROUND]
     val items = rental.items.filter { it.hasContent }
     Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
@@ -147,7 +154,7 @@ private fun RentalCarsSubsection(rental: RentalCars, onOpenLink: (String) -> Uni
             return@Column
         }
         if (items.isNotEmpty()) {
-            AdaptiveGrid(items) { item, cell -> RentalCarCard(item, accent, onOpenLink, cell) }
+            AdaptiveGrid(items) { item, cell -> RentalCarCard(item, accent, isSelected, onToggle, onOpenLink, cell) }
         }
         rental.notes?.takeIf { it.isNotBlank() }?.let {
             Callout("${stringResource(R.string.transport_rental_driving)} $it", tone = Tone.Info)
@@ -155,9 +162,25 @@ private fun RentalCarsSubsection(rental: RentalCars, onOpenLink: (String) -> Uni
     }
 }
 
+/**
+ * v2.1 mapping: a rental-car desk becomes a `getting_around` [TransportOption] so it can be added to My Plan
+ * through the EXISTING selection path (byte-identical wire schema; no new selection kind). `raw` stays
+ * [EmptyJsonObject], so only the typed fields set here serialize.
+ */
+private fun RentalCarItem.toTransportOption(): TransportOption =
+    TransportOption(name = name, type = "car_rental", scope = "rental", priceInfo = priceInfo, tips = tips, bookingUrl = bookingUrl)
+
 @Composable
-private fun RentalCarCard(item: RentalCarItem, accent: SectionAccent, onOpenLink: (String) -> Unit, modifier: Modifier) {
-    TpCard(modifier.fillMaxWidth(), accent = accent.bar) {
+private fun RentalCarCard(
+    item: RentalCarItem,
+    accent: SectionAccent,
+    isSelected: (PlanItem) -> Boolean,
+    onToggle: (PlanItem) -> Unit,
+    onOpenLink: (String) -> Unit,
+    modifier: Modifier,
+) {
+    val planItem = PlanItem.TransportItem(item.toTransportOption())
+    TpCard(modifier.fillMaxWidth(), selected = isSelected(planItem), accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
             Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md), verticalAlignment = Alignment.CenterVertically) {
                 TypeSquare(stringResource(R.string.transport_rental_tag), accent)
@@ -169,7 +192,10 @@ private fun RentalCarCard(item: RentalCarItem, accent: SectionAccent, onOpenLink
             item.tips?.takeIf {
                 it.isNotBlank()
             }?.let { Text(it, style = TravelTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = TravelTheme.colors.onSurfaceVariant) }
-            LinkButton(stringResource(R.string.transport_book), item.bookingUrl, onOpenLink)
+            LinkAndAddRow(
+                link = { LinkButton(stringResource(R.string.transport_book), item.bookingUrl, onOpenLink) },
+                add = { AddToPlanButton(isSelected(planItem), item.name.orEmpty(), { onToggle(planItem) }) },
+            )
         }
     }
 }
@@ -177,15 +203,24 @@ private fun RentalCarCard(item: RentalCarItem, accent: SectionAccent, onOpenLink
 // ---- Getting around v2: Airport transfers -------------------------------------------------
 
 @Composable
-private fun AirportTransfersSubsection(transfers: List<AirportTransfer>, onOpenLink: (String) -> Unit) {
+private fun AirportTransfersSubsection(
+    transfers: List<AirportTransfer>,
+    isSelected: (PlanItem) -> Boolean,
+    onToggle: (PlanItem) -> Unit,
+    onOpenLink: (String) -> Unit,
+) {
     val accent = TravelTheme.sectionAccents[SectionId.GETTING_AROUND]
     Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
         SubHeading(stringResource(R.string.transport_transfers_title))
         transfers.forEach { entry ->
+            // Airport-qualified label keeps option names unique across airports (selections dedupe by name).
+            val airportLabel = entry.airport?.takeIf { it.isNotBlank() } ?: entry.airportName?.takeIf { it.isNotBlank() }
             Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
                 entry.title?.let { SubHeading(it, color = accent.text) }
                 if (entry.options.isNotEmpty()) {
-                    AdaptiveGrid(entry.options) { option, cell -> TransferOptionCard(option, accent, onOpenLink, cell) }
+                    AdaptiveGrid(entry.options) { option, cell ->
+                        TransferOptionCard(option, airportLabel, accent, isSelected, onToggle, onOpenLink, cell)
+                    }
                 }
                 entry.notes?.takeIf { it.isNotBlank() }?.let {
                     Callout("${stringResource(R.string.transport_transfers_both_ways)} $it", tone = Tone.Info)
@@ -195,9 +230,37 @@ private fun AirportTransfersSubsection(transfers: List<AirportTransfer>, onOpenL
     }
 }
 
+/**
+ * v2.1 mapping: an airport-transfer option becomes a `getting_around` [TransportOption] (existing selection
+ * path; byte-identical wire schema). The name is airport-qualified ("{name} ({airportLabel})") so the same
+ * mode at different airports stays distinct under name-based dedupe.
+ */
+private fun TransferOption.toTransportOption(airportLabel: String?): TransportOption {
+    val qualifiedName = if (airportLabel.isNullOrBlank()) name.orEmpty() else "${name.orEmpty()} ($airportLabel)"
+    return TransportOption(
+        name = qualifiedName,
+        type = mode,
+        scope = "airport_transfer",
+        priceInfo = priceInfo,
+        operatingHours = hours,
+        tips = howTo,
+        bookingUrl = bookingUrl,
+    )
+}
+
 @Composable
-private fun TransferOptionCard(option: TransferOption, accent: SectionAccent, onOpenLink: (String) -> Unit, modifier: Modifier) {
-    TpCard(modifier.fillMaxWidth(), accent = accent.bar) {
+private fun TransferOptionCard(
+    option: TransferOption,
+    airportLabel: String?,
+    accent: SectionAccent,
+    isSelected: (PlanItem) -> Boolean,
+    onToggle: (PlanItem) -> Unit,
+    onOpenLink: (String) -> Unit,
+    modifier: Modifier,
+) {
+    val planOption = option.toTransportOption(airportLabel)
+    val planItem = PlanItem.TransportItem(planOption)
+    TpCard(modifier.fillMaxWidth(), selected = isSelected(planItem), accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
             Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md), verticalAlignment = Alignment.CenterVertically) {
                 TypeSquare(transferTag(option.mode), accent, describedBy = option.mode?.replace('_', ' '))
@@ -213,9 +276,50 @@ private fun TransferOptionCard(option: TransferOption, accent: SectionAccent, on
             LabeledLine(stringResource(R.string.transport_transfers_frequency), option.frequency)
             LabeledLine(stringResource(R.string.transport_hours), option.hours)
             LabeledLine(stringResource(R.string.transport_transfers_how_to), option.howTo)
-            LinkButton(stringResource(R.string.transport_book), option.bookingUrl, onOpenLink)
+            TransferSourcesRow(option.sources, onOpenLink)
+            TransferContactRow(option.contact, onOpenLink)
+            LinkAndAddRow(
+                link = { LinkButton(stringResource(R.string.transport_book), option.bookingUrl, onOpenLink) },
+                add = { AddToPlanButton(isSelected(planItem), planOption.name.orEmpty(), { onToggle(planItem) }) },
+            )
         }
     }
+}
+
+/**
+ * v2.1 grounded provenance for a transfer option's availability/schedule claim. Feature-detected: absent or
+ * non-http sources render nothing. Each source is a plain tappable link labelled by its publisher (or title).
+ */
+@Composable
+private fun TransferSourcesRow(sources: List<TransferSource>, onOpenLink: (String) -> Unit) {
+    val valid = sources.filter { safeHttpUrl(it.url) != null }
+    if (valid.isEmpty()) return
+    SubHeading(stringResource(R.string.transport_transfers_sources))
+    valid.forEach { source ->
+        val label =
+            source.publisher?.takeIf { it.isNotBlank() }
+                ?: source.title?.takeIf { it.isNotBlank() }
+                ?: source.url.orEmpty()
+        LinkButton(label, source.url, onOpenLink)
+    }
+}
+
+/**
+ * v2.1 grounded operator contact. Feature-detected: shows nothing unless at least one of website (http),
+ * phone or email is present. Website is a tappable link; phone/email are shown only when the backend grounded
+ * them (never fabricated).
+ */
+@Composable
+private fun TransferContactRow(contact: TransferContact?, onOpenLink: (String) -> Unit) {
+    if (contact == null) return
+    val website = safeHttpUrl(contact.website)
+    val phone = contact.phone?.takeIf { it.isNotBlank() }
+    val email = contact.email?.takeIf { it.isNotBlank() }
+    if (website == null && phone == null && email == null) return
+    SubHeading(stringResource(R.string.transport_transfers_contact))
+    if (website != null) LinkButton(stringResource(R.string.transport_transfers_website), website, onOpenLink)
+    LabeledLine(stringResource(R.string.transport_transfers_phone), phone)
+    LabeledLine(stringResource(R.string.transport_transfers_email), email)
 }
 
 /** The tinted rounded square that fronts a transport/rental/transfer card (web typeIcons square). */

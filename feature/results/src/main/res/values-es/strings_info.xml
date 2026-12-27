@@ -168,6 +168,11 @@
     <string name="transport_transfers_frequency">Frecuencia:</string>
     <string name="transport_transfers_how_to">Cómo:</string>
     <string name="transport_transfers_both_ways">Funciona en ambos sentidos:</string>
+    <string name="transport_transfers_sources">Fuentes</string>
+    <string name="transport_transfers_contact">Contacto</string>
+    <string name="transport_transfers_website">Sitio web</string>
+    <string name="transport_transfers_phone">Teléfono:</string>
+    <string name="transport_transfers_email">Correo electrónico:</string>
 
     <string name="forex_unavailable">Información de divisas no disponible: consulta xe.com para tipos en directo</string>
     <string name="forex_your_currency">Tu moneda</string>

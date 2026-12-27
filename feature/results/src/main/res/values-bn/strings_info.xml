@@ -113,4 +113,9 @@
     <string name="transport_transfers_frequency">ফ্রিকোয়েন্সি:</string>
     <string name="transport_transfers_how_to">কীভাবে:</string>
     <string name="transport_transfers_both_ways">উভয় দিকেই চলে:</string>
+    <string name="transport_transfers_sources">সূত্র</string>
+    <string name="transport_transfers_contact">যোগাযোগ</string>
+    <string name="transport_transfers_website">ওয়েবসাইট</string>
+    <string name="transport_transfers_phone">ফোন:</string>
+    <string name="transport_transfers_email">ইমেল:</string>
 </resources>

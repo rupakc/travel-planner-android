@@ -179,6 +179,11 @@
     <string name="transport_transfers_frequency">Frequency:</string>
     <string name="transport_transfers_how_to">How to:</string>
     <string name="transport_transfers_both_ways">Runs both ways:</string>
+    <string name="transport_transfers_sources">Sources</string>
+    <string name="transport_transfers_contact">Contact</string>
+    <string name="transport_transfers_website">Website</string>
+    <string name="transport_transfers_phone">Phone:</string>
+    <string name="transport_transfers_email">Email:</string>
 
     <!-- Forex -->
     <string name="forex_unavailable">Currency info unavailable — check xe.com for live rates</string>

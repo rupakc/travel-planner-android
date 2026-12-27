@@ -96,4 +96,59 @@ class GettingAroundV2DecodeTest {
         assertTrue(data.rentalCars?.items.isNullOrEmpty())
         assertTrue(data.airportTransfers.isEmpty())
     }
+
+    // --- v2.1: airport-transfer grounded sources + contact -------------------------------------
+
+    @Test
+    fun `airport transfer options decode grounded sources and contact`() {
+        val data =
+            ga(
+                """
+                {"airport_transfers":[
+                   {"airport":"CDG","airport_name":"Paris Charles de Gaulle",
+                    "options":[{"mode":"train","name":"RER B","price_info":"≈€11.80",
+                                "sources":[
+                                  {"title":"RER B timetable","url":"https://www.ratp.fr/en/rer-b","publisher":"RATP","as_of":"2026-01"},
+                                  {"title":"Schedule","url":"https://www.transilien.com","publisher":"Transilien"}],
+                                "contact":{"website":"https://www.ratp.fr","phone":"+33 1 23 45 67 89","email":"info@ratp.fr"}}]}]}
+                """.trimIndent(),
+            )
+        val opt = data.airportTransfers.single().options.single()
+        assertEquals(listOf("RATP", "Transilien"), opt.sources.map { it.publisher })
+        assertEquals("https://www.ratp.fr/en/rer-b", opt.sources.first().url)
+        assertEquals("RER B timetable", opt.sources.first().title)
+        assertEquals("2026-01", opt.sources.first().asOf)
+        assertNull(opt.sources[1].asOf)
+        assertEquals("https://www.ratp.fr", opt.contact?.website)
+        assertEquals("+33 1 23 45 67 89", opt.contact?.phone)
+        assertEquals("info@ratp.fr", opt.contact?.email)
+    }
+
+    @Test
+    fun `an older transfer option without sources or contact decodes to empty and null`() {
+        val data = ga("""{"airport_transfers":[{"airport":"ORY","options":[{"mode":"bus","name":"Orlybus","price_info":"≈€11.50"}]}]}""")
+        val opt = data.airportTransfers.single().options.single()
+        assertTrue(opt.sources.isEmpty())
+        assertNull(opt.contact)
+    }
+
+    @Test
+    fun `malformed transfer sources are skipped and odd contact fields coerce to null`() {
+        val data =
+            ga(
+                """
+                {"airport_transfers":[{"airport":"LHR","options":[
+                   {"mode":"train","name":"Elizabeth line",
+                    "sources":["bad",null,{"title":"TfL","url":"https://tfl.gov.uk"}],
+                    "contact":{"website":"https://tfl.gov.uk","phone":{"nested":true},"email":["x"]}}]}]}
+                """.trimIndent(),
+            )
+        val opt = data.airportTransfers.single().options.single()
+        // Non-object source entries dropped; the valid one survives.
+        assertEquals(listOf("TfL"), opt.sources.map { it.title })
+        assertEquals("https://tfl.gov.uk", opt.contact?.website)
+        // Object/array phone & email coerce to null (never fabricated, never thrown).
+        assertNull(opt.contact?.phone)
+        assertNull(opt.contact?.email)
+    }
 }
