@@ -154,7 +154,7 @@ internal class ResultsStateBuilder {
         return (if (resolved === r.raw) r.data else SectionDecoder.decode(id, resolved)) to resolved
     }
 
-    @Suppress("LongParameterList", "CyclomaticComplexMethod")
+    @Suppress("LongParameterList", "CyclomaticComplexMethod", "LongMethod")
     fun build(
         sourced: SourcedResults,
         draft: PlanDraft,

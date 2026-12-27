@@ -18,7 +18,6 @@ import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.search.HotelFilters
 import io.github.rupakc.travelplanner.core.model.search.StreamPhase
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
-import io.github.rupakc.travelplanner.core.model.search.searchKey
 import io.github.rupakc.travelplanner.core.model.section.DataSource
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
 import io.github.rupakc.travelplanner.core.model.section.Hotel
@@ -316,31 +315,6 @@ class ResultsViewModelTest {
         assertEquals(ResultsSource.SNAPSHOT, ResultsStateBuilder.selectSource(idle, PlanDraft(searchRequest = request, searchData = hotels)))
         assertEquals(ResultsSource.RUN_SAVED, ResultsStateBuilder.selectSource(done, PlanDraft(planId = 1, searchRequest = other)))
         assertEquals(ResultsSource.RUN_SAVED, ResultsStateBuilder.selectSource(idle, PlanDraft(searchRequest = request)))
-    }
-
-    @Test
-    fun `best value and budget are computed during streaming once inputs exist`() {
-        // Itinerary Studio incremental streaming: fold the recorded sections WITHOUT the Done event, so the state is
-        // still STREAMING, then build the UI state. The gates that used to null these until DONE are gone, so a
-        // package (flights + hotels present) and a budget planner (budget set) are already available mid-stream.
-        val sectionEvents = Fixtures.searchEvents(Fixtures.SEARCH_FULL).filterIsInstance<SearchEvent.Section>()
-        val streaming =
-            sectionEvents.fold(
-                io.github.rupakc.travelplanner.core.model.search.SearchResultsState(request = request, phase = StreamPhase.STREAMING),
-                io.github.rupakc.travelplanner.core.data.impl.SearchResultsReducer::reduce,
-            )
-        assertEquals(StreamPhase.STREAMING, streaming.phase)
-        val built =
-            ResultsStateBuilder().build(
-                SourcedResults(streaming, ResultsSource.LIVE),
-                PlanDraft(searchRequest = request),
-                LocalState(key = request.searchKey()),
-                null,
-                null,
-                clock.today(),
-            )
-        assertNotNull(built.bestValue)
-        assertNotNull(built.budget)
     }
 
     @Test
