@@ -106,12 +106,13 @@
     <string name="sim_wifi_coverage">Cobertura:</string>
     <string name="sim_wifi_device">Dispositivo:</string>
     <string name="sim_wifi_book">Reservar dispositivo</string>
-    <string name="sim_starlink_title">Starlink</string>
+    <string name="sim_starlink_title">Internet satelital Starlink</string>
     <string name="sim_starlink_available">Disponible</string>
     <string name="sim_starlink_unavailable">No disponible</string>
     <string name="sim_starlink_unknown">Cobertura sin confirmar</string>
     <string name="sim_starlink_service">Servicio:</string>
     <string name="sim_starlink_as_of">Cobertura a fecha de %1$s</string>
+    <string name="sim_sources">Fuentes</string>
 
     <string name="tips_empty">Aún no hay consejos de viaje</string>
     <string name="tips_other">Otros</string>

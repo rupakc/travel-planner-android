@@ -104,6 +104,11 @@ data class PortableWifiItem(
     val tips: LenientString = null,
     /** Informational location tags (precise places this option applies), rendered as place chips. */
     val locations: LenientStringList = emptyList(),
+    /**
+     * SIM v2 (sources) — grounded provenance for this option (official provider page etc.), shown as
+     * tappable http/https links. Empty on older backends; malformed entries are skipped.
+     */
+    @Serializable(with = SimSourceListSerializer::class) val sources: List<SimSource> = emptyList(),
 ) {
     val hasContent: Boolean
         get() =
@@ -126,12 +131,33 @@ data class Starlink(
     val notes: LenientString = null,
     /** The as-of year of the coverage claim (coverage changes). */
     @SerialName("as_of") val asOf: LenientString = null,
+    /**
+     * SIM v2 (sources) — grounded provenance for the availability/coverage claim (e.g. the Starlink
+     * availability/coverage map), shown as tappable http/https links. Empty on older backends.
+     */
+    @Serializable(with = SimSourceListSerializer::class) val sources: List<SimSource> = emptyList(),
 ) {
     val hasContent: Boolean
         get() =
             available != null || !service.isNullOrBlank() || locations.isNotEmpty() ||
                 !notes.isNullOrBlank() || !asOf.isNullOrBlank()
 }
+
+/**
+ * SIM v2 — a grounded source behind a connectivity claim (a portable-WiFi option or the Starlink block),
+ * shown as a tappable http/https link. Mirrors the transfer/layover source shape ({title,url,publisher,as_of})
+ * on the wire, kept SIM-local so this module does not couple connectivity to the transfer models. Additive and
+ * optional: absent on older backends; the UI drops any entry whose [url] is not http(s).
+ */
+@Serializable
+data class SimSource(
+    val title: String? = null,
+    val url: String? = null,
+    val publisher: LenientString = null,
+    @SerialName("as_of") val asOf: LenientString = null,
+)
+
+object SimSourceListSerializer : TolerantListSerializer<SimSource>(SimSource.serializer())
 
 @Serializable
 data class SimPlan(

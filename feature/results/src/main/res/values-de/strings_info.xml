@@ -94,12 +94,13 @@
     <string name="sim_wifi_coverage">Abdeckung:</string>
     <string name="sim_wifi_device">Gerät:</string>
     <string name="sim_wifi_book">Gerät buchen</string>
-    <string name="sim_starlink_title">Starlink</string>
+    <string name="sim_starlink_title">Starlink Satelliten-Internet</string>
     <string name="sim_starlink_available">Verfügbar</string>
     <string name="sim_starlink_unavailable">Nicht verfügbar</string>
     <string name="sim_starlink_unknown">Abdeckung unbestätigt</string>
     <string name="sim_starlink_service">Dienst:</string>
     <string name="sim_starlink_as_of">Abdeckung Stand %1$s</string>
+    <string name="sim_sources">Quellen</string>
     <!-- Getting around v2: Rental cars + Airport transfers -->
     <string name="transport_book">Buchen</string>
     <string name="transport_rental_title">Mietwagen</string>

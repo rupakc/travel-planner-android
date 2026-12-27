@@ -2,6 +2,8 @@
 
 > **Project constitution — read first, every time:** [`CONSTITUTION.md`](CONSTITUTION.md) holds the standing principles for all work on this project (North Star, mission, delight/wow factor, self-review for robust & future-proof work, never-invent-data, Android↔web parity, rigour & testing). It takes precedence and applies to every change.
 
+> **Owner standing authorization (2026-12-27):** Claude may merge a Claude-opened PR to `main` once its CI is green and it passes this constitution's quality bar (never-invent-data, Android↔web parity, tests), without asking for per-merge permission — even though merging to `main` publishes a public APK release. This removes the approval step, not the verification step: Claude still confirms CI is green and the change is reviewed before merging. Applies to both Voyager repos (`travel-planner` and `travel-planner-android`).
+
 Native Android companion (Kotlin, Jetpack Compose, Material 3) to the travel-planner web app. Same backend, account and plans. MIT.
 The backend lives in `~/travel-planner` (read-only reference: `CLAUDE.md`, `docs/API-Reference.md`, `frontend/src/`). Production is decommissioned; the backend runs locally on port 8001.
 

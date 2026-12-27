@@ -29,10 +29,14 @@ class SimConnectivityDecodeTest {
                      "price_info":"≈¥900/day","coverage":"nationwide 4G/5G",
                      "device":"pocket router, up to 10 devices, ~8h battery",
                      "booking_url":"https://ninjawifi.example/book","tips":"reserve online",
-                     "locations":["Japan"]}],
+                     "locations":["Japan"],
+                     "sources":[{"title":"NINJA WiFi rentals","url":"https://ninjawifi.example",
+                       "publisher":"NINJA WiFi","as_of":"2026"}]}],
                    "notes":"Pocket WiFi suits groups."},
                  "starlink":{"available":true,"service":"Roam","locations":["Japan"],
-                   "notes":"Needs a dish + active subscription.","as_of":"2026"}}
+                   "notes":"Needs a dish + active subscription.","as_of":"2026",
+                   "sources":[{"title":"Starlink availability map","url":"https://www.starlink.com/map",
+                     "publisher":"Starlink","as_of":"2026"}]}}
                 """.trimIndent(),
             )
         // Existing plans still decode.
@@ -52,6 +56,11 @@ class SimConnectivityDecodeTest {
         assertEquals(listOf("Japan"), item.locations)
         assertTrue(item.hasContent)
         assertEquals("Pocket WiFi suits groups.", wifi.notes)
+        // SIM v2 (sources): grounded provenance decodes on a portable-wifi item.
+        assertEquals(1, item.sources.size)
+        assertEquals("https://ninjawifi.example", item.sources.first().url)
+        assertEquals("NINJA WiFi", item.sources.first().publisher)
+        assertEquals("2026", item.sources.first().asOf)
 
         val sl = data.starlink!!
         assertEquals(true, sl.available)
@@ -59,6 +68,32 @@ class SimConnectivityDecodeTest {
         assertEquals(listOf("Japan"), sl.locations)
         assertEquals("2026", sl.asOf)
         assertTrue(sl.hasContent)
+        // SIM v2 (sources): grounded provenance decodes on the starlink block.
+        assertEquals(1, sl.sources.size)
+        assertEquals("https://www.starlink.com/map", sl.sources.first().url)
+        assertEquals("Starlink", sl.sources.first().publisher)
+    }
+
+    @Test
+    fun `sources are absent-safe and a non-array value is tolerated as empty`() {
+        // Absent `sources` decodes to an empty list (older payloads), never null.
+        val absent = sim("""{"plans":[],"portable_wifi":{"items":[{"name":"Router"}]},"starlink":{"available":true}}""")
+        assertTrue(absent.portableWifi!!.items.first().sources.isEmpty())
+        assertTrue(absent.starlink!!.sources.isEmpty())
+
+        // A list decodes as-is; a stray non-array value is tolerated (empty list) rather than dropping the item
+        // (TolerantListSerializer: a non-array value → emptyList, a malformed element inside an array is skipped).
+        val lenient =
+            sim(
+                """{"plans":[],"portable_wifi":{"items":[
+                   {"name":"Router A","sources":{"url":"https://a.example","publisher":"A"}},
+                   {"name":"Router B","sources":[{"url":"https://b.example"},{"url":"https://c.example"}]}]}}""",
+            )
+        val items = lenient.portableWifi!!.items
+        assertEquals("Router A", items[0].name)
+        assertTrue(items[0].sources.isEmpty())
+        assertEquals(2, items[1].sources.size)
+        assertEquals(listOf("https://b.example", "https://c.example"), items[1].sources.map { it.url })
     }
 
     @Test

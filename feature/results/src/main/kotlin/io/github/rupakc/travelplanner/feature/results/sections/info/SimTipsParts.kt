@@ -39,9 +39,11 @@ import io.github.rupakc.travelplanner.core.model.section.PortableWifiItem
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.SimPlan
+import io.github.rupakc.travelplanner.core.model.section.SimSource
 import io.github.rupakc.travelplanner.core.model.section.Starlink
 import io.github.rupakc.travelplanner.core.model.section.Tip
 import io.github.rupakc.travelplanner.core.model.section.TipsData
+import io.github.rupakc.travelplanner.core.model.section.TransportOption
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.PriceText
@@ -80,8 +82,8 @@ internal fun SimBody(
                 SimCard(plan, isSelected(item), { onToggle(item) }, onOpenLink, cell)
             }
         }
-        wifi?.let { PortableWifiBlock(it, onOpenLink) }
-        starlink?.let { StarlinkBlock(it) }
+        wifi?.let { PortableWifiBlock(it, isSelected, onToggle, onOpenLink) }
+        starlink?.let { StarlinkBlock(it, isSelected, onToggle, onOpenLink) }
     }
 }
 
@@ -104,19 +106,40 @@ internal enum class WifiType(val tone: Tone, val label: Int) {
 }
 
 @Composable
-private fun PortableWifiBlock(wifi: PortableWifi, onOpenLink: (String) -> Unit) {
+private fun PortableWifiBlock(
+    wifi: PortableWifi,
+    isSelected: (PlanItem) -> Boolean,
+    onToggle: (PlanItem) -> Unit,
+    onOpenLink: (String) -> Unit,
+) {
     Column(Modifier.testTag("sim_portable_wifi"), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         SubHeading(stringResource(R.string.sim_portable_wifi_title))
         if (wifi.items.isNotEmpty()) {
-            AdaptiveGrid(wifi.items) { item, cell -> PortableWifiCard(item, onOpenLink, cell) }
+            AdaptiveGrid(wifi.items) { item, cell -> PortableWifiCard(item, isSelected, onToggle, onOpenLink, cell) }
         }
         wifi.notes?.takeIf { it.isNotBlank() }?.let { Callout(it, tone = Tone.Info) }
     }
 }
 
+/**
+ * SIM v2.1 mapping: a portable-WiFi option becomes a `getting_around` [TransportOption] so it can be added to My
+ * Plan through the EXISTING selection path (byte-identical wire schema; no new selection kind, `selections.sim`
+ * untouched). `raw` stays [EmptyJsonObject], so only the typed fields set here serialize.
+ */
+private fun PortableWifiItem.toTransportOption(): TransportOption =
+    TransportOption(name = name, type = "pocket_wifi", scope = "portable_wifi", priceInfo = priceInfo, tips = tips, bookingUrl = bookingUrl)
+
 @Composable
-private fun PortableWifiCard(item: PortableWifiItem, onOpenLink: (String) -> Unit, modifier: Modifier) {
-    TpCard(modifier.fillMaxWidth()) {
+private fun PortableWifiCard(
+    item: PortableWifiItem,
+    isSelected: (PlanItem) -> Boolean,
+    onToggle: (PlanItem) -> Unit,
+    onOpenLink: (String) -> Unit,
+    modifier: Modifier,
+) {
+    val accent = TravelTheme.sectionAccents[SectionId.SIM]
+    val planItem = PlanItem.TransportItem(item.toTransportOption())
+    TpCard(modifier.fillMaxWidth(), selected = isSelected(planItem), accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Text(item.name.orEmpty(), style = TravelTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -130,15 +153,56 @@ private fun PortableWifiCard(item: PortableWifiItem, onOpenLink: (String) -> Uni
                 Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
             }
             LocationTags(item.locations)
-            LinkButton(stringResource(R.string.sim_wifi_book), item.bookingUrl, onOpenLink)
+            SimSourcesRow(item.sources, onOpenLink)
+            LinkAndAddRow(
+                link = { LinkButton(stringResource(R.string.sim_wifi_book), item.bookingUrl, onOpenLink) },
+                add = { AddToPlanButton(isSelected(planItem), item.name.orEmpty(), { onToggle(planItem) }) },
+            )
         }
+    }
+}
+
+/**
+ * SIM v2 (sources) — grounded provenance for a connectivity card's claim. Feature-detected: absent or non-http
+ * sources render nothing. Each source is a plain tappable link labelled by its publisher (or title, then url).
+ */
+@Composable
+private fun SimSourcesRow(sources: List<SimSource>, onOpenLink: (String) -> Unit) {
+    val valid = sources.filter { safeHttpUrl(it.url) != null }
+    if (valid.isEmpty()) return
+    SubHeading(stringResource(R.string.sim_sources))
+    valid.forEach { source ->
+        val label =
+            source.publisher?.takeIf { it.isNotBlank() }
+                ?: source.title?.takeIf { it.isNotBlank() }
+                ?: source.url.orEmpty()
+        LinkButton(label, source.url, onOpenLink)
     }
 }
 
 // ---- SIM v2: Starlink -----------------------------------------------------------------------
 
+/**
+ * SIM v2.1 mapping: Starlink becomes a `getting_around` [TransportOption] (existing selection path; byte-identical
+ * wire schema). Only ever built when [Starlink.available] is `true` — adding an unavailable/unknown service to a
+ * plan would be dishonest. The plan name is the stable English product name (NOT the localized title) so a plan
+ * round-trips byte-identically with the web; [service] qualifies it when present.
+ */
+private fun Starlink.toTransportOption(): TransportOption =
+    TransportOption(
+        name = "Starlink Satellite Internet" + (service?.trim()?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
+        type = "satellite_internet",
+        scope = "starlink",
+        tips = notes,
+    )
+
 @Composable
-private fun StarlinkBlock(sl: Starlink) {
+private fun StarlinkBlock(
+    sl: Starlink,
+    isSelected: (PlanItem) -> Boolean,
+    onToggle: (PlanItem) -> Unit,
+    onOpenLink: (String) -> Unit,
+) {
     // Honest availability status: true / false / null (null = coverage could not be determined).
     val (statusLabel, statusTone) =
         when (sl.available) {
@@ -146,9 +210,13 @@ private fun StarlinkBlock(sl: Starlink) {
             false -> R.string.sim_starlink_unavailable to Tone.Neutral
             null -> R.string.sim_starlink_unknown to Tone.Warning
         }
+    val accent = TravelTheme.sectionAccents[SectionId.SIM]
+    // +Add only when Starlink is genuinely available (never for a false/unknown coverage claim).
+    val option = sl.takeIf { it.available == true }?.toTransportOption()
+    val planItem = option?.let { PlanItem.TransportItem(it) }
     Column(Modifier.testTag("sim_starlink"), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
         SubHeading(stringResource(R.string.sim_starlink_title))
-        TpCard(Modifier.fillMaxWidth()) {
+        TpCard(Modifier.fillMaxWidth(), selected = planItem?.let { isSelected(it) } == true, accent = accent.bar) {
             Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
@@ -162,6 +230,13 @@ private fun StarlinkBlock(sl: Starlink) {
                 LocationTags(sl.locations)
                 sl.notes?.takeIf { it.isNotBlank() }?.let {
                     Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+                }
+                SimSourcesRow(sl.sources, onOpenLink)
+                if (option != null && planItem != null) {
+                    LinkAndAddRow(
+                        link = {},
+                        add = { AddToPlanButton(isSelected(planItem), option.name.orEmpty(), { onToggle(planItem) }) },
+                    )
                 }
             }
         }
@@ -397,6 +472,7 @@ private val previewSim =
                             device = "pocket router, up to 10 devices, ~8h battery",
                             tips = "Reserve online, collect at the airport counter.",
                             locations = listOf("Portugal"),
+                            sources = listOf(SimSource(title = "Vodafone travel", url = "https://www.vodafone.pt", publisher = "Vodafone", asOf = "2026")),
                         ),
                     ),
                 notes = "Pocket WiFi suits groups; one device covers several phones.",
@@ -408,6 +484,7 @@ private val previewSim =
                 locations = listOf("Portugal"),
                 notes = "Needs a dish + active subscription; best for remote/rural stays. Not a substitute for a local SIM in cities.",
                 asOf = "2026",
+                sources = listOf(SimSource(title = "Starlink availability map", url = "https://www.starlink.com/map", publisher = "Starlink", asOf = "2026")),
             ),
     )
 

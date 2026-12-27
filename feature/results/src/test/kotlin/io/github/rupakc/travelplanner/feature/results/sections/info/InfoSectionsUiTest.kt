@@ -39,6 +39,7 @@ import io.github.rupakc.travelplanner.core.model.section.RentalCarItem
 import io.github.rupakc.travelplanner.core.model.section.RentalCars
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SimData
+import io.github.rupakc.travelplanner.core.model.section.SimSource
 import io.github.rupakc.travelplanner.core.model.section.Starlink
 import io.github.rupakc.travelplanner.core.model.section.Tip
 import io.github.rupakc.travelplanner.core.model.section.TipsData
@@ -317,12 +318,12 @@ class InfoSectionsUiTest {
             )
         show { SimSectionContent(data, FakeSectionActions()) }
         // Portable WiFi block with its details.
-        compose.onNodeWithText("Portable WiFi & pocket routers").performScrollTo().assertExists()
+        compose.onNodeWithText("Portable WiFi & Pocket Routers").performScrollTo().assertExists()
         compose.onNodeWithText("NINJA WiFi").performScrollTo().assertExists()
         compose.onNodeWithText("≈¥900/day").performScrollTo().assertExists()
         compose.onNodeWithText("Rental").performScrollTo().assertExists()
         // Starlink block: an availability line, the service, the as-of label and notes.
-        compose.onNodeWithText("Starlink").performScrollTo().assertExists()
+        compose.onNodeWithText("Starlink Satellite Internet").performScrollTo().assertExists()
         compose.onNodeWithText("Available").performScrollTo().assertExists()
         compose.onNodeWithText("Coverage as of 2026").performScrollTo().assertExists()
         compose.onNodeWithText("Needs a dish + active subscription.").performScrollTo().assertExists()
@@ -361,8 +362,97 @@ class InfoSectionsUiTest {
         // Empty connectivity objects collapse back to the empty state.
         show { SimSectionContent(SimData(portableWifi = PortableWifi(), starlink = Starlink()), FakeSectionActions()) }
         compose.onNodeWithText("No SIM plans found — check local carriers on arrival").assertExists()
-        compose.onNodeWithText("Portable WiFi & pocket routers").assertDoesNotExist()
-        compose.onNodeWithText("Starlink").assertDoesNotExist()
+        compose.onNodeWithText("Portable WiFi & Pocket Routers").assertDoesNotExist()
+        compose.onNodeWithText("Starlink Satellite Internet").assertDoesNotExist()
+    }
+
+    @Test
+    fun `sim v2_1 portable-wifi and starlink cards add the mapped transport option to the plan`() {
+        val actions = FakeSectionActions()
+        val data =
+            SimData(
+                portableWifi =
+                    PortableWifi(
+                        available = true,
+                        items =
+                            listOf(
+                                PortableWifiItem(
+                                    name = "NINJA WiFi",
+                                    type = "rental",
+                                    priceInfo = "≈¥900/day",
+                                    tips = "Reserve online",
+                                    bookingUrl = "https://ninjawifi.example/book",
+                                ),
+                            ),
+                    ),
+                starlink = Starlink(available = true, service = "Roam", notes = "Needs a dish + active subscription.", asOf = "2026"),
+            )
+        show { SimSectionContent(data, actions) }
+        compose.onNodeWithContentDescription("Add NINJA WiFi to My Plan").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Add Starlink Satellite Internet (Roam) to My Plan").performScrollTo().performClick()
+        val added = actions.value.gettingAround
+        // Portable WiFi mapping: type=pocket_wifi, scope=portable_wifi, price/tips/booking carried through; sim selection untouched.
+        val ninja = added.single { it.name == "NINJA WiFi" }
+        assertEquals("pocket_wifi", ninja.type)
+        assertEquals("portable_wifi", ninja.scope)
+        assertEquals("≈¥900/day", ninja.priceInfo)
+        assertEquals("Reserve online", ninja.tips)
+        assertEquals("https://ninjawifi.example/book", ninja.bookingUrl)
+        // Starlink mapping: English product name (+ service), type=satellite_internet, scope=starlink, notes→tips, no booking url.
+        val starlink = added.single { it.scope == "starlink" }
+        assertEquals("Starlink Satellite Internet (Roam)", starlink.name)
+        assertEquals("satellite_internet", starlink.type)
+        assertEquals("Needs a dish + active subscription.", starlink.tips)
+        assertNull(starlink.bookingUrl)
+        assertNull(actions.value.sim)
+    }
+
+    @Test
+    fun `sim v2_1 starlink add is hidden unless coverage is genuinely available`() {
+        // false: an unavailable service is never addable to a plan.
+        show { SimSectionContent(SimData(starlink = Starlink(available = false, asOf = "2026")), FakeSectionActions()) }
+        compose.onNodeWithContentDescription("Add Starlink Satellite Internet to My Plan").assertDoesNotExist()
+        // null (coverage unconfirmed): still not addable (honest uncertainty, never a guessed selection).
+        show { SimSectionContent(SimData(starlink = Starlink(available = null, asOf = "2026")), FakeSectionActions()) }
+        compose.onNodeWithContentDescription("Add Starlink Satellite Internet to My Plan").assertDoesNotExist()
+    }
+
+    @Test
+    fun `sim v2 connectivity cards render grounded sources and open them`() {
+        val actions = FakeSectionActions()
+        val data =
+            SimData(
+                portableWifi =
+                    PortableWifi(
+                        available = true,
+                        items =
+                            listOf(
+                                PortableWifiItem(
+                                    name = "NINJA WiFi",
+                                    sources =
+                                        listOf(
+                                            SimSource(title = "NINJA WiFi rentals", url = "https://ninjawifi.example", publisher = "NINJA WiFi"),
+                                            SimSource(title = "not a link", url = "ftp://bad.example", publisher = "Nope"),
+                                        ),
+                                ),
+                            ),
+                    ),
+                starlink =
+                    Starlink(
+                        available = true,
+                        asOf = "2026",
+                        sources = listOf(SimSource(title = "Starlink map", url = "https://www.starlink.com/map", publisher = "Starlink")),
+                    ),
+            )
+        show { SimSectionContent(data, actions) }
+        // A "Sources" heading renders on each connectivity card that has at least one clean http(s) source.
+        compose.onAllNodesWithText("Sources").fetchSemanticsNodes().let { assertEquals(2, it.size) }
+        // The Starlink source (publisher label) is tappable and opens its clean https url.
+        compose.onNodeWithText("Starlink").performScrollTo().performClick()
+        // The non-http source is dropped (never shown, never opened); only the clean https sources are tappable.
+        compose.onNodeWithText("ftp://bad.example").assertDoesNotExist()
+        compose.onNodeWithText("Nope").assertDoesNotExist()
+        assertEquals(listOf("https://www.starlink.com/map"), actions.opened)
     }
 
     @Test

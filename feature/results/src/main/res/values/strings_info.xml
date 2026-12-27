@@ -107,19 +107,20 @@
     </plurals>
     <string name="sim_get_plan">Get Plan</string>
     <!-- SIM v2: portable WiFi / pocket routers + Starlink -->
-    <string name="sim_portable_wifi_title">Portable WiFi &amp; pocket routers</string>
+    <string name="sim_portable_wifi_title">Portable WiFi &amp; Pocket Routers</string>
     <string name="sim_wifi_rental">Rental</string>
     <string name="sim_wifi_purchase">Buy</string>
     <string name="sim_wifi_where">Where:</string>
     <string name="sim_wifi_coverage">Coverage:</string>
     <string name="sim_wifi_device">Device:</string>
     <string name="sim_wifi_book">Book device</string>
-    <string name="sim_starlink_title">Starlink</string>
+    <string name="sim_starlink_title">Starlink Satellite Internet</string>
     <string name="sim_starlink_available">Available</string>
     <string name="sim_starlink_unavailable">Not available</string>
     <string name="sim_starlink_unknown">Coverage unconfirmed</string>
     <string name="sim_starlink_service">Service:</string>
     <string name="sim_starlink_as_of">Coverage as of %1$s</string>
+    <string name="sim_sources">Sources</string>
 
     <!-- Tips -->
     <string name="tips_empty">No travel tips available yet</string>
