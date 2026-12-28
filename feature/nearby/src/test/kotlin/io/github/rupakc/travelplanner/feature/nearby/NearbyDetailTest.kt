@@ -80,7 +80,8 @@ class NearbyDetailTest {
 
     @Test
     fun `a bare card keeps the sheet clean - no facts, no duplicate why`() {
-        val content = nearbyDetailContent(NearbyCard(key = "eat-1", name = "Quiet spot", summary = "A calm corner."), labels, NearbyFactValues())
+        val content =
+            nearbyDetailContent(NearbyCard(key = "eat-1", name = "Quiet spot", summary = "A calm corner.", mapsUri = null), labels, NearbyFactValues())
         assertTrue(content.rows.none { it is NearbyDetailRow.Facts })
         assertEquals("A calm corner.", content.rows.filterIsInstance<NearbyDetailRow.Paragraph>().single { it.title == "About" }.text)
         assertTrue(content.rows.none { it is NearbyDetailRow.Paragraph && it.title == "Why go" })
@@ -93,6 +94,8 @@ class NearbyDetailTest {
             NearbyCard(
                 key = "see-2",
                 name = "Busy place",
+                summary = null,
+                mapsUri = null,
                 reviews = (1..5).map { NearbyReviewUi("Review $it", null, null) },
             )
         val texts = nearbyDetailRows(card, labels, NearbyFactValues()).filterIsInstance<NearbyDetailRow.Paragraph>().map { it.text }
