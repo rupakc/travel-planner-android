@@ -46,7 +46,11 @@ jobs:
           # stored as this secret authenticates the cross-repo checkout.
           token: ${{ secrets.WEB_SYNC_TOKEN }}
           path: .web-source
-          persist-credentials: false
+          # Keep the token in .web-source/.git so the partial-clone (blob:none,
+          # from sparse-checkout) can lazily fetch blobs during check-web-sync.sh
+          # (`git archive`). Without it those on-demand promisor fetches fail to
+          # authenticate against the private repo. The runner is ephemeral.
+          persist-credentials: true
           sparse-checkout: |
             frontend/design/tokens.json
             frontend/src/i18n/locales
