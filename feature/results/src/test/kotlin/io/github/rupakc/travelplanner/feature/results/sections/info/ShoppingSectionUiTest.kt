@@ -103,7 +103,9 @@ class ShoppingSectionUiTest {
         compose.waitForIdle()
         // "Where to buy" is the detail-sheet row title (never shown on the card), proving the sheet opened.
         compose.onNodeWithText("Where to buy").assertExists()
-        compose.onNodeWithText("Café-Konditorei Fürst", substring = true).assertExists()
+        // The bulleted form is unique to the sheet's Bullets row; the card shows the same shop as a plain
+        // "where to buy" chip (no "• " prefix), so matching the bullet avoids an ambiguous two-node match.
+        compose.onNodeWithText("• Café-Konditorei Fürst", substring = true).assertExists()
     }
 
     @Test
