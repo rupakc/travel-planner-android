@@ -71,9 +71,13 @@ enum class ItemHeroCategory {
         get() =
             when (this) {
                 Hotel -> "hotels"
+
                 Activity -> "activities"
+
                 Place -> "places_to_see"
+
                 Event -> "events"
+
                 // A dining place is matched like a place-to-see for the backend photo finder (a named spot in the city).
                 Restaurant -> "places_to_see"
             }
