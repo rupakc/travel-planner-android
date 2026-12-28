@@ -14,6 +14,8 @@
     <string name="tours_source_count">%1$s (%2$d)</string>
     <string name="events_dates_typical_a11y">%1$s, saison habituelle — les dates exactes peuvent varier</string>
     <string name="events_date_range">%1$s – %2$s</string>
+    <string name="events_find_online">Rechercher en ligne</string>
+    <string name="events_find_online_a11y">Rechercher %1$s en ligne</string>
     <string name="visa_unknown_type">INCONNU</string>
     <string name="visa_alcohol">Alcool</string>
     <string name="visa_tobacco">Tabac</string>

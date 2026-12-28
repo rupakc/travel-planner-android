@@ -26,6 +26,7 @@ import io.github.rupakc.travelplanner.feature.results.sections.info.EventsBody
 import io.github.rupakc.travelplanner.feature.results.sections.info.TourAbout
 import io.github.rupakc.travelplanner.feature.results.sections.info.TourAboutNote
 import io.github.rupakc.travelplanner.feature.results.sections.info.TourAboutParts
+import io.github.rupakc.travelplanner.feature.results.sections.info.eventDetail
 import io.github.rupakc.travelplanner.feature.results.sections.info.tourAbout
 import io.github.rupakc.travelplanner.feature.results.sections.info.tourAboutParts
 import io.github.rupakc.travelplanner.feature.results.sections.info.tourAboutRows
@@ -192,6 +193,32 @@ class ItemDetailAboutTest {
         // line count isn't assertable here (the on-device smoke test covers real layout).
         assertFalse("About text must not be clamped", layout.hasVisualOverflow)
         assertFalse(layout.isLineEllipsized(layout.lineCount - 1))
+    }
+
+    @Test
+    fun `event detail links the real page, then source_url, else a find-online search`() {
+        var withUrl: DetailContent? = null
+        var withSource: DetailContent? = null
+        var neither: DetailContent? = null
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                withUrl = eventDetail(TravelEvent(name = "Festa", url = "https://tickets.example/festa"))
+                withSource = eventDetail(TravelEvent(name = "Fair", sourceUrl = "https://city.example/fair"))
+                neither = eventDetail(TravelEvent(name = "Parade"))
+            }
+        }
+        compose.runOnIdle {
+            // A model url wins and keeps the "Book" label.
+            assertEquals("https://tickets.example/festa", withUrl?.bookingUrl)
+            assertEquals("Book", withUrl?.bookingLabel)
+            // No model url: the verifier-found source_url is linked next (still "Book").
+            assertEquals("https://city.example/fair", withSource?.bookingUrl)
+            assertEquals("Book", withSource?.bookingLabel)
+            // Neither: a labelled "Find online" web search, never an empty or fabricated link.
+            assertEquals("Find online", neither?.bookingLabel)
+            assertTrue(neither?.bookingUrl.orEmpty().startsWith("https://www.google.com/search?q="))
+            assertTrue(neither?.bookingUrl.orEmpty().contains("Parade"))
+        }
     }
 
     @Test

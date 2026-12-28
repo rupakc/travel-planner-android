@@ -14,6 +14,8 @@
     <string name="tours_source_count">%1$s (%2$d)</string>
     <string name="events_dates_typical_a11y">%1$s, सामान्य मौसम — सटीक तारीखें अलग हो सकती हैं</string>
     <string name="events_date_range">%1$s – %2$s</string>
+    <string name="events_find_online">ऑनलाइन खोजें</string>
+    <string name="events_find_online_a11y">%1$s को ऑनलाइन खोजें</string>
     <string name="visa_unknown_type">अज्ञात</string>
     <string name="visa_alcohol">शराब</string>
     <string name="visa_tobacco">तंबाकू</string>

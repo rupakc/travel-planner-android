@@ -50,6 +50,8 @@
     <string name="events_plan_around">Tenlos en cuenta</string>
     <string name="events_dates_typical_a11y">%1$s, temporada habitual: las fechas exactas pueden variar</string>
     <string name="events_date_range">%1$s – %2$s</string>
+    <string name="events_find_online">Buscar en línea</string>
+    <string name="events_find_online_a11y">Buscar %1$s en línea</string>
     <string name="interest_food">🍜 Gastronomía</string>
     <string name="interest_history">🏛️ Historia</string>
     <string name="interest_adventure">🧗 Aventura</string>

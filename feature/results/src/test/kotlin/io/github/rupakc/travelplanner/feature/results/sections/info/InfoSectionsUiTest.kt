@@ -46,6 +46,7 @@ import io.github.rupakc.travelplanner.core.model.section.TipsData
 import io.github.rupakc.travelplanner.core.model.section.TransferContact
 import io.github.rupakc.travelplanner.core.model.section.TransferOption
 import io.github.rupakc.travelplanner.core.model.section.TransferSource
+import io.github.rupakc.travelplanner.core.model.section.TravelEvent
 import io.github.rupakc.travelplanner.core.model.section.VisaData
 import io.github.rupakc.travelplanner.core.model.section.WalkingToursData
 import io.github.rupakc.travelplanner.core.model.section.WeatherAdvice
@@ -257,6 +258,28 @@ class InfoSectionsUiTest {
         compose.onNodeWithText("No notable events found during your dates.").assertExists()
         show { EventsSectionContent(EventsData(error = "x"), FakeSectionActions()) }
         compose.onNodeWithText("Couldn't check local events this time — the rest of your plan is unaffected.").assertExists()
+    }
+
+    @Test
+    fun `events link to the real page, then source_url, else a labelled find-online search`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        // A model url wins: the card's source button opens it.
+        val withUrl = TravelEvent(name = "Festa", category = "festival", url = "https://tickets.example/festa")
+        show { EventsSectionContent(EventsData(results = listOf(withUrl)), FakeSectionActions()) }
+        compose.onNodeWithContentDescription("View and book Festa").performScrollTo().performClick()
+        assertEquals("https://tickets.example/festa", shadowOf(app).nextStartedActivity?.data?.toString())
+        // No model url, but a verifier-found source_url: the card opens that real page.
+        val withSource = TravelEvent(name = "Fair", category = "market", sourceUrl = "https://city.example/fair")
+        show { EventsSectionContent(EventsData(results = listOf(withSource)), FakeSectionActions()) }
+        compose.onNodeWithContentDescription("View and book Fair").performScrollTo().performClick()
+        assertEquals("https://city.example/fair", shadowOf(app).nextStartedActivity?.data?.toString())
+        // Neither url nor source_url: a labelled "Find online" web search, never an empty or fabricated link.
+        show { EventsSectionContent(EventsData(results = listOf(TravelEvent(name = "Parade", category = "festival"))), FakeSectionActions()) }
+        compose.onNodeWithText("Find online").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Find Parade online").performScrollTo().performClick()
+        val opened = shadowOf(app).nextStartedActivity?.data?.toString().orEmpty()
+        assertTrue(opened.startsWith("https://www.google.com/search?q="))
+        assertTrue(opened.contains("Parade"))
     }
 
     @Test
