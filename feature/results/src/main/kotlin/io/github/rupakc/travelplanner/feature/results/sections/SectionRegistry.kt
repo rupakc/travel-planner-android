@@ -37,6 +37,7 @@ import io.github.rupakc.travelplanner.core.model.section.PlacesData
 import io.github.rupakc.travelplanner.core.model.section.SectionData
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SectionStatus
+import io.github.rupakc.travelplanner.core.model.section.ShoppingData
 import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
 import io.github.rupakc.travelplanner.core.model.section.TipsData
@@ -194,6 +195,7 @@ private fun loadingMessages(section: ResultsSection): List<Int> =
         ResultsSection.Hotels -> listOf(R.string.results_loading_hotels_1, R.string.results_loading_hotels_2)
         ResultsSection.Activities -> listOf(R.string.results_loading_activities)
         ResultsSection.PlacesToSee -> listOf(R.string.results_loading_places)
+        ResultsSection.Shopping -> listOf(R.string.results_loading_shopping)
         ResultsSection.WalkingTours -> listOf(R.string.results_loading_walking_tours)
         ResultsSection.Events -> listOf(R.string.results_loading_events)
         ResultsSection.Visa -> listOf(R.string.results_loading_visa)
@@ -217,6 +219,7 @@ internal fun SectionContent(section: ResultsSection, data: SectionData, actions:
         ResultsSection.Hotels -> (data as? HotelsData)?.let { HotelsSectionContent(it, actions, modifier) }
         ResultsSection.Activities -> (data as? ActivitiesData)?.let { ActivitiesSectionContent(it, actions, modifier) }
         ResultsSection.PlacesToSee -> (data as? PlacesData)?.let { PlacesToSeeSectionContent(it, actions, modifier) }
+        ResultsSection.Shopping -> (data as? ShoppingData)?.let { ShoppingSectionContent(it, actions, modifier) }
         ResultsSection.WalkingTours -> (data as? WalkingToursData)?.let { WalkingToursSectionContent(it, actions, modifier) }
         ResultsSection.Events -> (data as? EventsData)?.let { EventsSectionContent(it, actions, modifier) }
         ResultsSection.Visa -> (data as? VisaData)?.let { VisaSectionContent(it, actions, modifier) }

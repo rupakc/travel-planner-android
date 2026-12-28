@@ -119,4 +119,9 @@
     <string name="transport_transfers_website">Website</string>
     <string name="transport_transfers_phone">Telefon:</string>
     <string name="transport_transfers_email">E-Mail:</string>
+    <string name="shopping_empty">Keine Shopping-Orte gefunden</string>
+    <string name="shopping_default_category">Shopping</string>
+    <string name="shopping_local_impact">🤝 Unterstützt Einheimische</string>
+    <string name="shopping_hours">Öffnungszeiten</string>
+    <string name="shopping_maps">Google Maps</string>
 </resources>

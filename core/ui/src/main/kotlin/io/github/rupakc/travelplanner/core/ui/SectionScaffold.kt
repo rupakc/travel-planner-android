@@ -60,6 +60,7 @@ fun SectionId.titleRes(): Int =
         SectionId.HOTELS -> R.string.section_hotels
         SectionId.ACTIVITIES -> R.string.section_activities
         SectionId.PLACES_TO_SEE -> R.string.section_places_to_see
+        SectionId.SHOPPING -> R.string.section_shopping
         SectionId.WALKING_TOURS -> R.string.section_walking_tours
         SectionId.EVENTS -> R.string.section_events
         SectionId.VISA -> R.string.section_visa

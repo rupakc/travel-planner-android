@@ -75,4 +75,5 @@
         <item quantity="other">%dটি লাইভ</item>
     </plurals>
     <string name="section_stress_test">ট্রিপ অপটিমাইজ</string>
+    <string name="section_shopping">শপিং অ্যাভিনিউ</string>
 </resources>

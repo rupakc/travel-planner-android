@@ -24,6 +24,7 @@ internal enum class PlanCategory(val section: SectionId) {
     HOTEL(SectionId.HOTELS),
     ACTIVITIES(SectionId.ACTIVITIES),
     PLACES(SectionId.PLACES_TO_SEE),
+    SHOPPING(SectionId.SHOPPING),
     WALKING_TOURS(SectionId.WALKING_TOURS),
     SIM(SectionId.SIM),
     GETTING_AROUND(SectionId.GETTING_AROUND),
@@ -123,6 +124,18 @@ internal object SelectionGroups {
                         isFree = p.admissionFeeUsd == 0.0,
                         url = p.infoUrl,
                         removal = Removal.Item(PlanItem.PlaceItem(p)),
+                    )
+                },
+            ),
+            group(
+                PlanCategory.SHOPPING,
+                selections.shopping.map { s ->
+                    SelectionEntry(
+                        key = "shopping|${s.name}",
+                        title = s.name,
+                        details = listOfNotNull(s.category, s.neighbourhood ?: s.address, s.priceNote),
+                        url = s.infoUrl,
+                        removal = Removal.Item(PlanItem.ShoppingItem(s)),
                     )
                 },
             ),

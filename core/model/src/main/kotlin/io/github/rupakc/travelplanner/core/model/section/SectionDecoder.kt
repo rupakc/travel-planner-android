@@ -17,6 +17,7 @@ object SectionDecoder {
                 SectionId.HOTELS -> HotelsData.serializer()
                 SectionId.ACTIVITIES -> ActivitiesData.serializer()
                 SectionId.PLACES_TO_SEE -> PlacesData.serializer()
+                SectionId.SHOPPING -> ShoppingData.serializer()
                 SectionId.WALKING_TOURS -> WalkingToursData.serializer()
                 SectionId.EVENTS -> EventsData.serializer()
                 SectionId.VISA -> VisaData.serializer()

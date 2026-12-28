@@ -24,4 +24,6 @@
     <string name="detail_t_included">Qué incluye</string>
     <string name="detail_t_why_pick">Por qué lo elegimos</string>
     <string name="detail_t_why_visit">Por qué visitarlo</string>
+    <string name="detail_t_things_to_buy">Qué comprar</string>
+    <string name="detail_t_where_to_buy">Dónde comprar</string>
 </resources>

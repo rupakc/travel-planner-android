@@ -24,4 +24,6 @@
     <string name="detail_t_included">क्या शामिल है</string>
     <string name="detail_t_why_pick">हमने इसे क्यों चुना</string>
     <string name="detail_t_why_visit">क्यों जाएँ</string>
+    <string name="detail_t_things_to_buy">क्या खरीदें</string>
+    <string name="detail_t_where_to_buy">कहाँ से खरीदें</string>
 </resources>

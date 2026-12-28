@@ -118,4 +118,9 @@
     <string name="transport_transfers_website">网站</string>
     <string name="transport_transfers_phone">电话：</string>
     <string name="transport_transfers_email">邮箱：</string>
+    <string name="shopping_empty">未找到购物地点</string>
+    <string name="shopping_default_category">购物</string>
+    <string name="shopping_local_impact">🤝 支持本地居民</string>
+    <string name="shopping_hours">营业时间</string>
+    <string name="shopping_maps">Google 地图</string>
 </resources>

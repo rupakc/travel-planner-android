@@ -92,4 +92,5 @@
     <string name="plan_open_link_a11y">打开%1$s</string>
     <string name="plan_day_cost">~%1$s</string>
     <string name="plan_text_estimated_cost">预估费用：%1$s</string>
+    <string name="plan_cat_shopping">购物</string>
 </resources>

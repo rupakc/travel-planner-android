@@ -75,4 +75,5 @@
         <item quantity="other">%d live</item>
     </plurals>
     <string name="section_stress_test">Reise optimieren</string>
+    <string name="section_shopping">Shopping-Meile</string>
 </resources>

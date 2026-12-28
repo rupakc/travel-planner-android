@@ -44,6 +44,7 @@ import io.github.rupakc.travelplanner.core.model.section.SectionData
 import io.github.rupakc.travelplanner.core.model.section.SectionDecoder
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.model.section.SectionStatus
+import io.github.rupakc.travelplanner.core.model.section.ShoppingData
 import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.TipsData
 import io.github.rupakc.travelplanner.core.model.section.VisaData
@@ -144,9 +145,10 @@ internal class ResultsStateBuilder {
         }
     }
 
-    /** An optional section (Place facts) is listed only once it holds something to show; an older backend never sends it. */
+    /** An optional section (Place facts, Shopping Avenue) is listed only once it holds something to show; an older backend never sends it. */
     private fun optionalShown(id: SectionId, effective: Map<SectionId, Pair<SectionData, JsonObject>>): Boolean =
-        !id.optional || PlaceFactsView.hasFacts(effective[id]?.first)
+        !id.optional || PlaceFactsView.hasFacts(effective[id]?.first) ||
+            (id == SectionId.SHOPPING && (effective[id]?.first as? ShoppingData)?.results?.isNotEmpty() == true)
 
     private fun compute(id: SectionId, r: SectionResult, destinations: List<String>?, streaming: Boolean): Pair<SectionData, JsonObject> {
         val ordered = if (id == SectionId.FLIGHTS || id == SectionId.WEATHER) r.raw else orderSectionByCity(r.raw, destinations)
@@ -410,6 +412,7 @@ internal class ResultsStateBuilder {
                     is HotelsData -> TravelJson.encodeToJsonElement(HotelsData.serializer(), data)
                     is ActivitiesData -> TravelJson.encodeToJsonElement(ActivitiesData.serializer(), data)
                     is PlacesData -> TravelJson.encodeToJsonElement(PlacesData.serializer(), data)
+                    is ShoppingData -> TravelJson.encodeToJsonElement(ShoppingData.serializer(), data)
                     is WalkingToursData -> TravelJson.encodeToJsonElement(WalkingToursData.serializer(), data)
                     is EventsData -> TravelJson.encodeToJsonElement(EventsData.serializer(), data)
                     is VisaData -> TravelJson.encodeToJsonElement(VisaData.serializer(), data)

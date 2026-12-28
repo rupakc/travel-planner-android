@@ -42,6 +42,13 @@
     <string name="places_free_entry">Free entry</string>
     <string name="places_fee">~%1$s</string>
 
+    <!-- Shopping Avenue -->
+    <string name="shopping_empty">No shopping spots found</string>
+    <string name="shopping_default_category">Shopping</string>
+    <string name="shopping_local_impact">🤝 Supports locals</string>
+    <string name="shopping_hours">Hours</string>
+    <string name="shopping_maps">Google Maps</string>
+
     <!-- Free walking tours -->
     <string name="tours_error">Couldn\'t reach the walking-tour sites this time — the rest of your plan is unaffected.</string>
     <string name="tours_empty">No free walking tours listed for this destination on GuruWalk, FreeTour.com, SANDEMANs or FreeWalkingTour.com.</string>

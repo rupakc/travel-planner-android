@@ -357,4 +357,5 @@
     <string name="results_ai_disclaimer">Algunos resultados se generan con IA y pueden contener errores.</string>
     <string name="results_budget_replan">Replanificar viaje</string>
     <string name="results_budget_replan_hint">Ejecuta una nueva búsqueda con tu presupuesto ajustado.</string>
+    <string name="results_loading_shopping">Buscando mercados y hallazgos locales…</string>
 </resources>

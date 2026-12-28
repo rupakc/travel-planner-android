@@ -75,4 +75,5 @@
         <item quantity="other">%d लाइव</item>
     </plurals>
     <string name="section_stress_test">यात्रा अनुकूलन</string>
+    <string name="section_shopping">शॉपिंग एवेन्यू</string>
 </resources>

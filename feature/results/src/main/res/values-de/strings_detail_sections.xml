@@ -24,4 +24,6 @@
     <string name="detail_t_included">Inklusivleistungen</string>
     <string name="detail_t_why_pick">Warum wir es gewählt haben</string>
     <string name="detail_t_why_visit">Warum besuchen</string>
+    <string name="detail_t_things_to_buy">Was kaufen</string>
+    <string name="detail_t_where_to_buy">Wo zu kaufen</string>
 </resources>
