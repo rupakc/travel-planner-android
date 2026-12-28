@@ -51,6 +51,12 @@ class AiLocaleInterceptorTest {
     }
 
     @Test
+    fun `layover optimizer body gains locale de`() {
+        // "Make the most of it" (POST /api/layover) is an AI route, so the backend must answer in the UI language.
+        assertEquals("""{"airport":"ICN","locale":"de"}""", send(post("/api/layover", """{"airport":"ICN"}""")))
+    }
+
+    @Test
     fun `keeps an existing locale`() {
         val body = """{"locale":"fr","a":1}"""
         assertEquals(body, send(post("/api/chat", body)))
