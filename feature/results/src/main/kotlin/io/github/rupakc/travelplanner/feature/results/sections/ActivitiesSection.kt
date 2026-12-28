@@ -151,6 +151,13 @@ internal fun ActivityCard(activity: Activity, selected: Boolean, fits: Boolean, 
                 if (fits) Pill(stringResource(R.string.results_budget_fits), tone = PillTone.Positive)
                 if (activity.hiddenGem == true) Pill(stringResource(R.string.results_badge_hidden_gem), tone = PillTone.Accent)
                 if (activity.familyFriendly == true) Pill(stringResource(R.string.results_badge_family), tone = PillTone.Info)
+                if (activity.dayTrip == true) {
+                    if (activity.crossBorder == true) {
+                        Pill(stringResource(R.string.results_badge_day_trip_intl), tone = PillTone.Accent)
+                    } else {
+                        Pill(stringResource(R.string.results_badge_day_trip), tone = PillTone.Info)
+                    }
+                }
                 if (activity.accessibilityFeatures.isNotEmpty()) Pill(stringResource(R.string.results_badge_accessible), tone = PillTone.Info)
                 if (outdoor && poorDays > 0) Pill(stringResource(R.string.results_badge_check_weather), tone = PillTone.Warning)
                 if (outdoor && poorDays == 0 && weatherLoaded) Pill(stringResource(R.string.results_badge_good_weather), tone = PillTone.Positive)

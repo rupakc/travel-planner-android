@@ -5,6 +5,8 @@
     <string name="results_apply">लागू करें</string>
     <string name="results_badge_accessible">♿ सुगम्य</string>
     <string name="results_badge_check_weather">⚠️ मौसम देखें</string>
+    <string name="results_badge_day_trip">एक दिन की यात्रा</string>
+    <string name="results_badge_day_trip_intl">अंतरराष्ट्रीय एक दिन की यात्रा</string>
     <string name="results_badge_good_weather">☀️ अच्छा मौसम</string>
     <string name="results_badge_hidden_gem">💎 छिपा हुआ रत्न</string>
     <string name="results_book_a11y">%1$s देखें और बुक करें</string>

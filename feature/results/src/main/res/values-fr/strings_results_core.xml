@@ -5,6 +5,8 @@
     <string name="results_apply">Appliquer</string>
     <string name="results_badge_accessible">♿ Accessible</string>
     <string name="results_badge_check_weather">⚠️ Vérifier la météo</string>
+    <string name="results_badge_day_trip">Excursion d\'une journée</string>
+    <string name="results_badge_day_trip_intl">Excursion internationale</string>
     <string name="results_badge_good_weather">☀️ Beau temps</string>
     <string name="results_badge_hidden_gem">💎 Pépite méconnue</string>
     <string name="results_book_a11y">Voir et réserver %1$s</string>
