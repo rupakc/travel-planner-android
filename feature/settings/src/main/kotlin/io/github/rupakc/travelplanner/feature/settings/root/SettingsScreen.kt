@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
@@ -47,8 +49,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.appendInlineContent
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.rupakc.travelplanner.core.designsystem.component.LocalUiEventSink
 import io.github.rupakc.travelplanner.core.designsystem.component.TpButton
@@ -448,7 +456,51 @@ private fun AboutBlock(versionName: String, highlighted: Boolean, onNav: (Settin
             }, variant = TpButtonVariant.Text, tid = "settings.settings_link_ourairports")
         }
         SettingsNote(stringResource(R.string.settings_ourairports_attribution))
+        MadeWithLine()
     }
+}
+
+// The app's affectionate sign-off, mirroring the web footer: "Made with <red heart> in Berlin".
+// The heart is a tinted Favorite icon rendered inline (not an emoji, so its red is ours on every
+// device); its alternate text is the localised word for "love", so the line reads naturally aloud.
+@Composable
+private fun MadeWithLine(modifier: Modifier = Modifier) {
+    val heartId = "heart"
+    val parts = stringResource(R.string.settings_made_with).split("{heart}", limit = 2)
+    val heartAlt = stringResource(R.string.settings_made_with_heart_alt)
+    val heartColor = TravelTheme.extendedColors.heart
+    val annotated =
+        buildAnnotatedString {
+            append(parts.first())
+            appendInlineContent(heartId, heartAlt)
+            if (parts.size > 1) append(parts[1])
+        }
+    val inlineContent =
+        mapOf(
+            heartId to
+                InlineTextContent(
+                    Placeholder(width = 1.1.em, height = 1.1.em, placeholderVerticalAlign = PlaceholderVerticalAlign.Center),
+                ) {
+                    androidx.compose.material3.Icon(
+                        Icons.Filled.Favorite,
+                        contentDescription = null,
+                        tint = heartColor,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                },
+        )
+    Text(
+        text = annotated,
+        inlineContent = inlineContent,
+        style = TravelTheme.typography.bodySmall,
+        color = TravelTheme.colors.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm)
+                .testTag("settings_made_with"),
+    )
 }
 
 internal fun ThemeMode.labelRes(): Int =
