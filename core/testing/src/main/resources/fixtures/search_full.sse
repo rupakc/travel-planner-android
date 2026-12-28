@@ -1,5 +1,7 @@
 data: {"type": "visa", "data": {"requirement": {"visa_type": "visa-free", "max_stay_days": 90, "requirements": ["Passport valid 6 months"]}}, "source": "static"}
 
+data: {"type": "gastronomy", "data": {"results": [{"name": "Sukiyabashi Jiro", "cuisine": "Sushi", "kind": "fine_dining", "dietary": ["Pescatarian"], "calorie_level": "low", "price_tier": "$$$$", "must_try": ["Omakase"], "michelin_stars": 3, "world_renowned": true, "carbon_level": "high", "city": "Tokyo", "maps_url": "https://maps.google.com/?q=jiro"}, {"name": "Ichiran", "kind": "restaurant"}], "street_food_markets": [{"name": "Ameyoko", "location": "Ueno", "hours": "10:00-20:00", "specialties": ["Takoyaki"]}], "must_try_dishes": [{"name": "Takoyaki", "where_to_try": "Ameyoko", "calorie_level": "medium", "exotic": true}], "delivery_apps": [{"name": "Uber Eats", "coverage_note": "Central Tokyo", "website_url": "https://ubereats.com"}]}, "source": "ai"}
+
 data: {"type": "sim", "data": {"plans": [{"provider": "Airalo", "plan_name": "Moshi Moshi", "data_gb": "10", "validity_days": 30, "price_usd": 26.0, "url": "https://www.airalo.com/japan-esim"}]}, "source": "static"}
 
 data: {"type": "tips", "data": {"tips": [{"title": "Carry cash", "body": "Many small shops are cash only.", "category": "money", "severity": "info"}]}, "source": "static"}
