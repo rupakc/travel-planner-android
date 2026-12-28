@@ -43,7 +43,10 @@ jobs:
           ref: ${{ steps.web-pin.outputs.sha }}
           token: ${{ secrets.WEB_SYNC_TOKEN }}
           path: .web-source
-          persist-credentials: false
+          # Keep credentials: the private web repo is a partial/sparse clone, so
+          # check-web-sync.sh's `git archive` lazily fetches objects from the
+          # remote and needs the token to authenticate.
+          persist-credentials: true
           sparse-checkout: |
             frontend/design/tokens.json
             frontend/src/i18n/locales
