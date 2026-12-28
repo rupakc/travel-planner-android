@@ -105,6 +105,8 @@ data class ExtendedColors(
     val infoContainer: Color,
     val skeletonBase: Color,
     val skeletonHighlight: Color,
+    // A warm red for affectionate marks (the "Made with ♥" footer heart); not a status colour.
+    val heart: Color,
 )
 
 internal val LightExtendedColors =
@@ -120,6 +122,7 @@ internal val LightExtendedColors =
         infoContainer = Palette.Sky50,
         skeletonBase = Palette.Slate100,
         skeletonHighlight = Palette.Slate200,
+        heart = Palette.Red500,
     )
 
 internal val DarkExtendedColors =
@@ -135,6 +138,7 @@ internal val DarkExtendedColors =
         infoContainer = Palette.Sky950,
         skeletonBase = DarkPalette.Gray100,
         skeletonHighlight = DarkPalette.Gray200,
+        heart = DarkPalette.Red500,
     )
 
 val LocalExtendedColors = staticCompositionLocalOf { LightExtendedColors }
