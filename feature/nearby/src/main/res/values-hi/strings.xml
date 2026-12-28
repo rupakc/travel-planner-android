@@ -29,4 +29,34 @@
     <string name="nearby_open_maps_a11y">%1$s को Google Maps में खोलें</string>
     <string name="nearby_no_maps_app">इस फ़ोन पर कोई ऐप मैप नहीं खोल सकता।</string>
     <string name="nearby_background_note">अगर आप सेटिंग में आसपास के सुझाव चालू करते हैं, तो हम यात्रा के दौरान आपको \"आस-पास\" खोलने की याद दिला सकते हैं। इसके लिए हम यहाँ आपकी पिछली विज़िट का केवल मोटा-सा क्षेत्र (लगभग 5 किमी) 24 घंटे तक रखते हैं; बैकग्राउंड में कुछ भी नहीं खोजा जाता।</string>
+    <string name="nearby_section_count">%1$s (%2$d)</string>
+    <string name="nearby_personalize">वैयक्तिकृत करें</string>
+    <string name="nearby_personalize_hint">आपकी पसंद के अनुसार</string>
+    <string name="nearby_serendipity">अप्रत्याशित खोज</string>
+    <string name="nearby_serendipity_hint">छिपे रत्न और सरप्राइज़</string>
+    <string name="nearby_bucket_personalized">आपके लिए</string>
+    <string name="nearby_bucket_gem">छिपा रत्न</string>
+    <string name="nearby_pill_free">मुफ़्त</string>
+    <string name="nearby_pill_open_now">अभी खुला</string>
+    <string name="nearby_pill_closed">बंद</string>
+    <string name="nearby_pill_dist_m">%1$s मीटर</string>
+    <string name="nearby_pill_dist_km">%1$s किमी</string>
+    <string name="nearby_details">विवरण देखें</string>
+    <string name="nearby_details_a11y">%1$s का विवरण देखें</string>
+    <string name="nearby_detail_rating">रेटिंग</string>
+    <string name="nearby_detail_rating_value">%1$s (%2$s)</string>
+    <string name="nearby_detail_price">कीमत</string>
+    <string name="nearby_detail_distance">दूरी</string>
+    <string name="nearby_detail_status">स्थिति</string>
+    <string name="nearby_detail_address">पता</string>
+    <string name="nearby_detail_about">परिचय</string>
+    <string name="nearby_detail_why">क्यों जाएँ</string>
+    <string name="nearby_detail_hours">खुलने का समय</string>
+    <string name="nearby_detail_reviews">लोग क्या कहते हैं</string>
+    <string name="nearby_detail_website">वेबसाइट</string>
+    <string name="nearby_detail_close">बंद करें</string>
+    <plurals name="nearby_pill_reviews">
+        <item quantity="one">%1$s समीक्षा</item>
+        <item quantity="other">%1$s समीक्षाएँ</item>
+    </plurals>
 </resources>

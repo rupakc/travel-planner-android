@@ -8,9 +8,25 @@ import io.github.rupakc.travelplanner.core.model.nearby.NearbySectionIds
 import io.github.rupakc.travelplanner.core.model.trips.Phase
 import io.github.rupakc.travelplanner.core.model.trips.PutPlaceRequest
 import io.github.rupakc.travelplanner.core.model.trips.Trip
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-/** One place card: [mapsUri] is already checked (http/https only) or null. */
+/** Which switch surfaced an item (web `bucket`): mix mode tags each item personalized or gem. */
+object NearbyBuckets {
+    const val POPULAR = "popular"
+    const val PERSONALIZED = "personalized"
+    const val GEM = "gem"
+}
+
+/** A real Google review quote shown in the detail sheet; [text] is non-blank. */
+@Immutable
+data class NearbyReviewUi(val text: String, val author: String?, val whenText: String?)
+
+/**
+ * One place card. [mapsUri] is already checked (http/https only) or null. Every enrichment field
+ * ([rating], [reviewCount], [priceLevel], [distanceM], [openNow], [address], [hours], [website],
+ * [primaryType], [description], [reviews]) is present only when the backend sent it — never invented.
+ */
 @Immutable
 data class NearbyCard(
     val key: String,
@@ -19,7 +35,36 @@ data class NearbyCard(
     val mapsUri: String?,
     /** True for a Google Maps grounded item (it has a place id or Maps link): never saved into a trip (web ruling R41). */
     val grounded: Boolean = false,
+    val bucket: String? = null,
+    val description: String? = null,
+    val rating: Double? = null,
+    val reviewCount: Int? = null,
+    val priceLevel: Int? = null,
+    val distanceM: Int? = null,
+    val openNow: Boolean? = null,
+    val address: String? = null,
+    val hours: List<String> = emptyList(),
+    val website: String? = null,
+    val primaryType: String? = null,
+    val reviews: List<NearbyReviewUi> = emptyList(),
 )
+
+/** A distance for a pill: metres under ~950 m (rounded to 10 m), else kilometres (1 decimal). Null when absent. */
+@Immutable
+data class NearbyDistance(val meters: Boolean, val value: Double)
+
+/** Mirrors the web `nearbyDistance`: under ~950 m reads in metres (to 10 m), above that in km (1 decimal). */
+fun nearbyDistance(meters: Int?): NearbyDistance? {
+    if (meters == null || meters < 0) return null
+    if (meters < DIST_KM_THRESHOLD_M) return NearbyDistance(meters = true, value = (meters / 10.0).roundToInt() * 10.0)
+    return NearbyDistance(meters = false, value = (meters / 100.0).roundToInt() / 10.0)
+}
+
+/** A price level 1..4 as a `$` symbol string; null outside that (0 = "Free" is the caller's job, via i18n). */
+fun priceSymbol(level: Int?): String? = if (level != null && level in 1..PRICE_MAX) "$".repeat(level) else null
+
+private const val DIST_KM_THRESHOLD_M = 950
+private const val PRICE_MAX = 4
 
 /** One of the four sections, always present (maybe empty) and always in see/eat/shop/stay order. */
 @Immutable
@@ -47,11 +92,28 @@ internal fun sectionsOf(response: NearbyResponse): List<NearbySectionUi> {
                 val base = "$id-" + (identity ?: "$i-$name")
                 val key = if (seenKeys.add(base)) base else "$base-$i".also { seenKeys += it }
                 NearbyCard(
-                    key,
-                    name,
-                    item.summary?.takeIf(String::isNotBlank),
-                    mapsUri,
+                    key = key,
+                    name = name,
+                    summary = item.summary?.takeIf(String::isNotBlank),
+                    mapsUri = mapsUri ?: safeWebUri(item.googleMapsUri),
                     grounded = !item.placeId.isNullOrBlank() || !item.mapsUri.isNullOrBlank(),
+                    bucket = item.bucket?.trim()?.takeIf(String::isNotEmpty),
+                    description = item.description?.takeIf(String::isNotBlank),
+                    rating = item.rating?.takeIf { it > 0 },
+                    reviewCount = item.reviewCount?.takeIf { it > 0 },
+                    priceLevel = item.priceLevel?.takeIf { it in 0..PRICE_MAX },
+                    distanceM = item.distanceM?.takeIf { it >= 0 },
+                    openNow = item.openNow,
+                    address = item.address?.takeIf(String::isNotBlank),
+                    hours = item.hours.filter(String::isNotBlank),
+                    website = safeWebUri(item.website),
+                    primaryType = item.primaryType?.takeIf(String::isNotBlank),
+                    reviews =
+                        item.reviewQuotes.mapNotNull { q ->
+                            q.text?.trim()?.takeIf(String::isNotEmpty)?.let {
+                                NearbyReviewUi(it, q.author?.takeIf(String::isNotBlank), q.whenText?.takeIf(String::isNotBlank))
+                            }
+                        },
                 )
             }
         NearbySectionUi(id, cards)

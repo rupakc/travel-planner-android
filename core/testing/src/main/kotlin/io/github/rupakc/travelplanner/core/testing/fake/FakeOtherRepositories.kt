@@ -220,10 +220,24 @@ class FakeNearbyRepository(var result: AppResult<NearbyResponse> = AppResult.Suc
     /** Every `/api/nearby` call made through this fake (lat, lng, limit, language), oldest first. */
     val requests = mutableListOf<NearbyCall>()
 
-    data class NearbyCall(val lat: Double, val lng: Double, val limit: Int, val language: String?)
+    data class NearbyCall(
+        val lat: Double,
+        val lng: Double,
+        val limit: Int,
+        val language: String?,
+        val personalize: Boolean = false,
+        val serendipity: Boolean = false,
+    )
 
-    override suspend fun nearby(lat: Double, lng: Double, limit: Int, language: String?): AppResult<NearbyResponse> {
-        requests += NearbyCall(lat, lng, limit, language)
+    override suspend fun nearby(
+        lat: Double,
+        lng: Double,
+        limit: Int,
+        language: String?,
+        personalize: Boolean,
+        serendipity: Boolean,
+    ): AppResult<NearbyResponse> {
+        requests += NearbyCall(lat, lng, limit, language, personalize, serendipity)
         return result
     }
 

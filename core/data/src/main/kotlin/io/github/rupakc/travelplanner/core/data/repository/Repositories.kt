@@ -351,8 +351,18 @@ interface DevicesRepository {
  * cached here or on disk: the caller keeps the answer in ViewModel memory only.
  */
 interface NearbyRepository {
-    /** `POST /api/nearby` with `sections: true`; [limit] per section, [language] for the summaries. */
-    suspend fun nearby(lat: Double, lng: Double, limit: Int = NearbyRequest.DEFAULT_LIMIT, language: String? = null): AppResult<NearbyResponse>
+    /**
+     * `POST /api/nearby` with `sections: true`; [limit] per section, [language] for the summaries.
+     * [personalize]/[serendipity] are the two result switches (both default off = most popular & trending).
+     */
+    suspend fun nearby(
+        lat: Double,
+        lng: Double,
+        limit: Int = NearbyRequest.DEFAULT_LIMIT,
+        language: String? = null,
+        personalize: Boolean = false,
+        serendipity: Boolean = false,
+    ): AppResult<NearbyResponse>
 
     /**
      * `POST /api/nearby` v1 (no `sections`): non-grounded, so a background job may call it. Coordinates go only in this request.
