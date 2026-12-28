@@ -83,6 +83,8 @@
     <string name="settings_licences">开源许可证（MIT）</string>
     <string name="settings_geonames_attribution">包含来自 GeoNames (geonames.org) 的数据，CC BY 4.0</string>
     <string name="settings_ourairports_attribution">机场数据：OurAirports</string>
+    <string name="settings_made_with">用 {heart} 在柏林制作</string>
+    <string name="settings_made_with_heart_alt">爱</string>
     <string name="settings_link_geonames">GeoNames</string>
     <string name="settings_link_cc_by">CC BY 4.0</string>
     <string name="settings_link_ourairports">OurAirports</string>

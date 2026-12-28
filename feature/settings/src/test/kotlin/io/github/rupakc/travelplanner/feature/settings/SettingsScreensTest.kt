@@ -83,6 +83,25 @@ class SettingsScreensTest {
     }
 
     @Test
+    fun `about block signs off made with love in Berlin`() {
+        compose.setContent {
+            TravelTheme(themeMode = ThemeMode.LIGHT) {
+                SettingsScreen(
+                    SettingsUiState(loading = false, user = User("alice", email = "alice@example.com"), versionName = "1.2.3"),
+                    onEvent = {},
+                    onNav = {},
+                    onBack = {},
+                )
+            }
+        }
+        // The sign-off sits at the foot of the About block; the inline red heart carries the word
+        // "love" as its alternate text, so the line reads "Made with love in Berlin" to assistive tech.
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("in Berlin", substring = true))
+        compose.onNodeWithText("Made with", substring = true).assertExists()
+        compose.onNodeWithText("in Berlin", substring = true).assertExists()
+    }
+
+    @Test
     fun `sign out dialog confirms`() {
         val events = mutableListOf<SettingsEvent>()
         compose.setContent {

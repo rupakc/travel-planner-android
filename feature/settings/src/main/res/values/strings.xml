@@ -107,6 +107,8 @@
     <string name="settings_licences">Open-source licence (MIT)</string>
     <string name="settings_geonames_attribution">Contains data from GeoNames (geonames.org), CC BY 4.0</string>
     <string name="settings_ourairports_attribution">Airport data: OurAirports</string>
+    <string name="settings_made_with">Made with {heart} in Berlin</string>
+    <string name="settings_made_with_heart_alt">love</string>
     <string name="settings_link_geonames">GeoNames</string>
     <string name="settings_link_cc_by">CC BY 4.0</string>
     <string name="settings_link_ourairports">OurAirports</string>

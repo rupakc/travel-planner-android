@@ -83,6 +83,8 @@
     <string name="settings_licences">ওপেন-সোর্স লাইসেন্স (MIT)</string>
     <string name="settings_geonames_attribution">এতে GeoNames (geonames.org)-এর ডেটা আছে, CC BY 4.0</string>
     <string name="settings_ourairports_attribution">বিমানবন্দরের ডেটা: OurAirports</string>
+    <string name="settings_made_with">বার্লিনে {heart} দিয়ে তৈরি</string>
+    <string name="settings_made_with_heart_alt">ভালোবাসা</string>
     <string name="settings_link_geonames">GeoNames</string>
     <string name="settings_link_cc_by">CC BY 4.0</string>
     <string name="settings_link_ourairports">OurAirports</string>
