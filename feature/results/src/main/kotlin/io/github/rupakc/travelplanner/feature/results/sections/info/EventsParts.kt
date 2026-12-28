@@ -24,12 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.rupakc.travelplanner.core.designsystem.component.EmptyState
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.live.googleSearchUrl
+import io.github.rupakc.travelplanner.core.domain.live.safeWebUri
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.section.EventsData
 import io.github.rupakc.travelplanner.core.model.section.ItemPhotoSubject
@@ -40,6 +43,7 @@ import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.core.ui.BookingLinkButton
 import io.github.rupakc.travelplanner.core.ui.items.ItemHero
 import io.github.rupakc.travelplanner.core.ui.items.ItemHeroCategory
+import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationBadge
 import io.github.rupakc.travelplanner.core.ui.verification.ItemVerificationKind
 import io.github.rupakc.travelplanner.core.ui.watch.currentLocale
@@ -175,7 +179,7 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
             }
             ViewDetailsButton(event.name.orEmpty(), "event_details", onClick = { detail = detailContent })
             LinkAndAddRow(
-                link = { BookingLinkButton(event.url, accessibilityLabel = stringResource(R.string.results_book_a11y, event.name.orEmpty())) },
+                link = { EventSourceLink(event, destination) },
                 add = { AddToPlanButton(selected, event.name.orEmpty(), onToggle) },
             )
         }
@@ -183,11 +187,40 @@ private fun EventCard(event: TravelEvent, selected: Boolean, onToggle: () -> Uni
     detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = onToggle, onDismiss = { detail = null }) }
 }
 
+/** The event's real source page: its model [TravelEvent.url], else a verifier-found [TravelEvent.sourceUrl]; http(s) only, else null. */
+private fun eventSourceUrl(event: TravelEvent): String? = safeWebUri(event.url) ?: safeWebUri(event.sourceUrl)
+
+/** A web search that finds the event by name and city — the labelled "Find online" fallback, never presented as a confirmed source. */
+private fun eventSearchUrl(event: TravelEvent, destination: String?): String =
+    googleSearchUrl("${event.name.orEmpty()} ${destination.orEmpty()}".trim())
+
+/**
+ * One source affordance per event (constitution: every line-item carries a linked source): a real page
+ * ([TravelEvent.url] or [TravelEvent.sourceUrl]) via [BookingLinkButton], otherwise a labelled "Find online" web search.
+ */
+@Composable
+private fun EventSourceLink(event: TravelEvent, destination: String?) {
+    val real = eventSourceUrl(event)
+    if (real != null) {
+        BookingLinkButton(real, accessibilityLabel = stringResource(R.string.results_book_a11y, event.name.orEmpty()))
+    } else {
+        val a11y = stringResource(R.string.events_find_online_a11y, event.name.orEmpty())
+        LinkButton(
+            stringResource(R.string.events_find_online),
+            eventSearchUrl(event, destination),
+            rememberLinkOpener(),
+            modifier = Modifier.semantics { contentDescription = a11y },
+        )
+    }
+}
+
 /** Builds the [DetailContent] for an event's detail sheet (fields are feature-detected; blanks dropped). */
 @Composable
-private fun eventDetail(event: TravelEvent): DetailContent {
+internal fun eventDetail(event: TravelEvent): DetailContent {
     val dates = eventDates(event.startDate, event.endDate)
     val venue = event.venue?.takeIf { it.isNotBlank() } ?: event.location
+    val destination = cityOf(event.raw) ?: LocalCommerceContext.current.request?.destination
+    val real = eventSourceUrl(event)
     return DetailContent(
         title = event.name.orEmpty(),
         subtitle = listOfNotNull(dates, venue).joinToString(" · ").ifBlank { null },
@@ -205,8 +238,9 @@ private fun eventDetail(event: TravelEvent): DetailContent {
                 // C4: the richer `about` (3–6 sentences) when sent, else the card's description; always complete.
                 DetailRow.About(stringResource(R.string.detail_about), aboutText(event.about, event.description).orEmpty()),
             ),
-        bookingUrl = event.url,
-        bookingLabel = stringResource(R.string.detail_book),
+        // Prefer a real page (url → source_url); otherwise a labelled "Find online" web search, so the sheet always links a source.
+        bookingUrl = real ?: eventSearchUrl(event, destination),
+        bookingLabel = if (real != null) stringResource(R.string.detail_book) else stringResource(R.string.events_find_online),
     )
 }
 
@@ -237,6 +271,9 @@ private fun DisruptionRow(event: TravelEvent) {
                 eventDates(event.startDate, event.endDate)?.let { Text(it, style = TravelTheme.typography.labelMedium, color = colors.content) }
             }
             event.description?.let { Text(it, style = TravelTheme.typography.bodySmall, color = colors.content) }
+            // Parity with the web "Plan around these" row: a disruption is a listed item, so it carries a
+            // linked source too (its own page when present, else a labelled "Find online" web search).
+            EventSourceLink(event, cityOf(event.raw) ?: LocalCommerceContext.current.request?.destination)
         }
     }
 }

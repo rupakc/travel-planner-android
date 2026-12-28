@@ -65,6 +65,8 @@
     <string name="events_plan_around">Plan around these</string>
     <string name="events_dates_typical_a11y">%1$s, typical season — exact dates may vary</string>
     <string name="events_date_range">%1$s – %2$s</string>
+    <string name="events_find_online">Find online</string>
+    <string name="events_find_online_a11y">Find %1$s online</string>
     <string name="interest_food">🍜 Food</string>
     <string name="interest_history">🏛️ History</string>
     <string name="interest_adventure">🧗 Adventure</string>
