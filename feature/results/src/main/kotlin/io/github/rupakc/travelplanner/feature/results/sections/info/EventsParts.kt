@@ -271,6 +271,9 @@ private fun DisruptionRow(event: TravelEvent) {
                 eventDates(event.startDate, event.endDate)?.let { Text(it, style = TravelTheme.typography.labelMedium, color = colors.content) }
             }
             event.description?.let { Text(it, style = TravelTheme.typography.bodySmall, color = colors.content) }
+            // Parity with the web "Plan around these" row: a disruption is a listed item, so it carries a
+            // linked source too (its own page when present, else a labelled "Find online" web search).
+            EventSourceLink(event, cityOf(event.raw) ?: LocalCommerceContext.current.request?.destination)
         }
     }
 }

@@ -283,6 +283,18 @@ class InfoSectionsUiTest {
     }
 
     @Test
+    fun `a plan-around disruption also links a source`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        // Parity with web: a "Plan around these" disruption is a listed item, so it carries a linked source too.
+        val strike = TravelEvent(name = "Transit Strike", category = "other", impact = "consider")
+        show { EventsSectionContent(EventsData(results = listOf(strike)), FakeSectionActions()) }
+        compose.onNodeWithContentDescription("Find Transit Strike online").performScrollTo().performClick()
+        val opened = shadowOf(app).nextStartedActivity?.data?.toString().orEmpty()
+        assertTrue(opened.startsWith("https://www.google.com/search?q="))
+        assertTrue(opened.contains("Transit"))
+    }
+
+    @Test
     fun `visa shows type, tiles, health, customs and the fallback`() {
         val actions = FakeSectionActions()
         show { VisaSectionContent(fixture(SectionId.VISA), actions) }
