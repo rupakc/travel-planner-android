@@ -49,6 +49,36 @@
     <string name="shopping_hours">Hours</string>
     <string name="shopping_maps">Google Maps</string>
 
+    <!-- Gastronomy -->
+    <string name="gastronomy_empty">No dining options found</string>
+    <string name="gastronomy_default_category">Restaurant</string>
+    <string name="gastronomy_group_fine_dining">Fine dining</string>
+    <string name="gastronomy_group_restaurants">Restaurants &amp; eateries</string>
+    <string name="gastronomy_group_local">Local favourites</string>
+    <string name="gastronomy_group_international">International chains</string>
+    <string name="gastronomy_group_street_food">Street food</string>
+    <string name="gastronomy_michelin_title">Michelin &amp; world-renowned</string>
+    <string name="gastronomy_michelin">⭐ %1$d-star Michelin</string>
+    <string name="gastronomy_world_renowned">🌟 World-renowned</string>
+    <string name="gastronomy_exotic">Exotic</string>
+    <string name="gastronomy_cal_low">🥗 Low-calorie</string>
+    <string name="gastronomy_cal_medium">Medium-calorie</string>
+    <string name="gastronomy_cal_high">🔥 High-calorie</string>
+    <string name="gastronomy_carbon_low">🌱 Low carbon</string>
+    <string name="gastronomy_carbon_medium">Medium carbon</string>
+    <string name="gastronomy_carbon_high">Higher carbon</string>
+    <string name="gastronomy_markets_title">Street-food markets</string>
+    <string name="gastronomy_market_location">Where:</string>
+    <string name="gastronomy_dishes_title">Must-try local dishes</string>
+    <string name="gastronomy_dish_where">Where to try:</string>
+    <string name="gastronomy_delivery_title">Food delivery apps</string>
+    <string name="gastronomy_delivery_coverage">Coverage:</string>
+    <string name="gastronomy_delivery_website">Website</string>
+    <string name="gastronomy_delivery_android">Android app</string>
+    <string name="gastronomy_delivery_ios">iOS app</string>
+    <string name="gastronomy_delivery_info">Learn more</string>
+    <string name="gastronomy_reserve">Reserve</string>
+
     <!-- Free walking tours -->
     <string name="tours_error">Couldn\'t reach the walking-tour sites this time — the rest of your plan is unaffected.</string>
     <string name="tours_empty">No free walking tours listed for this destination on GuruWalk, FreeTour.com, SANDEMANs or FreeWalkingTour.com.</string>

@@ -198,6 +198,7 @@
     <string name="results_loading_flights_2">Comparing prices across carriers…</string>
     <string name="results_loading_flights_3">Checking direct and connecting flights…</string>
     <string name="results_loading_forex">Checking current exchange rates…</string>
+    <string name="results_loading_gastronomy">Finding great places to eat…</string>
     <string name="results_loading_getting_around">Mapping out transport options…</string>
     <string name="results_loading_hotels_1">Finding hotels across all budgets…</string>
     <string name="results_loading_hotels_2">Checking room availability…</string>

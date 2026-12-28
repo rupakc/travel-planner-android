@@ -20,6 +20,7 @@ object SectionDecoder {
                 SectionId.SHOPPING -> ShoppingData.serializer()
                 SectionId.WALKING_TOURS -> WalkingToursData.serializer()
                 SectionId.EVENTS -> EventsData.serializer()
+                SectionId.GASTRONOMY -> GastronomyData.serializer()
                 SectionId.VISA -> VisaData.serializer()
                 SectionId.SIM -> SimData.serializer()
                 SectionId.TIPS -> TipsData.serializer()

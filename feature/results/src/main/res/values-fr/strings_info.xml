@@ -127,4 +127,34 @@
     <string name="shopping_local_impact">🤝 Soutient les locaux</string>
     <string name="shopping_hours">Horaires</string>
     <string name="shopping_maps">Google Maps</string>
+
+    <!-- Gastronomy -->
+    <string name="gastronomy_empty">Aucune option gastronomique trouvée</string>
+    <string name="gastronomy_default_category">Restaurant</string>
+    <string name="gastronomy_group_fine_dining">Haute cuisine</string>
+    <string name="gastronomy_group_restaurants">Restaurants et tables</string>
+    <string name="gastronomy_group_local">Favoris locaux</string>
+    <string name="gastronomy_group_international">Chaînes internationales</string>
+    <string name="gastronomy_group_street_food">Cuisine de rue</string>
+    <string name="gastronomy_michelin_title">Michelin et renommée mondiale</string>
+    <string name="gastronomy_michelin">⭐ Michelin %1$d étoiles</string>
+    <string name="gastronomy_world_renowned">🌟 Renommée mondiale</string>
+    <string name="gastronomy_exotic">Exotique</string>
+    <string name="gastronomy_cal_low">🥗 Peu calorique</string>
+    <string name="gastronomy_cal_medium">Calories moyennes</string>
+    <string name="gastronomy_cal_high">🔥 Très calorique</string>
+    <string name="gastronomy_carbon_low">🌱 Faible empreinte</string>
+    <string name="gastronomy_carbon_medium">Empreinte moyenne</string>
+    <string name="gastronomy_carbon_high">Empreinte élevée</string>
+    <string name="gastronomy_markets_title">Marchés de cuisine de rue</string>
+    <string name="gastronomy_market_location">Où :</string>
+    <string name="gastronomy_dishes_title">Plats locaux incontournables</string>
+    <string name="gastronomy_dish_where">Où le goûter :</string>
+    <string name="gastronomy_delivery_title">Applis de livraison de repas</string>
+    <string name="gastronomy_delivery_coverage">Couverture :</string>
+    <string name="gastronomy_delivery_website">Site web</string>
+    <string name="gastronomy_delivery_android">Appli Android</string>
+    <string name="gastronomy_delivery_ios">Appli iOS</string>
+    <string name="gastronomy_delivery_info">En savoir plus</string>
+    <string name="gastronomy_reserve">Réserver</string>
 </resources>

@@ -28,6 +28,7 @@ import io.github.rupakc.travelplanner.core.model.section.EmergencyCardData
 import io.github.rupakc.travelplanner.core.model.section.EventsData
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
 import io.github.rupakc.travelplanner.core.model.section.ForexData
+import io.github.rupakc.travelplanner.core.model.section.GastronomyData
 import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
@@ -198,6 +199,7 @@ private fun loadingMessages(section: ResultsSection): List<Int> =
         ResultsSection.Shopping -> listOf(R.string.results_loading_shopping)
         ResultsSection.WalkingTours -> listOf(R.string.results_loading_walking_tours)
         ResultsSection.Events -> listOf(R.string.results_loading_events)
+        ResultsSection.Gastronomy -> listOf(R.string.results_loading_gastronomy)
         ResultsSection.Visa -> listOf(R.string.results_loading_visa)
         ResultsSection.Sim -> listOf(R.string.results_loading_sim)
         ResultsSection.Tips -> listOf(R.string.results_loading_tips)
@@ -222,6 +224,7 @@ internal fun SectionContent(section: ResultsSection, data: SectionData, actions:
         ResultsSection.Shopping -> (data as? ShoppingData)?.let { ShoppingSectionContent(it, actions, modifier) }
         ResultsSection.WalkingTours -> (data as? WalkingToursData)?.let { WalkingToursSectionContent(it, actions, modifier) }
         ResultsSection.Events -> (data as? EventsData)?.let { EventsSectionContent(it, actions, modifier) }
+        ResultsSection.Gastronomy -> (data as? GastronomyData)?.let { GastronomySectionContent(it, actions, modifier) }
         ResultsSection.Visa -> (data as? VisaData)?.let { VisaSectionContent(it, actions, modifier) }
         ResultsSection.Sim -> (data as? SimData)?.let { SimSectionContent(it, actions, modifier) }
         ResultsSection.Tips -> (data as? TipsData)?.let { TipsSectionContent(it, actions, modifier) }

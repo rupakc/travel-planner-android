@@ -1,11 +1,12 @@
 package io.github.rupakc.travelplanner.core.model.section
 
 /**
- * The 16 results sections in the web's `AGENT_ORDER` (api-contract §3.2), with
- * their wire `type` names, plus the [optional] `facts` section (Place facts, web
- * `docs/Place-Facts.md`) placed after Tips, and the [optional] `shopping` section
- * (Shopping Avenue) placed after Places to See, both as on the web. `confidence`
- * and `pricing_advisor` are not sections.
+ * The results sections in the web's `AGENT_ORDER` (api-contract §3.2), with their
+ * wire `type` names, plus the always-shown `gastronomy` section (Gastronomy) placed
+ * after Events, the [optional] `facts` section (Place facts, web `docs/Place-Facts.md`)
+ * placed after Tips, and the [optional] `shopping` section (Shopping Avenue) placed
+ * after Places to See, all as on the web. `confidence` and `pricing_advisor` are not
+ * sections.
  *
  * An [optional] section has no status until its first event arrives, is left out
  * of the progress count ([CORE]) and is shown only when it holds something: an
@@ -20,6 +21,7 @@ enum class SectionId(val wire: String, val staticBacked: Boolean = false, val ph
     SHOPPING("shopping", optional = true),
     WALKING_TOURS("walking_tours"),
     EVENTS("events"),
+    GASTRONOMY("gastronomy"),
     VISA("visa", staticBacked = true),
     SIM("sim", staticBacked = true),
     TIPS("tips", staticBacked = true),
@@ -35,7 +37,7 @@ enum class SectionId(val wire: String, val staticBacked: Boolean = false, val ph
     companion object {
         private val byWire = entries.associateBy { it.wire }
 
-        /** The 16 always-expected sections (every non-[optional] one): the progress count's total. */
+        /** The always-expected sections (every non-[optional] one): the progress count's total. */
         val CORE: List<SectionId> = entries.filterNot { it.optional }
 
         fun fromWire(type: String?): SectionId? = type?.let(byWire::get)

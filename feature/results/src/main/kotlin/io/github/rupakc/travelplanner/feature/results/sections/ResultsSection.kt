@@ -27,6 +27,7 @@ enum class ResultsSection(val id: SectionId) {
     Shopping(SectionId.SHOPPING),
     WalkingTours(SectionId.WALKING_TOURS),
     Events(SectionId.EVENTS),
+    Gastronomy(SectionId.GASTRONOMY),
     Visa(SectionId.VISA),
     Sim(SectionId.SIM),
     Tips(SectionId.TIPS),

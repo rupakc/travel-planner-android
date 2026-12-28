@@ -125,4 +125,34 @@
     <string name="shopping_local_impact">🤝 支持本地居民</string>
     <string name="shopping_hours">营业时间</string>
     <string name="shopping_maps">Google 地图</string>
+
+    <!-- Gastronomy -->
+    <string name="gastronomy_empty">未找到餐饮选择</string>
+    <string name="gastronomy_default_category">餐厅</string>
+    <string name="gastronomy_group_fine_dining">高级餐厅</string>
+    <string name="gastronomy_group_restaurants">餐厅与食肆</string>
+    <string name="gastronomy_group_local">本地热门</string>
+    <string name="gastronomy_group_international">国际连锁</string>
+    <string name="gastronomy_group_street_food">街头小吃</string>
+    <string name="gastronomy_michelin_title">米其林与世界知名</string>
+    <string name="gastronomy_michelin">⭐ 米其林 %1$d 星</string>
+    <string name="gastronomy_world_renowned">🌟 世界知名</string>
+    <string name="gastronomy_exotic">异国风味</string>
+    <string name="gastronomy_cal_low">🥗 低热量</string>
+    <string name="gastronomy_cal_medium">中等热量</string>
+    <string name="gastronomy_cal_high">🔥 高热量</string>
+    <string name="gastronomy_carbon_low">🌱 低碳</string>
+    <string name="gastronomy_carbon_medium">中等碳足迹</string>
+    <string name="gastronomy_carbon_high">较高碳足迹</string>
+    <string name="gastronomy_markets_title">街头小吃市场</string>
+    <string name="gastronomy_market_location">地点：</string>
+    <string name="gastronomy_dishes_title">必尝本地美食</string>
+    <string name="gastronomy_dish_where">在哪尝：</string>
+    <string name="gastronomy_delivery_title">外卖应用</string>
+    <string name="gastronomy_delivery_coverage">覆盖范围：</string>
+    <string name="gastronomy_delivery_website">网站</string>
+    <string name="gastronomy_delivery_android">Android 应用</string>
+    <string name="gastronomy_delivery_ios">iOS 应用</string>
+    <string name="gastronomy_delivery_info">了解更多</string>
+    <string name="gastronomy_reserve">预订</string>
 </resources>

@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.model.plan
 
 import io.github.rupakc.travelplanner.core.model.section.Activity
+import io.github.rupakc.travelplanner.core.model.section.Eatery
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.Hotel
 import io.github.rupakc.travelplanner.core.model.section.ItinerarySlot
@@ -46,6 +47,11 @@ sealed interface PlanItem {
     /** A Shopping Avenue line item (spot or thing to buy); dedupe by `name`. */
     data class ShoppingItem(val place: ShoppingPlace) : PlanItem {
         override val key: String get() = place.name.orEmpty()
+    }
+
+    /** A Gastronomy eatery (restaurant, fine dining, local/international chain, street food); dedupe by `name`. */
+    data class EateryItem(val eatery: Eatery) : PlanItem {
+        override val key: String get() = eatery.name.orEmpty()
     }
 
     /** Dedupe by `url`. */
@@ -114,6 +120,10 @@ object PlanSelectionRules {
                 selections.shopping.any { it.name == item.place.name }
             }
 
+            is PlanItem.EateryItem -> {
+                selections.eateries.any { it.name == item.eatery.name }
+            }
+
             is PlanItem.WalkingTourItem -> {
                 selections.walkingTours.any { it.url == item.tour.url }
             }
@@ -175,6 +185,10 @@ object PlanSelectionRules {
 
             is PlanItem.ShoppingItem -> {
                 selections.copy(shopping = selections.shopping.toggled(item.place, selected) { it.name })
+            }
+
+            is PlanItem.EateryItem -> {
+                selections.copy(eateries = selections.eateries.toggled(item.eatery, selected) { it.name })
             }
 
             is PlanItem.WalkingTourItem -> {

@@ -73,7 +73,7 @@ class PlaceFactsModelTest {
     @Test
     fun `place facts is optional and stays out of the core sections`() {
         assertTrue(SectionId.PLACE_FACTS.optional)
-        assertEquals(16, SectionId.CORE.size)
+        assertEquals(17, SectionId.CORE.size)
         assertFalse(SectionId.PLACE_FACTS in SectionId.CORE)
         assertEquals(SectionId.TIPS.ordinal + 1, SectionId.PLACE_FACTS.ordinal)
         assertEquals(SectionId.PLACE_FACTS, SectionId.fromWire("facts"))

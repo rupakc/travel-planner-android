@@ -17,6 +17,11 @@
     <string name="detail_f_dates">Termine</string>
     <string name="detail_f_meeting_point">Treffpunkt</string>
     <string name="detail_f_visit_duration">Besuchsdauer</string>
+    <string name="detail_f_cuisine">Küche</string>
+    <string name="detail_f_dietary">Ernährung</string>
+    <string name="detail_f_calories">Kalorien</string>
+    <string name="detail_f_carbon">CO₂-Fußabdruck</string>
+    <string name="detail_f_michelin">Michelin</string>
     <!-- Row titles -->
     <string name="detail_t_amenities">Ausstattung</string>
     <string name="detail_t_languages">Sprachen</string>
@@ -26,4 +31,5 @@
     <string name="detail_t_why_visit">Warum besuchen</string>
     <string name="detail_t_things_to_buy">Was kaufen</string>
     <string name="detail_t_where_to_buy">Wo zu kaufen</string>
+    <string name="detail_t_must_try">Unbedingt probieren</string>
 </resources>

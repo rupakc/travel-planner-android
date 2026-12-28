@@ -25,6 +25,7 @@ internal enum class PlanCategory(val section: SectionId) {
     ACTIVITIES(SectionId.ACTIVITIES),
     PLACES(SectionId.PLACES_TO_SEE),
     SHOPPING(SectionId.SHOPPING),
+    EATERIES(SectionId.GASTRONOMY),
     WALKING_TOURS(SectionId.WALKING_TOURS),
     SIM(SectionId.SIM),
     GETTING_AROUND(SectionId.GETTING_AROUND),
@@ -136,6 +137,18 @@ internal object SelectionGroups {
                         details = listOfNotNull(s.category, s.neighbourhood ?: s.address, s.priceNote),
                         url = s.infoUrl,
                         removal = Removal.Item(PlanItem.ShoppingItem(s)),
+                    )
+                },
+            ),
+            group(
+                PlanCategory.EATERIES,
+                selections.eateries.map { e ->
+                    SelectionEntry(
+                        key = "eatery|${e.name}",
+                        title = e.name,
+                        details = listOfNotNull(e.cuisine ?: e.category, e.neighbourhood ?: e.address, e.priceTier ?: e.priceNote),
+                        url = e.reservationUrl ?: e.infoUrl,
+                        removal = Removal.Item(PlanItem.EateryItem(e)),
                     )
                 },
             ),

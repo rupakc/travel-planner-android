@@ -126,4 +126,34 @@
     <string name="shopping_local_impact">🤝 স্থানীয়দের সমর্থন করে</string>
     <string name="shopping_hours">সময়</string>
     <string name="shopping_maps">Google Maps</string>
+
+    <!-- Gastronomy -->
+    <string name="gastronomy_empty">কোনো খাবারের বিকল্প পাওয়া যায়নি</string>
+    <string name="gastronomy_default_category">রেস্তোরাঁ</string>
+    <string name="gastronomy_group_fine_dining">ফাইন ডাইনিং</string>
+    <string name="gastronomy_group_restaurants">রেস্তোরাঁ ও খাবারের জায়গা</string>
+    <string name="gastronomy_group_local">স্থানীয় পছন্দ</string>
+    <string name="gastronomy_group_international">আন্তর্জাতিক চেইন</string>
+    <string name="gastronomy_group_street_food">স্ট্রিট ফুড</string>
+    <string name="gastronomy_michelin_title">মিশলিন ও বিশ্বখ্যাত</string>
+    <string name="gastronomy_michelin">⭐ %1$d-তারকা মিশলিন</string>
+    <string name="gastronomy_world_renowned">🌟 বিশ্বখ্যাত</string>
+    <string name="gastronomy_exotic">বিদেশি স্বাদ</string>
+    <string name="gastronomy_cal_low">🥗 কম ক্যালরি</string>
+    <string name="gastronomy_cal_medium">মাঝারি ক্যালরি</string>
+    <string name="gastronomy_cal_high">🔥 বেশি ক্যালরি</string>
+    <string name="gastronomy_carbon_low">🌱 কম কার্বন</string>
+    <string name="gastronomy_carbon_medium">মাঝারি কার্বন</string>
+    <string name="gastronomy_carbon_high">বেশি কার্বন</string>
+    <string name="gastronomy_markets_title">স্ট্রিট ফুড বাজার</string>
+    <string name="gastronomy_market_location">কোথায়:</string>
+    <string name="gastronomy_dishes_title">অবশ্যই চেখে দেখুন: স্থানীয় খাবার</string>
+    <string name="gastronomy_dish_where">কোথায় চাখবেন:</string>
+    <string name="gastronomy_delivery_title">খাবার ডেলিভারি অ্যাপ</string>
+    <string name="gastronomy_delivery_coverage">কভারেজ:</string>
+    <string name="gastronomy_delivery_website">ওয়েবসাইট</string>
+    <string name="gastronomy_delivery_android">Android অ্যাপ</string>
+    <string name="gastronomy_delivery_ios">iOS অ্যাপ</string>
+    <string name="gastronomy_delivery_info">আরও জানুন</string>
+    <string name="gastronomy_reserve">রিজার্ভ করুন</string>
 </resources>

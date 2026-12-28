@@ -17,6 +17,11 @@
     <string name="detail_f_dates">तारीख़ें</string>
     <string name="detail_f_meeting_point">मिलन स्थल</string>
     <string name="detail_f_visit_duration">घूमने की अवधि</string>
+    <string name="detail_f_cuisine">व्यंजन</string>
+    <string name="detail_f_dietary">आहार</string>
+    <string name="detail_f_calories">कैलोरी</string>
+    <string name="detail_f_carbon">कार्बन फुटप्रिंट</string>
+    <string name="detail_f_michelin">मिशलिन</string>
     <!-- Row titles -->
     <string name="detail_t_amenities">सुविधाएँ</string>
     <string name="detail_t_languages">भाषाएँ</string>
@@ -26,4 +31,5 @@
     <string name="detail_t_why_visit">क्यों जाएँ</string>
     <string name="detail_t_things_to_buy">क्या खरीदें</string>
     <string name="detail_t_where_to_buy">कहाँ से खरीदें</string>
+    <string name="detail_t_must_try">ज़रूर आज़माएँ व्यंजन</string>
 </resources>

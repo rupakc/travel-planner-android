@@ -86,6 +86,7 @@
     <string name="results_loading_flights_2">Comparaison des prix entre compagnies…</string>
     <string name="results_loading_flights_3">Vérification des vols directs et avec correspondance…</string>
     <string name="results_loading_forex">Vérification des taux de change actuels…</string>
+    <string name="results_loading_gastronomy">Recherche de bonnes adresses où manger…</string>
     <string name="results_loading_getting_around">Recherche des moyens de transport…</string>
     <string name="results_loading_hotels_1">Recherche d’hôtels pour tous les budgets…</string>
     <string name="results_loading_hotels_2">Vérification de la disponibilité des chambres…</string>
