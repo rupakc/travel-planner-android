@@ -10,6 +10,8 @@
     <string name="results_apply">Aplicar</string>
     <string name="results_badge_accessible">♿ Accesible</string>
     <string name="results_badge_check_weather">⚠️ Revisa el tiempo</string>
+    <string name="results_badge_day_trip">Excursión de un día</string>
+    <string name="results_badge_day_trip_intl">Excursión internacional</string>
     <string name="results_badge_family">👨‍👩‍👧 Familia</string>
     <string name="results_badge_good_weather">☀️ Buen tiempo</string>
     <string name="results_badge_hidden_gem">💎 Joya escondida</string>

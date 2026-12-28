@@ -41,11 +41,15 @@ jobs:
         with:
           repository: rupakc/travel-planner
           ref: ${{ steps.web-pin.outputs.sha }}
+          # travel-planner is private, so the default repo-scoped GITHUB_TOKEN
+          # cannot read it; a fine-grained PAT (Contents: Read on travel-planner)
+          # stored as this secret authenticates the cross-repo checkout.
           token: ${{ secrets.WEB_SYNC_TOKEN }}
           path: .web-source
-          # Keep credentials: the private web repo is a partial/sparse clone, so
-          # check-web-sync.sh's `git archive` lazily fetches objects from the
-          # remote and needs the token to authenticate.
+          # Keep the token in .web-source/.git so the partial-clone (blob:none,
+          # from sparse-checkout) can lazily fetch blobs during check-web-sync.sh
+          # (`git archive`). Without it those on-demand promisor fetches fail to
+          # authenticate against the private repo. The runner is ephemeral.
           persist-credentials: true
           sparse-checkout: |
             frontend/design/tokens.json

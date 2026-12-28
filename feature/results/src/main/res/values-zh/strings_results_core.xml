@@ -5,6 +5,8 @@
     <string name="results_apply">应用</string>
     <string name="results_badge_accessible">♿ 无障碍</string>
     <string name="results_badge_check_weather">⚠️ 留意天气</string>
+    <string name="results_badge_day_trip">一日游</string>
+    <string name="results_badge_day_trip_intl">跨国一日游</string>
     <string name="results_badge_good_weather">☀️ 天气不错</string>
     <string name="results_badge_hidden_gem">💎 小众宝藏</string>
     <string name="results_book_a11y">查看并预订 %1$s</string>

@@ -5,6 +5,8 @@
     <string name="results_apply">প্রয়োগ করুন</string>
     <string name="results_badge_accessible">♿ প্রবেশগম্য</string>
     <string name="results_badge_check_weather">⚠️ আবহাওয়া দেখুন</string>
+    <string name="results_badge_day_trip">একদিনের ভ্রমণ</string>
+    <string name="results_badge_day_trip_intl">আন্তর্জাতিক দিনের ভ্রমণ</string>
     <string name="results_badge_good_weather">☀️ ভালো আবহাওয়া</string>
     <string name="results_badge_hidden_gem">💎 অচেনা রত্ন</string>
     <string name="results_book_a11y">%1$s দেখুন ও বুক করুন</string>

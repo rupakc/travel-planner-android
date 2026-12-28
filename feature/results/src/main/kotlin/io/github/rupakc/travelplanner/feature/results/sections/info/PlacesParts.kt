@@ -160,6 +160,7 @@ private fun PlaceCard(
                 )
                 if (place.hiddenGem == true) InfoPill(stringResource(R.string.info_hidden_gem), tone = Tone.Accent, section = SectionId.EVENTS)
                 if (place.familyFriendly == true) InfoPill(stringResource(R.string.info_family), tone = Tone.Info)
+                DayTripPill(dayTrip = place.dayTrip == true, crossBorder = place.crossBorder == true)
                 if (place.accessibilityFeatures.isNotEmpty()) InfoPill(stringResource(R.string.info_accessible), tone = Tone.Violet)
                 when (weatherChip) {
                     PlaceWeather.CHECK -> InfoPill(stringResource(R.string.info_check_weather), tone = Tone.Warning)
@@ -175,6 +176,21 @@ private fun PlaceCard(
         }
     }
     detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = onToggle, onDismiss = { detail = null }) }
+}
+
+/**
+ * Trust/context pill marking a day trip. Shows the "International day trip" badge when the
+ * day trip crosses a border, the plain "Day trip" badge otherwise, and nothing when the item
+ * is not a day trip. Extracted from [PlaceCard] to keep that composable under the detekt
+ * cyclomatic-complexity ceiling. Mirrors the web day-trip pills.
+ */
+@Composable
+private fun DayTripPill(dayTrip: Boolean, crossBorder: Boolean) {
+    when {
+        !dayTrip -> Unit
+        crossBorder -> InfoPill(stringResource(R.string.results_badge_day_trip_intl), tone = Tone.Violet)
+        else -> InfoPill(stringResource(R.string.results_badge_day_trip), tone = Tone.Info)
+    }
 }
 
 /** Builds the [DetailContent] for a place's detail sheet (fields are feature-detected; blanks dropped). */

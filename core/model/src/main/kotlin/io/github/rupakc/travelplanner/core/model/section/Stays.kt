@@ -78,6 +78,10 @@ data class Activity(
     @SerialName("family_friendly") val familyFriendly: LenientBoolean = null,
     @SerialName("age_suitability") val ageSuitability: LenientString = null,
     @SerialName("hidden_gem") val hiddenGem: LenientBoolean = null,
+    /** True for a day trip reachable from the destination; powers the web↔Android "Day trip" pill. Absent on older backends. */
+    @SerialName("day_trip") val dayTrip: LenientBoolean = null,
+    /** True when that day trip is in a different country; powers the "International day trip" pill and implies [dayTrip]. Absent on older backends. */
+    @SerialName("cross_border") val crossBorder: LenientBoolean = null,
     @SerialName("booking_url") val bookingUrl: String? = null,
     val city: String? = null,
     /** Detail-sheet extras (additive; old backends omit them). */
@@ -129,6 +133,10 @@ data class PlaceToSee(
     @SerialName("wheelchair_accessible") val wheelchairAccessible: LenientBoolean = null,
     @SerialName("family_friendly") val familyFriendly: LenientBoolean = null,
     @SerialName("hidden_gem") val hiddenGem: LenientBoolean = null,
+    /** True for a day trip reachable from the destination; powers the web↔Android "Day trip" pill. Absent on older backends. */
+    @SerialName("day_trip") val dayTrip: LenientBoolean = null,
+    /** True when that day trip is in a different country; powers the "International day trip" pill and implies [dayTrip]. Absent on older backends. */
+    @SerialName("cross_border") val crossBorder: LenientBoolean = null,
     /** Real image (C5); absent → clients draw a labelled illustration. */
     @Serializable(with = LenientItemImageSerializer::class) val image: ItemImage? = null,
     /** Per-item verification (C3); absent on older backends. */

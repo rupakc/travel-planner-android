@@ -10,6 +10,8 @@
     <string name="results_apply">Apply</string>
     <string name="results_badge_accessible">♿ Accessible</string>
     <string name="results_badge_check_weather">⚠️ Check weather</string>
+    <string name="results_badge_day_trip">Day trip</string>
+    <string name="results_badge_day_trip_intl">International day trip</string>
     <string name="results_badge_family">👨‍👩‍👧 Family</string>
     <string name="results_badge_good_weather">☀️ Good weather</string>
     <string name="results_badge_hidden_gem">💎 Hidden gem</string>
