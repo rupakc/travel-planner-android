@@ -316,7 +316,8 @@ private fun DishCard(dish: Dish, modifier: Modifier) {
             Text(dish.name.orEmpty(), style = TravelTheme.typography.titleSmall)
             dish.description?.takeIf { it.isNotBlank() }?.let { Text(it, style = TravelTheme.typography.bodyMedium) }
             LabeledLine(stringResource(R.string.gastronomy_dish_where), dish.whereToTry)
-            if (dish.dietary.isNotEmpty() || calorie != null || carbon != null || dish.exotic == true) {
+            val hasDishMeta = dish.dietary.isNotEmpty() || calorie != null || carbon != null || dish.exotic == true
+            if (hasDishMeta) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
                     verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
