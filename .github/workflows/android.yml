@@ -41,6 +41,7 @@ jobs:
         with:
           repository: rupakc/travel-planner
           ref: ${{ steps.web-pin.outputs.sha }}
+          token: ${{ secrets.WEB_SYNC_TOKEN }}
           path: .web-source
           persist-credentials: false
           sparse-checkout: |
