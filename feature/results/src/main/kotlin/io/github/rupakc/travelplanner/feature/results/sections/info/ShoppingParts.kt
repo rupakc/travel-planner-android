@@ -119,25 +119,7 @@ private fun ShoppingCard(
                     place.highlights.forEach { InfoPill(it) }
                 }
             }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
-                verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                CityChip(cityOf(place.raw))
-                ItemVerificationBadge(
-                    verification = place.verification,
-                    kind = ItemVerificationKind.Place,
-                    subject = place.name.orEmpty(),
-                    linkVerified = place.raw.linkVerified(),
-                )
-                if (place.localImpact == true) InfoPill(stringResource(R.string.shopping_local_impact), tone = Tone.Success)
-                if (place.hiddenGem == true) InfoPill(stringResource(R.string.info_hidden_gem), tone = Tone.Accent, section = SectionId.EVENTS)
-                if (place.familyFriendly == true) InfoPill(stringResource(R.string.info_family), tone = Tone.Info)
-                if (place.wheelchairAccessible == true || place.accessibilityFeatures.isNotEmpty()) {
-                    InfoPill(stringResource(R.string.info_accessible), tone = Tone.Violet)
-                }
-            }
+            ShoppingBadges(place)
             ViewDetailsButton(place.name.orEmpty(), "shopping_details", onClick = { detail = detailContent })
             LinkAndAddRow(
                 link = { LinkButton(stringResource(R.string.detail_visit), place.infoUrl, onOpenLink) },
@@ -146,6 +128,30 @@ private fun ShoppingCard(
         }
     }
     detail?.let { ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = onToggle, onDismiss = { detail = null }) }
+}
+
+/** City chip, trust badge and the local-impact / hidden-gem / family / accessibility pills for a shopping card. */
+@Composable
+private fun ShoppingBadges(place: ShoppingPlace) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        CityChip(cityOf(place.raw))
+        ItemVerificationBadge(
+            verification = place.verification,
+            kind = ItemVerificationKind.Place,
+            subject = place.name.orEmpty(),
+            linkVerified = place.raw.linkVerified(),
+        )
+        if (place.localImpact == true) InfoPill(stringResource(R.string.shopping_local_impact), tone = Tone.Success)
+        if (place.hiddenGem == true) InfoPill(stringResource(R.string.info_hidden_gem), tone = Tone.Accent, section = SectionId.EVENTS)
+        if (place.familyFriendly == true) InfoPill(stringResource(R.string.info_family), tone = Tone.Info)
+        if (place.wheelchairAccessible == true || place.accessibilityFeatures.isNotEmpty()) {
+            InfoPill(stringResource(R.string.info_accessible), tone = Tone.Violet)
+        }
+    }
 }
 
 /** Builds the [DetailContent] for a shopping item's detail sheet (fields are feature-detected; blanks dropped). */
