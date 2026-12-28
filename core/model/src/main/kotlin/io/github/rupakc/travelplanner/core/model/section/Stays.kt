@@ -203,6 +203,12 @@ data class TravelEvent(
     val location: String? = null,
     val venue: String? = null,
     val url: String? = null,
+    /**
+     * A real page the verifier found for an event the model gave no [url] (backend writes it only from a passing
+     * `web_search` check: http(s), never a search URL). Additive; absent on older backends. Clients prefer [url],
+     * then [sourceUrl], and otherwise offer a labelled "Find online" web search.
+     */
+    @SerialName("source_url") val sourceUrl: String? = null,
     /** "Free" | "$30-80" | "Varies" — free text, never parsed into a number. */
     val price: LenientString = null,
     /** highlight | consider */
