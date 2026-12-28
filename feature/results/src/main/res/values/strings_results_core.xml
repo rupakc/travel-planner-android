@@ -202,6 +202,7 @@
     <string name="results_loading_itinerary">Building your day-by-day plan…</string>
     <string name="results_loading_packing">Checking weather…</string>
     <string name="results_loading_places">Finding must-see attractions…</string>
+    <string name="results_loading_shopping">Finding markets and local finds…</string>
     <string name="results_loading_sim">Finding the best SIM and eSIM plans…</string>
     <string name="results_loading_stress_test">Playing devil’s advocate on your plan…</string>
     <string name="results_loading_tips">Gathering local travel tips…</string>

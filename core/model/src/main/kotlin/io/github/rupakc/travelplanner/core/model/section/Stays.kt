@@ -140,6 +140,64 @@ data class PlaceToSee(
 
 object PlaceListSerializer : RawBackedListSerializer<PlaceToSee>(PlaceToSee.serializer())
 
+/** Shopping Avenue (web Shopping Avenue): markets/shops/districts to shop at, and things to buy. */
+@Serializable
+data class ShoppingData(
+    @Serializable(with = ShoppingListSerializer::class) val results: List<ShoppingPlace> = emptyList(),
+    override val error: String? = null,
+    override val verification: Verification? = null,
+) : SectionData
+
+/**
+ * One Shopping Avenue line item. [kind] discriminates a `spot` (a place to shop: market, district, store —
+ * [thingsToBuy], [neighbourhood], [address], [openingHours]) from an `item` (a thing to buy: souvenir, local
+ * craft, gift — [whereToBuy]). [priceNote] is an estimate string shown as-is (never a number). [rating] and
+ * [reviewCount] are always null on the wire (no rating pill is ever shown). [mapsUrl] is a Google Maps link
+ * (spots), [infoUrl] a learn-more link. [localImpact] marks places that support local/indigenous communities.
+ */
+@Serializable
+data class ShoppingPlace(
+    /** "spot" (a place to shop) or "item" (a thing to buy). */
+    val kind: String? = null,
+    val name: String? = null,
+    val category: String? = null,
+    val description: String? = null,
+    val neighbourhood: String? = null,
+    val address: String? = null,
+    /** Spots: what to buy there. */
+    @SerialName("things_to_buy") val thingsToBuy: LenientStringList = emptyList(),
+    /** Items: where to find it. */
+    @SerialName("where_to_buy") val whereToBuy: LenientStringList = emptyList(),
+    val highlights: LenientStringList = emptyList(),
+    @SerialName("why_visit") val whyVisit: String? = null,
+    /** An estimate string, e.g. "~$10–30 per item (estimate)"; rendered verbatim, never parsed into a number. */
+    @SerialName("price_note") val priceNote: LenientString = null,
+    @SerialName("opening_hours") val openingHours: LenientString = null,
+    @SerialName("best_time") val bestTime: String? = null,
+    @SerialName("local_impact") val localImpact: LenientBoolean = null,
+    @SerialName("local_impact_note") val localImpactNote: String? = null,
+    @SerialName("hidden_gem") val hiddenGem: LenientBoolean = null,
+    @SerialName("family_friendly") val familyFriendly: LenientBoolean = null,
+    @SerialName("wheelchair_accessible") val wheelchairAccessible: LenientBoolean = null,
+    @SerialName("accessibility_features") val accessibilityFeatures: LenientStringList = emptyList(),
+    @SerialName("info_url") val infoUrl: String? = null,
+    @SerialName("maps_url") val mapsUrl: String? = null,
+    val source: String? = null,
+    /** Always null on the wire (never render a rating). */
+    val rating: LenientDouble = null,
+    /** Always null on the wire (never render a review count). */
+    @SerialName("review_count") val reviewCount: LenientInt = null,
+    /** Real image (C5); absent → clients draw a labelled illustration. */
+    @Serializable(with = LenientItemImageSerializer::class) val image: ItemImage? = null,
+    /** Per-item verification (C3); absent on older backends. */
+    @Serializable(with = LenientItemVerificationSerializer::class) val verification: ItemVerification? = null,
+    @Transient override val raw: JsonObject = EmptyJsonObject,
+) : RawBacked<ShoppingPlace> {
+    override fun withRaw(raw: JsonObject): ShoppingPlace = copy(raw = raw)
+}
+
+object ShoppingListSerializer : RawBackedListSerializer<ShoppingPlace>(ShoppingPlace.serializer())
+
 /** §3.4.6 free walking tours (crawler). */
 @Serializable
 data class WalkingToursData(

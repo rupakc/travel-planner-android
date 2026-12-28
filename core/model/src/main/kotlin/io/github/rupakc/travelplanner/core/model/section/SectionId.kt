@@ -3,8 +3,9 @@ package io.github.rupakc.travelplanner.core.model.section
 /**
  * The 16 results sections in the web's `AGENT_ORDER` (api-contract §3.2), with
  * their wire `type` names, plus the [optional] `facts` section (Place facts, web
- * `docs/Place-Facts.md`) placed after Tips as on the web. `confidence` and
- * `pricing_advisor` are not sections.
+ * `docs/Place-Facts.md`) placed after Tips, and the [optional] `shopping` section
+ * (Shopping Avenue) placed after Places to See, both as on the web. `confidence`
+ * and `pricing_advisor` are not sections.
  *
  * An [optional] section has no status until its first event arrives, is left out
  * of the progress count ([CORE]) and is shown only when it holds something: an
@@ -16,6 +17,7 @@ enum class SectionId(val wire: String, val staticBacked: Boolean = false, val ph
     HOTELS("hotels"),
     ACTIVITIES("activities"),
     PLACES_TO_SEE("places_to_see"),
+    SHOPPING("shopping", optional = true),
     WALKING_TOURS("walking_tours"),
     EVENTS("events"),
     VISA("visa", staticBacked = true),

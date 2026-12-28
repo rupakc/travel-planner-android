@@ -54,7 +54,7 @@ class PlanSelectionsTest {
         val encoded = TravelJson.encodeToJsonElement(PlanSelections.serializer(), PlanSelections()) as JsonObject
         val expected =
             TravelJson.parseToJsonElement(
-                """{"flight":null,"flights":[],"hotel":null,"activities":[],"places_to_see":[],"walking_tours":[],"sim":null,"tips":[],""" +
+                """{"flight":null,"flights":[],"hotel":null,"activities":[],"places_to_see":[],"walking_tours":[],"shopping":[],"sim":null,"tips":[],""" +
                     """"getting_around":[],"events":[],"itinerary_notes":{},"itinerary_edits":{},"itinerary_slots":[],""" +
                     """"itinerary_layout":null,"packing_list":null}""",
             )
