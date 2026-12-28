@@ -22,6 +22,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
+import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.AirportTransfer
 import io.github.rupakc.travelplanner.core.model.section.BaggageSource
 import io.github.rupakc.travelplanner.core.model.section.EmergencyCardData
@@ -32,6 +34,7 @@ import io.github.rupakc.travelplanner.core.model.section.PackingBaggage
 import io.github.rupakc.travelplanner.core.model.section.PackingCategory
 import io.github.rupakc.travelplanner.core.model.section.PackingItem
 import io.github.rupakc.travelplanner.core.model.section.PackingListData
+import io.github.rupakc.travelplanner.core.model.section.PlaceToSee
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
 import io.github.rupakc.travelplanner.core.model.section.PortableWifi
 import io.github.rupakc.travelplanner.core.model.section.PortableWifiItem
@@ -52,6 +55,7 @@ import io.github.rupakc.travelplanner.core.model.section.WeatherAdvice
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
 import io.github.rupakc.travelplanner.core.model.section.WeatherDay
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
+import io.github.rupakc.travelplanner.feature.results.sections.ActivitiesSectionContent
 import io.github.rupakc.travelplanner.feature.results.sections.EmergencyCardSectionContent
 import io.github.rupakc.travelplanner.feature.results.sections.EventsSectionContent
 import io.github.rupakc.travelplanner.feature.results.sections.ForexSectionContent
@@ -221,6 +225,43 @@ class InfoSectionsUiTest {
     fun `places empty copy`() {
         show { PlacesToSeeSectionContent(PlacesData(), FakeSectionActions()) }
         compose.onNodeWithText("No places found").assertExists()
+    }
+
+    @Test
+    fun `places show the domestic day-trip pill, the cross-border pill, or neither`() {
+        val domestic = PlacesData(results = listOf(PlaceToSee(name = "Sintra", dayTrip = true)))
+        show { PlacesToSeeSectionContent(domestic, FakeSectionActions()) }
+        compose.onNodeWithText("Day trip").assertExists()
+        compose.onNodeWithText("International day trip").assertDoesNotExist()
+
+        val crossBorder = PlacesData(results = listOf(PlaceToSee(name = "Bratislava", dayTrip = true, crossBorder = true)))
+        show { PlacesToSeeSectionContent(crossBorder, FakeSectionActions()) }
+        compose.onNodeWithText("International day trip").assertExists()
+        compose.onNodeWithText("Day trip").assertDoesNotExist()
+
+        val neither = PlacesData(results = listOf(PlaceToSee(name = "Senso-ji")))
+        show { PlacesToSeeSectionContent(neither, FakeSectionActions()) }
+        compose.onNodeWithText("Day trip").assertDoesNotExist()
+        compose.onNodeWithText("International day trip").assertDoesNotExist()
+    }
+
+    @Test
+    fun `activities show the domestic day-trip pill, the cross-border pill, or neither`() {
+        val actions = FakeSectionActions()
+        val domestic = ActivitiesData(results = listOf(Activity(name = "Sintra tour", dayTrip = true)))
+        show { ActivitiesSectionContent(domestic, actions) }
+        compose.onNodeWithText("Day trip").assertExists()
+        compose.onNodeWithText("International day trip").assertDoesNotExist()
+
+        val crossBorder = ActivitiesData(results = listOf(Activity(name = "Bratislava tour", dayTrip = true, crossBorder = true)))
+        show { ActivitiesSectionContent(crossBorder, actions) }
+        compose.onNodeWithText("International day trip").assertExists()
+        compose.onNodeWithText("Day trip").assertDoesNotExist()
+
+        val neither = ActivitiesData(results = listOf(Activity(name = "City walk")))
+        show { ActivitiesSectionContent(neither, actions) }
+        compose.onNodeWithText("Day trip").assertDoesNotExist()
+        compose.onNodeWithText("International day trip").assertDoesNotExist()
     }
 
     @Test

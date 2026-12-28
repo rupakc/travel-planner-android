@@ -160,6 +160,13 @@ private fun PlaceCard(
                 )
                 if (place.hiddenGem == true) InfoPill(stringResource(R.string.info_hidden_gem), tone = Tone.Accent, section = SectionId.EVENTS)
                 if (place.familyFriendly == true) InfoPill(stringResource(R.string.info_family), tone = Tone.Info)
+                if (place.dayTrip == true) {
+                    if (place.crossBorder == true) {
+                        InfoPill(stringResource(R.string.results_badge_day_trip_intl), tone = Tone.Violet)
+                    } else {
+                        InfoPill(stringResource(R.string.results_badge_day_trip), tone = Tone.Info)
+                    }
+                }
                 if (place.accessibilityFeatures.isNotEmpty()) InfoPill(stringResource(R.string.info_accessible), tone = Tone.Violet)
                 when (weatherChip) {
                     PlaceWeather.CHECK -> InfoPill(stringResource(R.string.info_check_weather), tone = Tone.Warning)
