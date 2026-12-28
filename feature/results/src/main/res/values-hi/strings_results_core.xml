@@ -160,4 +160,5 @@
     <string name="results_ai_disclaimer">कुछ परिणाम AI द्वारा बनाए गए हैं और उनमें गलतियाँ हो सकती हैं।</string>
     <string name="results_budget_replan">यात्रा फिर से प्लान करें</string>
     <string name="results_budget_replan_hint">आपके समायोजित बजट से नई खोज चलाता है।</string>
+    <string name="results_loading_shopping">बाज़ार और स्थानीय खोजें ढूँढी जा रही हैं…</string>
 </resources>

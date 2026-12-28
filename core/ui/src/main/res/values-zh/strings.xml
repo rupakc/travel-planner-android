@@ -69,4 +69,5 @@
         <item quantity="other">%d 个实时</item>
     </plurals>
     <string name="section_stress_test">行程优化</string>
+    <string name="section_shopping">购物大道</string>
 </resources>

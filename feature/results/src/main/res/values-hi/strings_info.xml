@@ -119,4 +119,9 @@
     <string name="transport_transfers_website">वेबसाइट</string>
     <string name="transport_transfers_phone">फ़ोन:</string>
     <string name="transport_transfers_email">ईमेल:</string>
+    <string name="shopping_empty">कोई शॉपिंग स्थान नहीं मिला</string>
+    <string name="shopping_default_category">शॉपिंग</string>
+    <string name="shopping_local_impact">🤝 स्थानीय लोगों का समर्थन</string>
+    <string name="shopping_hours">समय</string>
+    <string name="shopping_maps">Google Maps</string>
 </resources>

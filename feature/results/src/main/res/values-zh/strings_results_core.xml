@@ -156,4 +156,5 @@
     <string name="results_ai_disclaimer">部分结果由 AI 生成，可能存在错误。</string>
     <string name="results_budget_replan">重新规划行程</string>
     <string name="results_budget_replan_hint">使用调整后的预算重新搜索。</string>
+    <string name="results_loading_shopping">正在寻找市场和本地好物…</string>
 </resources>

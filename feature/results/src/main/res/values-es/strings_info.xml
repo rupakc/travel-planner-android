@@ -303,4 +303,9 @@
     <string name="packing_baggage_source_airline">Aerolínea</string>
     <string name="packing_baggage_source_authority">Oficial</string>
     <string name="packing_baggage_source_open_a11y">Abrir %1$s — %2$s (se abre en el navegador)</string>
+    <string name="shopping_empty">No se encontraron lugares de compras</string>
+    <string name="shopping_default_category">Compras</string>
+    <string name="shopping_local_impact">🤝 Apoya a locales</string>
+    <string name="shopping_hours">Horario</string>
+    <string name="shopping_maps">Google Maps</string>
 </resources>

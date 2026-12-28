@@ -160,4 +160,5 @@
     <string name="results_ai_disclaimer">Einige Ergebnisse werden per KI erstellt und können Fehler enthalten.</string>
     <string name="results_budget_replan">Reise neu planen</string>
     <string name="results_budget_replan_hint">Startet eine neue Suche mit deinem angepassten Budget.</string>
+    <string name="results_loading_shopping">Märkte und lokale Fundstücke werden gesucht…</string>
 </resources>

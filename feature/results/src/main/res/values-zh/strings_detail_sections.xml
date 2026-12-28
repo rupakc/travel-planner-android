@@ -24,4 +24,6 @@
     <string name="detail_t_included">包含内容</string>
     <string name="detail_t_why_pick">我们推荐的理由</string>
     <string name="detail_t_why_visit">值得一去的理由</string>
+    <string name="detail_t_things_to_buy">买什么</string>
+    <string name="detail_t_where_to_buy">在哪里购买</string>
 </resources>

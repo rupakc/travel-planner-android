@@ -190,4 +190,5 @@
         <item quantity="many">%1$d precios son estimaciones</item>
         <item quantity="other">%1$d precios son estimaciones</item>
     </plurals>
+    <string name="plan_cat_shopping">Compras</string>
 </resources>
