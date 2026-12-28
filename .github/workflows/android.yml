@@ -41,6 +41,10 @@ jobs:
         with:
           repository: rupakc/travel-planner
           ref: ${{ steps.web-pin.outputs.sha }}
+          # travel-planner is private, so the default repo-scoped GITHUB_TOKEN
+          # cannot read it; a fine-grained PAT (Contents: Read on travel-planner)
+          # stored as this secret authenticates the cross-repo checkout.
+          token: ${{ secrets.WEB_SYNC_TOKEN }}
           path: .web-source
           persist-credentials: false
           sparse-checkout: |
