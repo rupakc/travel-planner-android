@@ -17,6 +17,11 @@
     <string name="detail_f_dates">日期</string>
     <string name="detail_f_meeting_point">集合地点</string>
     <string name="detail_f_visit_duration">游览时长</string>
+    <string name="detail_f_cuisine">菜系</string>
+    <string name="detail_f_dietary">饮食</string>
+    <string name="detail_f_calories">热量</string>
+    <string name="detail_f_carbon">碳足迹</string>
+    <string name="detail_f_michelin">米其林</string>
     <!-- Row titles -->
     <string name="detail_t_amenities">设施</string>
     <string name="detail_t_languages">语言</string>
@@ -26,4 +31,5 @@
     <string name="detail_t_why_visit">值得一去的理由</string>
     <string name="detail_t_things_to_buy">买什么</string>
     <string name="detail_t_where_to_buy">在哪里购买</string>
+    <string name="detail_t_must_try">必尝菜肴</string>
 </resources>

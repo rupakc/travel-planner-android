@@ -60,9 +60,10 @@ enum class ItemHeroCategory {
     Activity,
     Place,
     Event,
+    Restaurant,
     ;
 
-    /** The web's normalised category key (`hotel`, `activity`, `place`, `event`). */
+    /** The web's normalised category key (`hotel`, `activity`, `place`, `event`, `restaurant`). */
     val key: String get() = name.lowercase()
 
     /** The section the backend finds photos for. */
@@ -73,6 +74,8 @@ enum class ItemHeroCategory {
                 Activity -> "activities"
                 Place -> "places_to_see"
                 Event -> "events"
+                // A dining place is matched like a place-to-see for the backend photo finder (a named spot in the city).
+                Restaurant -> "places_to_see"
             }
 }
 

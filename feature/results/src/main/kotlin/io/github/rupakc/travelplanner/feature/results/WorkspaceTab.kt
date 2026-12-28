@@ -25,6 +25,7 @@ internal enum class WorkspaceTab(
             SectionId.SHOPPING,
             SectionId.WALKING_TOURS,
             SectionId.EVENTS,
+            SectionId.GASTRONOMY,
         ),
     ),
 

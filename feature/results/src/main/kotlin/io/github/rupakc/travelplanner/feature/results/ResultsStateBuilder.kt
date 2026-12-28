@@ -36,6 +36,7 @@ import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
 import io.github.rupakc.travelplanner.core.model.section.EventsData
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
 import io.github.rupakc.travelplanner.core.model.section.ForexData
+import io.github.rupakc.travelplanner.core.model.section.GastronomyData
 import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
@@ -415,6 +416,7 @@ internal class ResultsStateBuilder {
                     is ShoppingData -> TravelJson.encodeToJsonElement(ShoppingData.serializer(), data)
                     is WalkingToursData -> TravelJson.encodeToJsonElement(WalkingToursData.serializer(), data)
                     is EventsData -> TravelJson.encodeToJsonElement(EventsData.serializer(), data)
+                    is GastronomyData -> TravelJson.encodeToJsonElement(GastronomyData.serializer(), data)
                     is VisaData -> TravelJson.encodeToJsonElement(VisaData.serializer(), data)
                     is SimData -> TravelJson.encodeToJsonElement(SimData.serializer(), data)
                     is TipsData -> TravelJson.encodeToJsonElement(TipsData.serializer(), data)

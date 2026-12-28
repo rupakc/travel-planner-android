@@ -96,4 +96,5 @@
     <string name="plan_day_cost">~%1$s</string>
     <string name="plan_text_estimated_cost">अनुमानित लागत: %1$s</string>
     <string name="plan_cat_shopping">शॉपिंग</string>
+    <string name="plan_cat_eateries">खानपान</string>
 </resources>

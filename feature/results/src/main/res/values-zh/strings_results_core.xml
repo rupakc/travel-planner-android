@@ -86,6 +86,7 @@
     <string name="results_loading_flights_2">正在比较各航空公司的价格…</string>
     <string name="results_loading_flights_3">正在查看直飞和转机航班…</string>
     <string name="results_loading_forex">正在查询当前汇率…</string>
+    <string name="results_loading_gastronomy">正在寻找好的用餐地点…</string>
     <string name="results_loading_getting_around">正在整理交通方式…</string>
     <string name="results_loading_hotels_1">正在查找各种预算的酒店…</string>
     <string name="results_loading_hotels_2">正在查看客房空房情况…</string>

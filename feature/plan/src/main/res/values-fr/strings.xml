@@ -99,4 +99,5 @@
     <string name="plan_day_cost">~%1$s</string>
     <string name="plan_text_estimated_cost">Coût estimé : %1$s</string>
     <string name="plan_cat_shopping">Shopping</string>
+    <string name="plan_cat_eateries">Gastronomie</string>
 </resources>

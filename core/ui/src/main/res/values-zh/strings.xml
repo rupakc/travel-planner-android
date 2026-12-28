@@ -70,4 +70,5 @@
     </plurals>
     <string name="section_stress_test">行程优化</string>
     <string name="section_shopping">购物大道</string>
+    <string name="section_gastronomy">美食</string>
 </resources>

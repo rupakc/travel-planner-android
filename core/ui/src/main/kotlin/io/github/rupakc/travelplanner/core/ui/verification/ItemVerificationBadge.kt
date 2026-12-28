@@ -48,7 +48,7 @@ import io.github.rupakc.travelplanner.core.ui.R
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 
 /** Item domain, mirroring web ItemVerifiedBadge `kind` — drives the flight-only live-fare tier and the flight note. */
-enum class ItemVerificationKind { Flight, Hotel, Activity, Place, Event }
+enum class ItemVerificationKind { Flight, Hotel, Activity, Place, Event, Eatery }
 
 /** The single positive signal shown for an item, strongest first (web `itemSignal`). */
 enum class ItemVerificationSignal { Verified, Live, Found }

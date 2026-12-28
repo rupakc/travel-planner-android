@@ -196,6 +196,7 @@
     <string name="results_loading_flights_2">Comparando precios entre compañías…</string>
     <string name="results_loading_flights_3">Revisando vuelos directos y con escala…</string>
     <string name="results_loading_forex">Consultando los tipos de cambio…</string>
+    <string name="results_loading_gastronomy">Buscando buenos sitios para comer…</string>
     <string name="results_loading_getting_around">Trazando las opciones de transporte…</string>
     <string name="results_loading_hotels_1">Buscando hoteles para todos los presupuestos…</string>
     <string name="results_loading_hotels_2">Comprobando disponibilidad…</string>

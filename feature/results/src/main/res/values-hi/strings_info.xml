@@ -126,4 +126,34 @@
     <string name="shopping_local_impact">🤝 स्थानीय लोगों का समर्थन</string>
     <string name="shopping_hours">समय</string>
     <string name="shopping_maps">Google Maps</string>
+
+    <!-- Gastronomy -->
+    <string name="gastronomy_empty">कोई भोजन विकल्प नहीं मिला</string>
+    <string name="gastronomy_default_category">रेस्तरां</string>
+    <string name="gastronomy_group_fine_dining">फाइन डाइनिंग</string>
+    <string name="gastronomy_group_restaurants">रेस्तरां और भोजनालय</string>
+    <string name="gastronomy_group_local">स्थानीय पसंदीदा</string>
+    <string name="gastronomy_group_international">अंतरराष्ट्रीय चेन</string>
+    <string name="gastronomy_group_street_food">स्ट्रीट फूड</string>
+    <string name="gastronomy_michelin_title">मिशलिन और विश्व-प्रसिद्ध</string>
+    <string name="gastronomy_michelin">⭐ %1$d-स्टार मिशलिन</string>
+    <string name="gastronomy_world_renowned">🌟 विश्व-प्रसिद्ध</string>
+    <string name="gastronomy_exotic">विदेशी</string>
+    <string name="gastronomy_cal_low">🥗 कम कैलोरी</string>
+    <string name="gastronomy_cal_medium">मध्यम कैलोरी</string>
+    <string name="gastronomy_cal_high">🔥 अधिक कैलोरी</string>
+    <string name="gastronomy_carbon_low">🌱 कम कार्बन</string>
+    <string name="gastronomy_carbon_medium">मध्यम कार्बन</string>
+    <string name="gastronomy_carbon_high">अधिक कार्बन</string>
+    <string name="gastronomy_markets_title">स्ट्रीट फूड बाज़ार</string>
+    <string name="gastronomy_market_location">कहाँ:</string>
+    <string name="gastronomy_dishes_title">ज़रूर आज़माएँ: स्थानीय व्यंजन</string>
+    <string name="gastronomy_dish_where">कहाँ आज़माएँ:</string>
+    <string name="gastronomy_delivery_title">फूड डिलीवरी ऐप्स</string>
+    <string name="gastronomy_delivery_coverage">कवरेज:</string>
+    <string name="gastronomy_delivery_website">वेबसाइट</string>
+    <string name="gastronomy_delivery_android">Android ऐप</string>
+    <string name="gastronomy_delivery_ios">iOS ऐप</string>
+    <string name="gastronomy_delivery_info">और जानें</string>
+    <string name="gastronomy_reserve">रिज़र्व करें</string>
 </resources>

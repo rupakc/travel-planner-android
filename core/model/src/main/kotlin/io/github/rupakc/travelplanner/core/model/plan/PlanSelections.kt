@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.model.json.decodeRawBacked
 import io.github.rupakc.travelplanner.core.model.json.decodeRawBackedList
 import io.github.rupakc.travelplanner.core.model.json.toJson
 import io.github.rupakc.travelplanner.core.model.section.Activity
+import io.github.rupakc.travelplanner.core.model.section.Eatery
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.Hotel
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
@@ -52,6 +53,8 @@ data class PlanSelections(
     val walkingTours: List<WalkingTour> = emptyList(),
     /** `shopping` (Shopping Avenue): spots to shop and things to buy. Written unconditionally, like [placesToSee]. */
     val shopping: List<ShoppingPlace> = emptyList(),
+    /** `eateries` (Gastronomy): restaurants and eateries picked for the trip. Written unconditionally, like [placesToSee]. */
+    val eateries: List<Eatery> = emptyList(),
     val sim: SimPlan? = null,
     val tips: List<Tip> = emptyList(),
     /** `place_facts` (web Place facts): written only when non-empty, as the web does (it is not in `EMPTY_SELECTIONS`). */
@@ -80,8 +83,8 @@ data class PlanSelections(
     val count: Int
         get() =
             (if (flight != null) 1 else 0) + flights.size + (if (hotel != null) 1 else 0) + activities.size +
-                placesToSee.size + walkingTours.size + shopping.size + (if (sim != null) 1 else 0) + gettingAround.size + tips.size +
-                placeFacts.size + events.size + layovers.size + itinerarySlots.size + (if (packingList != null) 1 else 0)
+                placesToSee.size + walkingTours.size + shopping.size + eateries.size + (if (sim != null) 1 else 0) + gettingAround.size +
+                tips.size + placeFacts.size + events.size + layovers.size + itinerarySlots.size + (if (packingList != null) 1 else 0)
 
     val isEmpty: Boolean get() = count == 0
 
@@ -103,6 +106,7 @@ object SelectionKeys {
     const val PLACES_TO_SEE = "places_to_see"
     const val WALKING_TOURS = "walking_tours"
     const val SHOPPING = "shopping"
+    const val EATERIES = "eateries"
     const val SIM = "sim"
     const val TIPS = "tips"
     const val PLACE_FACTS = "place_facts"
@@ -125,6 +129,7 @@ object SelectionKeys {
             PLACES_TO_SEE,
             WALKING_TOURS,
             SHOPPING,
+            EATERIES,
             SIM,
             TIPS,
             PLACE_FACTS,
@@ -163,6 +168,7 @@ object PlanSelectionsSerializer : KSerializer<PlanSelections> {
             placesToSee = decodeRawBackedList(PlaceToSee.serializer(), obj[SelectionKeys.PLACES_TO_SEE], json),
             walkingTours = decodeRawBackedList(WalkingTour.serializer(), obj[SelectionKeys.WALKING_TOURS], json),
             shopping = decodeRawBackedList(ShoppingPlace.serializer(), obj[SelectionKeys.SHOPPING], json),
+            eateries = decodeRawBackedList(Eatery.serializer(), obj[SelectionKeys.EATERIES], json),
             sim = decodeRawBacked(SimPlan.serializer(), obj[SelectionKeys.SIM], json),
             tips = decodeRawBackedList(Tip.serializer(), obj[SelectionKeys.TIPS], json),
             placeFacts = decodeRawBackedList(PlaceFactPick.serializer(), obj[SelectionKeys.PLACE_FACTS], json),
@@ -200,6 +206,7 @@ object PlanSelectionsSerializer : KSerializer<PlanSelections> {
             many(SelectionKeys.PLACES_TO_SEE, value.placesToSee, PlaceToSee.serializer())
             many(SelectionKeys.WALKING_TOURS, value.walkingTours, WalkingTour.serializer())
             many(SelectionKeys.SHOPPING, value.shopping, ShoppingPlace.serializer())
+            many(SelectionKeys.EATERIES, value.eateries, Eatery.serializer())
             one(SelectionKeys.SIM, value.sim, SimPlan.serializer())
             many(SelectionKeys.TIPS, value.tips, Tip.serializer())
             if (value.placeFacts.isNotEmpty()) many(SelectionKeys.PLACE_FACTS, value.placeFacts, PlaceFactPick.serializer())

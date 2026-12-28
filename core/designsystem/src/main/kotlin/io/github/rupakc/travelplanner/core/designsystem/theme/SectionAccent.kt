@@ -57,6 +57,7 @@ val SectionHues: Map<SectionId, AccentHue> =
         SectionId.SHOPPING to AccentHue.ROSE,
         SectionId.WALKING_TOURS to AccentHue.TEAL,
         SectionId.EVENTS to AccentHue.FUCHSIA,
+        SectionId.GASTRONOMY to AccentHue.ORANGE,
         SectionId.VISA to AccentHue.AMBER,
         SectionId.SIM to AccentHue.ROSE,
         SectionId.TIPS to AccentHue.AMBER,

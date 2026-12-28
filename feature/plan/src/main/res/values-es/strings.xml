@@ -191,4 +191,5 @@
         <item quantity="other">%1$d precios son estimaciones</item>
     </plurals>
     <string name="plan_cat_shopping">Compras</string>
+    <string name="plan_cat_eateries">Gastronomía</string>
 </resources>

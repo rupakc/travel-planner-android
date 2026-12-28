@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.model.section.ActivitiesData
 import io.github.rupakc.travelplanner.core.model.section.EventsData
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.FlightsData
+import io.github.rupakc.travelplanner.core.model.section.GastronomyData
 import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
@@ -108,6 +109,10 @@ object ResultsTextFilter {
             }
 
             is EventsData -> {
+                data.results.keep(query).let { data.copy(results = it) to it.size }
+            }
+
+            is GastronomyData -> {
                 data.results.keep(query).let { data.copy(results = it) to it.size }
             }
 
