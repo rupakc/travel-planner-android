@@ -55,9 +55,12 @@ internal fun ShoppingBody(
         EmptyState(stringResource(R.string.shopping_empty), modifier)
         return
     }
-    AdaptiveGrid(data.results, modifier) { place, cell ->
-        val item = PlanItem.ShoppingItem(place)
-        ShoppingCard(place, isSelected(item), { onToggle(item) }, onOpenLink, cell)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+        MissingCitiesNote(data.missingCities)
+        AdaptiveGrid(data.results) { place, cell ->
+            val item = PlanItem.ShoppingItem(place)
+            ShoppingCard(place, isSelected(item), { onToggle(item) }, onOpenLink, cell)
+        }
     }
 }
 

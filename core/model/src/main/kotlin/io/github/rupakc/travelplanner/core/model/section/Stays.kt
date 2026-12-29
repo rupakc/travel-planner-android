@@ -17,6 +17,8 @@ import kotlinx.serialization.json.JsonObject
 @Serializable
 data class HotelsData(
     @Serializable(with = HotelListSerializer::class) val results: List<Hotel> = emptyList(),
+    /** Multi-city stops that came back empty (server-side `coverage.py`); see [GastronomyData.missingCities]. */
+    @SerialName("missing_cities") val missingCities: LenientStringList = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
@@ -56,6 +58,8 @@ object HotelListSerializer : RawBackedListSerializer<Hotel>(Hotel.serializer())
 @Serializable
 data class ActivitiesData(
     @Serializable(with = ActivityListSerializer::class) val results: List<Activity> = emptyList(),
+    /** Multi-city stops that came back empty (server-side `coverage.py`); see [GastronomyData.missingCities]. */
+    @SerialName("missing_cities") val missingCities: LenientStringList = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
@@ -106,6 +110,8 @@ object ActivityListSerializer : RawBackedListSerializer<Activity>(Activity.seria
 @Serializable
 data class PlacesData(
     @Serializable(with = PlaceListSerializer::class) val results: List<PlaceToSee> = emptyList(),
+    /** Multi-city stops that came back empty (server-side `coverage.py`); see [GastronomyData.missingCities]. */
+    @SerialName("missing_cities") val missingCities: LenientStringList = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
@@ -152,6 +158,8 @@ object PlaceListSerializer : RawBackedListSerializer<PlaceToSee>(PlaceToSee.seri
 @Serializable
 data class ShoppingData(
     @Serializable(with = ShoppingListSerializer::class) val results: List<ShoppingPlace> = emptyList(),
+    /** Multi-city stops that came back empty (server-side `coverage.py`); see [GastronomyData.missingCities]. */
+    @SerialName("missing_cities") val missingCities: LenientStringList = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
@@ -212,6 +220,8 @@ data class WalkingToursData(
     @Serializable(with = WalkingTourListSerializer::class) val results: List<WalkingTour> = emptyList(),
     /** Per-provider crawl status; element keys beyond `status` UNVERIFIED. */
     val sources: List<JsonObject> = emptyList(),
+    /** Multi-city stops that came back empty (server-side `coverage.py`); see [GastronomyData.missingCities]. */
+    @SerialName("missing_cities") val missingCities: LenientStringList = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData
@@ -252,6 +262,8 @@ object WalkingTourListSerializer : RawBackedListSerializer<WalkingTour>(WalkingT
 @Serializable
 data class EventsData(
     @Serializable(with = TravelEventListSerializer::class) val results: List<TravelEvent> = emptyList(),
+    /** Multi-city stops that came back empty (server-side `coverage.py`); see [GastronomyData.missingCities]. */
+    @SerialName("missing_cities") val missingCities: LenientStringList = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData

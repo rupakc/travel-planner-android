@@ -83,6 +83,7 @@ internal fun GastronomyBody(
         return
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.lg)) {
+        MissingCitiesNote(data.missingCities)
         // Michelin / world-renowned highlight: shown only when there is such a place, else nothing at all.
         if (celebrated.isNotEmpty()) {
             EaterySubsection(stringResource(R.string.gastronomy_michelin_title), celebrated, isSelected, onToggle, onOpenLink)

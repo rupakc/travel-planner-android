@@ -113,6 +113,7 @@ internal fun EventsBody(
     val highlights = data.results.filter { it.impact != "consider" }
     val disruptions = data.results.filter { it.impact == "consider" }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.lg)) {
+        MissingCitiesNote(data.missingCities)
         AdaptiveGrid(highlights) { event, cell ->
             val item = PlanItem.EventItem(event)
             EventCard(event, isSelected(item), { onToggle(item) }, cell)

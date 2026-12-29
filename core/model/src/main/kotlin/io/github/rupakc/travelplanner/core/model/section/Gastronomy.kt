@@ -25,6 +25,12 @@ data class GastronomyData(
     @SerialName("street_food_markets") val streetFoodMarkets: List<FoodMarket> = emptyList(),
     @SerialName("must_try_dishes") val mustTryDishes: List<Dish> = emptyList(),
     @SerialName("delivery_apps") val deliveryApps: List<DeliveryApp> = emptyList(),
+    /**
+     * Multi-city coverage note (additive, server-side `coverage.py`): the requested stops that came back with
+     * zero items, as display city strings in trip order. Non-empty only on a multi-city trip when one or more
+     * stops were empty; absent → empty on single-city trips, when nothing was missing, and on older backends.
+     */
+    @SerialName("missing_cities") val missingCities: LenientStringList = emptyList(),
     override val error: String? = null,
     override val verification: Verification? = null,
 ) : SectionData

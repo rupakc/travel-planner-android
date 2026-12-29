@@ -102,6 +102,7 @@
     <string name="results_metric_better">↓ %1$s बेहतर</string>
     <string name="results_metric_same">कोई बदलाव नहीं</string>
     <string name="results_metric_worse">↑ %1$s बदतर</string>
+    <string name="results_missing_cities">%1$s के लिए कोई परिणाम नहीं मिला</string>
     <string name="results_more_count">+%1$d</string>
     <string name="results_new_plan_started">नई खोज, नया प्लान — आपके पिछले चुनाव हटा दिए गए हैं।</string>
     <string name="results_no_live_price">इसका लाइव दाम नहीं मिल सका।</string>

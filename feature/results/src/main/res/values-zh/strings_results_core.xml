@@ -102,6 +102,7 @@
     <string name="results_metric_better">↓ 改善 %1$s</string>
     <string name="results_metric_same">无变化</string>
     <string name="results_metric_worse">↑ 变差 %1$s</string>
+    <string name="results_missing_cities">未找到 %1$s 的结果</string>
     <string name="results_more_count">+%1$d</string>
     <string name="results_new_plan_started">新的搜索，新的计划——你之前的选择已清除。</string>
     <string name="results_no_live_price">我们没有找到此项的实时价格。</string>
