@@ -14,7 +14,7 @@ import io.github.rupakc.travelplanner.core.domain.server.JourneyFlags
 import io.github.rupakc.travelplanner.core.model.navigation.AppRoute
 import io.github.rupakc.travelplanner.core.model.navigation.HomeRoute
 import io.github.rupakc.travelplanner.core.model.navigation.LoginRoute
-import io.github.rupakc.travelplanner.core.model.navigation.TripsRoute
+import io.github.rupakc.travelplanner.core.model.navigation.SearchRoute
 import io.github.rupakc.travelplanner.navigation.TopLevelDestination
 import io.github.rupakc.travelplanner.navigation.gateTarget
 import org.junit.Assert.assertEquals
@@ -49,9 +49,9 @@ class HomeBarsAfterSignInTest {
 
     @Test
     fun `with the journey on, signing in lands on a tab of the journey shell`() {
-        val shell = MainUiState(flags = JourneyFlags(trips = true, journey = true), startRoute = StartRoute.Trips).shellMode()
+        val shell = MainUiState(flags = JourneyFlags(trips = true, journey = true), startRoute = StartRoute.Explore).shellMode()
         val target = gateTargetFromLogin(shell.home)
-        assertEquals(TripsRoute, target)
+        assertEquals(SearchRoute(), target)
         val tabs = TopLevelDestination.forJourney(shell.journey)
         assertTrue("target must be a tab so both bars show", tabs.any { it.routeClass.isInstance(target) })
     }

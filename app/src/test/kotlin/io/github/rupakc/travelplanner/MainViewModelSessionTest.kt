@@ -2,10 +2,12 @@ package io.github.rupakc.travelplanner
 
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.repository.AccountRepository
+import io.github.rupakc.travelplanner.core.domain.journey.StartRoute
 import io.github.rupakc.travelplanner.core.model.auth.AccountSettings
 import io.github.rupakc.travelplanner.core.model.auth.User
 import io.github.rupakc.travelplanner.core.model.config.ClientConfigDto
 import io.github.rupakc.travelplanner.core.model.config.FeaturesDto
+import io.github.rupakc.travelplanner.core.model.navigation.SearchRoute
 import io.github.rupakc.travelplanner.core.model.settings.Session
 import io.github.rupakc.travelplanner.core.model.settings.TravellerProfile
 import io.github.rupakc.travelplanner.core.network.api.ClientConfigApi
@@ -17,7 +19,6 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeOfflinePackRepositor
 import io.github.rupakc.travelplanner.core.testing.fake.FakeProfileRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeSettingsRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeTelemetry
-import io.github.rupakc.travelplanner.core.testing.fake.FakeTripsRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -36,7 +37,6 @@ class MainViewModelSessionTest {
 
     private val auth = FakeAuthRepository(Session("t", User("alice"), userId = "u1"))
     private val game = FakeGameEvents().also { it.setVisible(false) }
-    private val trips = FakeTripsRepository()
     private val packs = FakeOfflinePackRepository()
     private var hideGame = true
     private var hideCommunity = false
@@ -64,7 +64,6 @@ class MainViewModelSessionTest {
             FakeConsentRepository(),
             FakeTelemetry(),
             api,
-            trips,
             cache,
             account,
             packs,
@@ -120,12 +119,11 @@ class MainViewModelSessionTest {
             assertFalse(vm.state.value.shellMode().gameEnabled)
         }
 
-    @Test fun `the trip count is fetched again for the next signed-in user`() =
+    @Test fun `a signed-in journey user lands on Explore, not Trips (no trip-count gating)`() =
         runTest(timeout = 30.seconds) {
-            vm(FeaturesDto(accounts = true, trips = true, journey = true))
-            assertEquals(1, trips.calls.count { it.startsWith("list:") })
-            auth.sessionFlow.value = Session("t2", User("bob"), userId = "u2")
-            assertEquals(2, trips.calls.count { it.startsWith("list:") })
+            val vm = vm(FeaturesDto(accounts = true, trips = true, journey = true))
+            assertEquals(StartRoute.Explore, vm.state.value.startRoute)
+            assertEquals(SearchRoute(), vm.state.value.shellMode().home)
         }
 
     @Test fun `offline data is purged when the server reports offline_pack off, not when on`() =

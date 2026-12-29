@@ -7,33 +7,27 @@ import org.junit.Test
 class StartRouteTest {
     private val on = JourneyFlags(trips = true, journey = true)
 
-    private data class Case(val name: String, val flags: JourneyFlags, val signedIn: Boolean, val trips: Int?, val expected: StartRoute)
+    private data class Case(val name: String, val flags: JourneyFlags, val expected: StartRoute)
 
     @Test
     fun startRouteTable() {
+        // The landing screen depends on the flags alone: sign-in and the trip count no longer move it off Explore,
+        // so a signed-in user with many trips lands on Explore just like a signed-out user with none.
         val cases =
             listOf(
-                Case("journey on, signed in, trips", on, true, 3, StartRoute.Trips),
-                Case("journey on, signed in, one trip", on, true, 1, StartRoute.Trips),
-                Case("journey on, signed in, zero trips", on, true, 0, StartRoute.Explore),
-                Case("journey on, signed in, trips fail to load", on, true, null, StartRoute.Explore),
-                Case("journey on, signed out, has cached count", on, false, 4, StartRoute.Explore),
-                Case("journey on, signed out", on, false, null, StartRoute.Explore),
-                Case("trips api without journey ui", JourneyFlags(trips = true), true, 5, StartRoute.Classic),
-                Case("journey flag without trips api", JourneyFlags(journey = true), true, 5, StartRoute.Classic),
-                Case("old backend", JourneyFlags.OFF, true, 5, StartRoute.Classic),
-                Case("old backend signed out", JourneyFlags.OFF, false, null, StartRoute.Classic),
+                Case("journey on", on, StartRoute.Explore),
+                Case("trips api without journey ui", JourneyFlags(trips = true), StartRoute.Classic),
+                Case("journey flag without trips api", JourneyFlags(journey = true), StartRoute.Classic),
+                Case("old backend", JourneyFlags.OFF, StartRoute.Classic),
             )
-        cases.forEach { assertEquals(it.name, it.expected, resolveStartRoute(it.flags, it.signedIn, it.trips)) }
+        cases.forEach { assertEquals(it.name, it.expected, resolveStartRoute(it.flags)) }
     }
 
     @Test
-    fun splashHoldsOnlyWhileSomethingIsUnknownAndWithinTwoSeconds() {
-        assertEquals(true, StartGate.hold(configKnown = false, flags = on, signedIn = true, tripCountKnown = false, waitedMs = 100))
-        assertEquals(false, StartGate.hold(configKnown = false, flags = on, signedIn = true, tripCountKnown = false, waitedMs = 2_000))
-        assertEquals(true, StartGate.hold(configKnown = true, flags = on, signedIn = true, tripCountKnown = false, waitedMs = 500))
-        assertEquals(false, StartGate.hold(configKnown = true, flags = on, signedIn = true, tripCountKnown = true, waitedMs = 0))
-        assertEquals(false, StartGate.hold(configKnown = true, flags = on, signedIn = false, tripCountKnown = false, waitedMs = 0))
-        assertEquals(false, StartGate.hold(configKnown = true, flags = JourneyFlags.OFF, signedIn = true, tripCountKnown = false, waitedMs = 0))
+    fun splashHoldsOnlyWhileTheConfigIsUnknownAndWithinTwoSeconds() {
+        assertEquals(true, StartGate.hold(configKnown = false, waitedMs = 100))
+        assertEquals(false, StartGate.hold(configKnown = false, waitedMs = 2_000))
+        assertEquals(false, StartGate.hold(configKnown = true, waitedMs = 0))
+        assertEquals(false, StartGate.hold(configKnown = true, waitedMs = 500))
     }
 }
