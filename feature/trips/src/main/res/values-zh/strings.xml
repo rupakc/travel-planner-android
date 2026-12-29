@@ -34,4 +34,7 @@
     <string name="trips_offline_notice">你已离线，正在显示已保存的行程。</string>
     <string name="trips_pinned">下一个</string>
     <string name="trips_card_a11y">%1$s，%2$s</string>
+    <string name="trip_shared_editor">此行程已与你共享。你可以查看并编辑该计划。</string>
+    <string name="trip_shared_viewer">此行程已与你共享，仅供查看。</string>
+    <string name="trips_shared_tag">已共享</string>
 </resources>

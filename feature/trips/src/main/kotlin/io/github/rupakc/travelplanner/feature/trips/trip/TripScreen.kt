@@ -110,7 +110,7 @@ fun TripScreen(
             TpTopBar(
                 title = trip?.title?.ifBlank { trip.destination.orEmpty() } ?: stringResource(R.string.trip_all_trips),
                 onBack = { onEvent(TripEvent.Back) },
-                actions = { if (trip != null) MoreMenu(onEvent) },
+                actions = { if (trip != null) MoreMenu(trip, onEvent) },
             )
             when {
                 state.loading -> {
@@ -142,11 +142,18 @@ private fun Loaded(
     tabContent: Map<TripTab, TripTabContent>,
     prepContent: @Composable (Modifier) -> Unit,
 ) {
-    val available = remember(tabContent) { tabContent.keys + TripTab.Overview + TripTab.Prep }
+    // A trip shared with the caller (an accepted collaborator) opens on the same screen but only the plan itself
+    // (Overview) is shared: Prep, Money, Journal, Recap, Today and Offline are the owner's own per-user data, so a
+    // collaborator sees just Overview. Owner access keeps the full strip.
+    val available =
+        remember(tabContent, trip.isShared) {
+            if (trip.isShared) setOf(TripTab.Overview) else tabContent.keys + TripTab.Overview + TripTab.Prep
+        }
     val tabs = TripTabs.resolve(trip.phase, state.requestedTab, available)
     LaunchedEffect(tabs.selected, trip.phase) { onEvent(TripEvent.TabShown(tabs.selected)) }
     Column(Modifier.fillMaxSize()) {
         Header(trip, state.busy, onEvent)
+        if (trip.isShared) SharedBanner(trip)
         state.failure?.let { failure ->
             Surface(color = TravelTheme.colors.errorContainer, modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
                 Row(Modifier.padding(TravelTheme.spacing.md), verticalAlignment = Alignment.CenterVertically) {
@@ -206,43 +213,81 @@ private fun tabLabel(tab: TripTab): Int =
     }
 
 @Composable
-private fun MoreMenu(onEvent: (TripEvent) -> Unit) {
+private fun MoreMenu(trip: Trip, onEvent: (TripEvent) -> Unit) {
+    // A viewer may do nothing here; an editor may rename and set dates but not delete (owner-only, like web).
+    val canEdit = !trip.isViewOnly
+    val canDelete = trip.isOwner
+    if (!canEdit && !canDelete) return
     var open by remember { mutableStateOf(false) }
     TpIconButton(onClick = {
         open = true
     }, tid = "trips.trip_more_options") { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.trip_more_options)) }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        TpDropdownMenuItem(text = { Text(stringResource(R.string.trip_rename)) }, onClick = {
-            open = false
-            onEvent(TripEvent.OpenRename)
-        }, tid = "trips.trip_rename")
-        TpDropdownMenuItem(text = { Text(stringResource(R.string.trip_edit_dates)) }, onClick = {
-            open = false
-            onEvent(TripEvent.OpenDates)
-        }, tid = "trips.trip_edit_dates")
-        TpDropdownMenuItem(text = { Text(stringResource(R.string.trip_delete)) }, onClick = {
-            open = false
-            onEvent(TripEvent.AskDelete)
-        }, tid = "trips.trip_delete")
+        if (canEdit) {
+            TpDropdownMenuItem(text = { Text(stringResource(R.string.trip_rename)) }, onClick = {
+                open = false
+                onEvent(TripEvent.OpenRename)
+            }, tid = "trips.trip_rename")
+            TpDropdownMenuItem(text = { Text(stringResource(R.string.trip_edit_dates)) }, onClick = {
+                open = false
+                onEvent(TripEvent.OpenDates)
+            }, tid = "trips.trip_edit_dates")
+        }
+        if (canDelete) {
+            TpDropdownMenuItem(text = { Text(stringResource(R.string.trip_delete)) }, onClick = {
+                open = false
+                onEvent(TripEvent.AskDelete)
+            }, tid = "trips.trip_delete")
+        }
+    }
+}
+
+/** Tells a collaborator the trip was shared with them, and whether they may edit it. */
+@Composable
+private fun SharedBanner(trip: Trip) {
+    Surface(
+        color = TravelTheme.colors.secondaryContainer,
+        contentColor = TravelTheme.colors.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            stringResource(if (trip.isViewOnly) R.string.trip_shared_viewer else R.string.trip_shared_editor),
+            style = TravelTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
+        )
     }
 }
 
 @Composable
 private fun Header(trip: Trip, busy: Boolean, onEvent: (TripEvent) -> Unit) {
     val phase = trip.phase ?: Phase.PLANNING
+    // A viewer may not change the phase or dates; an owner/editor may.
+    val canEdit = !trip.isViewOnly
     Column(
         Modifier.fillMaxWidth().padding(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            PhaseMenu(trip, phase, busy, onEvent)
+            if (canEdit) {
+                PhaseMenu(trip, phase, busy, onEvent)
+            } else {
+                Surface(color = TravelTheme.colors.secondaryContainer, contentColor = TravelTheme.colors.onSecondaryContainer, shape = TravelShape.Input) {
+                    Text(
+                        phaseLabel(phase),
+                        style = TravelTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = TravelTheme.spacing.md, vertical = TravelTheme.spacing.sm),
+                    )
+                }
+            }
             if (trip.phaseSource == "manual") {
                 Text(stringResource(R.string.trip_phase_manual), style = TravelTheme.typography.labelMedium, color = TravelTheme.colors.onSurfaceVariant)
             }
         }
         val dates = dateRange(trip.startDate, trip.endDate)
         if (dates == null) {
-            TpButton(stringResource(R.string.trip_add_dates), { onEvent(TripEvent.OpenDates) }, variant = TpButtonVariant.Text, tid = "trip.add_dates")
+            if (canEdit) {
+                TpButton(stringResource(R.string.trip_add_dates), { onEvent(TripEvent.OpenDates) }, variant = TpButtonVariant.Text, tid = "trip.add_dates")
+            }
         } else {
             Text(dates, style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onBackground)
         }

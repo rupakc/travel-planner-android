@@ -34,4 +34,7 @@
     <string name="trips_offline_notice">You are offline. Showing your saved trips.</string>
     <string name="trips_pinned">Next up</string>
     <string name="trips_card_a11y">%1$s, %2$s</string>
+    <string name="trip_shared_editor">This trip was shared with you. You can view and edit the plan.</string>
+    <string name="trip_shared_viewer">This trip was shared with you to view.</string>
+    <string name="trips_shared_tag">Shared</string>
 </resources>

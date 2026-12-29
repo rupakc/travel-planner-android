@@ -34,4 +34,7 @@
     <string name="trips_offline_notice">Sin conexión. Mostrando tus viajes guardados.</string>
     <string name="trips_pinned">Lo siguiente</string>
     <string name="trips_card_a11y">%1$s, %2$s</string>
+    <string name="trip_shared_editor">Este viaje se compartió contigo. Puedes ver y editar el plan.</string>
+    <string name="trip_shared_viewer">Este viaje se compartió contigo para que lo veas.</string>
+    <string name="trips_shared_tag">Compartido</string>
 </resources>

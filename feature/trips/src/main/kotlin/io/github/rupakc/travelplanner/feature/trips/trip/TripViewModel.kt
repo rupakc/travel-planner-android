@@ -388,7 +388,8 @@ class TripViewModel
                 val (planResult, visa) =
                     coroutineScope {
                         val p = async { plans.get(tripId) }
-                        val v = async { if (trip.phase == Phase.PLANNING) loadVisa() else null }
+                        // Prep is the owner's own per-user data (owner-only endpoint); skip it for a shared trip.
+                        val v = async { if (trip.phase == Phase.PLANNING && trip.isOwner) loadVisa() else null }
                         p.await() to v.await()
                     }
                 visa?.let { visaChecked = it }

@@ -61,6 +61,13 @@ class TripsScreenTest {
     }
 
     @Test
+    fun `a trip shared with the caller carries a Shared badge`() {
+        val shared = rome.copy(id = 3, title = "Tokyo", destination = "Tokyo", access = "editor")
+        show(TripsUiState(loading = false, groups = groupByPhase(listOf(rome, shared), null)))
+        compose.onNodeWithText("Shared").assertIsDisplayed()
+    }
+
+    @Test
     fun `error shows the backend message with retry`() {
         show(TripsUiState(loading = false, error = HubError("Slow down, try later")))
         compose.onNodeWithText("Slow down, try later").assertIsDisplayed()

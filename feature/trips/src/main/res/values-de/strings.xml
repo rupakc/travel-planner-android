@@ -34,4 +34,7 @@
     <string name="trips_offline_notice">Du bist offline. Deine gespeicherten Reisen werden angezeigt.</string>
     <string name="trips_pinned">Als Nächstes</string>
     <string name="trips_card_a11y">%1$s, %2$s</string>
+    <string name="trip_shared_editor">Diese Reise wurde mit dir geteilt. Du kannst den Plan ansehen und bearbeiten.</string>
+    <string name="trip_shared_viewer">Diese Reise wurde mit dir zum Ansehen geteilt.</string>
+    <string name="trips_shared_tag">Geteilt</string>
 </resources>
