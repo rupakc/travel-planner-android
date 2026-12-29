@@ -19,7 +19,6 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
+import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -214,21 +214,27 @@ private fun VotePills(target: VoteTarget, votes: SelectionVoteState) {
     val key = voteKey(target.kind, target.key)
     val tally = votes.talliesByKey[key]
     val mine = votes.mine[key] ?: 0
+    val upDesc = stringResource(R.string.plan_vote_up)
+    val downDesc = stringResource(R.string.plan_vote_down)
     Row(
         horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FilterChip(
+        TpChip(
+            label = (tally?.up ?: 0).toString(),
             selected = mine > 0,
             onClick = { votes.onVote(target, 1) },
-            label = { Text((tally?.up ?: 0).toString()) },
-            leadingIcon = { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.plan_vote_up)) },
+            modifier = Modifier.semantics { contentDescription = upDesc },
+            leadingIcon = Icons.Filled.KeyboardArrowUp,
+            tid = "plan.vote_up",
         )
-        FilterChip(
+        TpChip(
+            label = (tally?.down ?: 0).toString(),
             selected = mine < 0,
             onClick = { votes.onVote(target, -1) },
-            label = { Text((tally?.down ?: 0).toString()) },
-            leadingIcon = { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.plan_vote_down)) },
+            modifier = Modifier.semantics { contentDescription = downDesc },
+            leadingIcon = Icons.Filled.KeyboardArrowDown,
+            tid = "plan.vote_down",
         )
     }
 }
