@@ -64,6 +64,7 @@ val SectionHues: Map<SectionId, AccentHue> =
         SectionId.PLACE_FACTS to AccentHue.ORANGE,
         SectionId.GETTING_AROUND to AccentHue.CYAN,
         SectionId.FOREX to AccentHue.EMERALD,
+        SectionId.INSURANCE to AccentHue.TEAL,
         SectionId.ITINERARY to AccentHue.TEAL,
         SectionId.STRESS_TEST to AccentHue.ROSE,
         SectionId.EMERGENCY_CARD to AccentHue.RED,

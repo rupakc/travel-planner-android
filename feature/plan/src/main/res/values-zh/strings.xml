@@ -103,4 +103,6 @@
     <string name="plan_collab_last_edited">上次由 %1$s 编辑</string>
     <string name="plan_vote_up">赞成</string>
     <string name="plan_vote_down">反对</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="plan_cat_insurance">保险</string>
 </resources>

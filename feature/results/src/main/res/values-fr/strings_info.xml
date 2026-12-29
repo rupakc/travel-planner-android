@@ -157,4 +157,17 @@
     <string name="gastronomy_delivery_ios">Appli iOS</string>
     <string name="gastronomy_delivery_info">En savoir plus</string>
     <string name="gastronomy_reserve">Réserver</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="insurance_empty">Aucune assurance voyage trouvée — comparez les prestataires directement avant de partir</string>
+    <string name="insurance_best_match">Meilleure correspondance</string>
+    <string name="insurance_family">Couverture famille</string>
+    <string name="insurance_senior">Couverture senior</string>
+    <string name="insurance_price">Prix :</string>
+    <string name="insurance_deductible">Franchise :</string>
+    <string name="insurance_reputation">Réputation :</string>
+    <string name="insurance_ease">Facilité d\'utilisation :</string>
+    <string name="insurance_sources">Sources</string>
+    <string name="insurance_book">Souscrire</string>
+    <string name="insurance_explore">Voir le plan</string>
+    <string name="insurance_covered">Inclus</string>
 </resources>

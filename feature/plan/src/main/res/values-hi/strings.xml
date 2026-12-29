@@ -107,4 +107,6 @@
     <string name="plan_collab_last_edited">अंतिम बार %1$s ने संपादित किया</string>
     <string name="plan_vote_up">पसंद वोट</string>
     <string name="plan_vote_down">नापसंद वोट</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="plan_cat_insurance">बीमा</string>
 </resources>

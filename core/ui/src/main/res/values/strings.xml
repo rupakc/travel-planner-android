@@ -197,4 +197,6 @@
     <string name="privacy_deny">No thanks</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="privacy_close">Close</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="section_insurance">Travel Insurance</string>
 </resources>

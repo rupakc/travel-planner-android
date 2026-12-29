@@ -9,6 +9,7 @@ import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.Eatery
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.Hotel
+import io.github.rupakc.travelplanner.core.model.section.InsurancePlan
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.ItinerarySlot
 import io.github.rupakc.travelplanner.core.model.section.PlaceToSee
@@ -60,6 +61,8 @@ data class PlanSelections(
     /** `place_facts` (web Place facts): written only when non-empty, as the web does (it is not in `EMPTY_SELECTIONS`). */
     val placeFacts: List<PlaceFactPick> = emptyList(),
     val gettingAround: List<TransportOption> = emptyList(),
+    /** `insurance` (Insurance): travel-insurance plans picked for the trip. Written unconditionally, like [gettingAround]. */
+    val insurance: List<InsurancePlan> = emptyList(),
     val events: List<TravelEvent> = emptyList(),
     /** `layovers` (Layover Details): written only when non-empty, like [placeFacts] (not in `EMPTY_SELECTIONS`). */
     val layovers: List<LayoverPick> = emptyList(),
@@ -84,7 +87,8 @@ data class PlanSelections(
         get() =
             (if (flight != null) 1 else 0) + flights.size + (if (hotel != null) 1 else 0) + activities.size +
                 placesToSee.size + walkingTours.size + shopping.size + eateries.size + (if (sim != null) 1 else 0) + gettingAround.size +
-                tips.size + placeFacts.size + events.size + layovers.size + itinerarySlots.size + (if (packingList != null) 1 else 0)
+                insurance.size + tips.size + placeFacts.size + events.size + layovers.size + itinerarySlots.size +
+                (if (packingList != null) 1 else 0)
 
     val isEmpty: Boolean get() = count == 0
 
@@ -111,6 +115,7 @@ object SelectionKeys {
     const val TIPS = "tips"
     const val PLACE_FACTS = "place_facts"
     const val GETTING_AROUND = "getting_around"
+    const val INSURANCE = "insurance"
     const val EVENTS = "events"
     const val LAYOVERS = "layovers"
     const val ITINERARY_NOTES = "itinerary_notes"
@@ -134,6 +139,7 @@ object SelectionKeys {
             TIPS,
             PLACE_FACTS,
             GETTING_AROUND,
+            INSURANCE,
             EVENTS,
             LAYOVERS,
             ITINERARY_NOTES,
@@ -173,6 +179,7 @@ object PlanSelectionsSerializer : KSerializer<PlanSelections> {
             tips = decodeRawBackedList(Tip.serializer(), obj[SelectionKeys.TIPS], json),
             placeFacts = decodeRawBackedList(PlaceFactPick.serializer(), obj[SelectionKeys.PLACE_FACTS], json),
             gettingAround = decodeRawBackedList(TransportOption.serializer(), obj[SelectionKeys.GETTING_AROUND], json),
+            insurance = decodeRawBackedList(InsurancePlan.serializer(), obj[SelectionKeys.INSURANCE], json),
             events = decodeRawBackedList(TravelEvent.serializer(), obj[SelectionKeys.EVENTS], json),
             layovers = decodeRawBackedList(LayoverPick.serializer(), obj[SelectionKeys.LAYOVERS], json),
             itineraryNotes =
@@ -211,6 +218,7 @@ object PlanSelectionsSerializer : KSerializer<PlanSelections> {
             many(SelectionKeys.TIPS, value.tips, Tip.serializer())
             if (value.placeFacts.isNotEmpty()) many(SelectionKeys.PLACE_FACTS, value.placeFacts, PlaceFactPick.serializer())
             many(SelectionKeys.GETTING_AROUND, value.gettingAround, TransportOption.serializer())
+            many(SelectionKeys.INSURANCE, value.insurance, InsurancePlan.serializer())
             many(SelectionKeys.EVENTS, value.events, TravelEvent.serializer())
             if (value.layovers.isNotEmpty()) many(SelectionKeys.LAYOVERS, value.layovers, LayoverPick.serializer())
             put(SelectionKeys.ITINERARY_NOTES, JsonObject(value.itineraryNotes.mapValues { JsonPrimitive(it.value) }))

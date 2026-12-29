@@ -203,4 +203,6 @@
     <string name="plan_collab_last_edited">Última edición de %1$s</string>
     <string name="plan_vote_up">Votar a favor</string>
     <string name="plan_vote_down">Votar en contra</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="plan_cat_insurance">Seguro</string>
 </resources>

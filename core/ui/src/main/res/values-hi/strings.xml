@@ -77,4 +77,6 @@
     <string name="section_stress_test">यात्रा अनुकूलन</string>
     <string name="section_shopping">शॉपिंग एवेन्यू</string>
     <string name="section_gastronomy">खानपान</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="section_insurance">यात्रा बीमा</string>
 </resources>

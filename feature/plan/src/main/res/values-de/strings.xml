@@ -107,4 +107,6 @@
     <string name="plan_collab_last_edited">Zuletzt bearbeitet von %1$s</string>
     <string name="plan_vote_up">Dafür stimmen</string>
     <string name="plan_vote_down">Dagegen stimmen</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="plan_cat_insurance">Versicherung</string>
 </resources>

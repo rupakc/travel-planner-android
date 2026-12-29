@@ -29,6 +29,7 @@ internal enum class PlanCategory(val section: SectionId) {
     WALKING_TOURS(SectionId.WALKING_TOURS),
     SIM(SectionId.SIM),
     GETTING_AROUND(SectionId.GETTING_AROUND),
+    INSURANCE(SectionId.INSURANCE),
     TIPS(SectionId.TIPS),
     PLACE_FACTS(SectionId.PLACE_FACTS),
     EVENTS(SectionId.EVENTS),
@@ -208,6 +209,19 @@ internal object SelectionGroups {
                         details = listOfNotNull(o.type?.replace('_', ' '), o.priceInfo),
                         url = o.bookingUrl,
                         removal = Removal.Item(PlanItem.TransportItem(o)),
+                    )
+                },
+            ),
+            group(
+                PlanCategory.INSURANCE,
+                selections.insurance.map { ins ->
+                    SelectionEntry(
+                        key = "insurance|${ins.provider}|${ins.name}",
+                        title = listOfNotNull(ins.provider, ins.name).joinToString(" — ").ifEmpty { null },
+                        details = listOfNotNull(ins.planType, ins.priceInfo),
+                        priceUsd = ins.priceUsd?.takeIf { it > 0 },
+                        url = ins.bookingUrl ?: ins.infoUrl,
+                        removal = Removal.Item(PlanItem.InsuranceItem(ins)),
                     )
                 },
             ),

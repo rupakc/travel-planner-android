@@ -156,4 +156,17 @@
     <string name="gastronomy_delivery_ios">iOS ऐप</string>
     <string name="gastronomy_delivery_info">और जानें</string>
     <string name="gastronomy_reserve">रिज़र्व करें</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="insurance_empty">कोई यात्रा बीमा विकल्प नहीं मिला — यात्रा से पहले प्रदाताओं की सीधे तुलना करें</string>
+    <string name="insurance_best_match">सर्वश्रेष्ठ मिलान</string>
+    <string name="insurance_family">परिवार कवरेज</string>
+    <string name="insurance_senior">वरिष्ठ नागरिक कवरेज</string>
+    <string name="insurance_price">मूल्य:</string>
+    <string name="insurance_deductible">कटौती योग्य राशि:</string>
+    <string name="insurance_reputation">प्रतिष्ठा:</string>
+    <string name="insurance_ease">उपयोग में आसानी:</string>
+    <string name="insurance_sources">स्रोत</string>
+    <string name="insurance_book">प्लान बुक करें</string>
+    <string name="insurance_explore">प्लान देखें</string>
+    <string name="insurance_covered">शामिल</string>
 </resources>

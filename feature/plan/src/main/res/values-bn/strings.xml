@@ -107,4 +107,6 @@
     <string name="plan_collab_last_edited">সর্বশেষ সম্পাদনা করেছেন %1$s</string>
     <string name="plan_vote_up">পক্ষে ভোট</string>
     <string name="plan_vote_down">বিপক্ষে ভোট</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="plan_cat_insurance">বিমা</string>
 </resources>

@@ -77,4 +77,6 @@
     <string name="section_stress_test">Reise optimieren</string>
     <string name="section_shopping">Shopping-Meile</string>
     <string name="section_gastronomy">Gastronomie</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="section_insurance">Reiseversicherung</string>
 </resources>

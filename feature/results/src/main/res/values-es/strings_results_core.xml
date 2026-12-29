@@ -359,4 +359,6 @@
     <string name="results_budget_replan">Replanificar viaje</string>
     <string name="results_budget_replan_hint">Ejecuta una nueva búsqueda con tu presupuesto ajustado.</string>
     <string name="results_loading_shopping">Buscando mercados y hallazgos locales…</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="results_loading_insurance">Comparando seguros de viaje…</string>
 </resources>

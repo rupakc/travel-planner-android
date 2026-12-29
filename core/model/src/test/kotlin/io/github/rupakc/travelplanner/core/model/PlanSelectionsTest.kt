@@ -7,6 +7,7 @@ import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SelectionKeys
+import io.github.rupakc.travelplanner.core.model.section.InsurancePlan
 import io.github.rupakc.travelplanner.core.model.section.Tip
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -56,7 +57,7 @@ class PlanSelectionsTest {
             TravelJson.parseToJsonElement(
                 """{"flight":null,"flights":[],"hotel":null,"activities":[],"places_to_see":[],"walking_tours":[],"shopping":[],""" +
                     """"eateries":[],"sim":null,"tips":[],""" +
-                    """"getting_around":[],"events":[],"itinerary_notes":{},"itinerary_edits":{},"itinerary_slots":[],""" +
+                    """"getting_around":[],"insurance":[],"events":[],"itinerary_notes":{},"itinerary_edits":{},"itinerary_slots":[],""" +
                     """"itinerary_layout":null,"packing_list":null}""",
             )
         assertEquals(expected, encoded)
@@ -70,6 +71,33 @@ class PlanSelectionsTest {
         assertEquals(2, s.count)
         s = PlanSelectionRules.toggle(s, tip)
         assertEquals(listOf("Other"), s.tips.map { it.title })
+    }
+
+    @Test
+    fun `insurance plans dedupe by provider and name, count, and round-trip with web-only keys`() {
+        val safetyWing = PlanItem.InsuranceItem(InsurancePlan(name = "Nomad Explorer", provider = "SafetyWing"))
+        var s = PlanSelectionRules.toggle(PlanSelections(), safetyWing)
+        s = PlanSelectionRules.toggle(s, PlanItem.InsuranceItem(InsurancePlan(name = "TravelCare Plus", provider = "Allianz")))
+        assertEquals(2, s.count)
+        assertTrue(PlanSelectionRules.isSelected(s, safetyWing))
+        // Same provider + name is one entry (toggling it off removes exactly that one, even with other fields changed).
+        s = PlanSelectionRules.toggle(s, PlanItem.InsuranceItem(InsurancePlan(name = "Nomad Explorer", provider = "SafetyWing", priceUsd = 99.0)))
+        assertEquals(listOf("Allianz"), s.insurance.map { it.provider })
+
+        // The `insurance` list keeps unknown web keys verbatim (RawBacked round-trip, web parity).
+        val json =
+            """{"flight":null,"flights":[],"hotel":null,"activities":[],"places_to_see":[],"walking_tours":[],"sim":null,
+               "tips":[],"getting_around":[],
+               "insurance":[{"name":"Nomad Explorer","provider":"SafetyWing","price_usd":48,"family_coverage":true,"x_web":"keep"}],
+               "events":[],"itinerary_notes":{},"itinerary_edits":{},"itinerary_slots":[],"itinerary_layout":null,"packing_list":null}"""
+        val selections = TravelJson.decodeFromString(PlanSelections.serializer(), json)
+        assertEquals("Nomad Explorer", selections.insurance.single().name)
+        assertEquals(true, selections.insurance.single().familyCoverage)
+
+        val encoded = TravelJson.encodeToJsonElement(PlanSelections.serializer(), selections) as JsonObject
+        val plan = encoded[SelectionKeys.INSURANCE]!!.jsonArray.single().jsonObject
+        assertEquals(JsonPrimitive("keep"), plan["x_web"])
+        assertEquals(JsonPrimitive("SafetyWing"), plan["provider"])
     }
 
     @Test

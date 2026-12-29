@@ -199,4 +199,6 @@
     <string name="privacy_close">Cerrar</string>
     <string name="section_shopping">Avenida de Compras</string>
     <string name="section_gastronomy">Gastronomía</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="section_insurance">Seguro de viaje</string>
 </resources>
