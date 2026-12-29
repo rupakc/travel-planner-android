@@ -29,6 +29,7 @@ enum class SectionId(val wire: String, val staticBacked: Boolean = false, val ph
     EMERGENCY_CARD("emergency_card", staticBacked = true),
     GETTING_AROUND("getting_around", staticBacked = true),
     FOREX("forex", staticBacked = true),
+    INSURANCE("insurance", optional = true),
     ITINERARY("itinerary", phaseOne = false),
     STRESS_TEST("stress_test", phaseOne = false),
     PACKING_LIST("packing_list", phaseOne = false),

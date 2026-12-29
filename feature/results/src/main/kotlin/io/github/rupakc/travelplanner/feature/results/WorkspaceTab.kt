@@ -44,6 +44,7 @@ internal enum class WorkspaceTab(
             SectionId.EMERGENCY_CARD,
             SectionId.GETTING_AROUND,
             SectionId.FOREX,
+            SectionId.INSURANCE,
             SectionId.PACKING_LIST,
         ),
     ),

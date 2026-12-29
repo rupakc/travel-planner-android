@@ -39,6 +39,7 @@ import io.github.rupakc.travelplanner.core.model.section.ForexData
 import io.github.rupakc.travelplanner.core.model.section.GastronomyData
 import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
+import io.github.rupakc.travelplanner.core.model.section.InsuranceData
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.PlacesData
 import io.github.rupakc.travelplanner.core.model.section.SectionData
@@ -149,7 +150,8 @@ internal class ResultsStateBuilder {
     /** An optional section (Place facts, Shopping Avenue) is listed only once it holds something to show; an older backend never sends it. */
     private fun optionalShown(id: SectionId, effective: Map<SectionId, Pair<SectionData, JsonObject>>): Boolean =
         !id.optional || PlaceFactsView.hasFacts(effective[id]?.first) ||
-            (id == SectionId.SHOPPING && (effective[id]?.first as? ShoppingData)?.results?.isNotEmpty() == true)
+            (id == SectionId.SHOPPING && (effective[id]?.first as? ShoppingData)?.results?.isNotEmpty() == true) ||
+            (id == SectionId.INSURANCE && (effective[id]?.first as? InsuranceData)?.results?.isNotEmpty() == true)
 
     private fun compute(id: SectionId, r: SectionResult, destinations: List<String>?, streaming: Boolean): Pair<SectionData, JsonObject> {
         val ordered = if (id == SectionId.FLIGHTS || id == SectionId.WEATHER) r.raw else orderSectionByCity(r.raw, destinations)
@@ -422,6 +424,7 @@ internal class ResultsStateBuilder {
                     is TipsData -> TravelJson.encodeToJsonElement(TipsData.serializer(), data)
                     is GettingAroundData -> TravelJson.encodeToJsonElement(GettingAroundData.serializer(), data)
                     is ForexData -> TravelJson.encodeToJsonElement(ForexData.serializer(), data)
+                    is InsuranceData -> TravelJson.encodeToJsonElement(InsuranceData.serializer(), data)
                     is ItineraryData -> TravelJson.encodeToJsonElement(ItineraryData.serializer(), data)
                     else -> null
                 }

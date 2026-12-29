@@ -28,6 +28,7 @@ object SectionDecoder {
                 SectionId.EMERGENCY_CARD -> EmergencyCardData.serializer()
                 SectionId.GETTING_AROUND -> GettingAroundData.serializer()
                 SectionId.FOREX -> ForexData.serializer()
+                SectionId.INSURANCE -> InsuranceData.serializer()
                 SectionId.ITINERARY -> ItineraryData.serializer()
                 SectionId.STRESS_TEST -> StressTestData.serializer()
                 SectionId.PACKING_LIST -> PackingListData.serializer()

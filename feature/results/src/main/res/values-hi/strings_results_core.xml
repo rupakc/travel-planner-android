@@ -164,4 +164,6 @@
     <string name="results_budget_replan">यात्रा फिर से प्लान करें</string>
     <string name="results_budget_replan_hint">आपके समायोजित बजट से नई खोज चलाता है।</string>
     <string name="results_loading_shopping">बाज़ार और स्थानीय खोजें ढूँढी जा रही हैं…</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="results_loading_insurance">यात्रा बीमा योजनाओं की तुलना की जा रही है…</string>
 </resources>

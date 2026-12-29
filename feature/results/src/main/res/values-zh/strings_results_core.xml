@@ -160,4 +160,6 @@
     <string name="results_budget_replan">重新规划行程</string>
     <string name="results_budget_replan_hint">使用调整后的预算重新搜索。</string>
     <string name="results_loading_shopping">正在寻找市场和本地好物…</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="results_loading_insurance">正在比较旅行保险方案…</string>
 </resources>

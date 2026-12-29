@@ -32,4 +32,14 @@
     <string name="detail_t_things_to_buy">क्या खरीदें</string>
     <string name="detail_t_where_to_buy">कहाँ से खरीदें</string>
     <string name="detail_t_must_try">ज़रूर आज़माएँ व्यंजन</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="detail_f_provider">प्रदाता</string>
+    <string name="detail_f_plan_type">प्लान प्रकार</string>
+    <string name="detail_f_deductible">कटौती योग्य राशि</string>
+    <string name="detail_f_reputation">प्रतिष्ठा</string>
+    <string name="detail_f_ease_of_use">उपयोग में आसानी</string>
+    <string name="detail_f_family">परिवार कवरेज</string>
+    <string name="detail_f_senior">वरिष्ठ नागरिक कवरेज</string>
+    <string name="detail_t_coverage">कवरेज</string>
+    <string name="detail_t_exclusions">अपवाद</string>
 </resources>

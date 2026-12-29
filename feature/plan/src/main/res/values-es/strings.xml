@@ -192,4 +192,6 @@
     </plurals>
     <string name="plan_cat_shopping">Compras</string>
     <string name="plan_cat_eateries">Gastronomía</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="plan_cat_insurance">Seguro</string>
 </resources>

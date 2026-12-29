@@ -31,6 +31,7 @@ import io.github.rupakc.travelplanner.core.model.section.ForexData
 import io.github.rupakc.travelplanner.core.model.section.GastronomyData
 import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
 import io.github.rupakc.travelplanner.core.model.section.HotelsData
+import io.github.rupakc.travelplanner.core.model.section.InsuranceData
 import io.github.rupakc.travelplanner.core.model.section.ItineraryData
 import io.github.rupakc.travelplanner.core.model.section.PackingListData
 import io.github.rupakc.travelplanner.core.model.section.PlaceFactsData
@@ -207,6 +208,7 @@ private fun loadingMessages(section: ResultsSection): List<Int> =
         ResultsSection.EmergencyCard -> listOf(R.string.results_loading_emergency)
         ResultsSection.GettingAround -> listOf(R.string.results_loading_getting_around)
         ResultsSection.Forex -> listOf(R.string.results_loading_forex)
+        ResultsSection.Insurance -> listOf(R.string.results_loading_insurance)
         ResultsSection.Itinerary -> listOf(R.string.results_loading_itinerary)
         ResultsSection.StressTest -> listOf(R.string.results_loading_stress_test)
         ResultsSection.PackingList -> listOf(R.string.results_loading_packing)
@@ -232,6 +234,7 @@ internal fun SectionContent(section: ResultsSection, data: SectionData, actions:
         ResultsSection.EmergencyCard -> (data as? EmergencyCardData)?.let { EmergencyCardSectionContent(it, actions, modifier) }
         ResultsSection.GettingAround -> (data as? GettingAroundData)?.let { GettingAroundSectionContent(it, actions, modifier) }
         ResultsSection.Forex -> (data as? ForexData)?.let { ForexSectionContent(it, actions, modifier) }
+        ResultsSection.Insurance -> (data as? InsuranceData)?.let { InsuranceSectionContent(it, actions, modifier) }
         ResultsSection.Itinerary -> (data as? ItineraryData)?.let { ItinerarySectionContent(it, actions, modifier) }
         ResultsSection.StressTest -> (data as? StressTestData)?.let { StressTestSectionContent(it, actions, modifier) }
         ResultsSection.PackingList -> (data as? PackingListData)?.let { PackingListSectionContent(it, actions, modifier) }

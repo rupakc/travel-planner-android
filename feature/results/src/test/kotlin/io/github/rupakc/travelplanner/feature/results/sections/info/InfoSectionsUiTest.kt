@@ -30,6 +30,10 @@ import io.github.rupakc.travelplanner.core.model.section.EmergencyCardData
 import io.github.rupakc.travelplanner.core.model.section.EventsData
 import io.github.rupakc.travelplanner.core.model.section.ForexData
 import io.github.rupakc.travelplanner.core.model.section.GettingAroundData
+import io.github.rupakc.travelplanner.core.model.section.InsuranceContact
+import io.github.rupakc.travelplanner.core.model.section.InsuranceData
+import io.github.rupakc.travelplanner.core.model.section.InsurancePlan
+import io.github.rupakc.travelplanner.core.model.section.InsuranceSource
 import io.github.rupakc.travelplanner.core.model.section.PackingBaggage
 import io.github.rupakc.travelplanner.core.model.section.PackingCategory
 import io.github.rupakc.travelplanner.core.model.section.PackingItem
@@ -61,6 +65,7 @@ import io.github.rupakc.travelplanner.feature.results.sections.EmergencyCardSect
 import io.github.rupakc.travelplanner.feature.results.sections.EventsSectionContent
 import io.github.rupakc.travelplanner.feature.results.sections.ForexSectionContent
 import io.github.rupakc.travelplanner.feature.results.sections.GettingAroundSectionContent
+import io.github.rupakc.travelplanner.feature.results.sections.InsuranceSectionContent
 import io.github.rupakc.travelplanner.feature.results.sections.PlacesToSeeSectionContent
 import io.github.rupakc.travelplanner.feature.results.sections.SimSectionContent
 import io.github.rupakc.travelplanner.feature.results.sections.TipsSectionContent
@@ -733,6 +738,126 @@ class InfoSectionsUiTest {
         compose.onNodeWithText("151.2").assertExists()
         show { ForexSectionContent(ForexData(), FakeSectionActions()) }
         compose.onNodeWithText("Currency info unavailable — check xe.com for live rates").assertExists()
+    }
+
+    @Test
+    fun `insurance renders ranked cards with pills and adds to plan`() {
+        val actions = FakeSectionActions()
+        val data =
+            InsuranceData(
+                results =
+                    listOf(
+                        InsurancePlan(
+                            name = "Nomad Explorer",
+                            provider = "SafetyWing",
+                            planType = "Comprehensive",
+                            priceUsd = 48.0,
+                            rating = 4.6,
+                            reviewCount = 1243,
+                            familyCoverage = true,
+                            coverageHighlights = listOf("COVID cover"),
+                            deductible = "$250",
+                            bookingUrl = "https://example.org/sw",
+                        ),
+                        InsurancePlan(name = "TravelCare Plus", provider = "Allianz", seniorCoverage = true, infoUrl = "https://example.org/az"),
+                    ),
+            )
+        show { InsuranceSectionContent(data, actions) }
+        compose.onNodeWithText("Nomad Explorer").assertExists()
+        compose.onNodeWithText("SafetyWing").assertExists()
+        // The top-ranked card is badged as the best personalization match.
+        compose.onNodeWithText("Best match").assertExists()
+        compose.onNodeWithText("Comprehensive").assertExists()
+        compose.onNodeWithText("Family coverage").performScrollTo().assertExists()
+        compose.onNodeWithText("Senior coverage").performScrollTo().assertExists()
+        compose.onNodeWithText("COVID cover").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Add Nomad Explorer to My Plan").performScrollTo().performClick()
+        assertEquals(listOf("SafetyWing"), actions.value.insurance.map { it.provider })
+    }
+
+    @Test
+    fun `insurance view details opens a thorough sheet`() {
+        val data =
+            InsuranceData(
+                results =
+                    listOf(
+                        InsurancePlan(
+                            name = "Nomad Explorer",
+                            provider = "SafetyWing",
+                            coverage = mapOf("medical" to "$250,000"),
+                            inclusions = listOf("Emergency medical"),
+                            exclusions = listOf("Pre-existing conditions"),
+                            description = "Flexible cover for long trips.",
+                        ),
+                    ),
+            )
+        show { InsuranceSectionContent(data, FakeSectionActions()) }
+        compose.onNodeWithContentDescription("View details for Nomad Explorer").performScrollTo().performClick()
+        compose.waitForIdle()
+        // Row titles are exact; coverage/exclusion entries are rendered as bullets ("• …"), so match by substring.
+        compose.onNodeWithText("Coverage").assertExists()
+        compose.onNodeWithText("Medical: $250,000", substring = true).assertExists()
+        compose.onNodeWithText("Exclusions").assertExists()
+        compose.onNodeWithText("Pre-existing conditions", substring = true).assertExists()
+    }
+
+    @Test
+    fun `insurance opens a grounded source and drops a non-http one`() {
+        val actions = FakeSectionActions()
+        val data =
+            InsuranceData(
+                results =
+                    listOf(
+                        InsurancePlan(
+                            name = "Nomad Explorer",
+                            provider = "SafetyWing",
+                            sources =
+                                listOf(
+                                    InsuranceSource(title = "Coverage details", url = "https://example.org/sw", publisher = "SafetyWing Docs"),
+                                    InsuranceSource(title = "bad", url = "ftp://bad.example", publisher = "Nope"),
+                                ),
+                        ),
+                    ),
+            )
+        show { InsuranceSectionContent(data, actions) }
+        compose.onNodeWithText("Sources").performScrollTo().assertExists()
+        compose.onNodeWithText("SafetyWing Docs").performScrollTo().performClick()
+        compose.onNodeWithText("Nope").assertDoesNotExist()
+        assertEquals(listOf("https://example.org/sw"), actions.opened)
+    }
+
+    @Test
+    fun `insurance renders grounded provider contact and opens the website`() {
+        val actions = FakeSectionActions()
+        val data =
+            InsuranceData(
+                results =
+                    listOf(
+                        InsurancePlan(
+                            name = "Nomad Explorer",
+                            provider = "SafetyWing",
+                            contact =
+                                InsuranceContact(
+                                    website = "https://example.org/sw",
+                                    phone = "+1 555 0100",
+                                    email = "help@example.org",
+                                ),
+                        ),
+                    ),
+            )
+        show { InsuranceSectionContent(data, actions) }
+        compose.onNodeWithText("Contact").performScrollTo().assertExists()
+        // Phone/email are shown only because the backend grounded them (never fabricated).
+        compose.onNodeWithText("+1 555 0100", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("help@example.org", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("Website").performScrollTo().performClick()
+        assertEquals(listOf("https://example.org/sw"), actions.opened)
+    }
+
+    @Test
+    fun `insurance empty copy`() {
+        show { InsuranceSectionContent(InsuranceData(), FakeSectionActions()) }
+        compose.onNodeWithText("No travel insurance options found", substring = true).assertExists()
     }
 
     @Test
