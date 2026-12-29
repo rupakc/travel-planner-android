@@ -351,4 +351,17 @@
     <string name="packing_baggage_source_airline">Airline</string>
     <string name="packing_baggage_source_authority">Authority</string>
     <string name="packing_baggage_source_open_a11y">Open %1$s — %2$s (opens in browser)</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="insurance_empty">No travel insurance options found — compare providers directly before you travel</string>
+    <string name="insurance_best_match">Best match</string>
+    <string name="insurance_family">Family coverage</string>
+    <string name="insurance_senior">Senior coverage</string>
+    <string name="insurance_price">Price:</string>
+    <string name="insurance_deductible">Deductible:</string>
+    <string name="insurance_reputation">Reputation:</string>
+    <string name="insurance_ease">Ease of use:</string>
+    <string name="insurance_sources">Sources</string>
+    <string name="insurance_book">Book plan</string>
+    <string name="insurance_explore">Explore plan</string>
+    <string name="insurance_covered">Included</string>
 </resources>

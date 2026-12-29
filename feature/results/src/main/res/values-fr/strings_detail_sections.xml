@@ -32,4 +32,14 @@
     <string name="detail_t_things_to_buy">Quoi acheter</string>
     <string name="detail_t_where_to_buy">Où acheter</string>
     <string name="detail_t_must_try">Plats incontournables</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="detail_f_provider">Prestataire</string>
+    <string name="detail_f_plan_type">Type de formule</string>
+    <string name="detail_f_deductible">Franchise</string>
+    <string name="detail_f_reputation">Réputation</string>
+    <string name="detail_f_ease_of_use">Facilité d\'utilisation</string>
+    <string name="detail_f_family">Couverture famille</string>
+    <string name="detail_f_senior">Couverture senior</string>
+    <string name="detail_t_coverage">Couverture</string>
+    <string name="detail_t_exclusions">Exclusions</string>
 </resources>

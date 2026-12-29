@@ -4,6 +4,7 @@ import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.Eatery
 import io.github.rupakc.travelplanner.core.model.section.Flight
 import io.github.rupakc.travelplanner.core.model.section.Hotel
+import io.github.rupakc.travelplanner.core.model.section.InsurancePlan
 import io.github.rupakc.travelplanner.core.model.section.ItinerarySlot
 import io.github.rupakc.travelplanner.core.model.section.PlaceToSee
 import io.github.rupakc.travelplanner.core.model.section.ShoppingPlace
@@ -77,6 +78,11 @@ sealed interface PlanItem {
         override val key: String get() = option.name.orEmpty()
     }
 
+    /** A travel-insurance plan; dedupe by `provider|name` (web `insurance` selection). */
+    data class InsuranceItem(val plan: InsurancePlan) : PlanItem {
+        override val key: String get() = "${plan.provider}|${plan.name}"
+    }
+
     /** A layover's details (`selections.layovers`); dedupe by airport + leg ([LayoverPick.dedupeKey]). */
     data class LayoverItem(val pick: LayoverPick) : PlanItem {
         override val key: String get() = pick.dedupeKey
@@ -144,6 +150,10 @@ object PlanSelectionRules {
                 selections.gettingAround.any { it.name == item.option.name }
             }
 
+            is PlanItem.InsuranceItem -> {
+                selections.insurance.any { PlanItem.InsuranceItem(it).key == item.key }
+            }
+
             is PlanItem.LayoverItem -> {
                 selections.layovers.any { it.dedupeKey == item.pick.dedupeKey }
             }
@@ -209,6 +219,10 @@ object PlanSelectionRules {
 
             is PlanItem.TransportItem -> {
                 selections.copy(gettingAround = selections.gettingAround.toggled(item.option, selected) { it.name })
+            }
+
+            is PlanItem.InsuranceItem -> {
+                selections.copy(insurance = selections.insurance.toggled(item.plan, selected) { PlanItem.InsuranceItem(it).key })
             }
 
             is PlanItem.LayoverItem -> {

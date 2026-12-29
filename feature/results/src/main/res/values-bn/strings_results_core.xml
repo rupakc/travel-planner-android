@@ -164,4 +164,6 @@
     <string name="results_budget_replan">ট্রিপ আবার পরিকল্পনা করুন</string>
     <string name="results_budget_replan_hint">আপনার সমন্বিত বাজেট দিয়ে নতুন অনুসন্ধান চালায়।</string>
     <string name="results_loading_shopping">বাজার ও স্থানীয় সন্ধান খোঁজা হচ্ছে…</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="results_loading_insurance">ভ্রমণ বিমা পরিকল্পনা তুলনা করা হচ্ছে…</string>
 </resources>

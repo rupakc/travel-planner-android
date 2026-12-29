@@ -187,4 +187,6 @@
         <item quantity="one">%1$d price is an estimate</item>
         <item quantity="other">%1$d prices are estimates</item>
     </plurals>
+    <!-- Insurance (travel insurance section) -->
+    <string name="plan_cat_insurance">Insurance</string>
 </resources>

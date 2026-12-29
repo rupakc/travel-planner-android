@@ -35,6 +35,7 @@ enum class ResultsSection(val id: SectionId) {
     EmergencyCard(SectionId.EMERGENCY_CARD),
     GettingAround(SectionId.GETTING_AROUND),
     Forex(SectionId.FOREX),
+    Insurance(SectionId.INSURANCE),
     Itinerary(SectionId.ITINERARY),
     StressTest(SectionId.STRESS_TEST),
     PackingList(SectionId.PACKING_LIST),

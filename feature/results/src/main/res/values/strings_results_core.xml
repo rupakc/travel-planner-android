@@ -349,4 +349,6 @@
     </plurals>
     <string name="results_ready_dismiss">Dismiss</string>
     <string name="results_ai_disclaimer">Some results are AI generated and may contain mistakes.</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="results_loading_insurance">Comparing travel insurance plans…</string>
 </resources>

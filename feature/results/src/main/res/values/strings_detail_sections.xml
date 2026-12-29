@@ -32,4 +32,14 @@
     <string name="detail_t_things_to_buy">What to buy</string>
     <string name="detail_t_where_to_buy">Where to buy</string>
     <string name="detail_t_must_try">Must-try dishes</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="detail_f_provider">Provider</string>
+    <string name="detail_f_plan_type">Plan type</string>
+    <string name="detail_f_deductible">Deductible</string>
+    <string name="detail_f_reputation">Reputation</string>
+    <string name="detail_f_ease_of_use">Ease of use</string>
+    <string name="detail_f_family">Family coverage</string>
+    <string name="detail_f_senior">Senior coverage</string>
+    <string name="detail_t_coverage">Coverage</string>
+    <string name="detail_t_exclusions">Exclusions</string>
 </resources>

@@ -32,4 +32,14 @@
     <string name="detail_t_things_to_buy">买什么</string>
     <string name="detail_t_where_to_buy">在哪里购买</string>
     <string name="detail_t_must_try">必尝菜肴</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="detail_f_provider">承保方</string>
+    <string name="detail_f_plan_type">方案类型</string>
+    <string name="detail_f_deductible">免赔额</string>
+    <string name="detail_f_reputation">口碑</string>
+    <string name="detail_f_ease_of_use">易用性</string>
+    <string name="detail_f_family">家庭保障</string>
+    <string name="detail_f_senior">老年人保障</string>
+    <string name="detail_t_coverage">保障范围</string>
+    <string name="detail_t_exclusions">除外责任</string>
 </resources>

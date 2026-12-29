@@ -71,6 +71,7 @@ fun SectionId.titleRes(): Int =
         SectionId.EMERGENCY_CARD -> R.string.section_emergency_card
         SectionId.GETTING_AROUND -> R.string.section_getting_around
         SectionId.FOREX -> R.string.section_forex
+        SectionId.INSURANCE -> R.string.section_insurance
         SectionId.ITINERARY -> R.string.section_itinerary
         SectionId.STRESS_TEST -> R.string.section_stress_test
         SectionId.PACKING_LIST -> R.string.section_packing_list

@@ -155,4 +155,17 @@
     <string name="gastronomy_delivery_ios">iOS 应用</string>
     <string name="gastronomy_delivery_info">了解更多</string>
     <string name="gastronomy_reserve">预订</string>
+    <!-- Insurance (travel insurance section) -->
+    <string name="insurance_empty">未找到旅行保险选项 — 出行前请直接比较各家保险公司</string>
+    <string name="insurance_best_match">最佳匹配</string>
+    <string name="insurance_family">家庭保障</string>
+    <string name="insurance_senior">老年人保障</string>
+    <string name="insurance_price">价格：</string>
+    <string name="insurance_deductible">免赔额：</string>
+    <string name="insurance_reputation">口碑：</string>
+    <string name="insurance_ease">易用性：</string>
+    <string name="insurance_sources">来源</string>
+    <string name="insurance_book">购买计划</string>
+    <string name="insurance_explore">查看计划</string>
+    <string name="insurance_covered">已包含</string>
 </resources>

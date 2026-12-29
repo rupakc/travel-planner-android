@@ -79,6 +79,7 @@ internal fun PlanCategory.title(): String =
             PlanCategory.WALKING_TOURS -> R.string.plan_cat_walking_tours
             PlanCategory.SIM -> R.string.plan_cat_sim
             PlanCategory.GETTING_AROUND -> R.string.plan_cat_getting_around
+            PlanCategory.INSURANCE -> R.string.plan_cat_insurance
             PlanCategory.TIPS -> R.string.plan_cat_tips
             PlanCategory.PLACE_FACTS -> R.string.plan_cat_place_facts
             PlanCategory.EVENTS -> R.string.plan_cat_events
