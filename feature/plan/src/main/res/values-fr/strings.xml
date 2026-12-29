@@ -103,6 +103,7 @@
     <!-- Live collaboration -->
     <plurals name="plan_collab_here_now">
         <item quantity="one">%1$d personne ici maintenant</item>
+        <item quantity="many">%1$d personnes ici maintenant</item>
         <item quantity="other">%1$d personnes ici maintenant</item>
     </plurals>
     <string name="plan_collab_updated_by">Mis à jour par %1$s</string>

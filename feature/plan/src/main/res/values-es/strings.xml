@@ -195,6 +195,7 @@
     <!-- Live collaboration -->
     <plurals name="plan_collab_here_now">
         <item quantity="one">%1$d persona aquí ahora</item>
+        <item quantity="many">%1$d personas aquí ahora</item>
         <item quantity="other">%1$d personas aquí ahora</item>
     </plurals>
     <string name="plan_collab_updated_by">Actualizado por %1$s</string>
