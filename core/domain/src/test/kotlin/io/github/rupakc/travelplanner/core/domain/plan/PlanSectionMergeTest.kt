@@ -12,7 +12,7 @@ import org.junit.Test
 /** Port of the web's `frontend/src/utils/collab.test.js` (conflict-safe section merge), same cases. */
 class PlanSectionMergeTest {
     @Test
-    fun `changedSections returns only differing sections; a removed one maps to null`() {
+    fun `changedSections returns only differing sections and maps a removed one to null`() {
         val base = obj("""{"a":{"x":1},"b":[1,2],"c":"keep"}""")
         val current = obj("""{"a":{"x":2},"c":"keep","d":"new"}""")
         val patch = PlanSectionMerge.changedSections(base, current)
