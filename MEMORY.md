@@ -180,6 +180,7 @@ never delete an entry, supersede it with a new line that says "supersedes". The 
 - Use `public_base_url` from `/api/config` (Phase 1).
 - Play/game (T6): copy for badges, rules and levels is hand-maintained in core:ui strings_game.xml (web pin predates game.json); Trips stats via Optional TripsRepository until Task 8 binds it; celebrations gated by /game/me hidden or 404.
 - 2026-11-12 (P1/2 T8): feature:trips hub; TripsRepositoryImpl caches the list per user in memory (offline = network/5xx only, phase recomputed via TripsOffline); StartRoute has a third value Classic (journey off) besides Trips/Explore; trips strings come from the web trips namespace (incl. es) hand-copied into strings.xml, web.sha not bumped.
+- 2026-12-29: journey shell now lands EVERYONE on Explore by default (was: signed-in user with ≥1 trip → Trips). StartRoute lost its `Trips` value (now just Explore/Classic); `resolveStartRoute(flags)` is flags-only and `StartGate.hold(configKnown, waitedMs)` no longer waits on the trip count (MainViewModel dropped its tripsRepository trip-count fetch). Trips stays a bottom-bar tab, just not an auto-start. Parity with the web change.
 
 ## Phase 1/2 parity decisions (2026-11-12)
 

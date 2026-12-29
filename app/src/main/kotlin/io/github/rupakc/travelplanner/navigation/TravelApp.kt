@@ -245,7 +245,8 @@ fun TravelApp(
 
 /**
  * What the feature flags and the home rule decide about the shell: [journey] swaps the tabs (Trips, Explore, Alerts, Play, You),
- * [home] is where a signed-in user starts (Home, Trips or Explore), [gameEnabled] shows celebrations, [offlinePack] the Offline tab.
+ * [home] is where a signed-in user starts (Home for the classic shell, Explore for the journey shell), [gameEnabled] shows
+ * celebrations, [offlinePack] the Offline tab.
  */
 data class ShellMode(
     val journey: Boolean = false,

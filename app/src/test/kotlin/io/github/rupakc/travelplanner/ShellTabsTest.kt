@@ -7,7 +7,6 @@ import io.github.rupakc.travelplanner.core.domain.server.JourneyFlags
 import io.github.rupakc.travelplanner.core.model.navigation.HomeRoute
 import io.github.rupakc.travelplanner.core.model.navigation.LoginRoute
 import io.github.rupakc.travelplanner.core.model.navigation.SearchRoute
-import io.github.rupakc.travelplanner.core.model.navigation.TripsRoute
 import io.github.rupakc.travelplanner.navigation.TopLevelDestination
 import io.github.rupakc.travelplanner.navigation.startDestinationFor
 import org.junit.Assert.assertEquals
@@ -53,18 +52,14 @@ class ShellTabsTest {
     }
 
     @Test
-    fun `signed out sees Explore (never a trip count), signed in with trips starts on Trips`() {
-        assertEquals(StartRoute.Explore, resolveStartRoute(on, signedIn = false, tripCount = null))
-        assertEquals(StartRoute.Explore, resolveStartRoute(on, signedIn = true, tripCount = 0))
-        assertEquals(StartRoute.Explore, resolveStartRoute(on, signedIn = true, tripCount = null))
-        assertEquals(StartRoute.Trips, resolveStartRoute(on, signedIn = true, tripCount = 2))
-        assertEquals(StartRoute.Classic, resolveStartRoute(JourneyFlags.OFF, signedIn = true, tripCount = 2))
+    fun `with the journey on everyone lands on Explore, independent of sign-in or trip count`() {
+        assertEquals(StartRoute.Explore, resolveStartRoute(on))
+        assertEquals(StartRoute.Classic, resolveStartRoute(JourneyFlags.OFF))
     }
 
     @Test
     fun `the shell mode maps the start route to a destination`() {
         fun home(route: StartRoute) = MainUiState(flags = on, startRoute = route).shellMode().home
-        assertEquals(TripsRoute, home(StartRoute.Trips))
         assertEquals(SearchRoute(), home(StartRoute.Explore))
         assertEquals(HomeRoute, MainUiState().shellMode().home)
         assertTrue(MainUiState(flags = on).shellMode().journey)
@@ -72,9 +67,9 @@ class ShellTabsTest {
 
     @Test
     fun `the gate starts where the home rule says once ready, and signed out still starts on Login`() {
-        assertEquals(TripsRoute, startDestinationFor(AuthGate.READY, TripsRoute))
+        assertEquals(SearchRoute(), startDestinationFor(AuthGate.READY, SearchRoute()))
         assertEquals(HomeRoute, startDestinationFor(AuthGate.READY))
-        assertEquals(LoginRoute, startDestinationFor(AuthGate.SIGNED_OUT, TripsRoute))
+        assertEquals(LoginRoute, startDestinationFor(AuthGate.SIGNED_OUT, SearchRoute()))
     }
 
     @Test

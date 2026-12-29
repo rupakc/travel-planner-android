@@ -14,7 +14,6 @@ import io.github.rupakc.travelplanner.core.testing.fake.FakeOfflinePackRepositor
 import io.github.rupakc.travelplanner.core.testing.fake.FakeProfileRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeSettingsRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeTelemetry
-import io.github.rupakc.travelplanner.core.testing.fake.FakeTripsRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -48,7 +47,6 @@ class MainViewModelConfigRefreshTest {
             FakeConsentRepository(),
             FakeTelemetry(),
             api,
-            FakeTripsRepository(),
             cached,
             mockk(relaxed = true),
             FakeOfflinePackRepository(),

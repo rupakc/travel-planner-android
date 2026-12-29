@@ -4,14 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.rupakc.travelplanner.core.common.AppLogger
-import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.repository.AccountRepository
 import io.github.rupakc.travelplanner.core.data.repository.AuthRepository
 import io.github.rupakc.travelplanner.core.data.repository.GameEvents
 import io.github.rupakc.travelplanner.core.data.repository.OfflinePackRepository
 import io.github.rupakc.travelplanner.core.data.repository.ProfileRepository
 import io.github.rupakc.travelplanner.core.data.repository.SettingsRepository
-import io.github.rupakc.travelplanner.core.data.repository.TripsRepository
 import io.github.rupakc.travelplanner.core.data.telemetry.ConsentPromptState
 import io.github.rupakc.travelplanner.core.data.telemetry.ConsentRepository
 import io.github.rupakc.travelplanner.core.data.telemetry.Telemetry
@@ -23,7 +21,6 @@ import io.github.rupakc.travelplanner.core.domain.server.JourneyFlags
 import io.github.rupakc.travelplanner.core.domain.telemetry.TelemetryEvents
 import io.github.rupakc.travelplanner.core.model.navigation.HomeRoute
 import io.github.rupakc.travelplanner.core.model.navigation.SearchRoute
-import io.github.rupakc.travelplanner.core.model.navigation.TripsRoute
 import io.github.rupakc.travelplanner.core.model.notifications.NotificationCategory
 import io.github.rupakc.travelplanner.core.model.settings.AppSettings
 import io.github.rupakc.travelplanner.core.model.settings.ConsentChoice
@@ -33,7 +30,6 @@ import io.github.rupakc.travelplanner.core.network.api.ClientConfigApi
 import io.github.rupakc.travelplanner.navigation.ShellMode
 import io.github.rupakc.travelplanner.telemetry.ScreenTracker
 import io.github.rupakc.travelplanner.telemetry.TelemetryUiBridge
-import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
@@ -46,7 +42,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -56,7 +51,7 @@ enum class AuthGate { LOADING, SIGNED_OUT, MUST_CHANGE_PASSWORD, NEEDS_ONBOARDIN
 
 /**
  * [flags] are the Phase 1/2 feature gates (all off against the previous backend), [startRoute] the home rule's answer and
- * [hold] keeps the splash while the config / trip count that decide the start screen are still unknown (at most 2 s).
+ * [hold] keeps the splash while the config that decides the start screen is still unknown (at most 2 s).
  */
 data class MainUiState(
     val gate: AuthGate = AuthGate.LOADING,
@@ -77,7 +72,6 @@ fun MainUiState.shellMode(): ShellMode =
         home =
             when (startRoute) {
                 StartRoute.Classic -> HomeRoute
-                StartRoute.Trips -> TripsRoute
                 StartRoute.Explore -> SearchRoute()
             },
         gameEnabled = flags.game && gameVisible,
@@ -117,7 +111,6 @@ class MainViewModel
         private val consentRepository: ConsentRepository,
         private val telemetry: Telemetry,
         private val configApi: ClientConfigApi,
-        private val tripsRepository: TripsRepository,
         private val flagsCache: JourneyFlagsCache,
         private val accountRepository: AccountRepository,
         private val offlinePackRepository: OfflinePackRepository,
@@ -126,17 +119,14 @@ class MainViewModel
         /** Null until `GET /api/config` answered (or a cached answer exists). */
         private val flags = MutableStateFlow(flagsCache.read())
 
-        /** The signed-in user's trip count for the home rule; null = unknown. */
-        private val tripCount = MutableStateFlow<Int?>(null)
-        private val tripCountKnown = MutableStateFlow(false)
         private val waitOver = MutableStateFlow(false)
 
         /** Set only from a fresh `GET /api/config` answer (200 or 404), never from the cache. */
         private val freshFlags = MutableStateFlow<JourneyFlags?>(null)
 
-        private data class Extras(val count: Int?, val countKnown: Boolean, val over: Boolean, val gameVisible: Boolean, val communityHidden: Boolean)
+        private data class Extras(val over: Boolean, val gameVisible: Boolean, val communityHidden: Boolean)
 
-        private val extras = combine(tripCount, tripCountKnown, waitOver, gameEvents.visible, gameEvents.communityHidden, ::Extras)
+        private val extras = combine(waitOver, gameEvents.visible, gameEvents.communityHidden, ::Extras)
 
         /** The signed-in user's key; null when signed out. Per-user work restarts when it changes. */
         private val userKeys = authRepository.session.map { s -> s?.let { it.userId ?: it.user.username } }.distinctUntilChanged()
@@ -149,14 +139,12 @@ class MainViewModel
             ) { session, profile, settings -> Triple(session, gateFor(session, profile), settings) }
 
         val state: StateFlow<MainUiState> =
-            combine(base, flags, extras) { (session, gate, settings), f, x ->
-                val (count, countKnown, over) = x
+            combine(base, flags, extras) { (_, gate, settings), f, x ->
                 val resolved = f ?: JourneyFlags.OFF
-                val signedIn = session != null
                 val hold =
                     gate != AuthGate.LOADING &&
-                        StartGate.hold(f != null, resolved, signedIn && gate == AuthGate.READY, countKnown, if (over) StartGate.MAX_WAIT_MS else 0L)
-                MainUiState(gate, settings, resolved, resolveStartRoute(resolved, signedIn, count), hold, x.gameVisible, x.communityHidden)
+                        StartGate.hold(f != null, if (x.over) StartGate.MAX_WAIT_MS else 0L)
+                MainUiState(gate, settings, resolved, resolveStartRoute(resolved), hold, x.gameVisible, x.communityHidden)
             }.stateIn(viewModelScope, SharingStarted.Eagerly, MainUiState())
 
         init {
@@ -164,18 +152,6 @@ class MainViewModel
             viewModelScope.launch {
                 delay(StartGate.MAX_WAIT_MS)
                 waitOver.value = true
-            }
-            // The home rule needs the trip count once per signed-in user, when the journey UI is on.
-            viewModelScope.launch {
-                userKeys.collectLatest { key ->
-                    tripCountKnown.value = false
-                    tripCount.value = null
-                    if (key == null) return@collectLatest
-                    state.first { it.gate == AuthGate.READY && it.flags.journey && it.flags.trips }
-                    val result = tripsRepository.list(LocalDate.now().toString())
-                    tripCount.value = (result as? AppResult.Success)?.value?.trips?.size
-                    tripCountKnown.value = true
-                }
             }
             // `hide_game` decides whether celebrations show: hidden until known, reset whenever the user changes.
             viewModelScope.launch {
