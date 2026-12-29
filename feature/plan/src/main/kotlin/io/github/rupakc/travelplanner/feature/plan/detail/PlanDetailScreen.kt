@@ -272,7 +272,7 @@ private fun CollabBar(collab: PlanCollabUiState, lastEditedBy: String?, onPullRe
                 }
             }
             when {
-                collab.updatedBy != null ->
+                collab.updatedBy != null -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             stringResource(R.string.plan_collab_updated_by, collab.updatedBy),
@@ -286,13 +286,15 @@ private fun CollabBar(collab: PlanCollabUiState, lastEditedBy: String?, onPullRe
                             tid = "plan.collab_refresh",
                         )
                     }
+                }
 
-                lastEditedBy != null ->
+                lastEditedBy != null -> {
                     Text(
                         stringResource(R.string.plan_collab_last_edited, lastEditedBy),
                         style = TravelTheme.typography.bodySmall,
                         color = TravelTheme.colors.onSurfaceVariant,
                     )
+                }
             }
         }
     }

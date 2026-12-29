@@ -178,12 +178,17 @@ class CurrentPlanStoreImpl
                         plansRepository.create(planName, searchData, stripLinkEvidence(withItinerarySnapshot(sent)))
                             .onSuccess { applySaved(it, sent, sentGeneration, mergedSelections = null) }
                     }
+
                     // Conflict-safe merge when we know the version the draft was loaded at (web parity).
-                    base != null && base.planId == planId -> saveWithMerge(planId, planName, sent, sentGeneration, base)
+                    base != null && base.planId == planId -> {
+                        saveWithMerge(planId, planName, sent, sentGeneration, base)
+                    }
+
                     // No known base (older session, process death): plain whole-plan write, exactly as before.
-                    else ->
+                    else -> {
                         plansRepository.update(planId, planName, stripLinkEvidence(withItinerarySnapshot(sent)))
                             .onSuccess { applySaved(it, sent, sentGeneration, mergedSelections = null) }
+                    }
                 }
             }
         }
@@ -199,15 +204,22 @@ class CurrentPlanStoreImpl
             val toSave = stripLinkEvidence(withItinerarySnapshot(sent))
             val patch = PlanSectionMerge.changedSections(base.selections, toSave)
             return when (val result = plansRepository.saveSections(planId, planName, toSave, patch, base.version)) {
-                is AppResult.Failure -> AppResult.Failure(result.error)
-                is AppResult.Success ->
+                is AppResult.Failure -> {
+                    AppResult.Failure(result.error)
+                }
+
+                is AppResult.Success -> {
                     when (val write = result.value) {
                         is PlanWrite.Saved -> {
                             applySaved(write.plan, sent, sentGeneration, mergedSelections = null)
                             AppResult.Success(write.plan)
                         }
-                        is PlanWrite.Conflict -> resolveConflict(planId, planName, sent, sentGeneration, base, toSave, write.current)
+
+                        is PlanWrite.Conflict -> {
+                            resolveConflict(planId, planName, sent, sentGeneration, base, toSave, write.current)
+                        }
                     }
+                }
             }
         }
 
@@ -223,14 +235,18 @@ class CurrentPlanStoreImpl
         ): AppResult<Plan> {
             val rebased = PlanSectionMerge.rebase(current.selections, base.selections, toSave)
             return when (val retry = plansRepository.saveSections(planId, planName, rebased.selections, rebased.patch, current.versionOrOne)) {
-                is AppResult.Failure -> AppResult.Failure(retry.error)
-                is AppResult.Success ->
+                is AppResult.Failure -> {
+                    AppResult.Failure(retry.error)
+                }
+
+                is AppResult.Success -> {
                     when (val write = retry.value) {
                         is PlanWrite.Saved -> {
                             // Adopt the merged view (server's other sections + our edits) when safe.
                             applySaved(write.plan, sent, sentGeneration, mergedSelections = rebased.selections)
                             AppResult.Success(write.plan)
                         }
+
                         is PlanWrite.Conflict -> {
                             // Still racing after one retry: don't clobber — record the latest base and surface a conflict.
                             synchronized(lock) {
@@ -241,6 +257,7 @@ class CurrentPlanStoreImpl
                             AppResult.Failure(AppError.Client(status = CONFLICT_STATUS, message = null, code = CONFLICT_CODE))
                         }
                     }
+                }
             }
         }
 

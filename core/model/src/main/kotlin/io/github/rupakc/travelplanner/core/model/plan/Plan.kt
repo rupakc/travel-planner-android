@@ -39,6 +39,7 @@ data class Plan(
 ) {
     /** The plan's version for optimistic concurrency; 1 when the backend sent none. */
     val versionOrOne: Int get() = version ?: 1
+
     /** Only the owner shares, deletes and invites. */
     val isOwner: Boolean get() = access == null || access == ACCESS_OWNER
 

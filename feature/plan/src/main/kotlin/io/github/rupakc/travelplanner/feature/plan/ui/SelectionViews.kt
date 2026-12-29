@@ -107,10 +107,6 @@ internal fun timeOfDayLabel(value: String?): String? =
     }
 
 /**
- * The grouped selections as lazy items (stable keys, two content types). [onRemove] null = read-only.
- * Each group starts with a heading that carries the section accent, like the results screen.
- */
-/**
  * Group-voting state for the detail screen: the current tallies (keyed `kind:key`), the caller's own votes
  * and the click handler. Null in read-only/My-Plan contexts, so no pills are shown.
  */
@@ -120,6 +116,10 @@ internal data class SelectionVoteState(
     val onVote: (VoteTarget, Int) -> Unit,
 )
 
+/**
+ * The grouped selections as lazy items (stable keys, two content types). [onRemove] null = read-only.
+ * Each group starts with a heading that carries the section accent, like the results screen.
+ */
 internal fun LazyListScope.selectionGroups(
     groups: List<SelectionGroup>,
     onOpenLink: (String) -> Unit,

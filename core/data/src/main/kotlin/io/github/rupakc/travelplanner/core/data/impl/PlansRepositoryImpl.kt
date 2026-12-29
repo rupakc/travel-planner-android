@@ -159,6 +159,7 @@ class PlansRepositoryImpl
                     cache(result.value)
                     AppResult.Success(PlanWrite.Saved(result.value))
                 }
+
                 is AppResult.Failure -> {
                     val err = result.error
                     // A 409 with code "conflict" means someone saved first; fetch the server's current plan to rebase onto.
