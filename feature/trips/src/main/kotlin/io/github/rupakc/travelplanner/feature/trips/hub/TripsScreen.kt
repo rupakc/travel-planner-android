@@ -225,8 +225,9 @@ internal fun TripCard(trip: Trip, pinned: Boolean, onClick: () -> Unit, modifier
             Modifier.padding(TravelTheme.spacing.md).semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = TravelTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                if (trip.isShared) SharedTag()
                 PhaseTag(phase, label)
             }
             trip.destination?.takeIf { it.isNotBlank() && it != title }?.let {
@@ -247,6 +248,17 @@ private fun nextLine(trip: Trip, phase: Phase): String =
         Phase.ON_THE_ROAD -> stringResource(R.string.trips_next_on_the_road, trip.dayIndex ?: 1, trip.destination.orEmpty())
         Phase.MEMORIES -> stringResource(R.string.trips_next_memories)
     }
+
+@Composable
+private fun SharedTag() {
+    Surface(color = TravelTheme.colors.secondaryContainer, contentColor = TravelTheme.colors.onSecondaryContainer, shape = TravelShape.Input) {
+        Text(
+            stringResource(R.string.trips_shared_tag),
+            style = TravelTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xs),
+        )
+    }
+}
 
 @Composable
 private fun PhaseTag(phase: Phase, label: String) {

@@ -152,6 +152,8 @@ class ContractsDecodeTest {
         assertEquals(33, t.prep.percent)
         assertEquals(3000.0, t.budgetUsd!!, 0.0)
         assertEquals(listOf("Lisbon", "Porto"), t.destinations)
+        assertEquals("owner", t.access)
+        assertTrue(t.isOwner)
         val list = decode("trips_list", TripsResponse.serializer())
         assertEquals(1L, list.pinnedId)
         assertEquals(Phase.ON_THE_ROAD, list.trips[0].phase)

@@ -34,4 +34,7 @@
     <string name="trips_offline_notice">आप ऑफ़लाइन हैं। आपकी सहेजी हुई यात्राएँ दिखाई जा रही हैं।</string>
     <string name="trips_pinned">अगला</string>
     <string name="trips_card_a11y">%1$s, %2$s</string>
+    <string name="trip_shared_editor">यह ट्रिप आपके साथ साझा की गई है। आप योजना देख और संपादित कर सकते हैं।</string>
+    <string name="trip_shared_viewer">यह ट्रिप आपके साथ देखने के लिए साझा की गई है।</string>
+    <string name="trips_shared_tag">साझा</string>
 </resources>

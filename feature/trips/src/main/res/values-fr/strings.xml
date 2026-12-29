@@ -34,4 +34,7 @@
     <string name="trips_offline_notice">Vous êtes hors ligne. Affichage de vos voyages enregistrés.</string>
     <string name="trips_pinned">À suivre</string>
     <string name="trips_card_a11y">%1$s, %2$s</string>
+    <string name="trip_shared_editor">Ce voyage a été partagé avec vous. Vous pouvez voir et modifier le plan.</string>
+    <string name="trip_shared_viewer">Ce voyage a été partagé avec vous en lecture seule.</string>
+    <string name="trips_shared_tag">Partagé</string>
 </resources>

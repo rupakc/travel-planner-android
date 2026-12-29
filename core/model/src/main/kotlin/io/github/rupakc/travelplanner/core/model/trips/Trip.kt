@@ -64,7 +64,24 @@ data class Trip(
     @SerialName("recap_completed_at") val recapCompletedAt: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("updated_at") val updatedAt: String? = null,
-)
+    /** The caller's role on the trip's plan: `owner`, `editor` or `viewer`; null on an older backend. */
+    val access: String? = null,
+) {
+    /** The trip is the caller's own (or an older backend omitted the field). */
+    val isOwner: Boolean get() = access == null || access == ACCESS_OWNER
+
+    /** Shared with the caller through plan collaboration (not their own). */
+    val isShared: Boolean get() = access == ACCESS_EDITOR || access == ACCESS_VIEWER
+
+    /** Shared read-only: the caller may view but not edit. */
+    val isViewOnly: Boolean get() = access == ACCESS_VIEWER
+
+    companion object {
+        const val ACCESS_OWNER = "owner"
+        const val ACCESS_EDITOR = "editor"
+        const val ACCESS_VIEWER = "viewer"
+    }
+}
 
 /** `GET /trips`. */
 @Serializable
