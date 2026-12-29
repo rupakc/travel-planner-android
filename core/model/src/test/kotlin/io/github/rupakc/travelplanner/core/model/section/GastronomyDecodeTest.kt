@@ -97,4 +97,31 @@ class GastronomyDecodeTest {
         assertTrue(data.deliveryApps.isEmpty())
         assertNull(data.error)
     }
+
+    // Regression: the model can emit a list-typed field (dietary, must_try,
+    // specialties) as a bare string instead of an array. LenientStringList
+    // must coerce it to a single-element list so no screen crashes (web's
+    // "dietary.join is not a function" crash had no Android equivalent only
+    // because the decoder is lenient — this pins that guarantee).
+    @Test
+    fun `bare-string list fields decode to single-element lists`() {
+        val json =
+            """
+            {
+              "results": [
+                { "name": "Street Ramen", "kind": "restaurant", "dietary": "Vegan",
+                  "must_try": "Shoyu ramen", "highlights": "Open late" }
+              ],
+              "street_food_markets": [ { "name": "Night Market", "specialties": "Takoyaki" } ],
+              "must_try_dishes": [ { "name": "Takoyaki", "dietary": "Pescatarian" } ]
+            }
+            """.trimIndent()
+        val data = TravelJson.decodeFromString(GastronomyData.serializer(), json)
+        val eatery = data.results.single()
+        assertEquals(listOf("Vegan"), eatery.dietary)
+        assertEquals(listOf("Shoyu ramen"), eatery.mustTry)
+        assertEquals(listOf("Open late"), eatery.highlights)
+        assertEquals(listOf("Takoyaki"), data.streetFoodMarkets.single().specialties)
+        assertEquals(listOf("Pescatarian"), data.mustTryDishes.single().dietary)
+    }
 }
