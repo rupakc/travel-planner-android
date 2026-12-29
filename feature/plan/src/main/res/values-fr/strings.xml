@@ -100,6 +100,17 @@
     <string name="plan_text_estimated_cost">Coût estimé : %1$s</string>
     <string name="plan_cat_shopping">Shopping</string>
     <string name="plan_cat_eateries">Gastronomie</string>
+    <!-- Live collaboration -->
+    <plurals name="plan_collab_here_now">
+        <item quantity="one">%1$d personne ici maintenant</item>
+        <item quantity="many">%1$d personnes ici maintenant</item>
+        <item quantity="other">%1$d personnes ici maintenant</item>
+    </plurals>
+    <string name="plan_collab_updated_by">Mis à jour par %1$s</string>
+    <string name="plan_collab_refresh">Actualiser</string>
+    <string name="plan_collab_last_edited">Dernière modification par %1$s</string>
+    <string name="plan_vote_up">Voter pour</string>
+    <string name="plan_vote_down">Voter contre</string>
     <!-- Insurance (travel insurance section) -->
     <string name="plan_cat_insurance">Assurance</string>
 </resources>

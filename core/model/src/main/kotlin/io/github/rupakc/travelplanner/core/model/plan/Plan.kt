@@ -29,7 +29,17 @@ data class Plan(
     @SerialName("share_token") val shareToken: String? = null,
     /** What the signed-in user may do: `owner`, `editor` or `viewer`; null on an older backend. */
     val access: String? = null,
+    /** Monotonic edit counter for conflict-safe saves; 1 (or absent) on an older backend. */
+    val version: LenientInt = null,
+    /** Who made the last edit and when; null on an older backend or a never-edited plan. */
+    @SerialName("last_edited_by") val lastEditedBy: String? = null,
+    @SerialName("last_edited_at") val lastEditedAt: String? = null,
+    /** Per-section `{by, at, version}` attribution, kept raw; empty on an older backend. */
+    @SerialName("section_meta") val sectionMeta: JsonObject = EmptyJsonObject,
 ) {
+    /** The plan's version for optimistic concurrency; 1 when the backend sent none. */
+    val versionOrOne: Int get() = version ?: 1
+
     /** Only the owner shares, deletes and invites. */
     val isOwner: Boolean get() = access == null || access == ACCESS_OWNER
 
@@ -53,9 +63,19 @@ data class CreatePlanRequest(
     val selections: PlanSelections,
 )
 
-/** `PUT /api/plans/{id}` body; `search_data` is immutable after create. */
+/**
+ * `PUT /api/plans/{id}` body; `search_data` is immutable after create. Either send the whole
+ * [selections] blob (legacy / older backend), or a [sections] patch — a shallow top-level merge, so two
+ * people editing different sections never collide — with the [baseVersion] it was based on. A stale
+ * [baseVersion] writes nothing and the backend answers `409` with the current plan to rebase onto.
+ */
 @Serializable
-data class UpdatePlanRequest(val name: String? = null, val selections: PlanSelections? = null)
+data class UpdatePlanRequest(
+    val name: String? = null,
+    val selections: PlanSelections? = null,
+    val sections: JsonObject? = null,
+    @SerialName("base_version") val baseVersion: Int? = null,
+)
 
 @Serializable
 data class ShareTokenResponse(

@@ -6,6 +6,8 @@ import io.github.rupakc.travelplanner.core.data.impl.PlansRepositoryImpl
 import io.github.rupakc.travelplanner.core.database.CachedPlanEntity
 import io.github.rupakc.travelplanner.core.database.PlanDao
 import io.github.rupakc.travelplanner.core.model.settings.Session
+import io.github.rupakc.travelplanner.core.network.sse.PlanEventsStreamClient
+import io.github.rupakc.travelplanner.core.network.sse.SseClient
 import io.github.rupakc.travelplanner.core.testing.TestAppDispatchers
 import io.github.rupakc.travelplanner.core.testing.TestNetwork
 import io.github.rupakc.travelplanner.core.testing.fake.FakeSessionStore
@@ -72,8 +74,10 @@ class PlansRepositoryImplTest {
     @After fun tearDown() = server.close()
 
     private fun TestScope.repository(): PlansRepositoryImpl {
-        val net = TestNetwork(server.url("/").toString(), sessions, TestAppDispatchers(Dispatchers.IO))
-        return PlansRepositoryImpl(net.api(), dao, sessions, TestAppDispatchers(Dispatchers.IO), backgroundScope)
+        val dispatchers = TestAppDispatchers(Dispatchers.IO)
+        val net = TestNetwork(server.url("/").toString(), sessions, dispatchers)
+        val planEvents = PlanEventsStreamClient(SseClient(net.client, dispatchers), dispatchers)
+        return PlansRepositoryImpl(net.api(), dao, sessions, dispatchers, planEvents, backgroundScope)
     }
 
     private fun cached(id: Long, username: String) =

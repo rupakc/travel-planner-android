@@ -31,7 +31,10 @@ import io.github.rupakc.travelplanner.core.model.plan.Collaborator
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
+import io.github.rupakc.travelplanner.core.model.plan.PlanLiveEvent
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
+import io.github.rupakc.travelplanner.core.model.plan.PlanVotes
+import io.github.rupakc.travelplanner.core.model.plan.PresenceViewer
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.preferences.Preferences
 import io.github.rupakc.travelplanner.core.model.preferences.RecentSearch
@@ -248,6 +251,40 @@ interface PlansRepository {
 
     /** Joins (then refreshes the plans) or turns down the invitation to plan [planId]; 404 when it is gone. */
     suspend fun answerInvite(planId: Long, accept: Boolean): AppResult<Unit>
+
+    /**
+     * Conflict-safe save. Sends the changed [sections] with the [baseVersion] we started from (a backend with
+     * collaboration merges them section-by-section and checks the version), and the full [selections] as well so
+     * a backend without collaboration still does a plain whole-plan write — the backend prefers `sections` when
+     * both are present. A 409 "conflict" means someone saved first; [PlanWrite.Conflict] then carries the
+     * server's current plan so the caller can rebase and retry. Any other failure propagates as [AppResult.Failure].
+     */
+    suspend fun saveSections(
+        id: Long,
+        name: String?,
+        selections: PlanSelections,
+        sections: JsonObject,
+        baseVersion: Int?,
+    ): AppResult<PlanWrite>
+
+    /** Live events for plan [id] (presence, remote saves, votes). Ends quietly on error; re-collect to reconnect. */
+    fun planEvents(id: Long): Flow<PlanLiveEvent>
+
+    /** Who is viewing plan [id] now; also sends the caller's [editing] presence heartbeat. */
+    suspend fun presence(id: Long, editing: Boolean): AppResult<List<PresenceViewer>>
+
+    /** Per-item vote tallies and the caller's own votes for plan [id] (`collab_voting`). */
+    suspend fun votes(id: Long): AppResult<PlanVotes>
+
+    /** Casts (+1/-1) or clears (0) the caller's vote on an item; returns the updated tallies. */
+    suspend fun setVote(id: Long, itemKind: String, itemKey: String, vote: Int, label: String?): AppResult<PlanVotes>
+}
+
+/** The result of [PlansRepository.saveSections]. */
+sealed interface PlanWrite {
+    data class Saved(val plan: Plan) : PlanWrite
+
+    data class Conflict(val current: Plan) : PlanWrite
 }
 
 /** Photos for result cards that have none, or whose photo didn't load (`POST /api/item-images`). */

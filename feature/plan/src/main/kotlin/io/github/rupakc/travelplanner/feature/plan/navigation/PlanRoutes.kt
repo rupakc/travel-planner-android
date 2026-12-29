@@ -135,6 +135,7 @@ private fun PlanDetailPane(planId: Long, onOpenResults: () -> Unit, onClosed: ()
 @Composable
 private fun DetailContent(viewModel: PlanDetailViewModel, onBack: (() -> Unit)?, onOpenResults: () -> Unit, onDeleted: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val collab by viewModel.collab.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val openLink = rememberLinkOpener()
     ExportEffects(viewModel.exportRequests, snackbar)
@@ -165,6 +166,9 @@ private fun DetailContent(viewModel: PlanDetailViewModel, onBack: (() -> Unit)?,
             savedPlanId?.takeIf { collabState.status != CollabStatus.Hidden }?.let {
                 { CollaboratorsSection(collabState, collaborators::onEvent) }
             },
+        collab = collab,
+        onPullRemote = viewModel::pullRemoteUpdate,
+        onVote = viewModel::castVote,
     )
     val sheet by tripWatch.sheet.collectAsStateWithLifecycle()
     val email by tripWatch.userEmail.collectAsStateWithLifecycle()

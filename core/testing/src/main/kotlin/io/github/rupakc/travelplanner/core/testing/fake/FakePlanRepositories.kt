@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.common.map
 import io.github.rupakc.travelplanner.core.data.plan.CurrentPlanStore
 import io.github.rupakc.travelplanner.core.data.repository.ItemPhotosRepository
 import io.github.rupakc.travelplanner.core.data.repository.PlanNameRepository
+import io.github.rupakc.travelplanner.core.data.repository.PlanWrite
 import io.github.rupakc.travelplanner.core.data.repository.PlansRepository
 import io.github.rupakc.travelplanner.core.data.repository.SearchRepository
 import io.github.rupakc.travelplanner.core.data.search.SearchLauncher
@@ -17,9 +18,13 @@ import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanDraft
 import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
+import io.github.rupakc.travelplanner.core.model.plan.PlanLiveEvent
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
+import io.github.rupakc.travelplanner.core.model.plan.PlanVotes
+import io.github.rupakc.travelplanner.core.model.plan.PresenceViewer
+import io.github.rupakc.travelplanner.core.model.plan.SetVoteRequest
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.search.searchKey
@@ -30,6 +35,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonObject
@@ -144,6 +150,39 @@ class FakePlansRepository(initial: List<Plan> = emptyList()) : PlansRepository {
         guard {
             waitingInvites = waitingInvites.filterNot { it.planId == planId }
             answeredInvites += planId to accept
+        }
+
+    /** Live events to replay to a [planEvents] collector; votes/presence seeded per test. */
+    var liveEvents: Flow<PlanLiveEvent> = emptyFlow()
+    var viewers: List<PresenceViewer> = emptyList()
+    var planVotes: PlanVotes = PlanVotes()
+    val castVotes = mutableListOf<SetVoteRequest>()
+
+    override suspend fun saveSections(
+        id: Long,
+        name: String?,
+        selections: PlanSelections,
+        sections: JsonObject,
+        baseVersion: Int?,
+    ): AppResult<PlanWrite> {
+        val existing = store.value.firstOrNull { it.id == id } ?: return AppResult.Failure(AppError.NotFound("Plan not found"))
+        return guard {
+            existing.copy(name = name ?: existing.name, selections = selections, version = existing.versionOrOne + 1).also { updated ->
+                store.update { list -> list.map { if (it.id == id) updated else it } }
+            }
+        }.map { PlanWrite.Saved(it) }
+    }
+
+    override fun planEvents(id: Long): Flow<PlanLiveEvent> = liveEvents
+
+    override suspend fun presence(id: Long, editing: Boolean): AppResult<List<PresenceViewer>> = guard { viewers }
+
+    override suspend fun votes(id: Long): AppResult<PlanVotes> = guard { planVotes }
+
+    override suspend fun setVote(id: Long, itemKind: String, itemKey: String, vote: Int, label: String?): AppResult<PlanVotes> =
+        guard {
+            castVotes += SetVoteRequest(itemKind, itemKey, vote, label)
+            planVotes
         }
 }
 

@@ -6,6 +6,7 @@ import io.github.rupakc.travelplanner.core.common.AppException
 import io.github.rupakc.travelplanner.core.common.AppLogger
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
+import io.github.rupakc.travelplanner.core.model.plan.PlanLiveEvent
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.stream.ChatEvent
 import io.github.rupakc.travelplanner.core.model.stream.EventDecoder
@@ -66,13 +67,26 @@ class SseClient
          * that is waiting through a long silent phase (review I1).
          */
         fun items(path: String, jsonBody: String): Flow<SseItem<String>> =
+            stream(
+                Request.Builder()
+                    .url(PLACEHOLDER_BASE_URL + path.trimStart('/'))
+                    .header("Accept", "text/event-stream")
+                    .post(jsonBody.toRequestBody(JSON_MEDIA_TYPE))
+                    .build(),
+            )
+
+        /** The GET twin of [items], for endpoints that stream without a request body (e.g. plan live events). */
+        fun getItems(path: String): Flow<SseItem<String>> =
+            stream(
+                Request.Builder()
+                    .url(PLACEHOLDER_BASE_URL + path.trimStart('/'))
+                    .header("Accept", "text/event-stream")
+                    .get()
+                    .build(),
+            )
+
+        private fun stream(request: Request): Flow<SseItem<String>> =
             channelFlow {
-                val request =
-                    Request.Builder()
-                        .url(PLACEHOLDER_BASE_URL + path.trimStart('/'))
-                        .header("Accept", "text/event-stream")
-                        .post(jsonBody.toRequestBody(JSON_MEDIA_TYPE))
-                        .build()
                 val call = client.newCall(request)
                 launch(dispatchers.io) {
                     try {
@@ -207,4 +221,39 @@ class ChatStreamClient
         companion object {
             const val CHAT_PATH = "api/chat"
         }
+    }
+
+/**
+ * `GET /api/plans/{id}/events` as typed [PlanLiveEvent]s (decoded on the Default dispatcher).
+ * Malformed `data:` lines are skipped. A mid-stream failure simply ends the flow — the caller
+ * re-subscribes with backoff — so collecting it never throws for a dropped connection.
+ */
+@Singleton
+class PlanEventsStreamClient
+    @Inject
+    constructor(
+        private val sse: SseClient,
+        private val dispatchers: AppDispatchers,
+    ) {
+        private val json: Json = TravelJson
+
+        fun stream(planId: Long): Flow<PlanLiveEvent> =
+            flow {
+                var ended = false
+                sse.getItems("api/plans/$planId/events")
+                    .map<SseItem<String>, SseItem<PlanLiveEvent?>> { item ->
+                        when (item) {
+                            is SseItem.Payload -> SseItem.Payload(PlanLiveEvent.decode(item.value, json))
+                            is SseItem.Failure -> item
+                        }
+                    }
+                    .flowOn(dispatchers.default)
+                    .collect { item ->
+                        if (ended) return@collect
+                        when (item) {
+                            is SseItem.Payload -> item.value?.let { emit(it) }
+                            is SseItem.Failure -> ended = true
+                        }
+                    }
+            }
     }

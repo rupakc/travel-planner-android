@@ -51,7 +51,11 @@ import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanInvites
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameRequest
 import io.github.rupakc.travelplanner.core.model.plan.PlanNameResponse
+import io.github.rupakc.travelplanner.core.model.plan.PlanVotes
+import io.github.rupakc.travelplanner.core.model.plan.PresenceRequest
+import io.github.rupakc.travelplanner.core.model.plan.PresenceResponse
 import io.github.rupakc.travelplanner.core.model.plan.RemoveCollaboratorResponse
+import io.github.rupakc.travelplanner.core.model.plan.SetVoteRequest
 import io.github.rupakc.travelplanner.core.model.plan.ShareTokenResponse
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.plan.SuccessResponse
@@ -333,6 +337,25 @@ interface PlansApi {
     suspend fun declineInvite(
         @Path("id") planId: Long,
     ): SuccessResponse
+
+    /** Group voting on plan items (`collab_voting`); `404`/`409` on a backend without it. */
+    @GET("api/plans/{id}/votes")
+    suspend fun votes(
+        @Path("id") id: Long,
+    ): PlanVotes
+
+    @PUT("api/plans/{id}/votes")
+    suspend fun setVote(
+        @Path("id") id: Long,
+        @Body body: SetVoteRequest,
+    ): PlanVotes
+
+    /** Presence heartbeat for live collaboration (`collab_live`); returns who is here now. */
+    @POST("api/plans/{id}/presence")
+    suspend fun presence(
+        @Path("id") id: Long,
+        @Body body: PresenceRequest,
+    ): PresenceResponse
 
     /** Public (no auth). */
     @GET("api/share/{token}")

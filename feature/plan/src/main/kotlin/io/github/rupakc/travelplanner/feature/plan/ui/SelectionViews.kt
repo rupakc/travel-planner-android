@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
+import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
 import io.github.rupakc.travelplanner.core.designsystem.component.TpIconButton
 import io.github.rupakc.travelplanner.core.designsystem.component.TpTextButton
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -43,6 +46,8 @@ import io.github.rupakc.travelplanner.core.domain.plan.CostCategory
 import io.github.rupakc.travelplanner.core.domain.plan.CostPart
 import io.github.rupakc.travelplanner.core.domain.plan.PlanCostDetail
 import io.github.rupakc.travelplanner.core.model.plan.LayoverPick
+import io.github.rupakc.travelplanner.core.model.plan.VoteTally
+import io.github.rupakc.travelplanner.core.model.plan.voteKey
 import io.github.rupakc.travelplanner.core.model.section.SectionId
 import io.github.rupakc.travelplanner.core.ui.PriceText
 import io.github.rupakc.travelplanner.core.ui.facts.SelectedPlaceFact
@@ -55,6 +60,7 @@ import io.github.rupakc.travelplanner.feature.plan.model.PlanCategory
 import io.github.rupakc.travelplanner.feature.plan.model.Removal
 import io.github.rupakc.travelplanner.feature.plan.model.SelectionEntry
 import io.github.rupakc.travelplanner.feature.plan.model.SelectionGroup
+import io.github.rupakc.travelplanner.feature.plan.model.VoteTarget
 import kotlin.math.roundToInt
 
 /** Layout constants (defined once). */
@@ -102,6 +108,16 @@ internal fun timeOfDayLabel(value: String?): String? =
     }
 
 /**
+ * Group-voting state for the detail screen: the current tallies (keyed `kind:key`), the caller's own votes
+ * and the click handler. Null in read-only/My-Plan contexts, so no pills are shown.
+ */
+internal data class SelectionVoteState(
+    val talliesByKey: Map<String, VoteTally>,
+    val mine: Map<String, Int>,
+    val onVote: (VoteTarget, Int) -> Unit,
+)
+
+/**
  * The grouped selections as lazy items (stable keys, two content types). [onRemove] null = read-only.
  * Each group starts with a heading that carries the section accent, like the results screen.
  */
@@ -109,12 +125,13 @@ internal fun LazyListScope.selectionGroups(
     groups: List<SelectionGroup>,
     onOpenLink: (String) -> Unit,
     onRemove: ((Removal, String?) -> Unit)? = null,
+    votes: SelectionVoteState? = null,
 ) {
     groups.forEach { group ->
         item(key = "h-${group.category}", contentType = CONTENT_HEADER) { GroupHeader(group) }
         group.entries.forEach { entry ->
             item(key = "e-${group.category}-${entry.key}", contentType = CONTENT_ENTRY) {
-                SelectionRow(group.category, entry, onOpenLink, onRemove)
+                SelectionRow(group.category, entry, onOpenLink, onRemove, votes)
             }
         }
     }
@@ -146,6 +163,7 @@ private fun SelectionRow(
     entry: SelectionEntry,
     onOpenLink: (String) -> Unit,
     onRemove: ((Removal, String?) -> Unit)?,
+    votes: SelectionVoteState? = null,
 ) {
     val title = entryTitle(category, entry)
     val link = safeUrl(entry.url)
@@ -173,6 +191,8 @@ private fun SelectionRow(
                 }
                 EntryPrice(entry)
             }
+            val target = entry.voteTarget
+            if (votes != null && target != null) VotePills(target, votes)
         }
         if (link != null) {
             val label = stringResource(R.string.plan_open_link_a11y, title)
@@ -186,6 +206,37 @@ private fun SelectionRow(
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.plan_remove_a11y, title))
             }
         }
+    }
+}
+
+/** Up/down group-vote pills for one item; the caller's current vote is shown selected. */
+@Composable
+private fun VotePills(target: VoteTarget, votes: SelectionVoteState) {
+    val key = voteKey(target.kind, target.key)
+    val tally = votes.talliesByKey[key]
+    val mine = votes.mine[key] ?: 0
+    val upDesc = stringResource(R.string.plan_vote_up)
+    val downDesc = stringResource(R.string.plan_vote_down)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TpChip(
+            label = (tally?.up ?: 0).toString(),
+            selected = mine > 0,
+            onClick = { votes.onVote(target, 1) },
+            modifier = Modifier.semantics { contentDescription = upDesc },
+            leadingIcon = Icons.Filled.KeyboardArrowUp,
+            tid = "plan.vote_up",
+        )
+        TpChip(
+            label = (tally?.down ?: 0).toString(),
+            selected = mine < 0,
+            onClick = { votes.onVote(target, -1) },
+            modifier = Modifier.semantics { contentDescription = downDesc },
+            leadingIcon = Icons.Filled.KeyboardArrowDown,
+            tid = "plan.vote_down",
+        )
     }
 }
 
