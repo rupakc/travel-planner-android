@@ -43,7 +43,7 @@ class ConsentPromptTest {
     @Test
     fun `first run has no close button`() {
         show(null)
-        compose.onNodeWithText("Help improve Voyager").assertExists()
+        compose.onNodeWithText("Help improve Argonaut").assertExists()
         compose.onNodeWithContentDescription("Close").assertDoesNotExist()
         // No pressed state at all on first run (not merely "not selected").
         compose.onNodeWithText("Allow").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))

@@ -143,8 +143,8 @@
     <string name="auth_verify_switch_confirm">साइन आउट करें और बदलें</string>
     <string name="auth_verify_switch_cancel">साइन इन रहें</string>
     <string name="auth_verify_password_title">पुष्टि करें कि यह आप ही हैं</string>
-    <string name="auth_verify_password_label">आपका Voyager पासवर्ड</string>
+    <string name="auth_verify_password_label">आपका Argonaut पासवर्ड</string>
     <string name="auth_err_password_incorrect">यह पासवर्ड गलत है।</string>
-    <string name="auth_err_confirm_password_required">इस ईमेल पते की पुष्टि के लिए अपना Voyager पासवर्ड डालें।</string>
+    <string name="auth_err_confirm_password_required">इस ईमेल पते की पुष्टि के लिए अपना Argonaut पासवर्ड डालें।</string>
     <string name="auth_err_confirm_sign_in_required">अपने खाते में साइन इन करें, फिर यह लिंक दोबारा खोलें।</string>
 </resources>

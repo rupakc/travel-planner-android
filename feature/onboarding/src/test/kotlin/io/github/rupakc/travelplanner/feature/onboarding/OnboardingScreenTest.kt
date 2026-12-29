@@ -68,7 +68,7 @@ class OnboardingScreenTest {
     @Test
     fun `next, back and skip move through the questions with progress`() {
         launch()
-        compose.onNodeWithText("Welcome to Voyager").assertExists()
+        compose.onNodeWithText("Welcome to Argonaut").assertExists()
         click("Get started")
         compose.onNodeWithText("Who do you usually travel with?").assertExists()
         compose.onNode(hasContentDescription("Step 1 of 6")).assertExists()

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_notifsrv_intro">Choose what Voyager may send you. These settings follow your account on every device.</string>
+    <string name="settings_notifsrv_intro">Choose what Argonaut may send you. These settings follow your account on every device.</string>
     <string name="settings_notifsrv_price_drops">Price drops</string>
     <string name="settings_notifsrv_price_drops_hint">When a price you are watching falls.</string>
     <string name="settings_notifsrv_trip_reminders">Trip reminders</string>

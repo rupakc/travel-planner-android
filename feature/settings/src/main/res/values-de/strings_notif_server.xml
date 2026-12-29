@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_notifsrv_intro">Lege fest, was Voyager dir schicken darf. Diese Einstellungen gelten für dein Konto auf allen Geräten.</string>
+    <string name="settings_notifsrv_intro">Lege fest, was Argonaut dir schicken darf. Diese Einstellungen gelten für dein Konto auf allen Geräten.</string>
     <string name="settings_notifsrv_price_drops">Preissenkungen</string>
     <string name="settings_notifsrv_price_drops_hint">Wenn ein beobachteter Preis fällt.</string>
     <string name="settings_notifsrv_trip_reminders">Reiseerinnerungen</string>

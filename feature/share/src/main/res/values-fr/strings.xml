@@ -18,7 +18,7 @@
     <string name="share_unknown_message">Ce type de lien nécessite une version plus récente de l\'app. Vous pouvez toujours le voir dans votre navigateur.</string>
     <string name="share_unknown_open">Ouvrir dans le navigateur</string>
     <string name="share_paste_title">Ouvrir un lien partagé</string>
-    <string name="share_paste_message">Collez un lien de partage Voyager ou son code pour ouvrir le voyage.</string>
+    <string name="share_paste_message">Collez un lien de partage Argonaut ou son code pour ouvrir le voyage.</string>
     <string name="share_paste_label">Lien ou code</string>
     <string name="share_paste_invalid">Cela ne ressemble pas à un lien partagé.</string>
     <string name="share_paste_open">Ouvrir</string>

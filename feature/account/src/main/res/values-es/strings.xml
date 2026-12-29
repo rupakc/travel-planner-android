@@ -67,7 +67,7 @@
     <string name="account_signout_all_body">Todos los dispositivos, incluido este, tendrán que iniciar sesión de nuevo.</string>
     <string name="account_data_title">Tus datos</string>
     <string name="account_export">Exportar mis datos</string>
-    <string name="account_export_sub">Descarga todo lo que Voyager guarda sobre ti como archivo JSON.</string>
+    <string name="account_export_sub">Descarga todo lo que Argonaut guarda sobre ti como archivo JSON.</string>
     <string name="account_export_chooser">Compartir exportación</string>
     <string name="account_delete">Eliminar cuenta</string>
     <string name="account_delete_title">¿Eliminar tu cuenta?</string>
@@ -103,7 +103,7 @@
     <string name="account_link_done">Método de inicio de sesión vinculado.</string>
     <string name="account_link_password_title">Confirma que eres tú</string>
     <string name="account_link_password_message">Introduce tu contraseña para hacer este cambio.</string>
-    <string name="account_link_password_label">Tu contraseña de Voyager</string>
+    <string name="account_link_password_label">Tu contraseña de Argonaut</string>
     <string name="account_link_password_confirm">Confirmar</string>
     <string name="account_err_fresh_login">Por seguridad, cierra sesión, vuelve a iniciarla y haz este cambio.</string>
 </resources>

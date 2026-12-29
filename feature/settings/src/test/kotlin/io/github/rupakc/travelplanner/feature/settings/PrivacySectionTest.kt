@@ -47,7 +47,7 @@ class PrivacySectionTest {
         show(true, mutableListOf())
         compose.onNode(hasTestTag("privacy.switch")).assertIsOn()
         compose.onNode(hasTestTag("privacy.switch") and SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "On")).assertExists()
-        compose.onNodeWithText("Help improve Voyager").assertExists()
+        compose.onNodeWithText("Help improve Argonaut").assertExists()
     }
 
     @Test

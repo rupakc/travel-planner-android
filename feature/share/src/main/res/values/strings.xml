@@ -60,7 +60,7 @@
     <string name="share_unknown_message">This kind of share needs a newer version of the app. You can still view it in your browser.</string>
     <string name="share_unknown_open">Open in browser</string>
     <string name="share_paste_title">Open a share link</string>
-    <string name="share_paste_message">Paste a Voyager share link or its code to open the shared trip.</string>
+    <string name="share_paste_message">Paste a Argonaut share link or its code to open the shared trip.</string>
     <string name="share_paste_label">Share link or code</string>
     <string name="share_paste_invalid">That doesn\'t look like a share link.</string>
     <string name="share_paste_open">Open</string>

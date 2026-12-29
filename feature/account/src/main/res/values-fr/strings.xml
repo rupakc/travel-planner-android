@@ -67,7 +67,7 @@
     <string name="account_signout_all_body">Tous les appareils, y compris celui-ci, devront se reconnecter.</string>
     <string name="account_data_title">Vos données</string>
     <string name="account_export">Exporter mes données</string>
-    <string name="account_export_sub">Téléchargez tout ce que Voyager stocke sur vous dans un fichier JSON.</string>
+    <string name="account_export_sub">Téléchargez tout ce que Argonaut stocke sur vous dans un fichier JSON.</string>
     <string name="account_export_chooser">Partager l’export</string>
     <string name="account_delete">Supprimer le compte</string>
     <string name="account_delete_title">Supprimer votre compte ?</string>
@@ -103,7 +103,7 @@
     <string name="account_link_done">Méthode de connexion associée.</string>
     <string name="account_link_password_title">Confirmez votre identité</string>
     <string name="account_link_password_message">Saisissez votre mot de passe pour effectuer cette modification.</string>
-    <string name="account_link_password_label">Votre mot de passe Voyager</string>
+    <string name="account_link_password_label">Votre mot de passe Argonaut</string>
     <string name="account_link_password_confirm">Confirmer</string>
     <string name="account_err_fresh_login">Pour votre sécurité, déconnectez-vous, reconnectez-vous, puis effectuez cette modification.</string>
 </resources>
