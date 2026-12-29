@@ -15,7 +15,7 @@ internal object ShareSheet {
     /** Must match the provider in this module's manifest. */
     fun authority(context: Context): String = "${context.packageName}.share.cards"
 
-    /** "Caption\nlink": the caption is the localised "My trip plan on Voyager" line, the link comes from the server. */
+    /** "Caption\nlink": the caption is the localised "My trip plan on Argonaut" line, the link comes from the server. */
     fun text(caption: String, url: String): String = "$caption\n$url"
 
     /** The chooser intent; [card] must live in the cache folder the provider exposes. */

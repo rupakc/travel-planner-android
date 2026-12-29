@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_notifsrv_intro">Voyager আপনাকে কী কী পাঠাতে পারবে তা বেছে নিন। এই সেটিংস আপনার অ্যাকাউন্টের সঙ্গে সব ডিভাইসে প্রযোজ্য।</string>
+    <string name="settings_notifsrv_intro">Argonaut আপনাকে কী কী পাঠাতে পারবে তা বেছে নিন। এই সেটিংস আপনার অ্যাকাউন্টের সঙ্গে সব ডিভাইসে প্রযোজ্য।</string>
     <string name="settings_notifsrv_price_drops">দাম কমা</string>
     <string name="settings_notifsrv_price_drops_hint">আপনার নজরে রাখা কোনো দাম কমলে।</string>
     <string name="settings_notifsrv_trip_reminders">ভ্রমণের রিমাইন্ডার</string>

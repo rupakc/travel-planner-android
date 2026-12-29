@@ -203,7 +203,7 @@
     <string name="settings_prefs_email_sign_in_again">Por seguridad, cierra sesión, vuelve a iniciarla y haz este cambio.</string>
     <string name="settings_password_title">Confirma que eres tú</string>
     <string name="settings_password_message">Introduce tu contraseña para hacer este cambio.</string>
-    <string name="settings_password_label">Tu contraseña de Voyager</string>
+    <string name="settings_password_label">Tu contraseña de Argonaut</string>
     <string name="settings_password_incorrect">Esa contraseña es incorrecta.</string>
     <string name="settings_password_confirm">Confirmar</string>
 </resources>

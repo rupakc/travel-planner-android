@@ -18,7 +18,7 @@
     <string name="share_unknown_message">这类分享需要更新版本的应用。你仍可在浏览器中查看。</string>
     <string name="share_unknown_open">在浏览器中打开</string>
     <string name="share_paste_title">打开分享链接</string>
-    <string name="share_paste_message">粘贴 Voyager 分享链接或其代码来打开该行程。</string>
+    <string name="share_paste_message">粘贴 Argonaut 分享链接或其代码来打开该行程。</string>
     <string name="share_paste_label">分享链接或代码</string>
     <string name="share_paste_invalid">这看起来不像分享链接。</string>
     <string name="share_paste_open">打开</string>

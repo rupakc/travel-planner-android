@@ -15,7 +15,7 @@
     <string name="carbon_car_km">Like driving %1$s km in an average car</string>
     <string name="carbon_budget">%1$s of a %2$s t yearly budget per person</string>
     <string name="carbon_rail_hint">Lower-carbon option: a train for %1$s (about %2$s km) could save about %3$s kg CO₂e. Check whether one runs.</string>
-    <string name="carbon_live_data">Includes newer official data from the Voyager crawler:</string>
+    <string name="carbon_live_data">Includes newer official data from the Argonaut crawler:</string>
     <string name="carbon_how">How we calculate</string>
     <string name="carbon_how_intro">Flights use Google\'s Travel Impact Model when it has the flight, otherwise UK government (DESNZ) factors for the distance and cabin, including non-CO₂ effects. Stays, transport and activities use DESNZ factors; meals use Our World in Data food figures. Estimates are labelled.</string>
     <string name="carbon_close">Close</string>
@@ -71,7 +71,7 @@
     <string name="carbon_assume_activities_partial">Activities: only boat trips, coach tours and drives are estimated; others are left out (no data).</string>
     <string name="carbon_assume_activities_unmodelled">Flight-based activities left out (no factor): %1$s.</string>
     <string name="carbon_assume_hotel_grid">No hotel-stay factor for %1$s: the country\'s electricity grid (%2$s g CO₂e/kWh) × %3$s kWh-equivalent per room-night.</string>
-    <string name="carbon_assume_factors_newer">Factors with a newer DESNZ %1$s value use it (from the Voyager crawler); the others come from the built-in table.</string>
+    <string name="carbon_assume_factors_newer">Factors with a newer DESNZ %1$s value use it (from the Argonaut crawler); the others come from the built-in table.</string>
     <string name="carbon_emissions_chip">≈ %1$s kg CO₂e</string>
     <string name="carbon_emissions_per_passenger">Estimated CO₂e per passenger:</string>
     <string name="carbon_emissions_class_line">%1$s: %2$s kg</string>

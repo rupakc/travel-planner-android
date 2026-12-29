@@ -18,7 +18,7 @@
     <string name="share_unknown_message">इस तरह के लिंक के लिए ऐप का नया संस्करण चाहिए। आप इसे ब्राउज़र में अब भी देख सकते हैं।</string>
     <string name="share_unknown_open">ब्राउज़र में खोलें</string>
     <string name="share_paste_title">साझा लिंक खोलें</string>
-    <string name="share_paste_message">यात्रा खोलने के लिए Voyager का साझा लिंक या उसका कोड पेस्ट करें।</string>
+    <string name="share_paste_message">यात्रा खोलने के लिए Argonaut का साझा लिंक या उसका कोड पेस्ट करें।</string>
     <string name="share_paste_label">लिंक या कोड</string>
     <string name="share_paste_invalid">यह साझा लिंक जैसा नहीं लगता।</string>
     <string name="share_paste_open">खोलें</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_notifsrv_intro">选择 Voyager 可以向你发送哪些内容。这些设置会随你的账户同步到所有设备。</string>
+    <string name="settings_notifsrv_intro">选择 Argonaut 可以向你发送哪些内容。这些设置会随你的账户同步到所有设备。</string>
     <string name="settings_notifsrv_price_drops">降价提醒</string>
     <string name="settings_notifsrv_price_drops_hint">当你关注的价格下降时。</string>
     <string name="settings_notifsrv_trip_reminders">行程提醒</string>

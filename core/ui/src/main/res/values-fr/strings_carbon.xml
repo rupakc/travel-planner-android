@@ -14,7 +14,7 @@
     <string name="carbon_car_km">Autant que %1$s km dans une voiture moyenne</string>
     <string name="carbon_budget">%1$s d\'un budget annuel de %2$s t par personne</string>
     <string name="carbon_rail_hint">Option moins carbonée : un train pour %1$s (environ %2$s km) pourrait économiser environ %3$s kg CO₂e. Vérifiez qu\'il existe une liaison.</string>
-    <string name="carbon_live_data">Inclut des données officielles plus récentes du robot d\'exploration Voyager :</string>
+    <string name="carbon_live_data">Inclut des données officielles plus récentes du robot d\'exploration Argonaut :</string>
     <string name="carbon_how">Notre méthode</string>
     <string name="carbon_how_intro">Les vols utilisent le Travel Impact Model de Google quand il connaît le vol, sinon les facteurs du gouvernement britannique (DESNZ) selon la distance et la classe, effets hors CO₂ compris. L\'hébergement, les transports et les activités utilisent des facteurs DESNZ ; les repas, les données alimentaires d\'Our World in Data. Les estimations sont signalées.</string>
     <string name="carbon_close">Fermer</string>
@@ -70,7 +70,7 @@
     <string name="carbon_assume_activities_partial">Activités : seules les sorties en bateau, excursions en autocar et trajets en voiture sont estimés ; les autres ne sont pas comptées (pas de données).</string>
     <string name="carbon_assume_activities_unmodelled">Activités en avion ou hélicoptère non comptées (pas de facteur) : %1$s.</string>
     <string name="carbon_assume_hotel_grid">Pas de facteur hôtelier pour %1$s : le réseau électrique du pays (%2$s g CO₂e/kWh) × %3$s kWh-équivalent par chambre et par nuit.</string>
-    <string name="carbon_assume_factors_newer">Les facteurs ayant une valeur DESNZ %1$s plus récente l\'utilisent (via le robot d\'exploration Voyager) ; les autres viennent de la table intégrée.</string>
+    <string name="carbon_assume_factors_newer">Les facteurs ayant une valeur DESNZ %1$s plus récente l\'utilisent (via le robot d\'exploration Argonaut) ; les autres viennent de la table intégrée.</string>
     <string name="carbon_emissions_chip">≈ %1$s kg CO₂e</string>
     <string name="carbon_emissions_per_passenger">CO₂e estimé par passager :</string>
     <string name="carbon_emissions_class_line">%1$s : %2$s kg</string>

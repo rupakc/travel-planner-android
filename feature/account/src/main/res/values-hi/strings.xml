@@ -67,7 +67,7 @@
     <string name="account_signout_all_body">इस सहित हर डिवाइस को दोबारा साइन इन करना होगा।</string>
     <string name="account_data_title">आपका डेटा</string>
     <string name="account_export">मेरा डेटा निर्यात करें</string>
-    <string name="account_export_sub">Voyager आपके बारे में जो भी रखता है उसे JSON फ़ाइल के रूप में डाउनलोड करें।</string>
+    <string name="account_export_sub">Argonaut आपके बारे में जो भी रखता है उसे JSON फ़ाइल के रूप में डाउनलोड करें।</string>
     <string name="account_export_chooser">निर्यात साझा करें</string>
     <string name="account_delete">खाता हटाएँ</string>
     <string name="account_delete_title">अपना खाता हटाएँ?</string>
@@ -103,7 +103,7 @@
     <string name="account_link_done">साइन-इन तरीका लिंक हो गया।</string>
     <string name="account_link_password_title">पुष्टि करें कि यह आप ही हैं</string>
     <string name="account_link_password_message">यह बदलाव करने के लिए अपना पासवर्ड डालें।</string>
-    <string name="account_link_password_label">आपका Voyager पासवर्ड</string>
+    <string name="account_link_password_label">आपका Argonaut पासवर्ड</string>
     <string name="account_link_password_confirm">पुष्टि करें</string>
     <string name="account_err_fresh_login">सुरक्षा के लिए, साइन आउट करके फिर से साइन इन करें, फिर यह बदलाव करें।</string>
 </resources>

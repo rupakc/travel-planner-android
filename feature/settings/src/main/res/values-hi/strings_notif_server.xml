@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_notifsrv_intro">चुनें कि Voyager आपको क्या भेज सकता है। ये सेटिंग आपके खाते के साथ सभी डिवाइस पर लागू रहती हैं।</string>
+    <string name="settings_notifsrv_intro">चुनें कि Argonaut आपको क्या भेज सकता है। ये सेटिंग आपके खाते के साथ सभी डिवाइस पर लागू रहती हैं।</string>
     <string name="settings_notifsrv_price_drops">कीमत में गिरावट</string>
     <string name="settings_notifsrv_price_drops_hint">जब आपके देखे जा रहे किसी दाम में कमी आए।</string>
     <string name="settings_notifsrv_trip_reminders">यात्रा के रिमाइंडर</string>

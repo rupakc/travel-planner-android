@@ -67,7 +67,7 @@
     <string name="account_signout_all_body">Every device, including this one, will need to sign in again.</string>
     <string name="account_data_title">Your data</string>
     <string name="account_export">Export my data</string>
-    <string name="account_export_sub">Download everything Voyager stores about you as a JSON file.</string>
+    <string name="account_export_sub">Download everything Argonaut stores about you as a JSON file.</string>
     <string name="account_export_chooser">Share export</string>
     <string name="account_delete">Delete account</string>
     <string name="account_delete_title">Delete your account?</string>
@@ -103,7 +103,7 @@
     <string name="account_link_done">Sign-in method linked.</string>
     <string name="account_link_password_title">Confirm it’s you</string>
     <string name="account_link_password_message">Enter your password to make this change.</string>
-    <string name="account_link_password_label">Your Voyager password</string>
+    <string name="account_link_password_label">Your Argonaut password</string>
     <string name="account_link_password_confirm">Confirm</string>
     <string name="account_err_fresh_login">For your security, sign out and sign in again, then make this change.</string>
 </resources>

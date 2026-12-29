@@ -14,7 +14,7 @@
     <string name="carbon_car_km">相当于一辆普通汽车行驶 %1$s 公里</string>
     <string name="carbon_budget">相当于每人每年 %2$s 吨预算的 %1$s</string>
     <string name="carbon_rail_hint">更低碳的选择：%1$s 改乘火车（约 %2$s 公里）可减少约 %3$s 千克 CO₂e。请确认是否有车次。</string>
-    <string name="carbon_live_data">包含来自 Voyager 爬虫的较新官方数据：</string>
+    <string name="carbon_live_data">包含来自 Argonaut 爬虫的较新官方数据：</string>
     <string name="carbon_how">计算方法</string>
     <string name="carbon_how_intro">航班在 Google Travel Impact Model 有该航班数据时使用其数值，否则按距离和舱位使用英国政府（DESNZ）的排放因子，并计入非 CO₂ 影响。住宿、交通和活动使用 DESNZ 因子；饮食使用 Our World in Data 的食物数据。估算值均已标注。</string>
     <string name="carbon_close">关闭</string>
@@ -70,7 +70,7 @@
     <string name="carbon_assume_activities_partial">活动：只估算乘船、大巴游和自驾；其他活动未计入（没有数据）。</string>
     <string name="carbon_assume_activities_unmodelled">涉及飞行的活动未计入（没有因子）：%1$s 项。</string>
     <string name="carbon_assume_hotel_grid">%1$s 没有酒店住宿因子：按该国电网（%2$s g CO₂e/kWh）× 每间夜 %3$s kWh 当量计算。</string>
-    <string name="carbon_assume_factors_newer">有较新 DESNZ %1$s 数值的因子采用该数值（来自 Voyager 爬虫）；其余来自内置表。</string>
+    <string name="carbon_assume_factors_newer">有较新 DESNZ %1$s 数值的因子采用该数值（来自 Argonaut 爬虫）；其余来自内置表。</string>
     <string name="carbon_emissions_chip">≈ %1$s 千克 CO₂e</string>
     <string name="carbon_emissions_per_passenger">每位乘客的估计 CO₂e：</string>
     <string name="carbon_emissions_class_line">%1$s：%2$s 千克</string>

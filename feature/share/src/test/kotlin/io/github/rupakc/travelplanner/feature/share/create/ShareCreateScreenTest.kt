@@ -111,8 +111,8 @@ class ShareCreateScreenTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val dir = File(context.cacheDir, "share-cards").apply { mkdirs() }
         val card = File(dir, "share-card.png").apply { writeBytes(byteArrayOf(1, 2, 3)) }
-        val text = ShareSheet.text("My trip plan on Voyager", "https://example.test/share/tok123")
-        assertEquals("My trip plan on Voyager\nhttps://example.test/share/tok123", text)
+        val text = ShareSheet.text("My trip plan on Argonaut", "https://example.test/share/tok123")
+        assertEquals("My trip plan on Argonaut\nhttps://example.test/share/tok123", text)
 
         val withCard = ShareSheet.intent(context, text, card, "Share via")
         val inner = withCard.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!

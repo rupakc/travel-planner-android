@@ -118,7 +118,7 @@
     <string name="settings_prefs_email_sign_in_again">নিরাপত্তার জন্য সাইন আউট করে আবার সাইন ইন করুন, তারপর এই পরিবর্তন করুন।</string>
     <string name="settings_password_title">নিশ্চিত করুন যে এটি আপনিই</string>
     <string name="settings_password_message">এই পরিবর্তন করতে আপনার পাসওয়ার্ড দিন।</string>
-    <string name="settings_password_label">আপনার Voyager পাসওয়ার্ড</string>
+    <string name="settings_password_label">আপনার Argonaut পাসওয়ার্ড</string>
     <string name="settings_password_incorrect">এই পাসওয়ার্ডটি ভুল।</string>
     <string name="settings_password_confirm">নিশ্চিত করুন</string>
 </resources>

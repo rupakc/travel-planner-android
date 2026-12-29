@@ -18,7 +18,7 @@
     <string name="share_unknown_message">Diese Art von Link benötigt eine neuere Version der App. Du kannst ihn weiterhin im Browser ansehen.</string>
     <string name="share_unknown_open">Im Browser öffnen</string>
     <string name="share_paste_title">Geteilten Link öffnen</string>
-    <string name="share_paste_message">Füge einen geteilten Voyager-Link oder dessen Code ein, um die Reise zu öffnen.</string>
+    <string name="share_paste_message">Füge einen geteilten Argonaut-Link oder dessen Code ein, um die Reise zu öffnen.</string>
     <string name="share_paste_label">Link oder Code</string>
     <string name="share_paste_invalid">Das sieht nicht nach einem geteilten Link aus.</string>
     <string name="share_paste_open">Öffnen</string>

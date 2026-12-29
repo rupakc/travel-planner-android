@@ -14,7 +14,7 @@
     <string name="carbon_car_km">एक औसत कार में %1$s किमी चलाने जितना</string>
     <string name="carbon_budget">प्रति व्यक्ति %2$s टन के सालाना बजट का %1$s</string>
     <string name="carbon_rail_hint">कम कार्बन वाला विकल्प: %1$s के लिए ट्रेन (लगभग %2$s किमी) से लगभग %3$s किग्रा CO₂e बच सकता है। देख लें कि ट्रेन चलती है या नहीं।</string>
-    <string name="carbon_live_data">Voyager क्रॉलर से नया आधिकारिक डेटा शामिल है:</string>
+    <string name="carbon_live_data">Argonaut क्रॉलर से नया आधिकारिक डेटा शामिल है:</string>
     <string name="carbon_how">हम कैसे गिनते हैं</string>
     <string name="carbon_how_intro">उड़ानों के लिए Google का Travel Impact Model इस्तेमाल होता है जब उसमें वह उड़ान हो, नहीं तो दूरी और क्लास के हिसाब से ब्रिटिश सरकार (DESNZ) के फ़ैक्टर, CO₂ के अलावा के असर समेत। ठहरने, परिवहन और गतिविधियों के लिए DESNZ फ़ैक्टर; भोजन के लिए Our World in Data के खाद्य आँकड़े। अनुमानों पर लेबल लगा है।</string>
     <string name="carbon_close">बंद करें</string>
@@ -70,7 +70,7 @@
     <string name="carbon_assume_activities_partial">गतिविधियाँ: सिर्फ़ नाव की सैर, कोच टूर और ड्राइव का अनुमान है; बाकी नहीं गिनी गईं (आँकड़े नहीं)।</string>
     <string name="carbon_assume_activities_unmodelled">उड़ान वाली गतिविधियाँ नहीं गिनी गईं (कोई फ़ैक्टर नहीं): %1$s।</string>
     <string name="carbon_assume_hotel_grid">%1$s के लिए होटल-स्टे फ़ैक्टर नहीं: देश का बिजली ग्रिड (%2$s g CO₂e/kWh) × प्रति कमरा-रात %3$s kWh-समतुल्य।</string>
-    <string name="carbon_assume_factors_newer">जिन फ़ैक्टरों का नया DESNZ %1$s मान है, वे उसे इस्तेमाल करते हैं (Voyager क्रॉलर से); बाकी अंतर्निहित तालिका से हैं।</string>
+    <string name="carbon_assume_factors_newer">जिन फ़ैक्टरों का नया DESNZ %1$s मान है, वे उसे इस्तेमाल करते हैं (Argonaut क्रॉलर से); बाकी अंतर्निहित तालिका से हैं।</string>
     <string name="carbon_emissions_chip">≈ %1$s किग्रा CO₂e</string>
     <string name="carbon_emissions_per_passenger">प्रति यात्री अनुमानित CO₂e:</string>
     <string name="carbon_emissions_class_line">%1$s: %2$s किग्रा</string>

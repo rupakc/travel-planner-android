@@ -119,7 +119,7 @@
     <string name="settings_prefs_email_sign_in_again">Pour votre sécurité, déconnectez-vous, reconnectez-vous, puis effectuez cette modification.</string>
     <string name="settings_password_title">Confirmez votre identité</string>
     <string name="settings_password_message">Saisissez votre mot de passe pour effectuer cette modification.</string>
-    <string name="settings_password_label">Votre mot de passe Voyager</string>
+    <string name="settings_password_label">Votre mot de passe Argonaut</string>
     <string name="settings_password_incorrect">Ce mot de passe est incorrect.</string>
     <string name="settings_password_confirm">Confirmer</string>
 </resources>

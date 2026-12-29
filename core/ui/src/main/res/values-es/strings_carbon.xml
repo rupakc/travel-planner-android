@@ -14,7 +14,7 @@
     <string name="carbon_car_km">Como conducir %1$s km en un coche medio</string>
     <string name="carbon_budget">%1$s de un presupuesto anual de %2$s t por persona</string>
     <string name="carbon_rail_hint">Opción con menos carbono: un tren para %1$s (unos %2$s km) podría ahorrar unos %3$s kg de CO₂e. Comprueba si hay servicio.</string>
-    <string name="carbon_live_data">Incluye datos oficiales más recientes del rastreador de Voyager:</string>
+    <string name="carbon_live_data">Incluye datos oficiales más recientes del rastreador de Argonaut:</string>
     <string name="carbon_how">Cómo lo calculamos</string>
     <string name="carbon_how_intro">Los vuelos usan el Travel Impact Model de Google cuando tiene el vuelo; si no, los factores del Gobierno del Reino Unido (DESNZ) según la distancia y la clase, con los efectos distintos del CO₂. El alojamiento, el transporte y las actividades usan factores DESNZ; las comidas, datos de alimentos de Our World in Data. Las estimaciones van indicadas.</string>
     <string name="carbon_close">Cerrar</string>
@@ -70,7 +70,7 @@
     <string name="carbon_assume_activities_partial">Actividades: solo se estiman paseos en barco, excursiones en autocar y trayectos en coche; las demás no se cuentan (sin datos).</string>
     <string name="carbon_assume_activities_unmodelled">Actividades en avión o helicóptero no contadas (sin factor): %1$s.</string>
     <string name="carbon_assume_hotel_grid">Sin factor de estancia hotelera para %1$s: la red eléctrica del país (%2$s g CO₂e/kWh) × %3$s kWh equivalentes por habitación y noche.</string>
-    <string name="carbon_assume_factors_newer">Los factores con un valor DESNZ %1$s más reciente lo usan (del rastreador de Voyager); los demás vienen de la tabla integrada.</string>
+    <string name="carbon_assume_factors_newer">Los factores con un valor DESNZ %1$s más reciente lo usan (del rastreador de Argonaut); los demás vienen de la tabla integrada.</string>
     <string name="carbon_emissions_chip">≈ %1$s kg CO₂e</string>
     <string name="carbon_emissions_per_passenger">CO₂e estimado por pasajero:</string>
     <string name="carbon_emissions_class_line">%1$s: %2$s kg</string>

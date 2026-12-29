@@ -32,15 +32,15 @@
     <string name="share_create_revoke_yes">हाँ, बंद करें</string>
     <string name="share_create_revoke_no">रहने दें</string>
     <string name="share_create_close">बंद करें</string>
-    <string name="share_create_text_plan">Voyager पर मेरा यात्रा प्लान</string>
-    <string name="share_create_text_recap">Voyager पर मेरी यात्रा का रीकैप</string>
-    <string name="share_create_text_savings">Voyager से पकड़ी गई कीमतों की गिरावट</string>
+    <string name="share_create_text_plan">Argonaut पर मेरा यात्रा प्लान</string>
+    <string name="share_create_text_recap">Argonaut पर मेरी यात्रा का रीकैप</string>
+    <string name="share_create_text_savings">Argonaut से पकड़ी गई कीमतों की गिरावट</string>
     <string name="share_create_offline">आप ऑफ़लाइन हैं। लिंक बनाने के लिए कनेक्ट करें।</string>
     <string name="share_create_card_unavailable">कार्ड लोड नहीं हो सका, इसलिए सिर्फ़ लिंक शेयर किया जा रहा है।</string>
     <string name="share_create_link_pending">विकल्प बदल गए हैं। शेयर करने के लिए लिंक अपडेट करें।</string>
     <string name="share_create_chooser">इसके ज़रिए शेयर करें</string>
     <string name="share_create_title_quiz">अपना स्कोर साझा करें</string>
     <string name="share_create_title_status">अपनी यात्रा की स्थिति साझा करें</string>
-    <string name="share_create_text_quiz">Voyager पर मेरा क्विज़ स्कोर</string>
-    <string name="share_create_text_status">Voyager के साथ मेरी यात्रा में मैं कहाँ हूँ</string>
+    <string name="share_create_text_quiz">Argonaut पर मेरा क्विज़ स्कोर</string>
+    <string name="share_create_text_status">Argonaut के साथ मेरी यात्रा में मैं कहाँ हूँ</string>
 </resources>

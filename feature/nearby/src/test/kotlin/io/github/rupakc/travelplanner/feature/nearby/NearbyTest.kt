@@ -289,7 +289,7 @@ class NearbyTest {
     fun `denied state offers settings`() {
         var settings = false
         show(NearbyUiState(NearbyPhase.Denied), onSettings = { settings = true })
-        compose.onNodeWithText("Location is off for Voyager").assertIsDisplayed()
+        compose.onNodeWithText("Location is off for Argonaut").assertIsDisplayed()
         compose.onNodeWithText("Open settings").performScrollTo().performClick()
         assertTrue(settings)
     }
