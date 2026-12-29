@@ -43,6 +43,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -473,7 +474,7 @@ internal class PlanDetailViewModel
         }
 
         private suspend fun heartbeat(id: Long) {
-            while (isActive) {
+            while (currentCoroutineContext().isActive) {
                 when (val r = plans.presence(id, editing = false)) {
                     is AppResult.Success -> collabState.update { it.copy(viewers = r.value) }
                     is AppResult.Failure -> if (r.error is AppError.NotFound) return // older backend: stop pinging

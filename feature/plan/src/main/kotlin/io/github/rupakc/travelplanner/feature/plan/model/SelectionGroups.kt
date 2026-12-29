@@ -89,7 +89,11 @@ internal data class VoteTarget(val kind: String, val key: String, val label: Str
     companion object {
         private const val MAX_KEY = 300
 
-        fun of(kind: String, key: String, label: String) = VoteTarget(kind, key.take(MAX_KEY), label)
+        /** Null when the item has no usable key (nothing to aggregate on), so no vote pills are shown. */
+        fun of(kind: String, key: String?, label: String?): VoteTarget? {
+            val k = key?.takeIf { it.isNotBlank() } ?: return null
+            return VoteTarget(kind, k.take(MAX_KEY), label ?: k)
+        }
     }
 }
 
@@ -176,7 +180,7 @@ internal object SelectionGroups {
                         title = t.name,
                         details = listOfNotNull(t.provider, t.city),
                         url = t.url,
-                        voteTarget = VoteTarget.of("walking_tour", t.url.ifBlank { t.name }, t.name),
+                        voteTarget = VoteTarget.of("walking_tour", t.url?.takeIf { it.isNotBlank() } ?: t.name, t.name),
                         removal = Removal.Item(PlanItem.WalkingTourItem(t)),
                     )
                 },
