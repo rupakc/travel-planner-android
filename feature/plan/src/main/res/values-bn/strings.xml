@@ -98,7 +98,10 @@
     <string name="plan_cat_shopping">শপিং</string>
     <string name="plan_cat_eateries">খাবারদাবার</string>
     <!-- Live collaboration -->
-    <string name="plan_collab_here_now">%1$d জন এখন এখানে আছেন</string>
+    <plurals name="plan_collab_here_now">
+        <item quantity="one">%1$d জন এখন এখানে আছেন</item>
+        <item quantity="other">%1$d জন এখন এখানে আছেন</item>
+    </plurals>
     <string name="plan_collab_updated_by">%1$s আপডেট করেছেন</string>
     <string name="plan_collab_refresh">রিফ্রেশ</string>
     <string name="plan_collab_last_edited">সর্বশেষ সম্পাদনা করেছেন %1$s</string>

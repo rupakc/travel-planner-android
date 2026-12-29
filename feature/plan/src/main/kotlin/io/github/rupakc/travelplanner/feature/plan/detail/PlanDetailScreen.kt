@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -268,7 +269,10 @@ private fun CollabBar(collab: PlanCollabUiState, lastEditedBy: String?, onPullRe
             if (collab.othersPresent) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
                     Icon(Icons.Filled.Person, contentDescription = null, tint = TravelTheme.colors.primary)
-                    Text(stringResource(R.string.plan_collab_here_now, collab.viewers.size), style = TravelTheme.typography.bodyMedium)
+                    Text(
+                        pluralStringResource(R.plurals.plan_collab_here_now, collab.viewers.size, collab.viewers.size),
+                        style = TravelTheme.typography.bodyMedium,
+                    )
                 }
             }
             when {

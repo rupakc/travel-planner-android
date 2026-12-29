@@ -98,7 +98,10 @@
     <string name="plan_cat_shopping">Shopping</string>
     <string name="plan_cat_eateries">Gastronomie</string>
     <!-- Live collaboration -->
-    <string name="plan_collab_here_now">%1$d Personen gerade hier</string>
+    <plurals name="plan_collab_here_now">
+        <item quantity="one">%1$d Person gerade hier</item>
+        <item quantity="other">%1$d Personen gerade hier</item>
+    </plurals>
     <string name="plan_collab_updated_by">Aktualisiert von %1$s</string>
     <string name="plan_collab_refresh">Aktualisieren</string>
     <string name="plan_collab_last_edited">Zuletzt bearbeitet von %1$s</string>
