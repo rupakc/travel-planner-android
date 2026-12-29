@@ -27,7 +27,12 @@ import io.github.rupakc.travelplanner.core.domain.plan.tripFactsOf
 import io.github.rupakc.travelplanner.core.domain.plan.withCityNames
 import io.github.rupakc.travelplanner.core.model.navigation.DeepLinks
 import io.github.rupakc.travelplanner.core.model.plan.Plan
+import io.github.rupakc.travelplanner.core.model.plan.PlanLiveEvent
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionsSerializer
+import io.github.rupakc.travelplanner.core.model.plan.PlanVotes
+import io.github.rupakc.travelplanner.core.model.plan.PresenceViewer
+import io.github.rupakc.travelplanner.core.model.plan.VoteTally
+import io.github.rupakc.travelplanner.core.model.plan.voteKey
 import io.github.rupakc.travelplanner.feature.plan.export.ExportRequest
 import io.github.rupakc.travelplanner.feature.plan.export.ShareTextInput
 import io.github.rupakc.travelplanner.feature.plan.model.PlanItineraryUi
@@ -36,11 +41,15 @@ import io.github.rupakc.travelplanner.feature.plan.model.SelectionGroups
 import io.github.rupakc.travelplanner.feature.plan.model.TripSummary
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -68,7 +77,23 @@ internal data class PlanDetailContent(
     val cost: PlanCostDetail? = null,
     /** Someone else's plan has no public link, stop-sharing or delete here: only its owner can do that. */
     val isOwner: Boolean = true,
+    /** Who made the last edit (change attribution); null on an older backend or a never-edited plan. */
+    val lastEditedBy: String? = null,
 )
+
+/** Live-collaboration state for a shared plan (presence, a remote save to pull, group votes). */
+@Immutable
+internal data class PlanCollabUiState(
+    /** Everyone viewing the plan now, the caller included (the bar shows only when more than one). */
+    val viewers: List<PresenceViewer> = emptyList(),
+    /** Set when someone else saved the plan and this device hasn't pulled it yet. */
+    val updatedBy: String? = null,
+    val votes: PlanVotes = PlanVotes(),
+    /** True once the backend answered a votes request (collaboration + voting are on). */
+    val votingAvailable: Boolean = false,
+) {
+    val othersPresent: Boolean get() = viewers.size > 1
+}
 
 /** Confirmation dialogs of the detail screen. */
 internal enum class DetailConfirm { DELETE, REVOKE_SHARE, DISCARD_DRAFT }
@@ -162,6 +187,12 @@ internal class PlanDetailViewModel
         private val exports = Channel<ExportRequest>(Channel.BUFFERED)
         private val navigation = Channel<DetailNavigation>(Channel.BUFFERED)
 
+        private val collabState = MutableStateFlow(PlanCollabUiState())
+
+        /** Live-collaboration state (presence, a remote save to pull, group votes); quietly empty on an older backend. */
+        val collab: StateFlow<PlanCollabUiState> = collabState.asStateFlow()
+        private var collabJob: Job? = null
+
         /** Platform actions to run once (share sheet, calendar, file). */
         val exportRequests: Flow<ExportRequest> = exports.receiveAsFlow()
 
@@ -235,6 +266,7 @@ internal class PlanDetailViewModel
 
         init {
             fetch()
+            startCollab()
         }
 
         /** Shows [id] (list-detail on wide screens re-uses one ViewModel). */
@@ -242,7 +274,9 @@ internal class PlanDetailViewModel
             if (planId.value == id) return
             planId.value = id
             status.value = Status()
+            collabState.value = PlanCollabUiState()
             fetch()
+            startCollab()
         }
 
         fun onEvent(event: PlanDetailEvent) {
@@ -291,6 +325,7 @@ internal class PlanDetailViewModel
                 trust = computePlanTrust(plan.selections, sd["results"] as? JsonObject),
                 hasTransport = plan.selections.gettingAround.isNotEmpty(),
                 isOwner = plan.isOwner,
+                lastEditedBy = plan.lastEditedBy,
             )
         }
 
@@ -421,10 +456,91 @@ internal class PlanDetailViewModel
             }
         }
 
+        /**
+         * Starts live collaboration for the current plan: a presence heartbeat, the SSE event stream (a remote
+         * save surfaces a "refresh" prompt, never an overwrite) and an initial vote fetch. All degrade quietly on
+         * an older backend (a 404 stops presence; no votes → no pills). Re-started whenever the shown plan changes.
+         */
+        private fun startCollab() {
+            collabJob?.cancel()
+            val id = planId.value ?: return
+            collabJob =
+                viewModelScope.launch {
+                    launch { heartbeat(id) }
+                    launch { collectEvents(id) }
+                    launch { loadVotes(id) }
+                }
+        }
+
+        private suspend fun heartbeat(id: Long) {
+            while (isActive) {
+                when (val r = plans.presence(id, editing = false)) {
+                    is AppResult.Success -> collabState.update { it.copy(viewers = r.value) }
+                    is AppResult.Failure -> if (r.error is AppError.NotFound) return // older backend: stop pinging
+                }
+                delay(PRESENCE_INTERVAL_MS)
+            }
+        }
+
+        private suspend fun collectEvents(id: Long) {
+            plans.planEvents(id).collect { event ->
+                when (event) {
+                    is PlanLiveEvent.Hello -> collabState.update { it.copy(viewers = event.viewers) }
+                    is PlanLiveEvent.Presence -> collabState.update { it.copy(viewers = event.viewers) }
+                    is PlanLiveEvent.PlanUpdated -> collabState.update { it.copy(updatedBy = event.by ?: it.updatedBy) }
+                    is PlanLiveEvent.VotesUpdated -> loadVotes(id)
+                    PlanLiveEvent.Unknown -> Unit
+                }
+            }
+        }
+
+        private suspend fun loadVotes(id: Long) {
+            val r = plans.votes(id)
+            if (r is AppResult.Success) collabState.update { it.copy(votes = r.value, votingAvailable = true) }
+        }
+
+        /** Pull the server's latest after a remote save (re-fetch clears the banner). */
+        fun pullRemoteUpdate() {
+            collabState.update { it.copy(updatedBy = null) }
+            fetch()
+        }
+
+        /**
+         * Cast (+1 up / -1 down) or clear a vote on an item. Optimistic: the tally updates at once and reverts if
+         * the server rejects it. Clicking the side you already chose clears your vote.
+         */
+        fun castVote(itemKind: String, itemKey: String, label: String, desired: Int) {
+            if (!collabState.value.votingAvailable) return
+            val before = collabState.value.votes
+            val mine = before.mine[voteKey(itemKind, itemKey)] ?: 0
+            val next = if (mine == desired) 0 else desired
+            collabState.update { it.copy(votes = applyVote(before, itemKind, itemKey, label, mine, next)) }
+            val id = planId.value ?: return
+            viewModelScope.launch {
+                when (val r = plans.setVote(id, itemKind, itemKey, next, label)) {
+                    is AppResult.Success -> collabState.update { it.copy(votes = r.value) }
+                    is AppResult.Failure -> collabState.update { it.copy(votes = before) } // revert
+                }
+            }
+        }
+
         companion object {
             /** Type-safe navigation stores `PlanDetailRoute.planId` under its property name. */
             const val PLAN_ID_ARG = "planId"
             private const val STOP_TIMEOUT_MS = 5_000L
+            private const val PRESENCE_INTERVAL_MS = 20_000L
+
+            /** Optimistically move an item's tally from the caller's [from] vote to [to] (both in -1,0,1). */
+            internal fun applyVote(votes: PlanVotes, kind: String, key: String, label: String, from: Int, to: Int): PlanVotes {
+                val k = voteKey(kind, key)
+                val current = votes.talliesByKey[k] ?: VoteTally(itemKind = kind, itemKey = key, label = label)
+                val up = current.up - (if (from > 0) 1 else 0) + (if (to > 0) 1 else 0)
+                val down = current.down - (if (from < 0) 1 else 0) + (if (to < 0) 1 else 0)
+                val updated = current.copy(label = current.label.ifBlank { label }, up = up, down = down, score = up - down)
+                val tallies = votes.tallies.filterNot { it.key == k } + updated
+                val mine = votes.mine.toMutableMap().apply { if (to == 0) remove(k) else put(k, to) }
+                return votes.copy(tallies = tallies, mine = mine)
+            }
 
             /**
              * Public link of a shared plan: the web app's `/share/{token}` page (`AppBuildInfo.webBaseUrl`),

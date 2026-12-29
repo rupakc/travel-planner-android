@@ -105,6 +105,14 @@ data class FeaturesDto(
     @SerialName("spending_style") val spendingStyle: LenientBoolean = false,
     /** `POST /api/layover/details` exists: flights with a layover show the "Layover Details" icon; absent/false on older backends. */
     @SerialName("layover_details") val layoverDetails: LenientBoolean = false,
+    /**
+     * Live collaborative plan editing (`1`/`0`): the backend versions plans, accepts a `sections` patch with
+     * `base_version` (conflict-safe merge), and serves `GET /api/plans/{id}/events` + `POST /presence`. Absent/0 on
+     * older backends — the app then saves the whole `selections` blob and shows no live/presence UI.
+     */
+    @SerialName("collab_live") val collabLive: LenientInt = null,
+    /** Group voting on a shared plan (`1`/`0`): `GET`/`PUT /api/plans/{id}/votes`. Absent/0 on older backends. */
+    @SerialName("collab_voting") val collabVoting: LenientInt = null,
 )
 
 /** `auth` of `GET /api/config`. [signupMode] is `open` | `invite`. */

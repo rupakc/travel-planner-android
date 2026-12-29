@@ -7,6 +7,7 @@ import io.github.rupakc.travelplanner.core.common.map
 import io.github.rupakc.travelplanner.core.common.onFailure
 import io.github.rupakc.travelplanner.core.common.onSuccess
 import io.github.rupakc.travelplanner.core.data.di.ApplicationScope
+import io.github.rupakc.travelplanner.core.data.repository.PlanWrite
 import io.github.rupakc.travelplanner.core.data.repository.PlansRepository
 import io.github.rupakc.travelplanner.core.database.CachedPlanEntity
 import io.github.rupakc.travelplanner.core.database.PlanDao
@@ -19,11 +20,17 @@ import io.github.rupakc.travelplanner.core.model.plan.CreatePlanRequest
 import io.github.rupakc.travelplanner.core.model.plan.Plan
 import io.github.rupakc.travelplanner.core.model.plan.PlanCollaborators
 import io.github.rupakc.travelplanner.core.model.plan.PlanInvite
+import io.github.rupakc.travelplanner.core.model.plan.PlanLiveEvent
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
+import io.github.rupakc.travelplanner.core.model.plan.PlanVotes
+import io.github.rupakc.travelplanner.core.model.plan.PresenceRequest
+import io.github.rupakc.travelplanner.core.model.plan.PresenceViewer
+import io.github.rupakc.travelplanner.core.model.plan.SetVoteRequest
 import io.github.rupakc.travelplanner.core.model.plan.SharedPlan
 import io.github.rupakc.travelplanner.core.model.plan.UpdatePlanRequest
 import io.github.rupakc.travelplanner.core.network.api.PlansApi
 import io.github.rupakc.travelplanner.core.network.apiCall
+import io.github.rupakc.travelplanner.core.network.sse.PlanEventsStreamClient
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -53,6 +60,7 @@ class PlansRepositoryImpl
         private val dao: PlanDao,
         private val sessionStore: SessionStore,
         private val dispatchers: AppDispatchers,
+        private val planEvents: PlanEventsStreamClient,
         @param:ApplicationScope private val scope: CoroutineScope,
     ) : PlansRepository {
         override val plans: Flow<List<Plan>> =
@@ -135,6 +143,45 @@ class PlansRepositoryImpl
                 if (accept && result is AppResult.Success) refresh()
             }
 
+        override suspend fun saveSections(
+            id: Long,
+            name: String?,
+            selections: PlanSelections,
+            sections: JsonObject,
+            baseVersion: Int?,
+        ): AppResult<PlanWrite> {
+            val result =
+                apiCall {
+                    api.update(id, UpdatePlanRequest(name = name, selections = selections, sections = sections, baseVersion = baseVersion))
+                }
+            return when (result) {
+                is AppResult.Success -> {
+                    cache(result.value)
+                    AppResult.Success(PlanWrite.Saved(result.value))
+                }
+                is AppResult.Failure -> {
+                    val err = result.error
+                    // A 409 with code "conflict" means someone saved first; fetch the server's current plan to rebase onto.
+                    // Other 409s (plan_limit, plan_storage_full) and every other error propagate unchanged.
+                    if (err is AppError.Client && err.code == CONFLICT_CODE) {
+                        get(id).map { PlanWrite.Conflict(it) }
+                    } else {
+                        AppResult.Failure(err)
+                    }
+                }
+            }
+        }
+
+        override fun planEvents(id: Long): Flow<PlanLiveEvent> = planEvents.stream(id)
+
+        override suspend fun presence(id: Long, editing: Boolean): AppResult<List<PresenceViewer>> =
+            apiCall { api.presence(id, PresenceRequest(editing)) }.map { it.viewers }
+
+        override suspend fun votes(id: Long): AppResult<PlanVotes> = apiCall { api.votes(id) }
+
+        override suspend fun setVote(id: Long, itemKind: String, itemKey: String, vote: Int, label: String?): AppResult<PlanVotes> =
+            apiCall { api.setVote(id, SetVoteRequest(itemKind, itemKey, vote, label)) }
+
         /** Cached under the signed-in user: a plan shared with them is owned by someone else but is theirs to read and edit. */
         private suspend fun cache(plan: Plan) {
             val username = sessionStore.current()?.user?.username ?: plan.username ?: return
@@ -154,5 +201,8 @@ class PlansRepositoryImpl
 
         private companion object {
             const val SHARE_STOP_MILLIS = 5_000L
+
+            /** The `detail.code` the backend returns on an optimistic-version conflict (not plan_limit/storage_full). */
+            const val CONFLICT_CODE = "conflict"
         }
     }

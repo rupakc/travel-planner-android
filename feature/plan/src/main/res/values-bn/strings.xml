@@ -97,4 +97,11 @@
     <string name="plan_text_estimated_cost">আনুমানিক খরচ: %1$s</string>
     <string name="plan_cat_shopping">শপিং</string>
     <string name="plan_cat_eateries">খাবারদাবার</string>
+    <!-- Live collaboration -->
+    <string name="plan_collab_here_now">%1$d জন এখন এখানে আছেন</string>
+    <string name="plan_collab_updated_by">%1$s আপডেট করেছেন</string>
+    <string name="plan_collab_refresh">রিফ্রেশ</string>
+    <string name="plan_collab_last_edited">সর্বশেষ সম্পাদনা করেছেন %1$s</string>
+    <string name="plan_vote_up">পক্ষে ভোট</string>
+    <string name="plan_vote_down">বিপক্ষে ভোট</string>
 </resources>

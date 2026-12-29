@@ -192,4 +192,11 @@
     </plurals>
     <string name="plan_cat_shopping">Compras</string>
     <string name="plan_cat_eateries">Gastronomía</string>
+    <!-- Live collaboration -->
+    <string name="plan_collab_here_now">%1$d personas aquí ahora</string>
+    <string name="plan_collab_updated_by">Actualizado por %1$s</string>
+    <string name="plan_collab_refresh">Actualizar</string>
+    <string name="plan_collab_last_edited">Última edición de %1$s</string>
+    <string name="plan_vote_up">Votar a favor</string>
+    <string name="plan_vote_down">Votar en contra</string>
 </resources>

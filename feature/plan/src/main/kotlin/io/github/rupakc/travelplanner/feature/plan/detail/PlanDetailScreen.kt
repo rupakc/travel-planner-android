@@ -74,6 +74,7 @@ import io.github.rupakc.travelplanner.feature.plan.ui.CostCard
 import io.github.rupakc.travelplanner.feature.plan.ui.DateBadge
 import io.github.rupakc.travelplanner.feature.plan.ui.FactPill
 import io.github.rupakc.travelplanner.feature.plan.ui.SectionTitle
+import io.github.rupakc.travelplanner.feature.plan.ui.SelectionVoteState
 import io.github.rupakc.travelplanner.feature.plan.ui.TripTrustSummary
 import io.github.rupakc.travelplanner.feature.plan.ui.displayName
 import io.github.rupakc.travelplanner.feature.plan.ui.itineraryItems
@@ -104,6 +105,12 @@ internal fun PlanDetailScreen(
     offerSlot: (@Composable () -> Unit)? = null,
     /** The co-editors section (owner invites, collaborator leaves); null hides it (older backend or not yet loaded). */
     collaboratorsSlot: (@Composable () -> Unit)? = null,
+    /** Live-collaboration state (presence, a remote save to pull, group votes); empty on an older backend. */
+    collab: PlanCollabUiState = PlanCollabUiState(),
+    /** Pull the server's latest after someone else saved. */
+    onPullRemote: () -> Unit = {},
+    /** Cast/clear a group vote (kind, key, label, +1/-1). */
+    onVote: (String, String, String, Int) -> Unit = { _, _, _, _ -> },
 ) {
     val content = state.content
     Scaffold(
@@ -120,7 +127,7 @@ internal fun PlanDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 content != null -> {
-                    DetailBody(content, state, onEvent, onOpenLink, onWatchTrip, offerSlot, collaboratorsSlot)
+                    DetailBody(content, state, onEvent, onOpenLink, onWatchTrip, offerSlot, collaboratorsSlot, collab, onPullRemote, onVote)
                 }
 
                 state.error != null -> {
@@ -186,13 +193,25 @@ private fun DetailBody(
     onWatchTrip: (() -> Unit)?,
     offerSlot: (@Composable () -> Unit)?,
     collaboratorsSlot: (@Composable () -> Unit)?,
+    collab: PlanCollabUiState,
+    onPullRemote: () -> Unit,
+    onVote: (String, String, String, Int) -> Unit,
 ) {
+    val voteState =
+        if (collab.votingAvailable) {
+            SelectionVoteState(collab.votes.talliesByKey, collab.votes.mine) { target, v -> onVote(target.kind, target.key, target.label, v) }
+        } else {
+            null
+        }
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = TravelTheme.spacing.gutter, vertical = TravelTheme.spacing.md),
     ) {
         state.staleError?.let { error ->
             item(key = "stale", contentType = "banner") { StaleBanner(error, onRetry = { onEvent(PlanDetailEvent.Retry) }) }
+        }
+        if (collab.othersPresent || collab.updatedBy != null || content.lastEditedBy != null) {
+            item(key = "collab", contentType = "collab") { CollabBar(collab, content.lastEditedBy, onPullRemote) }
         }
         item(key = "header", contentType = "header") { TripHeader(content.summary) }
         item(key = "actions", contentType = "actions") { ActionRow(content.summary, content.isOwner, state, onEvent, onWatchTrip) }
@@ -226,8 +245,56 @@ private fun DetailBody(
                 )
             }
         }
-        selectionGroups(content.groups, onOpenLink)
+        selectionGroups(content.groups, onOpenLink, votes = voteState)
         itineraryItems(content.itinerary)
+    }
+}
+
+/**
+ * Live-collaboration bar: who is here now, a "someone saved — refresh" prompt (never an overwrite), and the
+ * last editor. Shown only when there is something to say; degrades to nothing on an older backend.
+ */
+@Composable
+private fun CollabBar(collab: PlanCollabUiState, lastEditedBy: String?, onPullRemote: () -> Unit) {
+    Surface(
+        color = TravelTheme.colors.secondaryContainer,
+        shape = TravelShape.ItemCard,
+        modifier = Modifier.fillMaxWidth().padding(bottom = TravelTheme.spacing.sm),
+    ) {
+        Column(
+            Modifier.padding(TravelTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+        ) {
+            if (collab.othersPresent) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
+                    Icon(Icons.Filled.Person, contentDescription = null, tint = TravelTheme.colors.primary)
+                    Text(stringResource(R.string.plan_collab_here_now, collab.viewers.size), style = TravelTheme.typography.bodyMedium)
+                }
+            }
+            when {
+                collab.updatedBy != null ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.plan_collab_updated_by, collab.updatedBy),
+                            style = TravelTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TpButton(
+                            text = stringResource(R.string.plan_collab_refresh),
+                            onClick = onPullRemote,
+                            variant = TpButtonVariant.Text,
+                            tid = "plan.collab_refresh",
+                        )
+                    }
+
+                lastEditedBy != null ->
+                    Text(
+                        stringResource(R.string.plan_collab_last_edited, lastEditedBy),
+                        style = TravelTheme.typography.bodySmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
+            }
+        }
     }
 }
 

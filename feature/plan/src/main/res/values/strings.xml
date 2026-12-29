@@ -187,4 +187,11 @@
         <item quantity="one">%1$d price is an estimate</item>
         <item quantity="other">%1$d prices are estimates</item>
     </plurals>
+    <!-- Live collaboration -->
+    <string name="plan_collab_here_now">%1$d people here now</string>
+    <string name="plan_collab_updated_by">Updated by %1$s</string>
+    <string name="plan_collab_refresh">Refresh</string>
+    <string name="plan_collab_last_edited">Last edited by %1$s</string>
+    <string name="plan_vote_up">Vote up</string>
+    <string name="plan_vote_down">Vote down</string>
 </resources>

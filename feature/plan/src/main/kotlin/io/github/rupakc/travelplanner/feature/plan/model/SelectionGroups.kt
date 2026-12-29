@@ -73,11 +73,25 @@ internal data class SelectionEntry(
     val fact: PlaceFactPick? = null,
     /** A layover: shown as title + summary + bullets + source links (Layover Details "Add to Plan"). */
     val layover: LayoverPick? = null,
+    /** Group-voting target for this item (kind + key matching the web exactly), or null when it can't be voted on. */
+    val voteTarget: VoteTarget? = null,
     val removal: Removal? = null,
 )
 
 @Immutable
 internal data class SelectionGroup(val category: PlanCategory, val entries: List<SelectionEntry>)
+
+/**
+ * A group-voting target. [kind] + [key] must match the web (`PlanViewModal` `itemVotes`) exactly so a vote
+ * cast on either client aggregates to the same item; [key] is capped at 300 chars like the web.
+ */
+internal data class VoteTarget(val kind: String, val key: String, val label: String) {
+    companion object {
+        private const val MAX_KEY = 300
+
+        fun of(kind: String, key: String, label: String) = VoteTarget(kind, key.take(MAX_KEY), label)
+    }
+}
 
 internal object SelectionGroups {
     @Suppress("LongMethod") // One declarative mapping per web drawer category; splitting it hides the order.
@@ -110,6 +124,7 @@ internal object SelectionGroups {
                         details = listOfNotNull(a.location ?: a.city),
                         priceUsd = a.priceUsd?.takeIf { it > 0 },
                         url = a.bookingUrl,
+                        voteTarget = VoteTarget.of("activity", a.name, a.name),
                         removal = Removal.Item(PlanItem.ActivityItem(a)),
                     )
                 },
@@ -124,6 +139,7 @@ internal object SelectionGroups {
                         priceUsd = p.admissionFeeUsd?.takeIf { it > 0 },
                         isFree = p.admissionFeeUsd == 0.0,
                         url = p.infoUrl,
+                        voteTarget = VoteTarget.of("place", p.name, p.name),
                         removal = Removal.Item(PlanItem.PlaceItem(p)),
                     )
                 },
@@ -160,6 +176,7 @@ internal object SelectionGroups {
                         title = t.name,
                         details = listOfNotNull(t.provider, t.city),
                         url = t.url,
+                        voteTarget = VoteTarget.of("walking_tour", t.url.ifBlank { t.name }, t.name),
                         removal = Removal.Item(PlanItem.WalkingTourItem(t)),
                     )
                 },
@@ -221,6 +238,7 @@ internal object SelectionGroups {
                         key = "event|${e.name}",
                         title = e.name,
                         details = listOfNotNull(dates.ifEmpty { null }, e.location, e.price),
+                        voteTarget = VoteTarget.of("event", e.name, e.name),
                         removal = Removal.Item(PlanItem.EventItem(e)),
                     )
                 },

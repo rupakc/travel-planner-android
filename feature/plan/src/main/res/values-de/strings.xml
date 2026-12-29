@@ -97,4 +97,11 @@
     <string name="plan_text_estimated_cost">Geschätzte Kosten: %1$s</string>
     <string name="plan_cat_shopping">Shopping</string>
     <string name="plan_cat_eateries">Gastronomie</string>
+    <!-- Live collaboration -->
+    <string name="plan_collab_here_now">%1$d Personen gerade hier</string>
+    <string name="plan_collab_updated_by">Aktualisiert von %1$s</string>
+    <string name="plan_collab_refresh">Aktualisieren</string>
+    <string name="plan_collab_last_edited">Zuletzt bearbeitet von %1$s</string>
+    <string name="plan_vote_up">Dafür stimmen</string>
+    <string name="plan_vote_down">Dagegen stimmen</string>
 </resources>
