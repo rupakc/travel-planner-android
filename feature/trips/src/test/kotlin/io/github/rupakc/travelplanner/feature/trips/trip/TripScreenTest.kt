@@ -153,7 +153,7 @@ class TripScreenTest {
     }
 
     @Test
-    fun `a viewer sees a read-only shared trip: banner, only overview, no menu, static phase`() {
+    fun `a viewer sees a read-only shared trip with banner, only overview, no menu and static phase`() {
         // A trip shared read-only: the plan (Overview) is visible, but no personal tabs, no overflow menu
         // (nothing to rename or delete) and the phase is a static chip, not a menu.
         show(state(planning.copy(access = "viewer")), mapOf(TripTab.Today to { _, _ -> Text("today tab") }))
@@ -164,7 +164,7 @@ class TripScreenTest {
     }
 
     @Test
-    fun `an editor sees an editable shared trip: banner, rename and dates but no delete`() {
+    fun `an editor sees an editable shared trip with banner, rename and dates but no delete`() {
         show(state(planning.copy(access = "editor")))
         compose.onNodeWithText("This trip was shared with you. You can view and edit the plan.").assertIsDisplayed()
         // The phase menu stays editable for an editor.
