@@ -75,6 +75,7 @@ internal fun WalkingToursBody(
     val sources = remember(data.sources) { tourSources(data.sources) }
     val multiCitySources = showCity || sources.map { it.city }.filter { it.isNotEmpty() }.toSet().size > 1
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+        MissingCitiesNote(data.missingCities)
         AdaptiveGrid(sorted) { tour, cell ->
             val item = PlanItem.WalkingTourItem(tour)
             TourCard(tour, isSelected(item), { onToggle(item) }, showCity, onOpenLink, cell)

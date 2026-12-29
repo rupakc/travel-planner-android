@@ -82,9 +82,12 @@ internal fun PlacesBody(
         EmptyState(stringResource(R.string.places_empty), modifier)
         return
     }
-    AdaptiveGrid(data.results, modifier) { place, cell ->
-        val item = PlanItem.PlaceItem(place)
-        PlaceCard(place, isSelected(item), { onToggle(item) }, onOpenLink, placeWeather(place.category, weather), cell)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+        MissingCitiesNote(data.missingCities)
+        AdaptiveGrid(data.results) { place, cell ->
+            val item = PlanItem.PlaceItem(place)
+            PlaceCard(place, isSelected(item), { onToggle(item) }, onOpenLink, placeWeather(place.category, weather), cell)
+        }
     }
 }
 

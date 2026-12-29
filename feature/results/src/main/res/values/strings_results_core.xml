@@ -221,6 +221,7 @@
     <string name="results_metric_same">No change</string>
     <string name="results_metric_weather">Poor-weather days</string>
     <string name="results_metric_worse">↑ %1$s worse</string>
+    <string name="results_missing_cities">No results found for %1$s</string>
     <string name="results_more_count">+%1$d</string>
     <string name="results_my_plan">My Plan</string>
     <string name="results_new_plan_started">New search, new plan — your previous picks were cleared.</string>

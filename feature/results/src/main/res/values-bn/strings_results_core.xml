@@ -102,6 +102,7 @@
     <string name="results_metric_better">↓ %1$s ভালো</string>
     <string name="results_metric_same">কোনো পরিবর্তন নেই</string>
     <string name="results_metric_worse">↑ %1$s খারাপ</string>
+    <string name="results_missing_cities">%1$s-এর জন্য কোনো ফলাফল পাওয়া যায়নি</string>
     <string name="results_more_count">+%1$d</string>
     <string name="results_new_plan_started">নতুন সার্চ, নতুন প্ল্যান — আপনার আগের বাছাই মুছে ফেলা হয়েছে।</string>
     <string name="results_no_live_price">এর জন্য কোনো লাইভ দাম পাওয়া যায়নি।</string>

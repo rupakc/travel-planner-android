@@ -130,4 +130,17 @@ class GastronomySectionUiTest {
         show { GastronomySectionContent(GastronomyData(), FakeSectionActions()) }
         compose.onNodeWithText("No dining options found").assertExists()
     }
+
+    @Test
+    fun `shows the missing-cities coverage note at the top when a stop came back empty`() {
+        show { GastronomySectionContent(data(withMichelin = false).copy(missingCities = listOf("Singapore")), FakeSectionActions()) }
+        compose.onNodeWithText("No results found for Singapore").assertExists()
+        compose.onNodeWithText("Ramen House").assertExists()
+    }
+
+    @Test
+    fun `no coverage note when nothing is missing`() {
+        show { GastronomySectionContent(data(withMichelin = false), FakeSectionActions()) }
+        compose.onNodeWithText("No results found for", substring = true).assertDoesNotExist()
+    }
 }

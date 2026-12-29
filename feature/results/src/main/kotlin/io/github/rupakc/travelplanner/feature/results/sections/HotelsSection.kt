@@ -47,6 +47,7 @@ import io.github.rupakc.travelplanner.feature.results.sections.commerce.CityChip
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.LocalCommerceContext
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.Pill
 import io.github.rupakc.travelplanner.feature.results.sections.commerce.PillTone
+import io.github.rupakc.travelplanner.feature.results.sections.info.MissingCitiesNote
 import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
 import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
 import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
@@ -66,6 +67,7 @@ internal fun HotelsSectionContent(data: HotelsData, actions: SectionActions, mod
     }
     val rows = commerceRows(SectionId.HOTELS, data, ctx.budget, currentSelections(actions))
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+        MissingCitiesNote(data.missingCities)
         rows.forEach { row -> key(row.key) { CommerceRowContent(row, actions) } }
     }
 }
