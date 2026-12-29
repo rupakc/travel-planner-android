@@ -41,8 +41,8 @@ import io.github.rupakc.travelplanner.feature.plan.model.SelectionGroups
 import io.github.rupakc.travelplanner.feature.plan.model.TripSummary
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -50,7 +50,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -192,7 +194,6 @@ internal class PlanDetailViewModel
 
         /** Live-collaboration state (presence, a remote save to pull, group votes); quietly empty on an older backend. */
         val collab: StateFlow<PlanCollabUiState> = collabState.asStateFlow()
-        private var collabJob: Job? = null
 
         /** Platform actions to run once (share sheet, calendar, file). */
         val exportRequests: Flow<ExportRequest> = exports.receiveAsFlow()
@@ -267,7 +268,7 @@ internal class PlanDetailViewModel
 
         init {
             fetch()
-            startCollab()
+            observeCollabLifecycle()
         }
 
         /** Shows [id] (list-detail on wide screens re-uses one ViewModel). */
@@ -277,7 +278,6 @@ internal class PlanDetailViewModel
             status.value = Status()
             collabState.value = PlanCollabUiState()
             fetch()
-            startCollab()
         }
 
         fun onEvent(event: PlanDetailEvent) {
@@ -458,20 +458,30 @@ internal class PlanDetailViewModel
         }
 
         /**
-         * Starts live collaboration for the current plan: a presence heartbeat, the SSE event stream (a remote
-         * save surfaces a "refresh" prompt, never an overwrite) and an initial vote fetch. All degrade quietly on
-         * an older backend (a 404 stops presence; no votes → no pills). Re-started whenever the shown plan changes.
+         * Runs live collaboration only while the UI actually observes [collab], and only for the plan currently
+         * shown: a presence heartbeat, the SSE event stream (a remote save surfaces a "refresh" prompt, never an
+         * overwrite) and an initial vote fetch. It starts when the screen begins observing, restarts when the shown
+         * plan changes, and is cancelled when observation stops — so nothing polls in the background, and a unit
+         * test that never collects [collab] never starts it. All degrade quietly on an older backend (a 404 stops
+         * presence; no votes → no pills).
          */
-        private fun startCollab() {
-            collabJob?.cancel()
-            val id = planId.value ?: return
-            collabJob =
-                viewModelScope.launch {
-                    launch { heartbeat(id) }
-                    launch { collectEvents(id) }
-                    launch { loadVotes(id) }
-                }
+        private fun observeCollabLifecycle() {
+            viewModelScope.launch {
+                combine(
+                    collabState.subscriptionCount.map { it > 0 }.distinctUntilChanged(),
+                    planId,
+                ) { observed, id -> if (observed) id else null }
+                    .distinctUntilChanged()
+                    .collectLatest { id -> if (id != null) runCollab(id) }
+            }
         }
+
+        private suspend fun runCollab(id: Long) =
+            coroutineScope {
+                launch { heartbeat(id) }
+                launch { collectEvents(id) }
+                launch { loadVotes(id) }
+            }
 
         private suspend fun heartbeat(id: Long) {
             while (currentCoroutineContext().isActive) {
