@@ -2,10 +2,10 @@ package io.github.rupakc.travelplanner.feature.search.components
 
 import io.github.rupakc.travelplanner.core.model.reference.Airport
 
-/**
- * Pure mapping for the From/To/stop field over `GET /api/airports/search` (web `AirportSearch` parity).
+/*
+ * Pure mapping for the From/To/stop field over `GET /api/airports/search` (web AirportSearch parity).
  *
- * A row is either a selectable **city/town** (`include=places`, [Airport.kind] == "city") or an **airport**.
+ * A row is either a selectable city/town (include=places, Airport.kind == "city") or an airport.
  * Picking a city stores the typed town string so every content section searches the city, while its mapped
  * airport feeds only flights/transport; picking an airport stores the IATA code exactly as before.
  */
