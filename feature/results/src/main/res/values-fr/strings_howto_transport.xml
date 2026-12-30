@@ -15,8 +15,7 @@
     <string name="howto_f_transfers">Correspondances</string>
     <string name="howto_f_carbon">Carbone</string>
     <string name="howto_t_operators">Opérateurs</string>
-    <string name="howto_t_departure">Gares de départ</string>
-    <string name="howto_t_arrival">Gares d\'arrivée</string>
+    <string name="howto_t_stations">Gares les plus proches</string>
     <string name="howto_per_person">par personne</string>
     <string name="howto_per_party">pour le groupe</string>
     <string name="howto_mode_train">Train</string>

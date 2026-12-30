@@ -174,7 +174,6 @@ private fun TransportPills(option: TransportJourneyOption) {
 @Composable
 internal fun journeyDetail(option: TransportJourneyOption, leg: TransportLeg): DetailContent {
     val route = listOfNotNull(leg.from?.takeIf { it.isNotBlank() }, leg.to?.takeIf { it.isNotBlank() }).joinToString(" → ")
-    val title = option.summary?.takeIf { it.isNotBlank() } ?: route.ifEmpty { option.mode.orEmpty() }
     val realUrl = safeWebUri(option.bookingUrl)
     val modeNames =
         mapOf(
@@ -183,9 +182,10 @@ internal fun journeyDetail(option: TransportJourneyOption, leg: TransportLeg): D
             "car" to stringResource(R.string.howto_mode_car),
             "mixed" to stringResource(R.string.howto_mode_mixed),
         )
+    // Title mirrors web: the summary, else the mode name (never the route), so the route subtitle never duplicates it.
+    val title = option.summary?.takeIf { it.isNotBlank() } ?: option.mode?.let { modeNames[it] ?: it } ?: route
     return DetailContent(
         title = title,
-        // Avoid a duplicated header line when the summary is blank and the title already is the route.
         subtitle = route.takeIf { it.isNotBlank() && it != title },
         accent = TravelTheme.sectionAccents[SectionId.TRANSPORT].bar,
         rows =
@@ -200,10 +200,10 @@ internal fun journeyDetail(option: TransportJourneyOption, leg: TransportLeg): D
                     ),
                 ),
                 DetailRow.Chips(stringResource(R.string.howto_t_operators), option.operators.filter { it.isNotBlank() }),
-                // Nearest stations grouped by side (departure near leg.from, arrival near leg.to), mode-labelled when the
-                // leg has more than one access-point mode. Empty sides self-suppress (BulletsRow drops blank lists).
-                DetailRow.Bullets(stringResource(R.string.howto_t_departure), stationSide(leg, modeNames, departure = true)),
-                DetailRow.Bullets(stringResource(R.string.howto_t_arrival), stationSide(leg, modeNames, departure = false)),
+                // Nearest stations — one "Mode: from → to" line per relevant mode, filtered to the option's own mode
+                // (a `mixed` route spans every mode; a concrete mode with no matching access point shows none). Mirrors
+                // the web build exactly. Empty → BulletsRow self-suppresses.
+                DetailRow.Bullets(stringResource(R.string.howto_t_stations), stationLines(leg, option.mode, modeNames)),
             ),
         bookingUrl = transportRouteUrl(option, leg),
         bookingLabel = if (realUrl != null) stringResource(R.string.howto_view_route) else stringResource(R.string.howto_find_online),
@@ -237,27 +237,44 @@ private fun priceLabel(price: TransportPrice?): String? {
     val live = price.basis == "live"
     val figure = amount?.let { if (live) it else "≈ $it" }
     val basis = if (live) stringResource(R.string.howto_live) else stringResource(R.string.howto_estimated)
+    // The per-scope is meaningful only beside an actual figure (matches web: no figure → label only, no scope).
     val per =
-        when (price.per) {
-            "person" -> stringResource(R.string.howto_per_person)
-            "party" -> stringResource(R.string.howto_per_party)
-            else -> null
+        figure?.let {
+            when (price.per) {
+                "person" -> stringResource(R.string.howto_per_person)
+                "party" -> stringResource(R.string.howto_per_party)
+                else -> null
+            }
         }
     return listOfNotNull(figure, basis, per).joinToString(" · ")
 }
 
 /**
- * Distinct station names on one side of the leg — [departure] = near `leg.from` (`access_points[mode].from`), else near
- * `leg.to`. Each name is prefixed with its localized mode ([modeNames]) only when the leg has more than one access-point
- * mode, so a single-mode leg stays clean. Pure (labels are resolved by the caller).
+ * One readable nearest-station line per relevant mode — "ModeLabel: from → to" (or whichever endpoint is known). Prefers
+ * the option's own [mode]; a `mixed` route legitimately spans several so it shows every mode; a concrete mode with no
+ * matching access points shows none (rather than another mode's stations). Mirrors the web build. Pure — mode names
+ * ([modeNames]) are resolved by the caller.
  */
-private fun stationSide(leg: TransportLeg, modeNames: Map<String, String>, departure: Boolean): List<String> {
-    val multiMode = leg.accessPoints.size > 1
-    return leg.accessPoints.flatMap { (mode, ends) ->
-        (if (departure) ends.from else ends.to)
-            .mapNotNull { it.name?.takeIf { n -> n.isNotBlank() } }
-            .map { name -> if (multiMode) "${modeNames[mode] ?: mode}: $name" else name }
-    }.distinct()
+private fun stationLines(leg: TransportLeg, mode: String?, modeNames: Map<String, String>): List<String> {
+    val ap = leg.accessPoints
+    val modes =
+        when {
+            mode != null && ap.containsKey(mode) -> listOf(mode)
+            mode == "mixed" -> ap.keys.toList()
+            else -> emptyList()
+        }
+    return modes.mapNotNull { m ->
+        val ends = ap[m] ?: return@mapNotNull null
+        val from = ends.from.firstOrNull()?.name?.takeIf { it.isNotBlank() }
+        val to = ends.to.firstOrNull()?.name?.takeIf { it.isNotBlank() }
+        val label = modeNames[m] ?: m
+        when {
+            from != null && to != null -> "$label: $from → $to"
+            from != null -> "$label: $from"
+            to != null -> "$label: $to"
+            else -> null
+        }
+    }
 }
 
 /**
