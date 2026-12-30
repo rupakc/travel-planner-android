@@ -49,6 +49,7 @@ import io.github.rupakc.travelplanner.core.model.section.SectionStatus
 import io.github.rupakc.travelplanner.core.model.section.ShoppingData
 import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.TipsData
+import io.github.rupakc.travelplanner.core.model.section.TransportData
 import io.github.rupakc.travelplanner.core.model.section.VisaData
 import io.github.rupakc.travelplanner.core.model.section.WalkingToursData
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
@@ -151,7 +152,10 @@ internal class ResultsStateBuilder {
     private fun optionalShown(id: SectionId, effective: Map<SectionId, Pair<SectionData, JsonObject>>): Boolean =
         !id.optional || PlaceFactsView.hasFacts(effective[id]?.first) ||
             (id == SectionId.SHOPPING && (effective[id]?.first as? ShoppingData)?.results?.isNotEmpty() == true) ||
-            (id == SectionId.INSURANCE && (effective[id]?.first as? InsuranceData)?.results?.isNotEmpty() == true)
+            (id == SectionId.INSURANCE && (effective[id]?.first as? InsuranceData)?.results?.isNotEmpty() == true) ||
+            // Transport ("How to get there") is listed only once it carries at least one journey leg (web parity);
+            // an error-only or empty payload, or an older backend that never sends it, shows nothing.
+            (id == SectionId.TRANSPORT && (effective[id]?.first as? TransportData)?.hasJourneys == true)
 
     private fun compute(id: SectionId, r: SectionResult, destinations: List<String>?, streaming: Boolean): Pair<SectionData, JsonObject> {
         val ordered = if (id == SectionId.FLIGHTS || id == SectionId.WEATHER) r.raw else orderSectionByCity(r.raw, destinations)
@@ -189,35 +193,40 @@ internal class ResultsStateBuilder {
         val selections = draft.selections
         val query = local.query
         val sections =
-            SectionArrangement.arrange(visible).filter { optionalShown(it.id, effective) }.map { arranged ->
-                val id = arranged.id
-                val entry = effective[id]
-                val (found, count) = entry?.let { (d, raw) -> ResultsTextFilter.filter(d, raw, query) } ?: (null to Int.MAX_VALUE)
-                val revealed = id in local.overBudgetShown
-                val within = WithinBudget.section(found, facts, selections, revealed)
-                val data = within?.data ?: found
-                val filtering = query.isNotBlank()
-                SectionUi(
-                    section = ResultsSection.of(id),
-                    status = if (id in local.loading) SectionStatus.LOADING else results.statuses[id] ?: SectionStatus.WAITING,
-                    data = data,
-                    relevant = arranged.relevant,
-                    // Every section accordion is closed by default (web parity, constitution §9): a section opens
-                    // only when the user taps it, or when a text filter has matches to reveal. Collapsing the heavy
-                    // Itinerary Studio sections (timeline, trip optimization, budget planner) by default also keeps
-                    // scrolling smooth — their tall content is composed on demand, never eagerly during a fling.
-                    expanded = local.expanded[id] ?: (filtering && count > 0),
-                    matchCount = if (entry == null && filtering) 0 else count,
-                    filterLoading = id in local.loading,
-                    notLoaded = stored && entry == null && id !in local.loading,
-                    filterError = local.errors[id],
-                    activeFilterCount = activeFilters(id, local),
-                    overBudget =
-                        within?.let { w ->
-                            WithinBudget.budgetOf(facts)?.let { OverBudgetNote(w.hidden, w.over, w.allOver, revealed, it) }
-                        },
-                )
-            }
+            SectionArrangement.arrange(visible)
+                .filter { optionalShown(it.id, effective) }
+                // Ground-only search (trains/buses/car): the backend runs no flights agent, so the Flights card is
+                // suppressed and the Transport section takes its place (web parity).
+                .filter { it.id != SectionId.FLIGHTS || results.wantsFlights }
+                .map { arranged ->
+                    val id = arranged.id
+                    val entry = effective[id]
+                    val (found, count) = entry?.let { (d, raw) -> ResultsTextFilter.filter(d, raw, query) } ?: (null to Int.MAX_VALUE)
+                    val revealed = id in local.overBudgetShown
+                    val within = WithinBudget.section(found, facts, selections, revealed)
+                    val data = within?.data ?: found
+                    val filtering = query.isNotBlank()
+                    SectionUi(
+                        section = ResultsSection.of(id),
+                        status = if (id in local.loading) SectionStatus.LOADING else results.statuses[id] ?: SectionStatus.WAITING,
+                        data = data,
+                        relevant = arranged.relevant,
+                        // Every section accordion is closed by default (web parity, constitution §9): a section opens
+                        // only when the user taps it, or when a text filter has matches to reveal. Collapsing the heavy
+                        // Itinerary Studio sections (timeline, trip optimization, budget planner) by default also keeps
+                        // scrolling smooth — their tall content is composed on demand, never eagerly during a fling.
+                        expanded = local.expanded[id] ?: (filtering && count > 0),
+                        matchCount = if (entry == null && filtering) 0 else count,
+                        filterLoading = id in local.loading,
+                        notLoaded = stored && entry == null && id !in local.loading,
+                        filterError = local.errors[id],
+                        activeFilterCount = activeFilters(id, local),
+                        overBudget =
+                            within?.let { w ->
+                                WithinBudget.budgetOf(facts)?.let { OverBudgetNote(w.hidden, w.over, w.allOver, revealed, it) }
+                            },
+                    )
+                }
         val visibleSections = if (query.isBlank()) sections else sections.filter { it.matchCount > 0 }
         // Stops are kept as airport codes: the cities already looked up let the ledger place a hotel by its city
         val total = computePlanCost(selections, request, local.placeNames)
@@ -230,6 +239,7 @@ internal class ResultsStateBuilder {
             source = sourced.source,
             sections = visibleSections,
             readyCount = results.readyCount,
+            totalSections = results.expectedCore.size,
             confidence = results.confidence,
             pricingAdvisor = results.pricingAdvisor,
             query = query,

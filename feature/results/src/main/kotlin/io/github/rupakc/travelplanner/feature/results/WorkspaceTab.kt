@@ -18,6 +18,7 @@ internal enum class WorkspaceTab(
         "results.tab.discover",
         setOf(
             SectionId.FLIGHTS,
+            SectionId.TRANSPORT,
             SectionId.WEATHER,
             SectionId.HOTELS,
             SectionId.ACTIVITIES,

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /** The 16 results sections in web `AGENT_ORDER` (api-contract §3.2), plus the optional Place facts after Tips. */
 enum class ResultsSection(val id: SectionId) {
     Flights(SectionId.FLIGHTS),
+    Transport(SectionId.TRANSPORT),
     Weather(SectionId.WEATHER),
     Hotels(SectionId.HOTELS),
     Activities(SectionId.ACTIVITIES),
