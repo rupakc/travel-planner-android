@@ -33,6 +33,7 @@ import io.github.rupakc.travelplanner.core.model.search.DiscoveryRequest
 import io.github.rupakc.travelplanner.core.model.search.DiscoveryResponse
 import io.github.rupakc.travelplanner.core.model.search.FareCalendar
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
+import io.github.rupakc.travelplanner.core.model.stream.ImportStreamEvent
 import io.github.rupakc.travelplanner.core.network.BaseUrlProvider
 import io.github.rupakc.travelplanner.core.network.HttpErrorMapper
 import io.github.rupakc.travelplanner.core.network.api.HealthApi
@@ -42,11 +43,13 @@ import io.github.rupakc.travelplanner.core.network.api.NearbyApi
 import io.github.rupakc.travelplanner.core.network.api.SearchApi
 import io.github.rupakc.travelplanner.core.network.apiCall
 import io.github.rupakc.travelplanner.core.network.di.DefaultHttp
+import io.github.rupakc.travelplanner.core.network.sse.ImportStreamClient
 import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.floor
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -76,8 +79,10 @@ class DiscoverRepositoryImpl
 @Singleton
 class ImportRepositoryImpl
     @Inject
-    constructor(private val api: ImportApi) : ImportRepository {
+    constructor(private val api: ImportApi, private val stream: ImportStreamClient) : ImportRepository {
         override suspend fun extract(request: ImportRequest): AppResult<ImportPreview> = apiCall { api.extract(request) }
+
+        override fun extractStream(request: ImportRequest): Flow<ImportStreamEvent> = stream.stream(request)
 
         override suspend fun resolvePlace(request: ResolvePlaceRequest): AppResult<ResolvedPlace> = apiCall { api.resolvePlace(request) }
     }
