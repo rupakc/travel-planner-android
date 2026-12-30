@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.core.testing.fake
 
+import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.repository.CompareRepository
 import io.github.rupakc.travelplanner.core.data.repository.DevicesRepository
@@ -52,13 +53,12 @@ import io.github.rupakc.travelplanner.core.model.settings.AppSettings
 import io.github.rupakc.travelplanner.core.model.settings.FeatureOverrides
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.model.settings.TravellerProfile
-import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.model.stream.ImportStreamEvent
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonObject
