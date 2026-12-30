@@ -3,7 +3,14 @@ package io.github.rupakc.travelplanner.core.model.reference
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** `GET /api/airports/search` element. */
+/**
+ * `GET /api/airports/search` element. Two row kinds: the default/legacy **airport**
+ * row (an `iata_code`), and the opt-in (`include=places`) **city** row — the town the
+ * traveller typed (e.g. Hoi An), with its region name and nearest mapped airports, so
+ * the city itself is selectable and drives content search while its airport feeds only
+ * flights/transport. The city fields default to empty, so an older backend's rows (no
+ * `kind`) decode exactly as before.
+ */
 @Serializable
 data class Airport(
     @SerialName("iata_code") val iataCode: String? = null,
@@ -11,6 +18,14 @@ data class Airport(
     val city: String? = null,
     val country: String? = null,
     @SerialName("country_code") val countryCode: String? = null,
+    /** Row discriminator: `"airport"` (default/legacy) or `"city"` (include=places). Null on older backends. */
+    val kind: String? = null,
+    /** A city row's GeoNames id — a stable key so two same-named towns never collide; null for airport rows. */
+    val id: Int? = null,
+    /** A city row's region (state/province) name; null for airport rows. */
+    val admin1: String? = null,
+    /** A city row's nearest mapped airport codes (nearest first); empty for airport rows. */
+    val airports: List<String> = emptyList(),
 )
 
 /**
