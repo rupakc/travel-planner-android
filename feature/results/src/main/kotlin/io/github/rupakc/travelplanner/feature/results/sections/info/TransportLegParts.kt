@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,6 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.rupakc.travelplanner.core.designsystem.component.TpCard
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelShape
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
+import io.github.rupakc.travelplanner.core.domain.live.googleSearchUrl
+import io.github.rupakc.travelplanner.core.domain.live.safeWebUri
 import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.TransportPick
 import io.github.rupakc.travelplanner.core.model.section.SectionId
@@ -29,6 +35,11 @@ import io.github.rupakc.travelplanner.core.model.section.TransportPrice
 import io.github.rupakc.travelplanner.core.ui.AddToPlanButton
 import io.github.rupakc.travelplanner.feature.results.R
 import io.github.rupakc.travelplanner.feature.results.sections.SectionActions
+import io.github.rupakc.travelplanner.feature.results.sections.ViewDetailsButton
+import io.github.rupakc.travelplanner.feature.results.sections.detailFacts
+import io.github.rupakc.travelplanner.feature.results.ui.DetailContent
+import io.github.rupakc.travelplanner.feature.results.ui.DetailRow
+import io.github.rupakc.travelplanner.feature.results.ui.ItemDetailSheet
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -100,7 +111,10 @@ private fun TransportOptionCard(option: TransportJourneyOption, leg: TransportLe
     val accent = TravelTheme.sectionAccents[SectionId.TRANSPORT]
     val planItem = PlanItem.JourneyItem(journeyPick(option, leg))
     val title = option.summary?.takeIf { it.isNotBlank() } ?: option.mode.orEmpty()
-    TpCard(Modifier.fillMaxWidth(), selected = actions.isSelected(planItem), accent = accent.bar) {
+    val selected = actions.isSelected(planItem)
+    var detail by remember { mutableStateOf<DetailContent?>(null) }
+    val detailContent = journeyDetail(option, leg)
+    TpCard(Modifier.fillMaxWidth(), selected = selected, accent = accent.bar) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs)) {
             Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -109,21 +123,9 @@ private fun TransportOptionCard(option: TransportJourneyOption, leg: TransportLe
                 ) {
                     Text(transportModeTag(option.mode), style = TravelTheme.typography.labelSmall, color = accent.text)
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = TravelTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    TransportMetaLine(option)
-                }
+                Text(title, style = TravelTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-                PriceChip(option.price)
-                option.carbonKg?.let {
-                    Text(
-                        "≈ ${it.cleaned()} ${stringResource(R.string.howto_carbon_unit)}",
-                        style = TravelTheme.typography.labelSmall,
-                        color = TravelTheme.colors.onSurfaceVariant,
-                    )
-                }
-            }
+            TransportPills(option)
             option.operators.filter { it.isNotBlank() }.takeIf { it.isNotEmpty() }?.let {
                 Text(
                     it.joinToString(" · "),
@@ -133,23 +135,130 @@ private fun TransportOptionCard(option: TransportJourneyOption, leg: TransportLe
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                AddToPlanButton(actions.isSelected(planItem), title, { actions.onToggle(planItem) })
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ViewDetailsButton(title, "transport_details", onClick = { detail = detailContent })
+                AddToPlanButton(selected, title, { actions.onToggle(planItem) })
             }
         }
     }
+    detail?.let {
+        ItemDetailSheet(content = it, isSelected = selected, onAddToPlan = { actions.onToggle(planItem) }, onDismiss = { detail = null })
+    }
 }
 
+/** The card's badge row: duration, transfers (Direct / N transfers), the labelled price, and carbon — each shown only when present. */
 @Composable
-private fun TransportMetaLine(option: TransportJourneyOption) {
-    val parts =
-        listOfNotNull(
-            option.duration?.takeIf { it.isNotBlank() },
-            option.transfers?.let { if (it == 0) stringResource(R.string.howto_direct) else "$it ${stringResource(R.string.howto_transfers)}" },
-        )
-    if (parts.isNotEmpty()) {
-        Text(parts.joinToString(" · "), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant)
+private fun TransportPills(option: TransportJourneyOption) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
+    ) {
+        option.duration?.takeIf { it.isNotBlank() }?.let { InfoPill(it, tone = Tone.Neutral) }
+        option.transfers?.let {
+            if (it == 0) {
+                InfoPill(stringResource(R.string.howto_direct), tone = Tone.Success)
+            } else {
+                InfoPill("$it ${stringResource(R.string.howto_transfers)}", tone = Tone.Neutral)
+            }
+        }
+        PriceChip(option.price)
+        option.carbonKg?.let { InfoPill("≈ ${it.cleaned()} ${stringResource(R.string.howto_carbon_unit)}", tone = Tone.Neutral) }
     }
+}
+
+/**
+ * The comprehensive View-Details content for a journey option, rendered by the shared [ItemDetailSheet]: route facts
+ * (mode, duration, transfers, price, carbon), operators as chips, nearest stations, and a source link to the actual
+ * route. Every value is feature-detected; [detailFacts] drops blanks so a sparse option still shows what it has.
+ */
+@Composable
+internal fun journeyDetail(option: TransportJourneyOption, leg: TransportLeg): DetailContent {
+    val route = listOfNotNull(leg.from?.takeIf { it.isNotBlank() }, leg.to?.takeIf { it.isNotBlank() }).joinToString(" → ")
+    val title = option.summary?.takeIf { it.isNotBlank() } ?: route.ifEmpty { option.mode.orEmpty() }
+    val realUrl = safeWebUri(option.bookingUrl)
+    return DetailContent(
+        title = title,
+        subtitle = route.ifBlank { null },
+        accent = TravelTheme.sectionAccents[SectionId.TRANSPORT].bar,
+        rows =
+            listOf(
+                detailFacts(
+                    listOf(
+                        stringResource(R.string.howto_f_mode) to modeLabel(option.mode),
+                        stringResource(R.string.howto_f_duration) to option.duration?.takeIf { it.isNotBlank() },
+                        stringResource(R.string.howto_f_transfers) to transfersLabel(option.transfers),
+                        stringResource(R.string.detail_f_price) to priceLabel(option.price),
+                        stringResource(R.string.howto_f_carbon) to option.carbonKg?.let { "≈ ${it.cleaned()} ${stringResource(R.string.howto_carbon_unit)}" },
+                    ),
+                ),
+                DetailRow.Chips(stringResource(R.string.howto_t_operators), option.operators.filter { it.isNotBlank() }),
+                DetailRow.Bullets(stringResource(R.string.howto_t_stations), stationLines(leg)),
+            ),
+        bookingUrl = transportRouteUrl(option, leg),
+        bookingLabel = if (realUrl != null) stringResource(R.string.howto_view_route) else stringResource(R.string.howto_find_online),
+    )
+}
+
+/** A localized name for a known mode; an unknown mode is shown as-is; null when absent. */
+@Composable
+private fun modeLabel(mode: String?): String? =
+    when (mode) {
+        "train" -> stringResource(R.string.howto_mode_train)
+        "bus" -> stringResource(R.string.howto_mode_bus)
+        "car" -> stringResource(R.string.howto_mode_car)
+        "mixed" -> stringResource(R.string.howto_mode_mixed)
+        else -> mode?.takeIf { it.isNotBlank() }
+    }
+
+/** "Direct" for zero transfers, else "N transfers"; null when the count is absent. */
+@Composable
+private fun transfersLabel(transfers: Int?): String? =
+    transfers?.let { if (it == 0) stringResource(R.string.howto_direct) else "$it ${stringResource(R.string.howto_transfers)}" }
+
+/**
+ * The money-honest price line: figure (only with a currency — never an assumed USD), the Live/Estimated basis, and
+ * the per-person/per-group scope. Null only when there is no price at all.
+ */
+@Composable
+private fun priceLabel(price: TransportPrice?): String? {
+    if (price == null) return null
+    val amount = price.amount?.let { a -> price.currency?.takeIf { it.isNotBlank() }?.let { "$it ${a.cleaned()}" } }
+    val live = price.basis == "live"
+    val figure = amount?.let { if (live) it else "≈ $it" }
+    val basis = if (live) stringResource(R.string.howto_live) else stringResource(R.string.howto_estimated)
+    val per =
+        when (price.per) {
+            "person" -> stringResource(R.string.howto_per_person)
+            "party" -> stringResource(R.string.howto_per_party)
+            else -> null
+        }
+    return listOfNotNull(figure, basis, per).joinToString(" · ")
+}
+
+/** Distinct nearest-station names across every access-point mode (web shows the first of each). */
+private fun stationLines(leg: TransportLeg): List<String> =
+    leg.accessPoints.values.flatMap { it.from + it.to }
+        .mapNotNull { s -> s.name?.takeIf { it.isNotBlank() } }
+        .distinct()
+
+/**
+ * The source link for a journey option: the real [TransportJourneyOption.bookingUrl] when it is an http(s) link, else
+ * a clearly-labelled Google search of the route (mode + endpoints) — a search, never a claimed source (mirrors the
+ * events "Find online" fallback; honours never-invent-data).
+ */
+internal fun transportRouteUrl(option: TransportJourneyOption, leg: TransportLeg): String {
+    safeWebUri(option.bookingUrl)?.let { return it }
+    val terms =
+        listOfNotNull(
+            option.mode?.trim()?.takeIf { it.isNotEmpty() },
+            leg.from?.trim()?.takeIf { it.isNotEmpty() }?.let { "from $it" },
+            leg.to?.trim()?.takeIf { it.isNotEmpty() }?.let { "to $it" },
+        )
+    return googleSearchUrl(terms.joinToString(" ").ifEmpty { "transport route" })
 }
 
 /** The price pill: green "Live" for a published quote, amber "≈ … Estimated" otherwise (never an unlabelled number). */
