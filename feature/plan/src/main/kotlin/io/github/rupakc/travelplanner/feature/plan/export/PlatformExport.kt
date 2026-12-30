@@ -120,6 +120,7 @@ internal object PlatformExport {
                 events = r.getString(R.string.plan_cat_events),
                 sim = r.getString(R.string.plan_cat_sim),
                 gettingAround = r.getString(R.string.plan_cat_getting_around),
+                transport = r.getString(R.string.plan_cat_transport),
                 tips = r.getString(R.string.plan_cat_tips),
                 itinerary = r.getString(R.string.plan_cat_itinerary),
                 day = { r.getString(R.string.plan_day, it) },

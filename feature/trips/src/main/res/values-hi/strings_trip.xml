@@ -111,6 +111,7 @@
     <string name="trip_edit_note_a11y">%1$s के लिए नोट संपादित करें</string>
     <string name="trip_edit_note_prefix">नोट: %1$s</string>
     <string name="trip_edit_cat_flights">फ़्लाइट</string>
+    <string name="trip_edit_cat_transport">परिवहन</string>
     <string name="trip_edit_cat_hotel">होटल</string>
     <string name="trip_edit_cat_activities">गतिविधियाँ</string>
     <string name="trip_edit_cat_places">जगहें</string>

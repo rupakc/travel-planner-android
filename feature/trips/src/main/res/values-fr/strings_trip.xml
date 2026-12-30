@@ -111,6 +111,7 @@
     <string name="trip_edit_note_a11y">Modifier la note de %1$s</string>
     <string name="trip_edit_note_prefix">Note : %1$s</string>
     <string name="trip_edit_cat_flights">Vols</string>
+    <string name="trip_edit_cat_transport">Transport</string>
     <string name="trip_edit_cat_hotel">Hôtel</string>
     <string name="trip_edit_cat_activities">Activités</string>
     <string name="trip_edit_cat_places">Lieux</string>

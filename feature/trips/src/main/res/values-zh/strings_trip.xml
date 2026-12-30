@@ -111,6 +111,7 @@
     <string name="trip_edit_note_a11y">编辑%1$s的备注</string>
     <string name="trip_edit_note_prefix">备注：%1$s</string>
     <string name="trip_edit_cat_flights">航班</string>
+    <string name="trip_edit_cat_transport">交通</string>
     <string name="trip_edit_cat_hotel">酒店</string>
     <string name="trip_edit_cat_activities">活动</string>
     <string name="trip_edit_cat_places">景点</string>

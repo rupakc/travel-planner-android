@@ -10,11 +10,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.section.TransportData
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
+import io.github.rupakc.travelplanner.feature.results.sections.info.FakeSectionActions
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,11 +29,13 @@ import org.robolectric.annotation.Config
 class TransportSectionTest {
     @get:Rule val compose = createComposeRule()
 
+    private val actions = FakeSectionActions()
+
     private fun render(json: String) {
         val data = TravelJson.decodeFromString(TransportData.serializer(), json)
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) {
-                Column(Modifier.verticalScroll(rememberScrollState())) { TransportSectionContent(data) }
+                Column(Modifier.verticalScroll(rememberScrollState())) { TransportSectionContent(data, actions) }
             }
         }
         compose.waitForIdle()
@@ -72,5 +77,23 @@ class TransportSectionTest {
         compose.onNodeWithText("Estimated", substring = true).assertIsDisplayed()
         // The figure must not appear without a currency (never invent one).
         compose.onAllNodesWithText("45", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `adding a journey to the plan stores it with its leg endpoints`() {
+        render(
+            """{"legs":[{"from":"Paris","to":"Lyon","options":[{"mode":"train","summary":"TGV direct",
+               "price":{"amount":45,"currency":"EUR","per":"person","basis":"live"}}]}]}""",
+        )
+        compose.onNodeWithText("Add to plan").performClick()
+        compose.waitForIdle()
+
+        val pick = actions.value.transport.single()
+        assertEquals("Paris", pick.from)
+        assertEquals("Lyon", pick.to)
+        assertEquals("train", pick.mode)
+        assertEquals("TGV direct", pick.summary)
+        // The button now reflects that it is in the plan.
+        compose.onNodeWithText("In your plan").assertIsDisplayed()
     }
 }

@@ -77,6 +77,7 @@ internal fun PlanCategory.title(): String =
         when (this) {
             PlanCategory.FLIGHT -> R.string.plan_cat_flight
             PlanCategory.FLIGHT_LEGS -> R.string.plan_cat_flight_legs
+            PlanCategory.TRANSPORT -> R.string.plan_cat_transport
             PlanCategory.HOTEL -> R.string.plan_cat_hotel
             PlanCategory.ACTIVITIES -> R.string.plan_cat_activities
             PlanCategory.PLACES -> R.string.plan_cat_places
@@ -307,6 +308,7 @@ private fun CostCategory.section(): SectionId =
     when (this) {
         CostCategory.FLIGHTS -> SectionId.FLIGHTS
         CostCategory.HOTEL -> SectionId.HOTELS
+        CostCategory.TRANSPORT -> SectionId.TRANSPORT
         CostCategory.ACTIVITIES -> SectionId.ACTIVITIES
         CostCategory.SIM -> SectionId.SIM
     }
@@ -317,6 +319,7 @@ private fun CostCategory.label(): String =
         when (this) {
             CostCategory.FLIGHTS -> R.string.plan_cost_flights
             CostCategory.HOTEL -> R.string.plan_cost_hotel
+            CostCategory.TRANSPORT -> R.string.plan_cost_transport
             CostCategory.ACTIVITIES -> R.string.plan_cost_activities
             CostCategory.SIM -> R.string.plan_cost_sim
         },

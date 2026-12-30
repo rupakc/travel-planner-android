@@ -444,6 +444,16 @@ private fun LazyListScope.listCards(sel: PlanSelections, onOpenLink: (String) ->
             }
         }
     }
+    if (sel.transport.isNotEmpty()) {
+        item(key = "journey", contentType = "card") {
+            DetailCard(stringResource(R.string.share_transport, sel.transport.size), SectionId.TRANSPORT) {
+                sel.transport.forEach { t ->
+                    val route = listOfNotNull(t.from, t.to).filter { !it.isNullOrBlank() }.joinToString(" → ")
+                    Line(route.ifEmpty { t.summary }, listOfNotNull(t.mode?.replace('_', ' '), t.summary?.takeIf { route.isNotEmpty() }))
+                }
+            }
+        }
+    }
     if (sel.gettingAround.isNotEmpty()) {
         item(key = "transport", contentType = "card") {
             DetailCard(stringResource(R.string.share_getting_around, sel.gettingAround.size), SectionId.GETTING_AROUND) {

@@ -227,6 +227,7 @@ private fun EditCategory.label(): String =
     stringResource(
         when (this) {
             EditCategory.FLIGHTS -> R.string.trip_edit_cat_flights
+            EditCategory.TRANSPORT -> R.string.trip_edit_cat_transport
             EditCategory.HOTEL -> R.string.trip_edit_cat_hotel
             EditCategory.ACTIVITIES -> R.string.trip_edit_cat_activities
             EditCategory.PLACES -> R.string.trip_edit_cat_places
