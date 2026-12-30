@@ -117,7 +117,8 @@ class StreamClientsTest {
     @Test
     fun `import stream surfaces a single error frame with a stable code`() =
         runTest {
-            val body = "data: {\"type\":\"stage\",\"stage\":\"reading\"}\n\ndata: {\"type\":\"error\",\"error\":\"Private video\",\"error_code\":\"video_private\"}\n\n"
+            val stage = "data: {\"type\":\"stage\",\"stage\":\"reading\"}\n\n"
+            val body = stage + "data: {\"type\":\"error\",\"error\":\"Private video\",\"error_code\":\"video_private\"}\n\n"
             server.enqueue(sseBody(body))
             val events = importClient().stream(ImportRequest(url = "https://youtu.be/abc")).toList()
             assertTrue(events.none { it is ImportStreamEvent.Preview })
