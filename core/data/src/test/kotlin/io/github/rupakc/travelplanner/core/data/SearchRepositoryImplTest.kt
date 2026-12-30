@@ -2,6 +2,7 @@ package io.github.rupakc.travelplanner.core.data
 
 import app.cash.turbine.test
 import io.github.rupakc.travelplanner.core.common.AppError
+import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.impl.SearchRepositoryImpl
 import io.github.rupakc.travelplanner.core.model.search.StreamPhase
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
@@ -23,6 +24,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -105,5 +107,28 @@ class SearchRepositoryImplTest {
                 cancelAndIgnoreRemainingEvents()
             }
             assertEquals(StreamPhase.DONE, repo.current.first().phase)
+        }
+
+    @Test
+    fun `airports with includePlaces asks for city rows and decodes them`() =
+        runTest {
+            server.enqueue(
+                MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                    .body("""[{"kind":"city","id":1580541,"name":"Hoi An","admin1":"Da Nang City","airports":["DAD"]}]""")
+                    .build(),
+            )
+            val rows = (repository().airports("Hoi An", includePlaces = true) as AppResult.Success).value
+            assertEquals("city", rows.first().kind)
+            assertEquals("Hoi An", rows.first().name)
+            assertEquals(listOf("DAD"), rows.first().airports)
+            assertTrue(server.takeRequest().target!!.contains("include=places"))
+        }
+
+    @Test
+    fun `airports without includePlaces omits the include param (unchanged)`() =
+        runTest {
+            server.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body("[]").build())
+            repository().airports("Tokyo")
+            assertFalse(server.takeRequest().target!!.contains("include"))
         }
 }

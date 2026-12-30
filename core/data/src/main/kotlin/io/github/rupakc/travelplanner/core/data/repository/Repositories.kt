@@ -153,7 +153,8 @@ interface SearchRepository {
     /** `/api/search/sync` (testing only; slow). */
     suspend fun searchSync(request: TravelSearchRequest): AppResult<JsonObject>
 
-    suspend fun airports(query: String, limit: Int = 10): AppResult<List<Airport>>
+    /** `includePlaces` asks the backend for selectable city/town rows (`include=places`) alongside airport rows. */
+    suspend fun airports(query: String, limit: Int = 10, includePlaces: Boolean = false): AppResult<List<Airport>>
 
     /**
      * Batch airport-code → city/country resolver (batch-4 #6, `GET /api/airports/resolve`). Unknown codes are

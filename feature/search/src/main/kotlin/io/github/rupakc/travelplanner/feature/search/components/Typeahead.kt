@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -194,7 +195,11 @@ internal fun <T> TypeaheadField(
     }
 }
 
-/** From / To / stop field over `/api/airports/search`; a pick stores the IATA code and shows "JFK — New York, United States". */
+/**
+ * From / To / stop field over `/api/airports/search?include=places`. Picking a **city** row stores the typed town
+ * ("Hoi An, Vietnam") so content searches the city; picking an **airport** row stores its IATA code and shows
+ * "JFK — New York, United States". See [airportFieldValue]/[airportFieldDisplay].
+ */
 @Composable
 internal fun AirportField(
     value: String,
@@ -213,9 +218,9 @@ internal fun AirportField(
         label = label,
         placeholder = placeholder,
         search = lookups::airports,
-        toValue = { it.iataCode.orEmpty().ifBlank { it.city.orEmpty() } },
-        toDisplay = { a -> listOfNotNull(a.iataCode, listOfNotNull(a.city, a.country).joinToString(", ").ifBlank { null }).joinToString(" — ") },
-        itemKey = { it.iataCode ?: it.name.orEmpty() },
+        toValue = ::airportFieldValue,
+        toDisplay = ::airportFieldDisplay,
+        itemKey = ::airportRowKey,
         modifier = modifier,
         leadingIcon = leadingIcon,
         leadingPainter = leadingPainter,
@@ -226,6 +231,10 @@ internal fun AirportField(
 
 @Composable
 private fun AirportSuggestion(airport: Airport) {
+    if (airport.isCityRow()) {
+        CitySuggestion(airport)
+        return
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md), verticalAlignment = Alignment.CenterVertically) {
         Surface(shape = TravelShape.Input, color = TravelTheme.colors.primaryContainer, contentColor = TravelTheme.colors.onPrimaryContainer) {
             Text(
@@ -242,6 +251,31 @@ private fun AirportSuggestion(airport: Airport) {
                 style = TravelTheme.typography.bodySmall,
                 color = TravelTheme.colors.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/** A selectable town (include=places): a place marker, the town + its region · country, and its nearest mapped airport. */
+@Composable
+private fun CitySuggestion(city: Airport) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Place, contentDescription = null, tint = TravelTheme.colors.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(city.name.orEmpty(), style = TravelTheme.typography.bodyMedium, maxLines = 1)
+            val sub = listOfNotNull(city.admin1, city.country).joinToString(" · ")
+            if (sub.isNotEmpty()) {
+                Text(sub, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+            }
+        }
+        city.airports.firstOrNull()?.let { code ->
+            Surface(shape = TravelShape.Input, color = TravelTheme.colors.secondaryContainer, contentColor = TravelTheme.colors.onSecondaryContainer) {
+                Text(
+                    code,
+                    style = TravelTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = TravelTheme.spacing.sm, vertical = TravelTheme.spacing.xxs),
+                )
+            }
         }
     }
 }
