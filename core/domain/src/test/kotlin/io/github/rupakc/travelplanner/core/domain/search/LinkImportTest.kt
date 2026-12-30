@@ -88,11 +88,16 @@ class LinkImportTest {
     }
 
     @Test
-    fun `shows the rate-limit detail as-is`() {
+    fun `shows the rate-limit detail as-is with a retry, falls back to app copy without detail`() {
         val v = importErrorView(AppError.RateLimited("Too many requests — please wait 30 seconds and try again.", 30))
         assertEquals("rate_limited", v.code)
         assertEquals("Too many requests — please wait 30 seconds and try again.", v.message)
-        assertEquals(emptyList<ImportAction>(), v.actions)
+        assertEquals(listOf(ImportAction.RETRY), v.actions)
+        // A 429 with no backend text: code stays rate_limited (UI uses its own friendly copy), still offering retry.
+        val bare = importErrorView(AppError.RateLimited(null, null))
+        assertEquals("rate_limited", bare.code)
+        assertNull(bare.message)
+        assertEquals(listOf(ImportAction.RETRY), bare.actions)
     }
 
     @Test
@@ -241,6 +246,24 @@ class LinkImportTest {
         assertEquals("https://www.tiktok.com/@u/video/1", videoTimestampUrl("https://www.tiktok.com/@u/video/1", 84))
         assertEquals("https://youtu.be/abc", videoTimestampUrl("https://youtu.be/abc", null))
         assertNull(videoTimestampUrl("javascript:alert(1)", 10))
+    }
+
+    @Test
+    fun `watch link seeks only for a standard youtube url with a positive timestamp`() {
+        // Standard YouTube watch / youtu.be + positive timestamp: a real seek ("Watch at m:ss").
+        assertEquals(VideoWatchLink.Seek("https://youtu.be/abc?t=84s", 84), videoWatchLink("https://youtu.be/abc", 84))
+        assertEquals(
+            VideoWatchLink.Seek("https://www.youtube.com/watch?v=abc&t=84s", 84),
+            videoWatchLink("https://www.youtube.com/watch?v=abc", 84),
+        )
+        // No seek → plain "Watch": a Short, TikTok/Instagram, a missing or zero timestamp.
+        assertEquals(VideoWatchLink.Plain("https://www.youtube.com/shorts/abc"), videoWatchLink("https://www.youtube.com/shorts/abc", 84))
+        assertEquals(VideoWatchLink.Plain("https://www.tiktok.com/@u/video/1"), videoWatchLink("https://www.tiktok.com/@u/video/1", 84))
+        assertEquals(VideoWatchLink.Plain("https://youtu.be/abc"), videoWatchLink("https://youtu.be/abc", 0))
+        assertEquals(VideoWatchLink.Plain("https://youtu.be/abc"), videoWatchLink("https://youtu.be/abc", null))
+        // No http(s) video URL to open at all.
+        assertNull(videoWatchLink(null, 84))
+        assertNull(videoWatchLink("javascript:alert(1)", 84))
     }
 
     @Test

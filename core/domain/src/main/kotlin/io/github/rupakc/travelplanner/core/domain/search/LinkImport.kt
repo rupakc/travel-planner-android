@@ -87,10 +87,13 @@ fun detectVideoPlatform(raw: String?): DetectedVideo? {
     }
 }
 
+private const val SECONDS_PER_MINUTE = 60
+private const val SECONDS_PAD = 2
+
 /** `m:ss` form of a timestamp in seconds (web `formatTimestamp`). */
 fun formatTimestamp(seconds: Int): String {
     val s = seconds.coerceAtLeast(0)
-    return "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
+    return "${s / SECONDS_PER_MINUTE}:${(s % SECONDS_PER_MINUTE).toString().padStart(SECONDS_PAD, '0')}"
 }
 
 /**
@@ -105,6 +108,32 @@ fun videoTimestampUrl(url: String?, seconds: Int?): String? {
     if (platform != VideoPlatform.YOUTUBE) return base
     val sep = if (base.contains('?')) '&' else '?'
     return "$base${sep}t=${seconds}s"
+}
+
+/**
+ * How a place's "watch" link should appear (web parity). A real seek into the video is only possible for a standard
+ * YouTube watch / youtu.be URL **with a positive timestamp**: [Seek] then shows "Watch at m:ss". A Short, a TikTok or
+ * Instagram post, a missing/zero timestamp, or any other recognised video gives a [Plain] "Watch" link that just opens
+ * the video — never a misleading time. Returns null when there is no http(s) video URL to open at all.
+ */
+sealed interface VideoWatchLink {
+    val url: String
+
+    /** Opens the video at [seconds]; the UI shows "Watch at m:ss". */
+    data class Seek(override val url: String, val seconds: Int) : VideoWatchLink
+
+    /** Opens the video from the start; the UI shows a plain "Watch". */
+    data class Plain(override val url: String) : VideoWatchLink
+}
+
+/** Build the [VideoWatchLink] for a place: a seekable standard-YouTube URL with a positive [seconds], else a plain open. */
+fun videoWatchLink(url: String?, seconds: Int?): VideoWatchLink? {
+    val base = url?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) } ?: return null
+    val detected = detectVideoPlatform(base)
+    val seekable = detected?.platform == VideoPlatform.YOUTUBE && detected.kind == "video" && seconds != null && seconds > 0
+    if (!seekable) return VideoWatchLink.Plain(base)
+    val sep = if (base.contains('?')) '&' else '?'
+    return VideoWatchLink.Seek("$base${sep}t=${seconds}s", seconds)
 }
 
 /** What the traveller typed (web `detectImportInput`). */
@@ -154,12 +183,17 @@ fun importStage(wire: String?): ImportStage =
  */
 fun importStageProgress(stage: ImportStage): Float? =
     when (stage) {
-        ImportStage.READING -> 0.15f
-        ImportStage.WATCHING, ImportStage.UNDERSTANDING -> 0.45f
-        ImportStage.FINDING -> 0.7f
-        ImportStage.MAPPING -> 0.9f
+        ImportStage.READING -> PROGRESS_READING
+        ImportStage.WATCHING, ImportStage.UNDERSTANDING -> PROGRESS_UNDERSTANDING
+        ImportStage.FINDING -> PROGRESS_FINDING
+        ImportStage.MAPPING -> PROGRESS_MAPPING
         ImportStage.WORKING -> null
     }
+
+private const val PROGRESS_READING = 0.15f
+private const val PROGRESS_UNDERSTANDING = 0.45f
+private const val PROGRESS_FINDING = 0.7f
+private const val PROGRESS_MAPPING = 0.9f
 
 /** What the import error card offers next (web `ACTIONS`). */
 enum class ImportAction { TEXT, IMAGES, RETRY }
@@ -189,6 +223,8 @@ private val IMPORT_ACTIONS: Map<String, List<ImportAction>> =
         "video_unsupported" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
         "video_live" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
         "video_private" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
+        // Too many requests (HTTP 429): the friendly "wait a moment" copy, with a retry (web `err.rateLimited`).
+        "rate_limited" to listOf(ImportAction.RETRY),
         "network" to listOf(ImportAction.RETRY),
         "unknown" to listOf(ImportAction.RETRY),
     )
@@ -213,8 +249,8 @@ fun importErrorView(error: AppError): ImportErrorView {
             ImportErrorView(code, error.message, IMPORT_ACTIONS[code].orEmpty())
         }
 
-        error is AppError.RateLimited && !error.message.isNullOrBlank() -> {
-            ImportErrorView("rate_limited", error.message, emptyList())
+        error is AppError.RateLimited -> {
+            ImportErrorView("rate_limited", error.message?.takeIf(String::isNotBlank), IMPORT_ACTIONS.getValue("rate_limited"))
         }
 
         error is AppError.Client && error.status == HTTP_PAYLOAD_TOO_LARGE -> {
