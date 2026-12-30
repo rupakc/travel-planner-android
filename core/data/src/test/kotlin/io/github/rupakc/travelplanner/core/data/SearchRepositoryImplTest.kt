@@ -114,7 +114,7 @@ class SearchRepositoryImplTest {
         runTest {
             server.enqueue(
                 MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
-                    .body("""[{"kind":"city","id":1580541,"name":"Hoi An","country":"Vietnam","country_code":"VN","admin1":"Da Nang City","airports":["DAD"]}]""")
+                    .body("""[{"kind":"city","id":1580541,"name":"Hoi An","admin1":"Da Nang City","airports":["DAD"]}]""")
                     .build(),
             )
             val rows = (repository().airports("Hoi An", includePlaces = true) as AppResult.Success).value
