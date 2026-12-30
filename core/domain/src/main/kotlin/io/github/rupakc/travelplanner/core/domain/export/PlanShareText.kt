@@ -21,6 +21,8 @@ data class PlanTextLabels(
     val events: String,
     val sim: String,
     val gettingAround: String,
+    /** "Transport" (How to get there); the section is left out while it is blank (older callers). */
+    val transport: String = "",
     val tips: String,
     val itinerary: String,
     /** "Day %d" */
@@ -82,27 +84,17 @@ object PlanShareText {
                 named(listOfNotNull(s.provider, s.planName).joinToString(" "), s.priceUsd) + link(s.url)
             }
             section(labels.gettingAround, selections.gettingAround) { o -> listOfNotNull(o.name, o.priceInfo).joinToString(", ") + link(o.bookingUrl) }
+            if (labels.transport.isNotBlank()) {
+                section(labels.transport, selections.transport) { t ->
+                    val route = listOfNotNull(t.from, t.to).filter { !it.isNullOrBlank() }.joinToString(" – ").ifEmpty { null }
+                    val price = t.price?.takeIf { it.currency.equals("USD", ignoreCase = true) }?.amount?.takeIf { it > 0 }?.let { formatPrice(it) }
+                    listOfNotNull(route, t.summary, t.mode, price).joinToString(", ") + link(t.bookingUrl)
+                }
+            }
             section(labels.tips, selections.tips) { it.title.orEmpty() }
             if (labels.placeFacts.isNotBlank()) section(labels.placeFacts, selections.placeFacts) { factLine(it, labels) }
             if (labels.layovers.isNotBlank()) section(labels.layovers, selections.layovers) { layoverLine(it, labels) }
-
-            if (itineraryDays.isNotEmpty()) {
-                appendLine()
-                appendLine(labels.itinerary)
-                for (day in itineraryDays) {
-                    val number = day["day_number"].looseNumber()?.toInt()
-                    val heading = listOfNotNull(number?.let(labels.day), day["date"].text(), day["city"].text(), day["theme"].text())
-                    appendLine(heading.joinToString(", "))
-                    for (slot in day["slots"].objects()) {
-                        val key = slot["key"].text()
-                        val activity = key?.let { selections.itineraryEdits[it]?.get("activity").text() } ?: slot["activity"].text() ?: continue
-                        val range = slot["start_time"].text()?.let { s -> slot["end_time"].text()?.let { "$s–$it" } }
-                        val note = key?.let { selections.itineraryNotes[it] }?.takeIf(String::isNotBlank)
-                        appendLine("  • " + listOfNotNull(range ?: slot["time_of_day"].text(), activity, slot["location"].text()).joinToString(" · "))
-                        note?.let { appendLine("    $it") }
-                    }
-                }
-            }
+            itinerarySection(itineraryDays, selections, labels)
         }.trimEnd()
 
     private fun <T> StringBuilder.section(title: String, items: List<T>, line: (T) -> String) {
@@ -111,6 +103,30 @@ object PlanShareText {
         appendLine()
         appendLine(title)
         lines.forEach { appendLine("  • $it") }
+    }
+
+    /** The day-by-day itinerary (edits/notes overlaid), appended after the selected items. No-op when there are no days. */
+    private fun StringBuilder.itinerarySection(itineraryDays: List<JsonObject>, selections: PlanSelections, labels: PlanTextLabels) {
+        if (itineraryDays.isEmpty()) return
+        appendLine()
+        appendLine(labels.itinerary)
+        itineraryDays.forEach { appendDay(it, selections, labels) }
+    }
+
+    private fun StringBuilder.appendDay(day: JsonObject, selections: PlanSelections, labels: PlanTextLabels) {
+        val number = day["day_number"].looseNumber()?.toInt()
+        val heading = listOfNotNull(number?.let(labels.day), day["date"].text(), day["city"].text(), day["theme"].text())
+        appendLine(heading.joinToString(", "))
+        day["slots"].objects().forEach { appendSlot(it, selections) }
+    }
+
+    private fun StringBuilder.appendSlot(slot: JsonObject, selections: PlanSelections) {
+        val key = slot["key"].text()
+        val activity = key?.let { selections.itineraryEdits[it]?.get("activity").text() } ?: slot["activity"].text() ?: return
+        val range = slot["start_time"].text()?.let { s -> slot["end_time"].text()?.let { "$s–$it" } }
+        val note = key?.let { selections.itineraryNotes[it] }?.takeIf(String::isNotBlank)
+        appendLine("  • " + listOfNotNull(range ?: slot["time_of_day"].text(), activity, slot["location"].text()).joinToString(" · "))
+        note?.let { appendLine("    $it") }
     }
 
     /**

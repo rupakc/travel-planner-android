@@ -111,6 +111,7 @@
     <string name="trip_edit_note_a11y">Edit note for %1$s</string>
     <string name="trip_edit_note_prefix">Note: %1$s</string>
     <string name="trip_edit_cat_flights">Flights</string>
+    <string name="trip_edit_cat_transport">Transport</string>
     <string name="trip_edit_cat_hotel">Hotel</string>
     <string name="trip_edit_cat_activities">Activities</string>
     <string name="trip_edit_cat_places">Places</string>

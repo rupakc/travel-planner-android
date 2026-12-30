@@ -16,6 +16,7 @@ import io.github.rupakc.travelplanner.core.model.section.Flight
  */
 internal enum class EditCategory {
     FLIGHTS,
+    TRANSPORT,
     HOTEL,
     ACTIVITIES,
     PLACES,
@@ -51,6 +52,18 @@ internal object EditPlanRules {
                 buildList {
                     selections.flight?.let { add(flightEntry(it, null)) }
                     selections.flights.forEachIndexed { i, f -> add(flightEntry(f, (f.legIndex ?: i) + 1)) }
+                },
+            ),
+            EditGroup(
+                EditCategory.TRANSPORT,
+                selections.transport.map { t ->
+                    val route = listOfNotNull(t.from?.trim(), t.to?.trim()).filter(String::isNotEmpty).joinToString(" → ")
+                    EditEntry(
+                        key = "journey|${t.key}",
+                        title = route.ifEmpty { t.summary },
+                        subtitle = t.mode?.replace('_', ' '),
+                        item = PlanItem.JourneyItem(t),
+                    )
                 },
             ),
             EditGroup(

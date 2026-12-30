@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "How to get there" share card heading with a count. Hand-authored: the web-sync pin predates the feature. -->
+    <string name="share_transport">交通 (%1$d)</string>
+</resources>

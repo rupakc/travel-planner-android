@@ -56,6 +56,7 @@
     <string name="ui_money_package_rows_note">Die Preise in der Liste sind wie angegeben: pro Person bei von der KI geschriebenen Flügen und Aktivitäten, bei Live-Tarifen bereits für alle.</string>
     <string name="ui_money_kind_flights">Flüge</string>
     <string name="ui_money_kind_hotel">Hotel</string>
+    <string name="ui_money_kind_transport">Transport</string>
     <string name="ui_money_kind_activities">Aktivitäten</string>
     <string name="ui_money_kind_sim">SIM / eSIM</string>
 </resources>

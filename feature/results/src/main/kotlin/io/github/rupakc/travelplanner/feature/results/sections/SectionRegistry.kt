@@ -221,7 +221,7 @@ private fun loadingMessages(section: ResultsSection): List<Int> =
 internal fun SectionContent(section: ResultsSection, data: SectionData, actions: SectionActions, modifier: Modifier = Modifier) {
     when (section) {
         ResultsSection.Flights -> (data as? FlightsData)?.let { FlightsSectionContent(it, actions, modifier) }
-        ResultsSection.Transport -> (data as? TransportData)?.let { TransportSectionContent(it, modifier) }
+        ResultsSection.Transport -> (data as? TransportData)?.let { TransportSectionContent(it, actions, modifier) }
         ResultsSection.Weather -> (data as? WeatherData)?.let { WeatherSectionContent(it, actions, modifier) }
         ResultsSection.Hotels -> (data as? HotelsData)?.let { HotelsSectionContent(it, actions, modifier) }
         ResultsSection.Activities -> (data as? ActivitiesData)?.let { ActivitiesSectionContent(it, actions, modifier) }

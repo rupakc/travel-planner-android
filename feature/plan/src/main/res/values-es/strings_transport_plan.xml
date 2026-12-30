@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Transport ("How to get there") cost-category label. Hand-authored: the web-sync pin predates the feature. -->
+    <string name="plan_cost_transport">Transporte</string>
+    <string name="plan_cat_transport">Transporte</string>
+</resources>

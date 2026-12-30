@@ -111,6 +111,11 @@ fun costHowLabel(category: CostCategory, detail: PlanCostDetail): String? {
             if (n > 1) stringResource(R.string.ui_money_how_per_person, n) else null
         }
 
+        // Transport mixes per-person and whole-party fares in one category, so no single "how" note is accurate.
+        CostCategory.TRANSPORT -> {
+            null
+        }
+
         CostCategory.SIM -> {
             null
         }
@@ -123,6 +128,7 @@ private fun kindLabel(kind: CostKind): String =
         when (kind) {
             CostKind.FLIGHT -> R.string.ui_money_kind_flights
             CostKind.HOTEL -> R.string.ui_money_kind_hotel
+            CostKind.TRANSPORT -> R.string.ui_money_kind_transport
             CostKind.ACTIVITY -> R.string.ui_money_kind_activities
             CostKind.SIM -> R.string.ui_money_kind_sim
         },

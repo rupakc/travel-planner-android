@@ -21,6 +21,7 @@ import kotlinx.serialization.json.intOrNull
 internal enum class PlanCategory(val section: SectionId) {
     FLIGHT(SectionId.FLIGHTS),
     FLIGHT_LEGS(SectionId.FLIGHTS),
+    TRANSPORT(SectionId.TRANSPORT),
     HOTEL(SectionId.HOTELS),
     ACTIVITIES(SectionId.ACTIVITIES),
     PLACES(SectionId.PLACES_TO_SEE),
@@ -104,6 +105,22 @@ internal object SelectionGroups {
         listOf(
             group(PlanCategory.FLIGHT, listOfNotNull(selections.flight).map { flightEntry(it, null) }),
             group(PlanCategory.FLIGHT_LEGS, selections.flights.mapIndexed { i, f -> flightEntry(f, (f.legIndex ?: i) + 1) }),
+            group(
+                PlanCategory.TRANSPORT,
+                selections.transport.map { t ->
+                    val route = listOfNotNull(t.from?.trim(), t.to?.trim()).filter(String::isNotEmpty).joinToString(" → ")
+                    val usdAmount = t.price?.takeIf { it.currency.equals("USD", ignoreCase = true) }?.amount?.takeIf { it > 0 }
+                    SelectionEntry(
+                        key = "journey|${t.key}",
+                        title = route.ifEmpty { t.summary },
+                        details = listOfNotNull(t.mode?.replace('_', ' '), t.summary?.takeIf { route.isNotEmpty() }),
+                        priceUsd = usdAmount,
+                        isEstimate = t.price?.basis != "live",
+                        url = t.bookingUrl,
+                        removal = Removal.Item(PlanItem.JourneyItem(t)),
+                    )
+                },
+            ),
             group(
                 PlanCategory.HOTEL,
                 listOfNotNull(selections.hotel).map { h ->

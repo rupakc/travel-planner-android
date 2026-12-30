@@ -111,6 +111,7 @@
     <string name="trip_edit_note_a11y">%1$s এর জন্য নোট সম্পাদনা করুন</string>
     <string name="trip_edit_note_prefix">নোট: %1$s</string>
     <string name="trip_edit_cat_flights">ফ্লাইট</string>
+    <string name="trip_edit_cat_transport">পরিবহন</string>
     <string name="trip_edit_cat_hotel">হোটেল</string>
     <string name="trip_edit_cat_activities">অ্যাক্টিভিটি</string>
     <string name="trip_edit_cat_places">জায়গা</string>

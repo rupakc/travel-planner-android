@@ -57,6 +57,7 @@
     <string name="ui_money_package_rows_note">Prices in the list are as listed: per person for flights and activities written by AI, already for everyone for live fares.</string>
     <string name="ui_money_kind_flights">Flights</string>
     <string name="ui_money_kind_hotel">Hotel</string>
+    <string name="ui_money_kind_transport">Transport</string>
     <string name="ui_money_kind_activities">Activities</string>
     <string name="ui_money_kind_sim">SIM / eSIM</string>
 </resources>

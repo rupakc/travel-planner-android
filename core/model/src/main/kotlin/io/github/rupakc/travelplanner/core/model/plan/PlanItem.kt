@@ -78,6 +78,11 @@ sealed interface PlanItem {
         override val key: String get() = option.name.orEmpty()
     }
 
+    /** A multimodal journey option ("How to get there"); dedupe by `from|to|mode|summary` (web `transport` selection). */
+    data class JourneyItem(val pick: TransportPick) : PlanItem {
+        override val key: String get() = pick.key
+    }
+
     /** A travel-insurance plan; dedupe by `provider|name` (web `insurance` selection). */
     data class InsuranceItem(val plan: InsurancePlan) : PlanItem {
         override val key: String get() = "${plan.provider}|${plan.name}"
@@ -96,6 +101,9 @@ sealed interface PlanItem {
 
 /** Pure selection rules shared by [PlanItem] consumers (CurrentPlanStore, chat plan actions). */
 object PlanSelectionRules {
+    // Exhaustive dispatch over every PlanItem subtype: the cyclomatic complexity is inherent to the sealed hierarchy
+    // (one arm per kind), like its sibling [toggle] below.
+    @Suppress("CyclomaticComplexMethod")
     fun isSelected(selections: PlanSelections, item: PlanItem): Boolean =
         when (item) {
             is PlanItem.FlightItem -> {
@@ -148,6 +156,10 @@ object PlanSelectionRules {
 
             is PlanItem.TransportItem -> {
                 selections.gettingAround.any { it.name == item.option.name }
+            }
+
+            is PlanItem.JourneyItem -> {
+                selections.transport.any { it.key == item.pick.key }
             }
 
             is PlanItem.InsuranceItem -> {
@@ -219,6 +231,10 @@ object PlanSelectionRules {
 
             is PlanItem.TransportItem -> {
                 selections.copy(gettingAround = selections.gettingAround.toggled(item.option, selected) { it.name })
+            }
+
+            is PlanItem.JourneyItem -> {
+                selections.copy(transport = selections.transport.toggled(item.pick, selected) { it.key })
             }
 
             is PlanItem.InsuranceItem -> {

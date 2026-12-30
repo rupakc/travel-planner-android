@@ -6,10 +6,10 @@ import io.github.rupakc.travelplanner.core.model.section.TransportData
 import io.github.rupakc.travelplanner.feature.results.sections.info.TransportJourneyBody
 
 /**
- * "How to get there" section (web TransportSection): per-leg journey options, station hints and notes. Read-only in
- * this phase, so it takes no [SectionActions] — adding an option to My Plan arrives with the transport plan item.
+ * "How to get there" section (web TransportSection): per-leg journey options, station hints and notes. Each option
+ * can be added to My Plan (a [io.github.rupakc.travelplanner.core.model.plan.PlanItem.JourneyItem]) via [actions].
  */
 @Composable
-internal fun TransportSectionContent(data: TransportData, modifier: Modifier = Modifier) {
-    TransportJourneyBody(data, modifier)
+internal fun TransportSectionContent(data: TransportData, actions: SectionActions, modifier: Modifier = Modifier) {
+    TransportJourneyBody(data, actions, modifier)
 }

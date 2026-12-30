@@ -21,8 +21,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * counted as 0.
  */
 
-/** Cost categories of [computePlanCostBreakdown] (web keys `flights`, `hotel`, `activities`, `sim`). */
-enum class CostCategory(val key: String) { FLIGHTS("flights"), HOTEL("hotel"), ACTIVITIES("activities"), SIM("sim") }
+/** Cost categories of [computePlanCostBreakdown] (web keys `flights`, `hotel`, `transport`, `activities`, `sim`). */
+enum class CostCategory(val key: String) { FLIGHTS("flights"), HOTEL("hotel"), TRANSPORT("transport"), ACTIVITIES("activities"), SIM("sim") }
 
 /** One category's share of the plan cost (USD, whole party). Labels are resolved by the UI. */
 data class CostPart(val category: CostCategory, val amount: Double)
@@ -72,6 +72,7 @@ private fun categoryOf(kind: CostKind): CostCategory =
     when (kind) {
         CostKind.FLIGHT -> CostCategory.FLIGHTS
         CostKind.HOTEL -> CostCategory.HOTEL
+        CostKind.TRANSPORT -> CostCategory.TRANSPORT
         CostKind.ACTIVITY -> CostCategory.ACTIVITIES
         CostKind.SIM -> CostCategory.SIM
     }

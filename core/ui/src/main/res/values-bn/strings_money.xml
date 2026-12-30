@@ -56,6 +56,7 @@
     <string name="ui_money_package_rows_note">তালিকার দাম যেমন লেখা তেমনই: AI-এর লেখা ফ্লাইট ও অ্যাক্টিভিটির জন্য জনপ্রতি, লাইভ ভাড়ায় সবার জন্য ধরা আছে।</string>
     <string name="ui_money_kind_flights">ফ্লাইট</string>
     <string name="ui_money_kind_hotel">হোটেল</string>
+    <string name="ui_money_kind_transport">পরিবহন</string>
     <string name="ui_money_kind_activities">অ্যাক্টিভিটি</string>
     <string name="ui_money_kind_sim">সিম / eSIM</string>
 </resources>
