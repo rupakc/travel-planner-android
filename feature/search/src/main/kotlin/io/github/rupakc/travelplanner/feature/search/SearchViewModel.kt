@@ -338,8 +338,12 @@ class SearchViewModel
             }
         }
 
-        /** Typeahead source for From/To/stops (`GET /api/airports/search`); failures show no suggestions (web parity). */
-        suspend fun airports(query: String): List<Airport> = (searchRepository.airports(query) as? AppResult.Success)?.value.orEmpty()
+        /**
+         * Typeahead source for From/To/stops (`GET /api/airports/search?include=places`): surfaces selectable
+         * city/town rows so the typed city (e.g. Hoi An) is pickable; failures show no suggestions (web parity).
+         */
+        suspend fun airports(query: String): List<Airport> =
+            (searchRepository.airports(query, includePlaces = true) as? AppResult.Success)?.value.orEmpty()
 
         /** Typeahead source for nationality (`GET /api/nationalities/search`). */
         suspend fun nationalities(query: String): List<Nationality> =
