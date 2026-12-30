@@ -133,6 +133,9 @@
     <string name="search_import_empty_tip_paste">把字幕说明或地点清单作为文本粘贴进来。</string>
     <string name="search_import_empty_tip_shot">添加帖子的截图。</string>
     <string name="search_import_empty_tip_manual">或者自己规划行程，边走边添加地点。</string>
+    <string name="search_import_empty_paste">粘贴文字说明或文本</string>
+    <string name="search_import_empty_another">试试其他链接</string>
+    <string name="search_import_empty_manual">自己来规划</string>
     <string name="search_import_err_video_unsupported">我们无法观看此视频。请粘贴它的字幕说明，或添加截图。</string>
     <string name="search_import_err_video_live">我们无法读取直播视频。结束后再试，或粘贴字幕说明。</string>
     <string name="search_import_err_video_private">此视频为私密视频，我们无法读取。请粘贴它的字幕说明，或添加截图。</string>

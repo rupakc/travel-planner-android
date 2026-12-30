@@ -144,6 +144,9 @@
     <string name="search_import_empty_tip_paste">Füge die Beschreibung oder eine Liste von Orten als Text ein.</string>
     <string name="search_import_empty_tip_shot">Füge einen Screenshot des Beitrags hinzu.</string>
     <string name="search_import_empty_tip_manual">Oder plane die Reise selbst und füge Orte nach und nach hinzu.</string>
+    <string name="search_import_empty_paste">Beschreibung oder Text einfügen</string>
+    <string name="search_import_empty_another">Anderen Link versuchen</string>
+    <string name="search_import_empty_manual">Selbst planen</string>
     <string name="search_import_err_video_unsupported">Wir konnten dieses Video nicht ansehen. Füge seine Beschreibung ein oder einen Screenshot hinzu.</string>
     <string name="search_import_err_video_live">Ein Live-Video können wir nicht lesen. Versuche es nach dem Ende erneut oder füge die Beschreibung ein.</string>
     <string name="search_import_err_video_private">Dieses Video ist privat, daher können wir es nicht lesen. Füge seine Beschreibung ein oder einen Screenshot hinzu.</string>

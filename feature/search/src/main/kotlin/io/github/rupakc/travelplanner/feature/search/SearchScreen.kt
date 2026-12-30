@@ -147,6 +147,7 @@ internal fun SearchFormRoute(
             when (effect) {
                 ImportEffect.PickImages -> pickImages()
                 is ImportEffect.PlanReady -> viewModel.planImport(effect.search.form, effect.search.stops)
+                ImportEffect.PlanManually -> viewModel.onEvent(SearchFormEvent.SelectMode(SearchMode.KNOWN))
             }
         }
     }

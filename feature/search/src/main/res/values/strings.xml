@@ -386,6 +386,9 @@
     <string name="search_import_empty_tip_paste">Paste the caption or a list of places as text.</string>
     <string name="search_import_empty_tip_shot">Add a screenshot of the post.</string>
     <string name="search_import_empty_tip_manual">Or plan the trip yourself and add places as you go.</string>
+    <string name="search_import_empty_paste">Paste the caption or text</string>
+    <string name="search_import_empty_another">Try another link</string>
+    <string name="search_import_empty_manual">Plan it yourself</string>
     <string name="search_import_err_video_unsupported">We couldn\'t watch this video. Paste its caption, or add a screenshot.</string>
     <string name="search_import_err_video_live">We can\'t read a live video. Try again once it has ended, or paste the caption.</string>
     <string name="search_import_err_video_private">This video is private, so we can\'t read it. Paste its caption, or add a screenshot.</string>

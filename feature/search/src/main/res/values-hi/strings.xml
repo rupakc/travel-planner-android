@@ -144,6 +144,9 @@
     <string name="search_import_empty_tip_paste">कैप्शन या जगहों की सूची टेक्स्ट के रूप में पेस्ट करें।</string>
     <string name="search_import_empty_tip_shot">पोस्ट का एक स्क्रीनशॉट जोड़ें।</string>
     <string name="search_import_empty_tip_manual">या यात्रा खुद प्लान करें और चलते-चलते जगहें जोड़ें।</string>
+    <string name="search_import_empty_paste">कैप्शन या टेक्स्ट पेस्ट करें</string>
+    <string name="search_import_empty_another">कोई और लिंक आज़माएँ</string>
+    <string name="search_import_empty_manual">खुद योजना बनाएँ</string>
     <string name="search_import_err_video_unsupported">हम यह वीडियो नहीं देख सके। इसका कैप्शन पेस्ट करें, या एक स्क्रीनशॉट जोड़ें।</string>
     <string name="search_import_err_video_live">हम लाइव वीडियो नहीं पढ़ सकते। खत्म होने पर फिर कोशिश करें, या कैप्शन पेस्ट करें।</string>
     <string name="search_import_err_video_private">यह वीडियो निजी है, इसलिए हम इसे नहीं पढ़ सकते। इसका कैप्शन पेस्ट करें, या एक स्क्रीनशॉट जोड़ें।</string>

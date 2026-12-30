@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Checkbox
@@ -87,6 +88,7 @@ import java.text.NumberFormat
 
 private const val SECONDS_PER_MINUTE = 60
 private const val DEFAULT_CLIP_SECONDS = 300
+private const val VIDEO_NOTE_MAX_LINES = 3
 
 /**
  * Web ImportPreview without the map (no map SDK): what was found, the route with nights per stop,
@@ -109,11 +111,14 @@ internal fun ImportReview(state: ImportUiState, lookups: SearchLookups, onEvent:
             }
         }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.lg)) {
-        FoundHeader(preview, draft.places.size + draft.unresolved.size)
+        // Empty result: no "Here's what we found" headline or "0 places found" count (it contradicts the empty card).
+        // Keep only the honest "how we read this" provenance line (when a video), then the designed empty-state card.
         if (draft.places.isEmpty() && draft.unresolved.isEmpty()) {
+            preview.source.video?.let { VideoSourceNote(it) }
             EmptyResult(contentRead = preview.source.video?.contentRead, onEvent = onEvent)
             return@Column
         }
+        FoundHeader(preview, draft.places.size + draft.unresolved.size)
         RouteStops(state, onEvent)
         val numbers = draft.places.mapIndexed { i, p -> p.id to i + 1 }.toMap()
         draft.includedStops.forEach { stop ->
@@ -224,7 +229,14 @@ private fun VideoSourceNote(video: ImportVideoSource) {
         horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
     ) {
         Icon(painterResource(R.drawable.search_ic_link), contentDescription = null, tint = TravelTheme.colors.onSurfaceVariant)
-        Text("$meta · $how", style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+        // weight + maxLines so a long localized string (e.g. German) wraps within its column instead of crowding the icon.
+        Text(
+            "$meta · $how",
+            style = TravelTheme.typography.bodySmall,
+            color = TravelTheme.colors.onSurfaceVariant,
+            maxLines = VIDEO_NOTE_MAX_LINES,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -265,12 +277,26 @@ private fun EmptyResult(contentRead: String?, onEvent: (ImportEvent) -> Unit) {
             ).forEach { tip ->
                 Text("•  " + stringResource(tip), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
             }
+            // Three honest next actions (web parity): paste the caption (paste-ready input), try another link, or go manual.
             TpButton(
-                stringResource(R.string.search_import_start_over),
+                stringResource(R.string.search_import_empty_paste),
+                { onEvent(ImportEvent.PasteText) },
+                modifier = Modifier.fillMaxWidth(),
+                tid = "search.search_import_empty_paste",
+            )
+            TpButton(
+                stringResource(R.string.search_import_empty_another),
                 { onEvent(ImportEvent.StartOver) },
                 variant = TpButtonVariant.Secondary,
                 modifier = Modifier.fillMaxWidth(),
-                tid = "search.search_import_start_over",
+                tid = "search.search_import_empty_another",
+            )
+            TpButton(
+                stringResource(R.string.search_import_empty_manual),
+                { onEvent(ImportEvent.PlanManually) },
+                variant = TpButtonVariant.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+                tid = "search.search_import_empty_manual",
             )
         }
     }
@@ -400,7 +426,8 @@ private fun PlaceRow(
     val place = draft.place
     val town = place.city?.takeIf { it.isNotEmpty() && shortCity(place.destination) != it }
     val unsure = lowConfidenceThreshold != null && place.confidence < lowConfidenceThreshold
-    val watch = videoWatchLink(videoUrl, place.timestampSeconds)
+    // Web parity: a "Watch" affordance only when the place carries a timestamp; no timestamp ⇒ no link (ts=0 ⇒ plain "Watch").
+    val watch = place.timestampSeconds?.let { videoWatchLink(videoUrl, it) }
     val openLink = rememberLinkOpener()
     Row(
         Modifier
@@ -480,11 +507,21 @@ private fun PlaceRow(
                 }
             }
             if (unsure) {
-                Text(
-                    stringResource(R.string.search_import_low_confidence_hint),
-                    style = TravelTheme.typography.labelSmall,
-                    color = TravelTheme.extendedColors.onWarningContainer,
-                )
+                // Icon + text so meaning never rides on colour alone; onSurfaceVariant meets WCAG AA on the plain surface
+                // (unlike onWarningContainer, which can fail over surface in dark theme).
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xxs)) {
+                    Icon(
+                        Icons.Filled.Info,
+                        contentDescription = null,
+                        tint = TravelTheme.colors.onSurfaceVariant,
+                        modifier = Modifier.size(TravelTheme.spacing.lg),
+                    )
+                    Text(
+                        stringResource(R.string.search_import_low_confidence_hint),
+                        style = TravelTheme.typography.labelSmall,
+                        color = TravelTheme.colors.onSurfaceVariant,
+                    )
+                }
             }
             if (stops.size > 1) {
                 StopPicker(
@@ -689,12 +726,24 @@ private fun PlanFooter(state: ImportUiState, onEvent: (ImportEvent) -> Unit) {
             )
         }
         if (state.unsureCount > 0) {
-            Text(
-                stringResource(R.string.search_import_unsure_summary, state.unsureCount),
-                style = TravelTheme.typography.bodySmall,
-                color = TravelTheme.extendedColors.onWarningContainer,
+            // Icon + text (no colour-only meaning); onSurfaceVariant meets WCAG AA on the plain surface.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.xs),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+            ) {
+                Icon(
+                    Icons.Filled.Info,
+                    contentDescription = null,
+                    tint = TravelTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.size(TravelTheme.spacing.lg),
+                )
+                Text(
+                    stringResource(R.string.search_import_unsure_summary, state.unsureCount),
+                    style = TravelTheme.typography.bodySmall,
+                    color = TravelTheme.colors.onSurfaceVariant,
+                )
+            }
         }
         val planLabel =
             if (count == 0) {

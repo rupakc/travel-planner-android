@@ -155,6 +155,9 @@
     <string name="search_import_empty_tip_paste">Collez la légende ou une liste de lieux sous forme de texte.</string>
     <string name="search_import_empty_tip_shot">Ajoutez une capture d’écran de la publication.</string>
     <string name="search_import_empty_tip_manual">Ou planifiez le voyage vous-même et ajoutez des lieux au fur et à mesure.</string>
+    <string name="search_import_empty_paste">Coller la légende ou le texte</string>
+    <string name="search_import_empty_another">Essayer un autre lien</string>
+    <string name="search_import_empty_manual">Planifier vous-même</string>
     <string name="search_import_err_video_unsupported">Nous n’avons pas pu regarder cette vidéo. Collez sa légende ou ajoutez une capture d’écran.</string>
     <string name="search_import_err_video_live">Nous ne pouvons pas lire une vidéo en direct. Réessayez une fois terminée ou collez la légende.</string>
     <string name="search_import_err_video_private">Cette vidéo est privée, nous ne pouvons donc pas la lire. Collez sa légende ou ajoutez une capture d’écran.</string>

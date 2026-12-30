@@ -349,13 +349,20 @@ internal fun ErrorCard(error: ImportErrorView, onAction: (ImportAction) -> Unit)
 }
 
 @StringRes
-private fun stageLabelRes(stage: ImportStage?): Int =
+private fun stageLabelRes(stage: ImportStage?, watchableYouTube: Boolean): Int =
     when (stage) {
         ImportStage.READING -> R.string.search_import_stage_reading
-        ImportStage.WATCHING -> R.string.search_import_stage_watching
+
+        // Honesty guard: only claim "Watching the video" when this import is a video we can actually watch
+        // (YouTube + import_video). Don't trust the backend to never send `watching` on a caption path.
+        ImportStage.WATCHING -> if (watchableYouTube) R.string.search_import_stage_watching else R.string.search_import_stage_understanding
+
         ImportStage.UNDERSTANDING -> R.string.search_import_stage_understanding
+
         ImportStage.FINDING -> R.string.search_import_stage_finding
+
         ImportStage.MAPPING -> R.string.search_import_stage_mapping
+
         else -> R.string.search_import_stage_working
     }
 
@@ -366,7 +373,7 @@ private fun stageLabelRes(stage: ImportStage?): Int =
  */
 @Composable
 private fun StreamProgress(busy: ImportBusy, videoCap: Boolean, onCancel: () -> Unit) {
-    val title = stringResource(stageLabelRes(busy.stage))
+    val title = stringResource(stageLabelRes(busy.stage, watchableYouTube = videoCap))
     TpCard(modifier = Modifier.fillMaxWidth().testTag("import_progress"), size = TpCardSize.Large) {
         Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
             Text(title, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = TravelTheme.typography.titleMedium)
@@ -434,9 +441,24 @@ private fun ImportProgress(busy: ImportBusy, videoCap: Boolean, onCancel: () -> 
             Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
                 steps.forEachIndexed { i, label -> StepRow(i, label, done = i < busy.step, active = i == busy.step) }
             }
+            // import_video on, import_stream off: the plain POST reading a watchable YouTube video can take ~90 s, so be
+            // honest about the 5-minute cap and the longer wait rather than the generic "Usually 10–30 seconds".
+            if (videoCap) {
+                Text(
+                    stringResource(R.string.search_import_video_cap),
+                    style = TravelTheme.typography.bodySmall,
+                    color = TravelTheme.colors.onSurfaceVariant,
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val typical =
-                    stringResource(if (busy.kind == ImportSourceKind.TEXT) R.string.search_import_typical_short else R.string.search_import_typical_long)
+                    stringResource(
+                        when {
+                            videoCap -> R.string.search_import_typical_stream
+                            busy.kind == ImportSourceKind.TEXT -> R.string.search_import_typical_short
+                            else -> R.string.search_import_typical_long
+                        },
+                    )
                 Text(
                     if (busy.elapsedSeconds > 0) stringResource(R.string.search_import_elapsed, typical, busy.elapsedSeconds) else typical,
                     style = TravelTheme.typography.bodySmall,

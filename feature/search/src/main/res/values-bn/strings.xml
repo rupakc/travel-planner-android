@@ -144,6 +144,9 @@
     <string name="search_import_empty_tip_paste">ক্যাপশন বা জায়গার তালিকা টেক্সট হিসেবে পেস্ট করুন।</string>
     <string name="search_import_empty_tip_shot">পোস্টের একটি স্ক্রিনশট যোগ করুন।</string>
     <string name="search_import_empty_tip_manual">অথবা যাত্রাটি নিজে পরিকল্পনা করুন এবং চলার পথে জায়গা যোগ করুন।</string>
+    <string name="search_import_empty_paste">ক্যাপশন বা লেখা পেস্ট করুন</string>
+    <string name="search_import_empty_another">অন্য একটি লিঙ্ক চেষ্টা করুন</string>
+    <string name="search_import_empty_manual">নিজে পরিকল্পনা করুন</string>
     <string name="search_import_err_video_unsupported">আমরা এই ভিডিওটি দেখতে পারিনি। এর ক্যাপশন পেস্ট করুন, বা একটি স্ক্রিনশট যোগ করুন।</string>
     <string name="search_import_err_video_live">আমরা লাইভ ভিডিও পড়তে পারি না। শেষ হলে আবার চেষ্টা করুন, বা ক্যাপশন পেস্ট করুন।</string>
     <string name="search_import_err_video_private">এই ভিডিওটি ব্যক্তিগত, তাই আমরা এটি পড়তে পারি না। এর ক্যাপশন পেস্ট করুন, বা একটি স্ক্রিনশট যোগ করুন।</string>

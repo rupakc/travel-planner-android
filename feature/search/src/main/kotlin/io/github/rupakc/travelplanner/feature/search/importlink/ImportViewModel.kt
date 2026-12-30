@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.rupakc.travelplanner.core.common.AppClock
+import io.github.rupakc.travelplanner.core.common.AppError
+import io.github.rupakc.travelplanner.core.common.AppException
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.repository.ImportRepository
 import io.github.rupakc.travelplanner.core.data.repository.JourneyFlagsRepository
@@ -40,7 +42,10 @@ import io.github.rupakc.travelplanner.core.model.preferences.Preferences
 import io.github.rupakc.travelplanner.core.model.stream.ImportStreamEvent
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -167,6 +172,12 @@ sealed interface ImportEvent {
 
     data object StartOver : ImportEvent
 
+    /** Empty-state "Paste the caption or text": back to the input, cleared and paste-ready (web `onPasteText`). */
+    data object PasteText : ImportEvent
+
+    /** Empty-state "Plan it yourself": leave the import and switch to the manual search (web `onManual`). */
+    data object PlanManually : ImportEvent
+
     data class TogglePlace(val id: String) : ImportEvent
 
     data class SetPlaceStop(val id: String, val stopName: String?) : ImportEvent
@@ -192,6 +203,9 @@ sealed interface ImportEffect {
 
     /** The reviewed import is ready to run as a normal search. */
     data class PlanReady(val search: ImportSearch) : ImportEffect
+
+    /** Empty-state "Plan it yourself": switch the Search page to the manual (known) mode. */
+    data object PlanManually : ImportEffect
 }
 
 /**
@@ -218,22 +232,31 @@ class ImportViewModel
         private var failedKind: ImportSourceKind? = null
         private var seeded = false
 
-        /** One-shot guard for [ensureFlags] (loaded lazily, not in init, so the scope binds to a ready dispatcher). */
-        private var flagsLoaded = false
+        /**
+         * The one-shot flag load, cached so [seed] and every [begin] await the SAME suspending call. A bare boolean
+         * guard set true before `flags()` resolved let a fast [seed]/deep-link [begin] (or a very fast manual submit)
+         * read stale all-off flags and run the non-stream / no-untick path even with the flags on; awaiting one shared
+         * [Deferred] closes that race (loaded lazily, not in init, so the scope binds to a ready dispatcher).
+         */
+        private var flagsLoad: Deferred<Unit>? = null
 
         /**
-         * Feature-detects `import_stream` / `import_video` / the confidence threshold once (web parity: flags come from
-         * `/api/config` → `FeaturesDto` → `JourneyFlags`, never `/health`). Against an older backend all are off/absent,
-         * so the import stays caption-only, non-streaming, with no auto-untick. Called from [seed] and before every [begin].
+         * Kicks off the one-shot flag load if it hasn't started, returning the job to await. Feature-detects
+         * `import_stream` / `import_video` / the confidence threshold once (web parity: flags come from `/api/config` →
+         * `FeaturesDto` → `JourneyFlags`, never `/health`). Against an older backend all are off/absent, so the import
+         * stays caption-only, non-streaming, with no auto-untick. The `async` body up to the assignment runs without
+         * suspending, so on the single-threaded ViewModel dispatcher concurrent callers share one load.
          */
-        private suspend fun ensureFlags() {
-            if (flagsLoaded) return
-            flagsLoaded = true
-            val f = runCatching { journeyFlags.flags() }.getOrNull() ?: return
-            _state.update {
-                it.copy(importStream = f.importStream, importVideo = f.importVideo, lowConfidenceThreshold = f.importLowConfidenceThreshold)
-            }
-        }
+        private fun startFlagsLoad(): Deferred<Unit> =
+            flagsLoad ?: viewModelScope.async {
+                val f = runCatching { journeyFlags.flags() }.getOrNull() ?: return@async
+                _state.update {
+                    it.copy(importStream = f.importStream, importVideo = f.importVideo, lowConfidenceThreshold = f.importLowConfidenceThreshold)
+                }
+            }.also { flagsLoad = it }
+
+        /** Awaits the shared one-shot flag load (called from [seed] and before every [begin]). */
+        private suspend fun ensureFlags() = startFlagsLoad().await()
 
         /** The user edited the trip fields: late preferences must not overwrite them. */
         private var tripTouched = false
@@ -243,7 +266,7 @@ class ImportViewModel
         fun seed(known: SearchForm, importUrl: String?) {
             if (seeded) return
             seeded = true
-            viewModelScope.launch { ensureFlags() }
+            startFlagsLoad()
             _state.update { it.copy(trip = known.copy(mustInclude = null, importSource = null)) }
             val url = importUrl?.trim()?.takeIf { detectImportInput(it) is ImportInput.Url && it.startsWith("http", ignoreCase = true) }
             if (url != null) {
@@ -258,7 +281,7 @@ class ImportViewModel
             _state.update { s -> s.copy(trip = applyPreferences(s.trip, prefs)) }
         }
 
-        @Suppress("CyclomaticComplexMethod") // one branch per event
+        @Suppress("CyclomaticComplexMethod", "LongMethod") // a flat dispatcher: one branch per event
         fun onEvent(event: ImportEvent) {
             when (event) {
                 is ImportEvent.TextChanged -> {
@@ -291,6 +314,15 @@ class ImportViewModel
 
                 ImportEvent.StartOver -> {
                     _state.update { it.copy(preview = null, draft = null, towns = emptyMap()) }
+                }
+
+                ImportEvent.PasteText -> {
+                    _state.update { it.copy(preview = null, draft = null, towns = emptyMap(), text = "", shots = emptyList(), error = null) }
+                }
+
+                ImportEvent.PlanManually -> {
+                    _state.update { it.copy(preview = null, draft = null, towns = emptyMap()) }
+                    effects.trySend(ImportEffect.PlanManually)
                 }
 
                 is ImportEvent.TogglePlace -> {
@@ -423,9 +455,11 @@ class ImportViewModel
 
         /**
          * SSE path: real staged progress ([ImportStreamEvent.Stage] → [ImportBusy.stage]/[ImportBusy.progress]), the
-         * `preview`, then `done`; a terminal `error` frame shows the matching card. A transport failure or a stream
-         * that ends without a preview falls back to one non-stream caption [extract] (web parity; the backend's
-         * 30-min cache means a retried stream is not billed twice).
+         * `preview`, then `done`; a terminal `error` frame shows the matching card. A dropped / errored / 429 stream
+         * shows its OWN error card (never a silent fall back to the plain POST, which would freeze the progress and
+         * hide the failure): the failure maps exactly like web `streamImport` — [AppError.Interrupted] → `interrupted`,
+         * [AppError.RateLimited] → `rate_limited` (with its message), [AppError.Network] → `network`, else `unknown`.
+         * [runPlain] is kept ONLY for the `!importStream` path.
          */
         private suspend fun runStream(request: ImportRequest, kind: ImportSourceKind) {
             _state.update { s ->
@@ -459,6 +493,8 @@ class ImportViewModel
                     }
                 }
             ticker.cancel()
+            // Never swallow cancellation (user cancel / scope teardown): let it propagate.
+            outcome.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             when {
                 shown -> {
                     Unit
@@ -469,10 +505,17 @@ class ImportViewModel
                     _state.update { it.copy(busy = null, error = importStreamErrorView(errorFrame?.errorCode, errorFrame?.error)) }
                 }
 
-                // Transport failure or no preview arrived: honest fallback to the fast caption POST.
+                // Dropped / errored / 429 stream: its own honest error card (web `streamImport`), never a silent POST fallback.
                 else -> {
-                    if (outcome.exceptionOrNull() is kotlinx.coroutines.CancellationException) return
-                    runPlain(request, kind)
+                    failedKind = kind
+                    val view =
+                        when (val error = (outcome.exceptionOrNull() as? AppException)?.error) {
+                            is AppError.Interrupted -> importStreamErrorView("interrupted", null)
+                            is AppError.RateLimited -> importStreamErrorView("rate_limited", error.message)
+                            is AppError.Network -> importStreamErrorView("network", null)
+                            else -> importStreamErrorView("unknown", null)
+                        }
+                    _state.update { it.copy(busy = null, error = view) }
                 }
             }
         }

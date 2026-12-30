@@ -407,16 +407,51 @@ class ImportViewModelTest {
         }
 
     @Test
-    fun `a dropped stream falls back to the caption extract`() =
+    fun `a dropped stream shows the interrupted error card, not a silent caption fallback`() =
         runTest(main.testDispatcher) {
             flags.flags = JourneyFlags(trips = true, importStream = true)
             repo.streamFailure = AppError.Interrupted()
+            // Must NOT be used: a dropped stream shows its own error card, never a silent POST fallback.
             repo.extractResult = AppResult.Success(preview)
             vm.onEvent(ImportEvent.TextChanged("https://youtu.be/abc"))
             vm.onEvent(ImportEvent.Submit)
             runCurrent()
             assertEquals(1, repo.streamRequests.size)
-            assertNotNull(vm.state.value.preview)
+            assertEquals("interrupted", vm.state.value.error?.code)
+            assertEquals(listOf(ImportAction.RETRY, ImportAction.TEXT), vm.state.value.error?.actions)
+            assertNull(vm.state.value.preview)
             assertNull(vm.state.value.busy)
+        }
+
+    @Test
+    fun `an import-stream 429 shows the rate-limited card with the backend message`() =
+        runTest(main.testDispatcher) {
+            flags.flags = JourneyFlags(trips = true, importStream = true)
+            repo.streamFailure = AppError.RateLimited("Too many imports — wait a minute.", retryAfterSeconds = 60)
+            vm.onEvent(ImportEvent.TextChanged("https://youtu.be/abc"))
+            vm.onEvent(ImportEvent.Submit)
+            runCurrent()
+            assertEquals("rate_limited", vm.state.value.error?.code)
+            assertEquals("Too many imports — wait a minute.", vm.state.value.error?.message)
+            assertEquals(listOf(ImportAction.RETRY), vm.state.value.error?.actions)
+            assertNull(vm.state.value.preview)
+            assertNull(vm.state.value.busy)
+        }
+
+    @Test
+    fun `a deep link waits for the flag load before choosing the stream path`() =
+        runTest(main.testDispatcher) {
+            // flags() suspends: the old boolean guard let begin() read stale all-off flags and run the non-stream POST.
+            flags.flagsDelayMs = 50
+            flags.flags = JourneyFlags(trips = true, importStream = true)
+            repo.streamEvents = listOf(ImportStreamEvent.Stage("reading"), ImportStreamEvent.Preview(preview), ImportStreamEvent.Done)
+            repo.extractResult = AppResult.Failure(AppError.Interrupted()) // would surface if it wrongly fell to runPlain
+            vm.seed(known, "https://youtu.be/abc")
+            runCurrent()
+            advanceTimeBy(60)
+            runCurrent()
+            assertEquals(1, repo.streamRequests.size) // took the SSE path once the shared flag load resolved
+            assertNotNull(vm.state.value.preview)
+            assertNull(vm.state.value.error)
         }
 }

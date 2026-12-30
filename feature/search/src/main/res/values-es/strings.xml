@@ -401,6 +401,9 @@
     <string name="search_import_empty_tip_paste">Pega la descripción o una lista de lugares como texto.</string>
     <string name="search_import_empty_tip_shot">Añade una captura de la publicación.</string>
     <string name="search_import_empty_tip_manual">O planifica el viaje tú mismo y añade lugares sobre la marcha.</string>
+    <string name="search_import_empty_paste">Pega la descripción o el texto</string>
+    <string name="search_import_empty_another">Prueba otro enlace</string>
+    <string name="search_import_empty_manual">Planifícalo tú mismo</string>
     <string name="search_import_err_video_unsupported">No pudimos ver este vídeo. Pega su descripción o añade una captura.</string>
     <string name="search_import_err_video_live">No podemos leer un vídeo en directo. Inténtalo cuando termine o pega la descripción.</string>
     <string name="search_import_err_video_private">Este vídeo es privado, así que no podemos leerlo. Pega su descripción o añade una captura.</string>
