@@ -1,6 +1,7 @@
 package io.github.rupakc.travelplanner.core.model.config
 
 import io.github.rupakc.travelplanner.core.model.json.LenientBoolean
+import io.github.rupakc.travelplanner.core.model.json.LenientDouble
 import io.github.rupakc.travelplanner.core.model.json.LenientInt
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -113,6 +114,22 @@ data class FeaturesDto(
     @SerialName("collab_live") val collabLive: LenientInt = null,
     /** Group voting on a shared plan (`1`/`0`): `GET`/`PUT /api/plans/{id}/votes`. Absent/0 on older backends. */
     @SerialName("collab_voting") val collabVoting: LenientInt = null,
+    /**
+     * `POST /api/import/extract/stream` (SSE) exists: "From a link" can show real staged progress with a visible
+     * Cancel instead of the faked timer. Absent/false on older backends — the app then uses the plain POST only.
+     */
+    @SerialName("import_stream") val importStream: Boolean = false,
+    /**
+     * The backend can watch a YouTube video (full video understanding). Ships `false`; when false the import reads the
+     * caption only, so the client is honest that it did not watch. Absent/false on older backends.
+     */
+    @SerialName("import_video") val importVideo: Boolean = false,
+    /**
+     * Confidence below which an imported place starts unticked in the review (it is kept, not dropped — "unsure").
+     * Absent on older backends (and when the backend has not published it) — the app then auto-unticks nothing,
+     * preserving today's behaviour. The backend's default when present is `0.35`.
+     */
+    @SerialName("import_low_confidence_threshold") val importLowConfidenceThreshold: LenientDouble = null,
 )
 
 /** `auth` of `GET /api/config`. [signupMode] is `open` | `invite`. */
