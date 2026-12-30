@@ -101,6 +101,9 @@ sealed interface PlanItem {
 
 /** Pure selection rules shared by [PlanItem] consumers (CurrentPlanStore, chat plan actions). */
 object PlanSelectionRules {
+    // Exhaustive dispatch over every PlanItem subtype: the cyclomatic complexity is inherent to the sealed hierarchy
+    // (one arm per kind), like its sibling [toggle] below.
+    @Suppress("CyclomaticComplexMethod")
     fun isSelected(selections: PlanSelections, item: PlanItem): Boolean =
         when (item) {
             is PlanItem.FlightItem -> {
