@@ -52,7 +52,10 @@ import io.github.rupakc.travelplanner.core.model.settings.AppSettings
 import io.github.rupakc.travelplanner.core.model.settings.FeatureOverrides
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.model.settings.TravellerProfile
+import io.github.rupakc.travelplanner.core.common.AppError
+import io.github.rupakc.travelplanner.core.model.stream.ImportStreamEvent
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -300,7 +303,26 @@ class FakeImportRepository : ImportRepository {
     var extractResult: AppResult<ImportPreview> = AppResult.Success(ImportPreview())
     var resolveResult: AppResult<ResolvedPlace> = NotStubbed
 
+    /** Frames [extractStream] emits, in order (e.g. stage…preview…done, or ending with an error frame). */
+    var streamEvents: List<ImportStreamEvent> = emptyList()
+
+    /**
+     * When set, [extractStream] throws this instead of emitting — simulating a transport failure or "streaming
+     * unsupported", so a caller can exercise its fallback to [extract].
+     */
+    var streamFailure: AppError? = null
+
+    /** Requests passed to [extractStream], for assertions. */
+    val streamRequests = mutableListOf<ImportRequest>()
+
     override suspend fun extract(request: ImportRequest) = extractResult
+
+    override fun extractStream(request: ImportRequest): Flow<ImportStreamEvent> =
+        flow {
+            streamRequests += request
+            streamFailure?.let { throw io.github.rupakc.travelplanner.core.common.AppException(it) }
+            streamEvents.forEach { emit(it) }
+        }
 
     override suspend fun resolvePlace(request: ResolvePlaceRequest) = resolveResult
 }
