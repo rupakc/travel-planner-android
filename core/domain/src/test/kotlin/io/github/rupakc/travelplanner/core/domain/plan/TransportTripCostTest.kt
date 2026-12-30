@@ -82,11 +82,30 @@ class TransportTripCostTest {
     }
 
     @Test
-    fun `the label falls back to the route, then the summary, when the mode or endpoints are missing`() {
-        val routeOnly = TransportPick(from = "Paris", to = "Lyon", price = TransportPrice(amount = 10.0, currency = "USD", per = "party"))
-        assertEquals("Paris–Lyon", cost(routeOnly).lines.single { it.kind == CostKind.TRANSPORT }.label)
+    fun `a positive amount with empty currency counts as USD, matching web and backend`() {
+        // Web tripCost.js and backend transport_fare gate on `currency not in ("", "USD")`, so an absent currency
+        // with a positive amount is counted as USD — not dropped. The clients must agree on the same money.
+        val pick = TransportPick(from = "Paris", to = "Lyon", mode = "train", price = TransportPrice(amount = 50.0, per = "person"))
+        val line = cost(pick, travellers = 2).lines.single { it.kind == CostKind.TRANSPORT }
+        assertEquals(100.0, line.amount, 0.0)
+        assertEquals(CostBasis.AGENT, line.basis)
+    }
 
-        val summaryOnly = TransportPick(summary = "Overnight ferry", price = TransportPrice(amount = 10.0, currency = "USD", per = "party"))
-        assertEquals("Overnight ferry", cost(summaryOnly).lines.single { it.kind == CostKind.TRANSPORT }.label)
+    @Test
+    fun `a zero amount is unknown, never a $0 line (positive only, like web and backend)`() {
+        val pick = TransportPick(from = "Paris", to = "Lyon", mode = "train", price = TransportPrice(amount = 0.0, currency = "USD", per = "party"))
+        val result = cost(pick, travellers = 2)
+        assertTrue(result.lines.none { it.kind == CostKind.TRANSPORT })
+        assertEquals(UnknownReason.NO_PRICE, result.unknown.single { it.kind == CostKind.TRANSPORT }.reason)
+    }
+
+    @Test
+    fun `the label mirrors web and backend transport_label, defaulting the mode to ground`() {
+        // "A–B by mode" when both endpoints are present, else "Transport by mode"; mode defaults to "ground".
+        val noMode = TransportPick(from = "Paris", to = "Lyon", price = TransportPrice(amount = 10.0, currency = "USD", per = "party"))
+        assertEquals("Paris–Lyon by ground", cost(noMode).lines.single { it.kind == CostKind.TRANSPORT }.label)
+
+        val noRoute = TransportPick(summary = "Overnight ferry", mode = "bus", price = TransportPrice(amount = 10.0, currency = "USD", per = "party"))
+        assertEquals("Transport by bus", cost(noRoute).lines.single { it.kind == CostKind.TRANSPORT }.label)
     }
 }

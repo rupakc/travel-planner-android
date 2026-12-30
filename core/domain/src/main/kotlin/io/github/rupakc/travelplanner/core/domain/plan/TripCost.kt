@@ -430,16 +430,18 @@ private class Ledger(private val facts: TripFacts) {
     }
 
     /**
-     * A transport journey option ("How to get there"): priced only in USD (a missing amount or non-USD currency is
-     * unknown, never counted). `per == "party"` is already the whole-party total (as-is); otherwise it is per person
-     * (× travellers, children at full price). `basis == "live"` is a published quote, else an agent estimate.
+     * A transport journey option ("How to get there"). Mirrors the backend `transport_fare` and web `tripCost`
+     * exactly, so the same plan totals identically on every client: a positive amount is required, an empty/absent
+     * currency is treated as USD and only a *present* non-USD currency is dropped (never converted). `per == "party"`
+     * is already the whole-party total (as-is); otherwise per person (× travellers, children at full price).
+     * `basis == "live"` is a published quote, else an agent estimate.
      */
     fun transport(t: TransportPick) {
         val label = journeyLabel(t)
         val price = t.price
-        val amount = known(price?.amount)
-        val isUsd = price?.currency?.equals("USD", ignoreCase = true) == true
-        if (amount == null || !isUsd) {
+        val amount = positive(price?.amount)
+        val currency = price?.currency.orEmpty()
+        if (amount == null || (currency.isNotEmpty() && !currency.equals("USD", ignoreCase = true))) {
             return miss(CostKind.TRANSPORT, label, UnknownReason.NO_PRICE)
         }
         val basis = if (price?.basis == "live") CostBasis.PUBLISHED else CostBasis.AGENT
@@ -451,15 +453,13 @@ private class Ledger(private val facts: TripFacts) {
         }
     }
 
-    /** A journey's label: "A–B by mode", else the route, else the summary (web `tripCost` transport label). */
-    private fun journeyLabel(t: TransportPick): String? {
-        val route = listOfNotNull(t.from?.trim(), t.to?.trim()).filter(String::isNotEmpty).joinToString("–")
-        val mode = t.mode?.trim()?.takeIf(String::isNotEmpty)
-        return when {
-            route.isNotEmpty() && mode != null -> "$route by $mode"
-            route.isNotEmpty() -> route
-            else -> t.summary?.trim()?.takeIf(String::isNotEmpty)
-        }
+    /** The ledger label, mirroring backend `transport_label` / web `tripCost`: "A–B by mode" when both endpoints are
+     * present, else "Transport by mode"; the mode defaults to "ground". */
+    private fun journeyLabel(t: TransportPick): String {
+        val a = t.from?.trim().orEmpty()
+        val b = t.to?.trim().orEmpty()
+        val mode = t.mode?.trim()?.takeIf(String::isNotEmpty) ?: "ground"
+        return if (a.isNotEmpty() && b.isNotEmpty()) "$a–$b by $mode" else "Transport by $mode"
     }
 
     fun result(): TripCost {
