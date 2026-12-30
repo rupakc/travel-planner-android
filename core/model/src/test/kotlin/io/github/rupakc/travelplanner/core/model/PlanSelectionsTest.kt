@@ -7,8 +7,10 @@ import io.github.rupakc.travelplanner.core.model.plan.PlanItem
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelectionRules
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
 import io.github.rupakc.travelplanner.core.model.plan.SelectionKeys
+import io.github.rupakc.travelplanner.core.model.plan.TransportPick
 import io.github.rupakc.travelplanner.core.model.section.InsurancePlan
 import io.github.rupakc.travelplanner.core.model.section.Tip
+import io.github.rupakc.travelplanner.core.model.section.TransportPrice
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -136,5 +138,49 @@ class PlanSelectionsTest {
         val layover = encoded[SelectionKeys.LAYOVERS]!!.jsonArray.single().jsonObject
         assertEquals(JsonPrimitive("keep"), layover["x_web"])
         assertEquals(JsonPrimitive("ICN"), layover["airport_code"])
+    }
+
+    @Test
+    fun `transport journeys dedupe by from-to-mode-summary, count, and are written only when present`() {
+        val train = PlanItem.JourneyItem(TransportPick(from = "Paris", to = "Lyon", mode = "train", summary = "TGV direct"))
+        val bus = PlanItem.JourneyItem(TransportPick(from = "Paris", to = "Lyon", mode = "bus", summary = "FlixBus"))
+
+        // Empty selections omit the `transport` key entirely (matches web EMPTY_SELECTIONS, which has none).
+        val empty = TravelJson.encodeToJsonElement(PlanSelections.serializer(), PlanSelections()) as JsonObject
+        assertTrue(!empty.containsKey(SelectionKeys.TRANSPORT))
+
+        var s = PlanSelectionRules.toggle(PlanSelections(), train)
+        s = PlanSelectionRules.toggle(s, bus)
+        assertEquals(2, s.count)
+        assertTrue(PlanSelectionRules.isSelected(s, train))
+
+        // Same from+to+mode+summary is one entry (toggling it off removes exactly that one, even with other fields changed).
+        val sameTrain =
+            TransportPick(from = "Paris", to = "Lyon", mode = "train", summary = "TGV direct", price = TransportPrice(amount = 59.0, currency = "USD"))
+        s = PlanSelectionRules.toggle(s, PlanItem.JourneyItem(sameTrain))
+        assertEquals(listOf("bus"), s.transport.map { it.mode })
+    }
+
+    @Test
+    fun `a transport journey with web-only keys round-trips losslessly`() {
+        val json =
+            """{"flight":null,"flights":[],"hotel":null,"activities":[],"places_to_see":[],"walking_tours":[],"sim":null,
+               "tips":[],"getting_around":[],"events":[],
+               "transport":[{"from":"Paris","to":"Lyon","mode":"train","summary":"TGV direct",
+                 "price":{"amount":59,"currency":"EUR","per":"person","basis":"estimate"},
+                 "booking_url":"https://sncf.example","legs":[{"mode":"train"}],"x_web":"keep"}],
+               "itinerary_notes":{},"itinerary_edits":{},"itinerary_slots":[],"itinerary_layout":null,"packing_list":null}"""
+        val selections = TravelJson.decodeFromString(PlanSelections.serializer(), json)
+        val pick = selections.transport.single()
+        assertEquals("TGV direct", pick.summary)
+        assertEquals("EUR", pick.price?.currency)
+        assertEquals("https://sncf.example", pick.bookingUrl)
+
+        val encoded = TravelJson.encodeToJsonElement(PlanSelections.serializer(), selections) as JsonObject
+        val t = encoded[SelectionKeys.TRANSPORT]!!.jsonArray.single().jsonObject
+        assertEquals(JsonPrimitive("keep"), t["x_web"])
+        assertEquals(JsonPrimitive("train"), t["mode"])
+        // The web-only `legs` array rode along in raw and survived the round-trip.
+        assertTrue(t.containsKey("legs"))
     }
 }

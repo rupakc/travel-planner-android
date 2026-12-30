@@ -56,6 +56,7 @@
     <string name="ui_money_package_rows_note">सूची के दाम जैसे लिखे हैं वैसे हैं: AI की लिखी उड़ानों और गतिविधियों के लिए प्रति व्यक्ति, लाइव किरायों के लिए पहले से सबके लिए।</string>
     <string name="ui_money_kind_flights">फ़्लाइट</string>
     <string name="ui_money_kind_hotel">होटल</string>
+    <string name="ui_money_kind_transport">परिवहन</string>
     <string name="ui_money_kind_activities">गतिविधियाँ</string>
     <string name="ui_money_kind_sim">सिम / eSIM</string>
 </resources>

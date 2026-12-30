@@ -21,6 +21,8 @@ data class PlanTextLabels(
     val events: String,
     val sim: String,
     val gettingAround: String,
+    /** "Transport" (How to get there); the section is left out while it is blank (older callers). */
+    val transport: String = "",
     val tips: String,
     val itinerary: String,
     /** "Day %d" */
@@ -82,6 +84,13 @@ object PlanShareText {
                 named(listOfNotNull(s.provider, s.planName).joinToString(" "), s.priceUsd) + link(s.url)
             }
             section(labels.gettingAround, selections.gettingAround) { o -> listOfNotNull(o.name, o.priceInfo).joinToString(", ") + link(o.bookingUrl) }
+            if (labels.transport.isNotBlank()) {
+                section(labels.transport, selections.transport) { t ->
+                    val route = listOfNotNull(t.from, t.to).filter { !it.isNullOrBlank() }.joinToString(" – ").ifEmpty { null }
+                    val price = t.price?.takeIf { it.currency.equals("USD", ignoreCase = true) }?.amount?.takeIf { it > 0 }?.let { formatPrice(it) }
+                    listOfNotNull(route, t.summary, t.mode, price).joinToString(", ") + link(t.bookingUrl)
+                }
+            }
             section(labels.tips, selections.tips) { it.title.orEmpty() }
             if (labels.placeFacts.isNotBlank()) section(labels.placeFacts, selections.placeFacts) { factLine(it, labels) }
             if (labels.layovers.isNotBlank()) section(labels.layovers, selections.layovers) { layoverLine(it, labels) }

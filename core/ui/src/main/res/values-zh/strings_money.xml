@@ -47,6 +47,7 @@
     <string name="ui_money_package_rows_note">列表中的价格按原样显示：AI 写出的航班和活动为每人价格，实时票价已含所有人。</string>
     <string name="ui_money_kind_flights">航班</string>
     <string name="ui_money_kind_hotel">酒店</string>
+    <string name="ui_money_kind_transport">交通</string>
     <string name="ui_money_kind_activities">活动</string>
     <string name="ui_money_kind_sim">SIM / eSIM</string>
 </resources>

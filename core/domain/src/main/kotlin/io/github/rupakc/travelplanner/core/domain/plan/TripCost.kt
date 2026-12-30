@@ -2,6 +2,7 @@ package io.github.rupakc.travelplanner.core.domain.plan
 
 import io.github.rupakc.travelplanner.core.domain.alerts.allocateDays
 import io.github.rupakc.travelplanner.core.model.plan.PlanSelections
+import io.github.rupakc.travelplanner.core.model.plan.TransportPick
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.section.Activity
 import io.github.rupakc.travelplanner.core.model.section.Flight
@@ -48,7 +49,7 @@ enum class CostBasis(val key: String) { AGENT("agent"), ESTIMATE("estimate"), FA
 enum class BudgetVerdict(val key: String) { OVER("over"), MAY_BE_OVER("may_be_over"), CANNOT_TELL("cannot_tell"), WITHIN("within"), DEPENDS("depends") }
 
 /** The kinds of line in the ledger (wire `kind`). */
-enum class CostKind(val key: String) { FLIGHT("flight"), HOTEL("hotel"), ACTIVITY("activity"), SIM("sim") }
+enum class CostKind(val key: String) { FLIGHT("flight"), HOTEL("hotel"), TRANSPORT("transport"), ACTIVITY("activity"), SIM("sim") }
 
 /**
  * Why an item has no price (wire `reason`). On a multi-city trip: [NO_HOTEL] is a city nobody picked a hotel for,
@@ -428,6 +429,39 @@ private class Ledger(private val facts: TripFacts) {
         line(CostKind.SIM, label, toCents(price), CostBasis.AGENT)
     }
 
+    /**
+     * A transport journey option ("How to get there"): priced only in USD (a missing amount or non-USD currency is
+     * unknown, never counted). `per == "party"` is already the whole-party total (as-is); otherwise it is per person
+     * (× travellers, children at full price). `basis == "live"` is a published quote, else an agent estimate.
+     */
+    fun transport(t: TransportPick) {
+        val label = journeyLabel(t)
+        val price = t.price
+        val amount = known(price?.amount)
+        val isUsd = price?.currency?.equals("USD", ignoreCase = true) == true
+        if (amount == null || !isUsd) {
+            return miss(CostKind.TRANSPORT, label, UnknownReason.NO_PRICE)
+        }
+        val basis = if (price?.basis == "live") CostBasis.PUBLISHED else CostBasis.AGENT
+        if (price?.per == "party") {
+            line(CostKind.TRANSPORT, label, toCents(amount), basis, partyFare = true)
+        } else {
+            if (young) assumptions += CostAssumption.CHILDREN_FULL_PRICE
+            line(CostKind.TRANSPORT, label, toCents(amount) * travellers, basis)
+        }
+    }
+
+    /** A journey's label: "A–B by mode", else the route, else the summary (web `tripCost` transport label). */
+    private fun journeyLabel(t: TransportPick): String? {
+        val route = listOfNotNull(t.from?.trim(), t.to?.trim()).filter(String::isNotEmpty).joinToString("–")
+        val mode = t.mode?.trim()?.takeIf(String::isNotEmpty)
+        return when {
+            route.isNotEmpty() && mode != null -> "$route by $mode"
+            route.isNotEmpty() -> route
+            else -> t.summary?.trim()?.takeIf(String::isNotEmpty)
+        }
+    }
+
     fun result(): TripCost {
         val totalCents = if (cents.isEmpty()) null else cents.sumOf { it.first }
         val basis = cents.minOfOrNull { it.second }
@@ -476,6 +510,7 @@ fun computeTripCost(selections: PlanSelections?, facts: TripFacts): TripCost {
         selections.flights.forEach(ledger::flight)
         selections.hotel?.let(ledger::hotel)
         selections.activities.forEach(ledger::activity)
+        selections.transport.forEach(ledger::transport)
         selections.sim?.let(ledger::sim)
     }
     return ledger.result()
