@@ -19,4 +19,10 @@
     <string name="search_carbon_explainer_low">Favours trains and direct flights, lower-carbon stays, walking and transit, and a lighter itinerary.</string>
     <string name="search_carbon_explainer_balanced">Weighs emissions alongside price and time for flights, stays, getting around and the itinerary.</string>
     <string name="search_carbon_explainer_flexible">Puts convenience first for flights, stays, getting around and the itinerary; emissions are still shown.</string>
+    <!-- Multi-modal transport picker: ways to get there (web search:transport) -->
+    <string name="search_transport_label">Ways to get there</string>
+    <string name="search_transport_flight">Flights</string>
+    <string name="search_transport_train">Trains</string>
+    <string name="search_transport_bus">Buses</string>
+    <string name="search_transport_car">Car</string>
 </resources>

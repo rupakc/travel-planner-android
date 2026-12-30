@@ -130,6 +130,14 @@ data class FeaturesDto(
      * preserving today's behaviour. The backend's default when present is `0.35`.
      */
     @SerialName("import_low_confidence_threshold") val importLowConfidenceThreshold: LenientDouble = null,
+    /**
+     * Multi-modal transport (`1`/`0`): the Explore/Compare/Discover forms show the "ways to get there" picker and
+     * Results render the "How to get there" section. Absent/0 on older backends — the app then shows neither, and the
+     * flights-only flow is unchanged.
+     */
+    @SerialName("multimodal_transport") val multimodalTransport: LenientInt = null,
+    /** A SerpAPI key is configured so live transit lookups can run (informational; live vs estimate comes from each option's `basis`). */
+    @SerialName("live_transit") val liveTransit: LenientBoolean = false,
 )
 
 /** `auth` of `GET /api/config`. [signupMode] is `open` | `invite`. */

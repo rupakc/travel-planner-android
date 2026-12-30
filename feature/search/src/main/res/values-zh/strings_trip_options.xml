@@ -19,4 +19,10 @@
     <string name="search_carbon_explainer_low">优先选择火车和直飞航班、低排放住宿、步行和公共交通，以及更轻松的行程。</string>
     <string name="search_carbon_explainer_balanced">在航班、住宿、出行方式和行程中，将排放与价格和时间一并权衡。</string>
     <string name="search_carbon_explainer_flexible">航班、住宿、出行方式和行程以便利为先；仍会显示排放量。</string>
+    <!-- Multi-modal transport picker: ways to get there (web search:transport) -->
+    <string name="search_transport_label">如何到达</string>
+    <string name="search_transport_flight">航班</string>
+    <string name="search_transport_train">火车</string>
+    <string name="search_transport_bus">巴士</string>
+    <string name="search_transport_car">汽车</string>
 </resources>

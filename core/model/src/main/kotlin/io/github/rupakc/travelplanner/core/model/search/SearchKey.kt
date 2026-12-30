@@ -30,6 +30,8 @@ fun TravelSearchRequest.searchKey(): String {
             destinations = destinations?.map { it.norm() }?.takeIf { it.size > 1 },
             destinationNights = destinationNights.takeIf { (destinations?.size ?: 0) > 1 },
             mustInclude = mustInclude?.takeIf { it.isNotEmpty() },
+            // null and empty are the same search as today's default; a set (order-independent).
+            transportModes = transportModes?.normSet()?.takeIf { it.isNotEmpty() },
             departureDate = departureDate.trim(),
             returnDate = returnDate?.trim()?.takeIf(String::isNotEmpty),
         )

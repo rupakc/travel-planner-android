@@ -46,6 +46,12 @@ data class TravelSearchRequest(
     @SerialName("carbon_targets") val carbonTargets: Map<String, Double>? = null,
     /** Trip Optimization suggestions selected for a re-plan (backend keeps at most 12); null = none. */
     val optimizations: List<SelectedOptimization>? = null,
+    /**
+     * Selected ways to get there: any of `flight`, `train`, `bus`, `car`; null/empty = today's behaviour
+     * (flights). Omitted on the wire when null so a default request is byte-identical to before. "mixed" is
+     * never sent — it appears only as a response option mode. See [wantsFlights].
+     */
+    @SerialName("transport_modes") val transportModes: List<String>? = null,
 ) {
     val isMultiCity: Boolean get() = (destinations?.size ?: 0) > 1
 
@@ -58,6 +64,21 @@ data class TravelSearchRequest(
         const val TRIP_ONE_WAY = "one_way"
 
         const val CARBON_APPETITE_DEFAULT = 0.5
+
+        const val MODE_FLIGHT = "flight"
+        const val MODE_TRAIN = "train"
+        const val MODE_BUS = "bus"
+        const val MODE_CAR = "car"
+
+        /** The pickable "ways to get there", in web order. */
+        val TRANSPORT_MODES = listOf(MODE_FLIGHT, MODE_TRAIN, MODE_BUS, MODE_CAR)
+
+        /**
+         * True when flights are part of the trip: no modes chosen (today's default) or `flight` is among them.
+         * Mirrors web `utils/transportModes.js`. The server only produces a transport section when a non-flight
+         * mode is selected, and only suppresses flights when this is false.
+         */
+        fun wantsFlights(modes: List<String>?): Boolean = modes.isNullOrEmpty() || modes.contains(MODE_FLIGHT)
     }
 }
 

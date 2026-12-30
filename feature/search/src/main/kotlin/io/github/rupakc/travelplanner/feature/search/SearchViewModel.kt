@@ -104,6 +104,8 @@ data class SearchUiState(
     val carbonDialEnabled: Boolean = false,
     /** `features.spending_style`: the backend uses the saved spending style as a hint for a search without a budget. */
     val spendingStyleEnabled: Boolean = false,
+    /** `features.multimodal_transport`: show the "ways to get there" picker (else the flights-only form). */
+    val transportModesEnabled: Boolean = false,
 ) {
     val canAddStop: Boolean get() = stops.size < MAX_EXTRA_STOPS
 }
@@ -231,7 +233,12 @@ class SearchViewModel
                 val f = runCatching { journeyFlags.flags() }.getOrNull()
                 if (f != null) {
                     _state.update {
-                        it.copy(tripTypeEnabled = f.tripType, carbonDialEnabled = f.carbonAppetite, spendingStyleEnabled = f.spendingStyle)
+                        it.copy(
+                            tripTypeEnabled = f.tripType,
+                            carbonDialEnabled = f.carbonAppetite,
+                            spendingStyleEnabled = f.spendingStyle,
+                            transportModesEnabled = f.multimodalTransport,
+                        )
                     }
                 }
             }

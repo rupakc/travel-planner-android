@@ -19,4 +19,10 @@
     <string name="search_carbon_explainer_low">ट्रेनों और सीधी उड़ानों, कम उत्सर्जन वाले ठहराव, पैदल और सार्वजनिक परिवहन, और हल्के यात्रा-कार्यक्रम को प्राथमिकता देता है।</string>
     <string name="search_carbon_explainer_balanced">उड़ानों, ठहराव, आवाजाही और यात्रा-कार्यक्रम में उत्सर्जन को कीमत और समय के साथ तौलता है।</string>
     <string name="search_carbon_explainer_flexible">उड़ानों, ठहराव, आवाजाही और यात्रा-कार्यक्रम में सुविधा को पहले रखता है; उत्सर्जन फिर भी दिखाया जाता है।</string>
+    <!-- Multi-modal transport picker: ways to get there (web search:transport) -->
+    <string name="search_transport_label">कैसे पहुँचें</string>
+    <string name="search_transport_flight">उड़ानें</string>
+    <string name="search_transport_train">ट्रेनें</string>
+    <string name="search_transport_bus">बसें</string>
+    <string name="search_transport_car">कार</string>
 </resources>

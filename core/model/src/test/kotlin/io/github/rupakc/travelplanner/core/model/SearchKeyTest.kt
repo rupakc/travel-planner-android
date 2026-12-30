@@ -35,4 +35,15 @@ class SearchKeyTest {
         assertEquals(base.searchKey(), base.copy(destinations = listOf("Tokyo"), destinationNights = listOf(7)).searchKey())
         assertNotEquals(base.searchKey(), base.copy(destinations = listOf("Kyoto", "Tokyo")).searchKey())
     }
+
+    @Test
+    fun `transport_modes null or empty equals absence, and the set is order-independent`() {
+        assertEquals(base.searchKey(), base.copy(transportModes = null).searchKey())
+        assertEquals(base.searchKey(), base.copy(transportModes = emptyList()).searchKey())
+        assertEquals(
+            base.copy(transportModes = listOf("train", "bus")).searchKey(),
+            base.copy(transportModes = listOf("bus", "train", "train")).searchKey(),
+        )
+        assertNotEquals(base.searchKey(), base.copy(transportModes = listOf("train")).searchKey())
+    }
 }

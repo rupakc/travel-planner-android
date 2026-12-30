@@ -19,4 +19,10 @@
     <string name="search_carbon_explainer_low">Prioriza trenes y vuelos directos, alojamientos con menos emisiones, caminar y transporte público, y un itinerario más ligero.</string>
     <string name="search_carbon_explainer_balanced">Pondera las emisiones junto al precio y el tiempo en vuelos, alojamientos, desplazamientos y el itinerario.</string>
     <string name="search_carbon_explainer_flexible">Prioriza la comodidad en vuelos, alojamientos, desplazamientos y el itinerario; las emisiones se siguen mostrando.</string>
+    <!-- Multi-modal transport picker: ways to get there (web search:transport) -->
+    <string name="search_transport_label">Cómo llegar</string>
+    <string name="search_transport_flight">Vuelos</string>
+    <string name="search_transport_train">Trenes</string>
+    <string name="search_transport_bus">Autobuses</string>
+    <string name="search_transport_car">Coche</string>
 </resources>

@@ -52,6 +52,16 @@ class JourneyFlagsTest {
     }
 
     @Test
+    fun `multimodal transport needs features multimodal_transport of at least 1`() {
+        val on = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"multimodal_transport":1}}""")
+        assertTrue(JourneyFlags(on).multimodalTransport)
+        val off = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"multimodal_transport":0}}""")
+        assertFalse(JourneyFlags(off).multimodalTransport)
+        val absent = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true}}""")
+        assertFalse(JourneyFlags(absent).multimodalTransport)
+    }
+
+    @Test
     fun `sharing needs features sharing of at least 1`() {
         val on = TravelJson.decodeFromString(ClientConfigDto.serializer(), """{"features":{"accounts":true,"sharing":1}}""")
         assertTrue(JourneyFlags(on).sharing)

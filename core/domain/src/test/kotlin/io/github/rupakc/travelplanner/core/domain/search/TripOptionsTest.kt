@@ -52,6 +52,16 @@ class TripOptionsTest {
     }
 
     @Test
+    fun `the request carries transport modes only when some are picked`() {
+        assertNull(buildSearchRequest(filled, emptyList(), Locale.US).transportModes)
+        assertNull(buildSearchRequest(filled.copy(transportModes = emptyList()), emptyList(), Locale.US).transportModes)
+        assertEquals(
+            listOf("train", "bus"),
+            buildSearchRequest(filled.copy(transportModes = listOf("train", "bus")), emptyList(), Locale.US).transportModes,
+        )
+    }
+
+    @Test
     fun `a round trip without a return date is an issue, one way is not`() {
         assertEquals(listOf(SearchFormIssue.RETURN_REQUIRED), validateSearchForm(filled.copy(returnDate = ""), emptyList(), today, Locale.US))
         assertTrue(validateSearchForm(filled.copy(returnDate = "", tripType = TravelSearchRequest.TRIP_ONE_WAY), emptyList(), today, Locale.US).isEmpty())
