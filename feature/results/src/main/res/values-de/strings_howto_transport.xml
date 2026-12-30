@@ -15,7 +15,8 @@
     <string name="howto_f_transfers">Umstiege</string>
     <string name="howto_f_carbon">CO₂</string>
     <string name="howto_t_operators">Betreiber</string>
-    <string name="howto_t_stations">Nächste Stationen</string>
+    <string name="howto_t_departure">Abfahrtsstationen</string>
+    <string name="howto_t_arrival">Ankunftsstationen</string>
     <string name="howto_per_person">pro Person</string>
     <string name="howto_per_party">für die Gruppe</string>
     <string name="howto_mode_train">Zug</string>

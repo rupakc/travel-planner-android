@@ -109,6 +109,9 @@ class TransportSectionTest {
         compose.onNodeWithText("Mode").assertExists()
         compose.onNodeWithText("Duration").assertExists()
         compose.onNodeWithText("Operators").assertExists()
+        // Nearest stations are grouped by side (departure vs arrival), not a flat list.
+        compose.onNodeWithText("Departure stations").assertExists()
+        compose.onNodeWithText("Arrival stations").assertExists()
         // A real booking_url → the source link reads "View route".
         compose.onNodeWithText("View route").assertExists()
     }

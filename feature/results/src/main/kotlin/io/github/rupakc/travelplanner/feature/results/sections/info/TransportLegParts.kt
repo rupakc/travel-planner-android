@@ -135,14 +135,10 @@ private fun TransportOptionCard(option: TransportJourneyOption, leg: TransportLe
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ViewDetailsButton(title, "transport_details", onClick = { detail = detailContent })
-                AddToPlanButton(selected, title, { actions.onToggle(planItem) })
-            }
+            LinkAndAddRow(
+                link = { ViewDetailsButton(title, "transport_details", onClick = { detail = detailContent }) },
+                add = { AddToPlanButton(selected, title, { actions.onToggle(planItem) }) },
+            )
         }
     }
     detail?.let {
@@ -180,9 +176,17 @@ internal fun journeyDetail(option: TransportJourneyOption, leg: TransportLeg): D
     val route = listOfNotNull(leg.from?.takeIf { it.isNotBlank() }, leg.to?.takeIf { it.isNotBlank() }).joinToString(" → ")
     val title = option.summary?.takeIf { it.isNotBlank() } ?: route.ifEmpty { option.mode.orEmpty() }
     val realUrl = safeWebUri(option.bookingUrl)
+    val modeNames =
+        mapOf(
+            "train" to stringResource(R.string.howto_mode_train),
+            "bus" to stringResource(R.string.howto_mode_bus),
+            "car" to stringResource(R.string.howto_mode_car),
+            "mixed" to stringResource(R.string.howto_mode_mixed),
+        )
     return DetailContent(
         title = title,
-        subtitle = route.ifBlank { null },
+        // Avoid a duplicated header line when the summary is blank and the title already is the route.
+        subtitle = route.takeIf { it.isNotBlank() && it != title },
         accent = TravelTheme.sectionAccents[SectionId.TRANSPORT].bar,
         rows =
             listOf(
@@ -196,7 +200,10 @@ internal fun journeyDetail(option: TransportJourneyOption, leg: TransportLeg): D
                     ),
                 ),
                 DetailRow.Chips(stringResource(R.string.howto_t_operators), option.operators.filter { it.isNotBlank() }),
-                DetailRow.Bullets(stringResource(R.string.howto_t_stations), stationLines(leg)),
+                // Nearest stations grouped by side (departure near leg.from, arrival near leg.to), mode-labelled when the
+                // leg has more than one access-point mode. Empty sides self-suppress (BulletsRow drops blank lists).
+                DetailRow.Bullets(stringResource(R.string.howto_t_departure), stationSide(leg, modeNames, departure = true)),
+                DetailRow.Bullets(stringResource(R.string.howto_t_arrival), stationSide(leg, modeNames, departure = false)),
             ),
         bookingUrl = transportRouteUrl(option, leg),
         bookingLabel = if (realUrl != null) stringResource(R.string.howto_view_route) else stringResource(R.string.howto_find_online),
@@ -239,11 +246,19 @@ private fun priceLabel(price: TransportPrice?): String? {
     return listOfNotNull(figure, basis, per).joinToString(" · ")
 }
 
-/** Distinct nearest-station names across every access-point mode (web shows the first of each). */
-private fun stationLines(leg: TransportLeg): List<String> =
-    leg.accessPoints.values.flatMap { it.from + it.to }
-        .mapNotNull { s -> s.name?.takeIf { it.isNotBlank() } }
-        .distinct()
+/**
+ * Distinct station names on one side of the leg — [departure] = near `leg.from` (`access_points[mode].from`), else near
+ * `leg.to`. Each name is prefixed with its localized mode ([modeNames]) only when the leg has more than one access-point
+ * mode, so a single-mode leg stays clean. Pure (labels are resolved by the caller).
+ */
+private fun stationSide(leg: TransportLeg, modeNames: Map<String, String>, departure: Boolean): List<String> {
+    val multiMode = leg.accessPoints.size > 1
+    return leg.accessPoints.flatMap { (mode, ends) ->
+        (if (departure) ends.from else ends.to)
+            .mapNotNull { it.name?.takeIf { n -> n.isNotBlank() } }
+            .map { name -> if (multiMode) "${modeNames[mode] ?: mode}: $name" else name }
+    }.distinct()
+}
 
 /**
  * The source link for a journey option: the real [TransportJourneyOption.bookingUrl] when it is an http(s) link, else

@@ -16,7 +16,8 @@
     <string name="howto_f_transfers">Transfers</string>
     <string name="howto_f_carbon">Carbon</string>
     <string name="howto_t_operators">Operators</string>
-    <string name="howto_t_stations">Nearest stations</string>
+    <string name="howto_t_departure">Departure stations</string>
+    <string name="howto_t_arrival">Arrival stations</string>
     <string name="howto_per_person">per person</string>
     <string name="howto_per_party">for the group</string>
     <string name="howto_mode_train">Train</string>
