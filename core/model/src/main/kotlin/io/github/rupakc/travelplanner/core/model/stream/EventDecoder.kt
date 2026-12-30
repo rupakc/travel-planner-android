@@ -90,7 +90,9 @@ object EventDecoder {
      */
     fun decodeImport(obj: JsonObject, json: Json = TravelJson): ImportStreamEvent =
         when (obj.string("type")) {
-            "stage" -> ImportStreamEvent.Stage(obj.string("stage").orEmpty())
+            "stage" -> {
+                ImportStreamEvent.Stage(obj.string("stage").orEmpty())
+            }
 
             "preview" -> {
                 val data = obj["data"] as? JsonObject ?: EmptyJsonObject
@@ -99,11 +101,17 @@ object EventDecoder {
                 )
             }
 
-            "done" -> ImportStreamEvent.Done
+            "done" -> {
+                ImportStreamEvent.Done
+            }
 
-            "error" -> ImportStreamEvent.Error(obj.string("error"), obj.string("error_code"))
+            "error" -> {
+                ImportStreamEvent.Error(obj.string("error"), obj.string("error_code"))
+            }
 
-            else -> ImportStreamEvent.Unknown(obj.string("type"), obj)
+            else -> {
+                ImportStreamEvent.Unknown(obj.string("type"), obj)
+            }
         }
 
     fun decodeChat(payload: String, json: Json = TravelJson): ChatEvent? = parseObject(payload, json)?.let { decodeChat(it, json) }
