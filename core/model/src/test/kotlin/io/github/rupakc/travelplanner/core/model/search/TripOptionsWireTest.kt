@@ -30,6 +30,14 @@ class TripOptionsWireTest {
         assertFalse("carbon_target_kg" in json)
         assertFalse("carbon_targets" in json)
         assertFalse("optimizations" in json)
+        assertFalse("transport_modes" in json)
+    }
+
+    @Test
+    fun `transport_modes is sent as a snake_case array only when set`() {
+        assertFalse("transport_modes" in encode(base.copy(transportModes = null)))
+        val json = encode(base.copy(transportModes = listOf("train", "bus")))
+        assertEquals(listOf("train", "bus"), json.getValue("transport_modes").jsonArray.map { it.jsonPrimitive.content })
     }
 
     @Test

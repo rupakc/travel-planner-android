@@ -83,6 +83,12 @@ data class JourneyFlags(
      * Null when absent (older backend, or not published) ⇒ nothing is auto-unticked, preserving today's behaviour.
      */
     val importLowConfidenceThreshold: Double? = null,
+    /**
+     * Multi-modal transport (`features.multimodal_transport >= 1`): gates the "ways to get there" picker on the
+     * Explore/Compare/Discover forms. Off keeps the flights-only forms; the Results "How to get there" section shows
+     * whenever the stream sends it, which an off/older backend never does.
+     */
+    val multimodalTransport: Boolean = false,
 ) {
     companion object {
         /** Everything off (config not loaded, or an older backend). */
@@ -119,6 +125,7 @@ data class JourneyFlags(
                 importStream = f.importStream,
                 importVideo = f.importVideo,
                 importLowConfidenceThreshold = f.importLowConfidenceThreshold,
+                multimodalTransport = (f.multimodalTransport ?: 0) >= 1,
             )
         }
     }

@@ -21,6 +21,8 @@ data class DiscoveryRequest(
     val children: Int = 0,
     val seniors: Int = 0,
     val infants: Int = 0,
+    /** Selected ways to get there (any of flight/train/bus/car); null/empty = flights. Omitted on the wire when null. */
+    @SerialName("transport_modes") val transportModes: List<String>? = null,
 )
 
 /** `POST /api/discover` response (keys from `.agents/discovery.md` + `discovery_agent.py`). */
