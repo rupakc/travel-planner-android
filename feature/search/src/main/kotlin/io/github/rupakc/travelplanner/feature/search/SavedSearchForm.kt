@@ -42,6 +42,7 @@ internal data class SavedSearchForm(
     // draft restores as one way instead of a round trip with an empty, now-required return.
     val tripType: String? = null,
     val carbonAppetite: Double = TravelSearchRequest.CARBON_APPETITE_DEFAULT,
+    val transportModes: List<String> = emptyList(),
 ) {
     val form: SearchForm
         get() =
@@ -63,6 +64,7 @@ internal data class SavedSearchForm(
                 importSource = importSource,
                 tripType = tripTypeForSaved(tripType, returnDate),
                 carbonAppetite = normalizeCarbonAppetite(carbonAppetite),
+                transportModes = transportModes,
             )
     val stops: List<ExtraStop> get() = stopCities.mapIndexed { i, city -> ExtraStop(city, stopNights.getOrElse(i) { "" }) }
     val mode: SearchMode get() = SearchMode.entries.firstOrNull { it.name == modeName } ?: SearchMode.KNOWN
@@ -95,6 +97,7 @@ internal data class SavedSearchForm(
                 modeName = mode.name,
                 tripType = form.tripType,
                 carbonAppetite = form.carbonAppetite,
+                transportModes = form.transportModes,
             )
 
         fun decode(json: String): SavedSearchForm? = runCatching { TravelJson.decodeFromString(serializer(), json) }.getOrNull()

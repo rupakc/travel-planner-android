@@ -60,6 +60,12 @@ data class SearchForm(
     val tripType: String = TravelSearchRequest.TRIP_ROUND,
     /** "Carbon footprint" dial 0..1 (0 = minimise emissions, 1 = flexible). */
     val carbonAppetite: Double = TravelSearchRequest.CARBON_APPETITE_DEFAULT,
+    /**
+     * Selected ways to get there (any of flight/train/bus/car); empty = today's flights-only behaviour. The picker
+     * that writes this is shown only when `features.multimodal_transport` is on, so an off/older backend never gets
+     * modes (mirrors web SearchPage).
+     */
+    val transportModes: List<String> = emptyList(),
 ) {
     /** True when the user picked "One way" (no return flight; the second date is when the trip ends). */
     val isOneWay: Boolean get() = tripType == TravelSearchRequest.TRIP_ONE_WAY
@@ -180,6 +186,8 @@ fun buildSearchRequest(form: SearchForm, stops: List<ExtraStop>, locale: Locale)
         importSource = form.importSource,
         tripType = effectiveTripType(form),
         carbonAppetite = normalizeCarbonAppetite(form.carbonAppetite),
+        // Send only when some mode was picked; empty = today's flights-only default (and keeps the search cache key).
+        transportModes = form.transportModes.takeIf { it.isNotEmpty() },
     )
 }
 

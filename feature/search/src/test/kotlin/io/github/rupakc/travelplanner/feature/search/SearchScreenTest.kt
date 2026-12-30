@@ -256,6 +256,22 @@ class SearchScreenTest {
     }
 
     @Test
+    fun `the transport picker shows when enabled and a chip emits the picked mode`() {
+        show(SearchUiState(today = TestToday, transportModesEnabled = true))
+        compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_transport_picker"))
+        compose.onNodeWithText("Ways to get there").assertIsDisplayed()
+        compose.onNodeWithText("Trains").performClick()
+        val update = events.last() as SearchFormEvent.UpdateForm
+        assertEquals(listOf("train"), update.form.transportModes)
+    }
+
+    @Test
+    fun `the transport picker is hidden when the feature is off`() {
+        show(SearchUiState(today = TestToday, transportModesEnabled = false))
+        compose.onNodeWithTag("search_transport_picker").assertDoesNotExist()
+    }
+
+    @Test
     fun `the budget field says what the budget covers`() {
         show(SearchUiState(today = TestToday))
         compose.onNodeWithTag("search_list").performScrollToNode(hasTestTag("search_budget_help"))

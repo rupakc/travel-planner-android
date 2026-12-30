@@ -19,4 +19,10 @@
     <string name="search_carbon_explainer_low">Bevorzugt Züge und Direktflüge, emissionsärmere Unterkünfte, Fußwege und ÖPNV sowie einen entspannteren Reiseplan.</string>
     <string name="search_carbon_explainer_balanced">Wägt Emissionen gegen Preis und Zeit ab – bei Flügen, Unterkünften, Fortbewegung und dem Reiseplan.</string>
     <string name="search_carbon_explainer_flexible">Stellt Komfort bei Flügen, Unterkünften, Fortbewegung und dem Reiseplan an erste Stelle; Emissionen werden weiterhin angezeigt.</string>
+    <!-- Multi-modal transport picker: ways to get there (web search:transport) -->
+    <string name="search_transport_label">Anreise</string>
+    <string name="search_transport_flight">Flüge</string>
+    <string name="search_transport_train">Züge</string>
+    <string name="search_transport_bus">Busse</string>
+    <string name="search_transport_car">Auto</string>
 </resources>

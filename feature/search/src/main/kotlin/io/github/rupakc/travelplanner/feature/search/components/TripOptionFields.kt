@@ -4,6 +4,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -26,6 +28,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import io.github.rupakc.travelplanner.core.designsystem.component.TpChip
 import io.github.rupakc.travelplanner.core.designsystem.component.TpSlider
 import io.github.rupakc.travelplanner.core.designsystem.component.emojiFreeLabel
 import io.github.rupakc.travelplanner.core.designsystem.component.tpSelectable
@@ -34,6 +37,7 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.domain.search.CarbonAppetiteBand
 import io.github.rupakc.travelplanner.core.domain.search.carbonAppetiteBand
 import io.github.rupakc.travelplanner.core.domain.search.normalizeTripType
+import io.github.rupakc.travelplanner.core.domain.search.toggle
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.feature.search.R
 
@@ -90,6 +94,37 @@ internal fun TripTypeSelector(value: String, onChange: (String) -> Unit, modifie
                     style = TravelTheme.typography.labelLarge,
                     color = if (selected) TravelTheme.colors.onSurface else TravelTheme.colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+/** The pickable transport mode → its chip label. */
+private fun transportModeLabelRes(mode: String): Int =
+    when (mode) {
+        TravelSearchRequest.MODE_FLIGHT -> R.string.search_transport_flight
+        TravelSearchRequest.MODE_TRAIN -> R.string.search_transport_train
+        TravelSearchRequest.MODE_BUS -> R.string.search_transport_bus
+        else -> R.string.search_transport_car
+    }
+
+/**
+ * Web `TransportModePicker`: the "ways to get there" chips (flight/train/bus/car, no default). Multi-select; an empty
+ * selection is today's flights-only search. The caller shows this only when `features.multimodal_transport` is on.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TransportModePicker(selected: List<String>, onChange: (List<String>) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.testTag("search_transport_picker"), verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+        FieldGroupLabel(stringResource(R.string.search_transport_label))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+            TravelSearchRequest.TRANSPORT_MODES.forEach { mode ->
+                TpChip(
+                    label = stringResource(transportModeLabelRes(mode)),
+                    selected = mode in selected,
+                    onClick = { onChange(selected.toggle(mode)) },
+                    tid = "search.transport_$mode",
                 )
             }
         }

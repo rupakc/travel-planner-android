@@ -62,6 +62,7 @@ import io.github.rupakc.travelplanner.feature.search.components.SearchDimens
 import io.github.rupakc.travelplanner.feature.search.components.SearchLookups
 import io.github.rupakc.travelplanner.feature.search.components.SerendipityDial
 import io.github.rupakc.travelplanner.feature.search.components.TagInputField
+import io.github.rupakc.travelplanner.feature.search.components.TransportModePicker
 import io.github.rupakc.travelplanner.feature.search.components.TravellersField
 import io.github.rupakc.travelplanner.feature.search.components.TripDatesField
 import io.github.rupakc.travelplanner.feature.search.components.TripTypeSelector
@@ -138,6 +139,9 @@ internal fun KnownSearchForm(state: SearchUiState, lookups: SearchLookups, onEve
                 onChange = { update(form.copy(existingVisas = it)) },
             )
             InterestChips(stringResource(R.string.search_interests), form.interests, { update(form.copy(interests = it)) })
+            if (state.transportModesEnabled) {
+                TransportModePicker(form.transportModes, { update(form.copy(transportModes = it)) })
+            }
             SerendipityDial(form.serendipity, { update(form.copy(serendipity = it)) })
             if (state.carbonDialEnabled) CarbonAppetiteDial(form.carbonAppetite, { update(form.copy(carbonAppetite = it)) })
             PaceSelector(form.pace, { update(form.copy(pace = it)) })
