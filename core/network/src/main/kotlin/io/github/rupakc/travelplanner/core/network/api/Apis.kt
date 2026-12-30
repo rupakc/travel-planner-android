@@ -240,6 +240,9 @@ interface ReferenceApi {
     suspend fun airports(
         @Query("q") query: String,
         @Query("limit") limit: Int = 10,
+        // "places" additionally surfaces selectable city/town rows (kind="city"); omitted = airport rows only,
+        // identical to older backends (which ignore the unknown param).
+        @Query("include") include: String? = null,
     ): List<Airport>
 
     /**
