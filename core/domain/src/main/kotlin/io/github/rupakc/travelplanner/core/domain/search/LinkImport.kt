@@ -223,6 +223,8 @@ private val IMPORT_ACTIONS: Map<String, List<ImportAction>> =
         "video_unsupported" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
         "video_live" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
         "video_private" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
+        // A dropped / interrupted stream: offer a retry, or switch to pasted text (web `ACTIONS.interrupted`).
+        "interrupted" to listOf(ImportAction.RETRY, ImportAction.TEXT),
         // Too many requests (HTTP 429): the friendly "wait a moment" copy, with a retry (web `err.rateLimited`).
         "rate_limited" to listOf(ImportAction.RETRY),
         "network" to listOf(ImportAction.RETRY),
