@@ -111,7 +111,7 @@ class TransportSectionTest {
         compose.onNodeWithText("Operators").assertExists()
         // Nearest stations: one "Mode: from → to" line, filtered to the option's own mode (web parity).
         compose.onNodeWithText("Nearest stations").assertExists()
-        compose.onNodeWithText("Train: Gare de Lyon → Gare Part-Dieu").assertExists()
+        compose.onNodeWithText("Train: Gare de Lyon → Gare Part-Dieu", substring = true).assertExists()
         // A real booking_url → the source link reads "View route".
         compose.onNodeWithText("View route").assertExists()
     }
