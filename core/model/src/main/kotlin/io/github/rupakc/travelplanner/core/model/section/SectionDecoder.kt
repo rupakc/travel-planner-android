@@ -13,6 +13,7 @@ object SectionDecoder {
         val serializer: KSerializer<out SectionData> =
             when (id) {
                 SectionId.FLIGHTS -> FlightsData.serializer()
+                SectionId.TRANSPORT -> TransportData.serializer()
                 SectionId.WEATHER -> WeatherData.serializer()
                 SectionId.HOTELS -> HotelsData.serializer()
                 SectionId.ACTIVITIES -> ActivitiesData.serializer()

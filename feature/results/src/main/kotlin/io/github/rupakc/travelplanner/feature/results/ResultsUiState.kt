@@ -44,6 +44,8 @@ data class ResultsUiState(
     val canRunSavedSearch: Boolean = false,
     val sections: List<SectionUi> = emptyList(),
     val readyCount: Int = 0,
+    /** Core sections expected for this search (the progress denominator): [SectionId.CORE] size, minus Flights on a ground-only search. */
+    val totalSections: Int = SectionId.CORE.size,
     val confidence: ConfidenceData? = null,
     val pricingAdvisor: PricingAdvisorData? = null,
     val query: String = "",

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "How to get there" card (web results:howToGetThere). Hand-authored (pin predates the feature);
+         distinct howto_ prefix because transport_* belongs to the getting-around section. -->
+    <string name="howto_estimated">Estimado</string>
+    <string name="howto_live">En vivo</string>
+    <string name="howto_direct">Directo</string>
+    <string name="howto_transfers">transbordos</string>
+    <string name="howto_carbon_unit">kg CO₂e</string>
+    <string name="howto_nearest_station">Estación más cercana</string>
+</resources>

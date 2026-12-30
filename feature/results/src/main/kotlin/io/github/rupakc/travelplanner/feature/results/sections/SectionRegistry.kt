@@ -43,6 +43,7 @@ import io.github.rupakc.travelplanner.core.model.section.ShoppingData
 import io.github.rupakc.travelplanner.core.model.section.SimData
 import io.github.rupakc.travelplanner.core.model.section.StressTestData
 import io.github.rupakc.travelplanner.core.model.section.TipsData
+import io.github.rupakc.travelplanner.core.model.section.TransportData
 import io.github.rupakc.travelplanner.core.model.section.VisaData
 import io.github.rupakc.travelplanner.core.model.section.WalkingToursData
 import io.github.rupakc.travelplanner.core.model.section.WeatherData
@@ -193,6 +194,7 @@ private fun LoadingSkeleton(section: ResultsSection) {
 private fun loadingMessages(section: ResultsSection): List<Int> =
     when (section) {
         ResultsSection.Flights -> listOf(R.string.results_loading_flights_1, R.string.results_loading_flights_2, R.string.results_loading_flights_3)
+        ResultsSection.Transport -> listOf(CoreUiR.string.section_transport)
         ResultsSection.Weather -> listOf(R.string.results_loading_weather)
         ResultsSection.Hotels -> listOf(R.string.results_loading_hotels_1, R.string.results_loading_hotels_2)
         ResultsSection.Activities -> listOf(R.string.results_loading_activities)
@@ -219,6 +221,7 @@ private fun loadingMessages(section: ResultsSection): List<Int> =
 internal fun SectionContent(section: ResultsSection, data: SectionData, actions: SectionActions, modifier: Modifier = Modifier) {
     when (section) {
         ResultsSection.Flights -> (data as? FlightsData)?.let { FlightsSectionContent(it, actions, modifier) }
+        ResultsSection.Transport -> (data as? TransportData)?.let { TransportSectionContent(it, modifier) }
         ResultsSection.Weather -> (data as? WeatherData)?.let { WeatherSectionContent(it, actions, modifier) }
         ResultsSection.Hotels -> (data as? HotelsData)?.let { HotelsSectionContent(it, actions, modifier) }
         ResultsSection.Activities -> (data as? ActivitiesData)?.let { ActivitiesSectionContent(it, actions, modifier) }
