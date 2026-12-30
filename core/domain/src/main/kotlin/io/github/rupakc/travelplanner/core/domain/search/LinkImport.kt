@@ -41,6 +41,72 @@ object ImportLimits {
     const val DEFAULT_DEPARTURE_DAYS = 30L
 }
 
+/** A video platform the import flow recognises (web `detectVideoPlatform`). */
+enum class VideoPlatform(val wire: String) {
+    YOUTUBE("youtube"),
+    TIKTOK("tiktok"),
+    INSTAGRAM("instagram"),
+}
+
+/**
+ * Platforms we cannot watch: only their caption is read, so the panel is honest up front and offers "Add a screenshot".
+ * (Owner decision: honest fallback only — no scraping/paid provider for TikTok/Instagram.) Mirrors the web set.
+ */
+val VIDEO_CAPTION_FALLBACK: Set<VideoPlatform> = setOf(VideoPlatform.TIKTOK, VideoPlatform.INSTAGRAM)
+
+/** A video URL the client recognised, with its [platform] and [kind] (`video` | `shorts` | `reel`). */
+data class DetectedVideo(val platform: VideoPlatform, val kind: String)
+
+/**
+ * Confidence below which an imported place starts unticked ("unsure") in the review. The shared default the backend
+ * publishes via `features.import_low_confidence_threshold`; kept here so Android and web use the same value. The
+ * flag's *presence* (not this constant) is what turns auto-untick on — absent ⇒ no untick (web `previewToDraft`).
+ */
+const val IMPORT_LOW_CONFIDENCE: Double = 0.35
+
+private val YOUTUBE_SHORTS = Regex("""youtube\.com/shorts/""", RegexOption.IGNORE_CASE)
+private val YOUTUBE_HOST = Regex("""(^|\.)(youtube\.com|youtu\.be)$""", RegexOption.IGNORE_CASE)
+private val TIKTOK_HOST = Regex("""(^|\.)tiktok\.com$""", RegexOption.IGNORE_CASE)
+private val INSTAGRAM_HOST = Regex("""(^|\.)instagram\.com$""", RegexOption.IGNORE_CASE)
+private val INSTAGRAM_REEL = Regex("""instagram\.com/(reel|reels)/""", RegexOption.IGNORE_CASE)
+
+/**
+ * Port of web `detectVideoPlatform`: which video platform (and clip kind) a URL points at, or null when it is not a
+ * recognised video link. Pure and host-based so a lookalike in a path (e.g. a blog linking to youtube.com) does not
+ * fool it; the authoritative platform/kind still comes from the backend's `source.video`, this only drives up-front copy.
+ */
+fun detectVideoPlatform(raw: String?): DetectedVideo? {
+    val url = (raw ?: "").trim().ifEmpty { return null }
+    val withScheme = if (HAS_SCHEME.containsMatchIn(url)) url else "https://$url"
+    val host = runCatching { java.net.URI(withScheme).host }.getOrNull()?.lowercase() ?: return null
+    return when {
+        YOUTUBE_HOST.containsMatchIn(host) -> DetectedVideo(VideoPlatform.YOUTUBE, if (YOUTUBE_SHORTS.containsMatchIn(withScheme)) "shorts" else "video")
+        TIKTOK_HOST.containsMatchIn(host) -> DetectedVideo(VideoPlatform.TIKTOK, "video")
+        INSTAGRAM_HOST.containsMatchIn(host) -> DetectedVideo(VideoPlatform.INSTAGRAM, if (INSTAGRAM_REEL.containsMatchIn(withScheme)) "reel" else "video")
+        else -> null
+    }
+}
+
+/** `m:ss` form of a timestamp in seconds (web `formatTimestamp`). */
+fun formatTimestamp(seconds: Int): String {
+    val s = seconds.coerceAtLeast(0)
+    return "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
+}
+
+/**
+ * Port of web `videoTimestampLink`: a deep link into the video at [seconds]. YouTube supports a start offset
+ * (`&t=<s>s` / `?t=<s>s`); every other platform ignores it, so we return the base [url] unchanged. Only http(s) URLs
+ * are linkified (never-invent-data / safe-link rule); anything else returns null.
+ */
+fun videoTimestampUrl(url: String?, seconds: Int?): String? {
+    val base = url?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) } ?: return null
+    if (seconds == null || seconds <= 0) return base
+    val platform = detectVideoPlatform(base)?.platform
+    if (platform != VideoPlatform.YOUTUBE) return base
+    val sep = if (base.contains('?')) '&' else '?'
+    return "$base${sep}t=${seconds}s"
+}
+
 /** What the traveller typed (web `detectImportInput`). */
 sealed interface ImportInput {
     data object Empty : ImportInput
@@ -63,6 +129,37 @@ fun detectImportInput(raw: String?): ImportInput {
     }
     return ImportInput.Text
 }
+
+/**
+ * A progress stage of the import stream (frozen contract `stage` values). [WORKING] is the fallback for an unknown
+ * stage from a newer backend, so the client shows a generic "Working…" rather than crashing (parity with web).
+ * The caption-only path never reports [WATCHING].
+ */
+enum class ImportStage { READING, WATCHING, UNDERSTANDING, FINDING, MAPPING, WORKING }
+
+/** Maps a wire `stage` string to [ImportStage]; anything unrecognised is [ImportStage.WORKING] (tolerated). */
+fun importStage(wire: String?): ImportStage =
+    when (wire?.trim()?.lowercase()) {
+        "reading" -> ImportStage.READING
+        "watching" -> ImportStage.WATCHING
+        "understanding" -> ImportStage.UNDERSTANDING
+        "finding" -> ImportStage.FINDING
+        "mapping" -> ImportStage.MAPPING
+        else -> ImportStage.WORKING
+    }
+
+/**
+ * A 0..1 progress fraction for [stage], for a determinate progress bar. The caption path skips `watching`, so
+ * `understanding` shares `watching`'s position; [ImportStage.WORKING] is indeterminate (null).
+ */
+fun importStageProgress(stage: ImportStage): Float? =
+    when (stage) {
+        ImportStage.READING -> 0.15f
+        ImportStage.WATCHING, ImportStage.UNDERSTANDING -> 0.45f
+        ImportStage.FINDING -> 0.7f
+        ImportStage.MAPPING -> 0.9f
+        ImportStage.WORKING -> null
+    }
 
 /** What the import error card offers next (web `ACTIONS`). */
 enum class ImportAction { TEXT, IMAGES, RETRY }
@@ -87,6 +184,11 @@ private val IMPORT_ACTIONS: Map<String, List<ImportAction>> =
         "unreachable" to listOf(ImportAction.RETRY, ImportAction.TEXT),
         "http_error" to listOf(ImportAction.RETRY, ImportAction.TEXT),
         "extract_failed" to listOf(ImportAction.RETRY),
+        // Video-import codes (frozen stream contract). We can't watch the video, so offer the honest fallbacks:
+        // paste the caption/description as text, or add a screenshot.
+        "video_unsupported" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
+        "video_live" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
+        "video_private" to listOf(ImportAction.TEXT, ImportAction.IMAGES),
         "network" to listOf(ImportAction.RETRY),
         "unknown" to listOf(ImportAction.RETRY),
     )
@@ -123,6 +225,17 @@ fun importErrorView(error: AppError): ImportErrorView {
             ImportErrorView("unknown", null, IMPORT_ACTIONS.getValue("unknown"))
         }
     }
+}
+
+/**
+ * [ImportErrorView] for a stream `error` frame, whose [code] is one of the same backend `_fail(...)` codes (so the
+ * existing error cards are reused). [message] is the backend text, shown as-is; blank becomes null so the UI uses its
+ * own copy for [code]. Keeping this on the same [IMPORT_ACTIONS] map guarantees the stream and non-stream paths offer
+ * the same next steps.
+ */
+fun importStreamErrorView(code: String?, message: String?): ImportErrorView {
+    val resolved = code?.takeIf { it.isNotBlank() } ?: "unknown"
+    return ImportErrorView(resolved, message?.takeIf(String::isNotBlank), IMPORT_ACTIONS[resolved].orEmpty())
 }
 
 /** Why a picked file can't be used (web `checkImageFile`). */
@@ -169,12 +282,18 @@ data class ImportDraft(val places: List<DraftPlace>, val unresolved: List<DraftP
     val includedStops: List<DraftStop> get() = stops.filter { it.included }
 }
 
-/** Port of web `previewToDraft`: places start ticked except stays and anything past the 25th; unresolved ones have no stop. */
-fun previewToDraft(preview: ImportPreview): ImportDraft {
+/**
+ * Port of web `previewToDraft`: places start ticked except stays and anything past the 25th; unresolved ones have no
+ * stop. When [lowConfidenceThreshold] is non-null (the backend published `import_low_confidence_threshold`), a place
+ * whose `confidence` is below it starts **unticked** ("unsure") — it is kept, not dropped — and does not use up the
+ * first-25 budget. Null (older backend / flag absent) ⇒ nothing is auto-unticked, preserving today's behaviour.
+ */
+fun previewToDraft(preview: ImportPreview, lowConfidenceThreshold: Double? = null): ImportDraft {
     var ticked = 0
     val places =
         preview.places.map { p ->
-            val selected = p.kind != "stay" && ticked < ImportLimits.MAX_MUST_INCLUDE
+            val unsure = lowConfidenceThreshold != null && p.confidence < lowConfidenceThreshold
+            val selected = p.kind != "stay" && !unsure && ticked < ImportLimits.MAX_MUST_INCLUDE
             if (selected) ticked++
             DraftPlace(p, selected)
         }

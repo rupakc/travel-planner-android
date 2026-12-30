@@ -68,6 +68,21 @@ data class JourneyFlags(
     val spendingStyle: Boolean = false,
     /** Layover Details (`features.layover_details`, `POST /api/layover/details`); off hides the info icon on every layover. */
     val layoverDetails: Boolean = false,
+    /**
+     * "From a link" streaming (`features.import_stream`, `POST /api/import/extract/stream`); off keeps the plain POST
+     * with the faked timer story, so against an older backend the import behaves exactly as before.
+     */
+    val importStream: Boolean = false,
+    /**
+     * The backend can watch a YouTube video (`features.import_video`); ships off. Off ⇒ caption-only: the client is
+     * honest that it read the caption, never claims to have watched. Off on an older backend.
+     */
+    val importVideo: Boolean = false,
+    /**
+     * Confidence below which an imported place starts unticked ("unsure") in the review (`features.import_low_confidence_threshold`).
+     * Null when absent (older backend, or not published) ⇒ nothing is auto-unticked, preserving today's behaviour.
+     */
+    val importLowConfidenceThreshold: Double? = null,
 ) {
     companion object {
         /** Everything off (config not loaded, or an older backend). */
@@ -101,6 +116,9 @@ data class JourneyFlags(
                 planNamer = f.planNamer == true,
                 spendingStyle = f.spendingStyle == true,
                 layoverDetails = f.layoverDetails == true,
+                importStream = f.importStream,
+                importVideo = f.importVideo,
+                importLowConfidenceThreshold = f.importLowConfidenceThreshold,
             )
         }
     }
