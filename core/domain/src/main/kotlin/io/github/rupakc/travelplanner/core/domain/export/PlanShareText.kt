@@ -110,19 +110,23 @@ object PlanShareText {
         if (itineraryDays.isEmpty()) return
         appendLine()
         appendLine(labels.itinerary)
-        for (day in itineraryDays) {
-            val number = day["day_number"].looseNumber()?.toInt()
-            val heading = listOfNotNull(number?.let(labels.day), day["date"].text(), day["city"].text(), day["theme"].text())
-            appendLine(heading.joinToString(", "))
-            for (slot in day["slots"].objects()) {
-                val key = slot["key"].text()
-                val activity = key?.let { selections.itineraryEdits[it]?.get("activity").text() } ?: slot["activity"].text() ?: continue
-                val range = slot["start_time"].text()?.let { s -> slot["end_time"].text()?.let { "$s–$it" } }
-                val note = key?.let { selections.itineraryNotes[it] }?.takeIf(String::isNotBlank)
-                appendLine("  • " + listOfNotNull(range ?: slot["time_of_day"].text(), activity, slot["location"].text()).joinToString(" · "))
-                note?.let { appendLine("    $it") }
-            }
-        }
+        itineraryDays.forEach { appendDay(it, selections, labels) }
+    }
+
+    private fun StringBuilder.appendDay(day: JsonObject, selections: PlanSelections, labels: PlanTextLabels) {
+        val number = day["day_number"].looseNumber()?.toInt()
+        val heading = listOfNotNull(number?.let(labels.day), day["date"].text(), day["city"].text(), day["theme"].text())
+        appendLine(heading.joinToString(", "))
+        day["slots"].objects().forEach { appendSlot(it, selections) }
+    }
+
+    private fun StringBuilder.appendSlot(slot: JsonObject, selections: PlanSelections) {
+        val key = slot["key"].text()
+        val activity = key?.let { selections.itineraryEdits[it]?.get("activity").text() } ?: slot["activity"].text() ?: return
+        val range = slot["start_time"].text()?.let { s -> slot["end_time"].text()?.let { "$s–$it" } }
+        val note = key?.let { selections.itineraryNotes[it] }?.takeIf(String::isNotBlank)
+        appendLine("  • " + listOfNotNull(range ?: slot["time_of_day"].text(), activity, slot["location"].text()).joinToString(" · "))
+        note?.let { appendLine("    $it") }
     }
 
     /**
