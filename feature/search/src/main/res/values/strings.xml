@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Hero -->
     <string name="search_title">Plan Your Perfect Trip</string>
     <string name="search_message">Flights, hotels, activities, visa, SIM &amp; itinerary — all in one place.</string>
@@ -345,6 +345,56 @@
     <string name="search_import_kind_event">Event</string>
     <string name="search_import_kind_transport">Getting around</string>
     <string name="search_import_kind_area">Neighbourhood</string>
+    <!-- Video import (frozen "From a link" video contract; English matches the web build 1:1) -->
+    <string name="search_import_video_caption_only">We can\'t watch this video, so we\'ll read its caption. Add a screenshot for the best result.</string>
+    <string name="search_import_video_cap">Reading the first 5 minutes…</string>
+    <string name="search_import_video_youtube">We\'ll watch this video. For a long one, we read the first 5 minutes.</string>
+    <string name="search_import_video_youtube_caption">We\'ll read this video\'s captions and description.</string>
+    <string name="search_import_video_privacy">We send the video to Google\'s AI to read it — we don\'t store it.</string>
+    <string name="search_import_video_add_shot">Add a screenshot</string>
+    <string name="search_import_stage_reading">Reading the page</string>
+    <string name="search_import_stage_watching">Watching the video</string>
+    <string name="search_import_stage_understanding">Reading the text</string>
+    <string name="search_import_stage_finding">Finding places</string>
+    <string name="search_import_stage_mapping">Putting them on the map</string>
+    <string name="search_import_stage_working">Working…</string>
+    <string name="search_import_typical_stream">This can take up to a couple of minutes</string>
+    <string name="search_import_platform_youtube">YouTube</string>
+    <string name="search_import_platform_tiktok">TikTok</string>
+    <string name="search_import_platform_instagram">Instagram</string>
+    <string name="search_import_video_meta">%1$s · %2$s</string>
+    <string name="search_import_video_duration">%1$d min</string>
+    <!-- Always 5 minutes in practice; a flat string matches the web copy. PluralsCandidate is a false positive here. -->
+    <string name="search_import_video_clipped" tools:ignore="PluralsCandidate">Read the first %1$d minutes</string>
+    <string name="search_import_video_read_video">Watched the video</string>
+    <string name="search_import_video_read_caption">Read from the caption</string>
+    <string name="search_import_video_read_screenshot">Read from a screenshot</string>
+    <string name="search_import_quote_spoken">spoken</string>
+    <string name="search_import_quote_caption">caption</string>
+    <string name="search_import_watch_at">Watch at %1$s</string>
+    <string name="search_import_watch_at_aria">Watch %1$s at %2$s (opens the video)</string>
+    <string name="search_import_watch">Watch</string>
+    <string name="search_import_watch_aria">Watch %1$s (opens the video)</string>
+    <string name="search_import_low_confidence_hint">Not sure about this one — tick it to include</string>
+    <string name="search_import_unsure_summary">Unsure about %1$d — tap to include</string>
+    <string name="search_import_plan_empty">Tick a place to start</string>
+    <string name="search_import_empty_title">No places this time</string>
+    <string name="search_import_empty_body">We read it, but couldn\'t pick out any specific places to plan around.</string>
+    <string name="search_import_empty_body_video">We watched the video, but couldn\'t pick out any specific places to plan around.</string>
+    <string name="search_import_empty_body_caption">We read the caption, but couldn\'t pick out any specific places to plan around.</string>
+    <string name="search_import_empty_body_screenshot">We read your screenshot, but couldn\'t pick out any specific places to plan around.</string>
+    <string name="search_import_empty_tip_paste">Paste the caption or a list of places as text.</string>
+    <string name="search_import_empty_tip_shot">Add a screenshot of the post.</string>
+    <string name="search_import_empty_tip_manual">Or plan the trip yourself and add places as you go.</string>
+    <string name="search_import_empty_paste">Paste the caption or text</string>
+    <string name="search_import_empty_another">Try another link</string>
+    <string name="search_import_empty_manual">Plan it yourself</string>
+    <string name="search_import_err_video_unsupported">We couldn\'t watch this video. Paste its caption, or add a screenshot.</string>
+    <string name="search_import_err_video_live">We can\'t read a live video. Try again once it has ended, or paste the caption.</string>
+    <string name="search_import_err_video_private">This video is private, so we can\'t read it. Paste its caption, or add a screenshot.</string>
+    <string name="search_import_err_ai_limit">The AI limit for this month has been reached. Please try again later.</string>
+    <string name="search_import_err_interrupted">The connection dropped while reading. Please try again.</string>
+    <string name="search_import_err_rate_limited">You\'ve made a lot of requests. Please wait a moment and try again.</string>
     <string name="search_new_plan_title">Start a new plan?</string>
     <string name="search_new_plan_message">My Plan has picks you haven\'t saved. A new search starts a new plan; save first if you want to keep them.</string>
     <string name="search_new_plan_confirm">Start new plan</string>

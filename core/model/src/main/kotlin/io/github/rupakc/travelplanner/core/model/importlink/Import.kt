@@ -43,6 +43,29 @@ data class ImportPreviewSource(
     @SerialName("site_name") val siteName: String? = null,
     @SerialName("favicon_url") val faviconUrl: String? = null,
     val author: String? = null,
+    /**
+     * Video source details (additive, video-only; `source.video` in the wire contract). Absent on an older backend
+     * and for non-video imports, so the review renders exactly as before when it is null.
+     */
+    val video: ImportVideoSource? = null,
+)
+
+/**
+ * The `source.video` block of an [ImportPreview] (frozen wire contract). All optional/additive: an older backend or a
+ * non-video import leaves it off. [contentRead] says what the backend actually read — `"video"` (watched), `"caption"`
+ * or `"screenshot"` — so the review can be honest about it; [clipped] is true when a long video was read only up to
+ * [clipSeconds].
+ */
+@Serializable
+data class ImportVideoSource(
+    /** `"youtube"` | `"tiktok"` | `"instagram"`. */
+    val platform: String? = null,
+    /** `"video"` | `"shorts"` | `"reel"`. */
+    val kind: String? = null,
+    @SerialName("content_read") val contentRead: String? = null,
+    @SerialName("duration_seconds") val durationSeconds: LenientInt = null,
+    val clipped: Boolean = false,
+    @SerialName("clip_seconds") val clipSeconds: LenientInt = null,
 )
 
 @Serializable
@@ -75,6 +98,12 @@ data class PreviewPlace(
     val quote: String? = null,
     @SerialName("day_hint") val dayHint: LenientInt = null,
     val confidence: Double = 0.7,
+    /**
+     * When this place was mentioned in a video, in **integer seconds** from the start (video imports only; the
+     * backend validator clamps it to `0..clip_seconds`). Null for text/image/caption imports and on an older backend.
+     * Import-preview only — it drives the "Watch at m:ss" affordance and does not persist to the saved trip.
+     */
+    @SerialName("timestamp") val timestampSeconds: LenientInt = null,
 )
 
 @Serializable

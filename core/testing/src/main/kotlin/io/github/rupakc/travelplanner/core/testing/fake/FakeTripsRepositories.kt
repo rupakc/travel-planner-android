@@ -217,7 +217,13 @@ class FakeJourneyFlagsRepository(
     var flags: io.github.rupakc.travelplanner.core.domain.server.JourneyFlags =
         io.github.rupakc.travelplanner.core.domain.server.JourneyFlags(trips = true),
 ) : io.github.rupakc.travelplanner.core.data.repository.JourneyFlagsRepository {
-    override suspend fun flags() = flags
+    /** When > 0, [flags] actually suspends first — so a test can wedge a caller that reads flags before the load resolves. */
+    var flagsDelayMs: Long = 0
+
+    override suspend fun flags(): io.github.rupakc.travelplanner.core.domain.server.JourneyFlags {
+        if (flagsDelayMs > 0) kotlinx.coroutines.delay(flagsDelayMs)
+        return flags
+    }
 }
 
 /** A [io.github.rupakc.travelplanner.core.data.offline.PlanJourney] over fakes; [flags], [packs] and [telemetry] are exposed for assertions. */

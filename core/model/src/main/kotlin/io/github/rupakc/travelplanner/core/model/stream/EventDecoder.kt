@@ -4,6 +4,7 @@ import io.github.rupakc.travelplanner.core.model.chat.ChatItinerary
 import io.github.rupakc.travelplanner.core.model.chat.ChipKind
 import io.github.rupakc.travelplanner.core.model.chat.CopilotChip
 import io.github.rupakc.travelplanner.core.model.chat.TripMapCity
+import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
 import io.github.rupakc.travelplanner.core.model.json.EmptyJsonObject
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.json.lenientDouble
@@ -80,6 +81,38 @@ object EventDecoder {
             }
         }
     }
+
+    fun decodeImport(payload: String, json: Json = TravelJson): ImportStreamEvent? = parseObject(payload, json)?.let { decodeImport(it, json) }
+
+    /**
+     * Decodes one `POST /api/import/extract/stream` frame. Mirrors [decodeSearch]: malformed JSON → `null` (skip the
+     * line), unknown `type` → [ImportStreamEvent.Unknown], unknown `stage` kept verbatim (tolerated by the client).
+     */
+    fun decodeImport(obj: JsonObject, json: Json = TravelJson): ImportStreamEvent =
+        when (obj.string("type")) {
+            "stage" -> {
+                ImportStreamEvent.Stage(obj.string("stage").orEmpty())
+            }
+
+            "preview" -> {
+                val data = obj["data"] as? JsonObject ?: EmptyJsonObject
+                ImportStreamEvent.Preview(
+                    runCatching { json.decodeFromJsonElement(ImportPreview.serializer(), data) }.getOrElse { ImportPreview() },
+                )
+            }
+
+            "done" -> {
+                ImportStreamEvent.Done
+            }
+
+            "error" -> {
+                ImportStreamEvent.Error(obj.string("error"), obj.string("error_code"))
+            }
+
+            else -> {
+                ImportStreamEvent.Unknown(obj.string("type"), obj)
+            }
+        }
 
     fun decodeChat(payload: String, json: Json = TravelJson): ChatEvent? = parseObject(payload, json)?.let { decodeChat(it, json) }
 

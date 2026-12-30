@@ -72,6 +72,7 @@ import io.github.rupakc.travelplanner.core.model.settings.Session
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
 import io.github.rupakc.travelplanner.core.model.settings.TravellerProfile
 import io.github.rupakc.travelplanner.core.model.stream.ChatEvent
+import io.github.rupakc.travelplanner.core.model.stream.ImportStreamEvent
 import io.github.rupakc.travelplanner.core.model.stream.SearchEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -435,6 +436,14 @@ interface DiscoverRepository {
 
 interface ImportRepository {
     suspend fun extract(request: ImportRequest): AppResult<ImportPreview>
+
+    /**
+     * `POST /api/import/extract/stream` (SSE) as typed events: real staged progress (`reading` … `mapping`), the
+     * finished `preview`, then `done`, or a terminal `error` with a stable code. Cold; cancelling the collector
+     * cancels the call. A transport failure or a stream that ends without a terminal frame throws [AppException]
+     * (the caller falls back to [extract]). Used only when `features.import_stream` is on.
+     */
+    fun extractStream(request: ImportRequest): Flow<ImportStreamEvent>
 
     suspend fun resolvePlace(request: ResolvePlaceRequest): AppResult<ResolvedPlace>
 }

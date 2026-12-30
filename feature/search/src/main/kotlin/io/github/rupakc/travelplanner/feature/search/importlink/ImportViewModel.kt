@@ -6,8 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.rupakc.travelplanner.core.common.AppClock
+import io.github.rupakc.travelplanner.core.common.AppError
+import io.github.rupakc.travelplanner.core.common.AppException
 import io.github.rupakc.travelplanner.core.common.AppResult
 import io.github.rupakc.travelplanner.core.data.repository.ImportRepository
+import io.github.rupakc.travelplanner.core.data.repository.JourneyFlagsRepository
+import io.github.rupakc.travelplanner.core.domain.search.DetectedVideo
 import io.github.rupakc.travelplanner.core.domain.search.DraftPlace
 import io.github.rupakc.travelplanner.core.domain.search.DraftStop
 import io.github.rupakc.travelplanner.core.domain.search.ImportAction
@@ -17,22 +21,31 @@ import io.github.rupakc.travelplanner.core.domain.search.ImportInput
 import io.github.rupakc.travelplanner.core.domain.search.ImportLimits
 import io.github.rupakc.travelplanner.core.domain.search.ImportPlanIssue
 import io.github.rupakc.travelplanner.core.domain.search.ImportSearch
+import io.github.rupakc.travelplanner.core.domain.search.ImportStage
 import io.github.rupakc.travelplanner.core.domain.search.SearchForm
 import io.github.rupakc.travelplanner.core.domain.search.applyPreferences
 import io.github.rupakc.travelplanner.core.domain.search.buildImportSearch
 import io.github.rupakc.travelplanner.core.domain.search.defaultImportDates
 import io.github.rupakc.travelplanner.core.domain.search.detectImportInput
+import io.github.rupakc.travelplanner.core.domain.search.detectVideoPlatform
 import io.github.rupakc.travelplanner.core.domain.search.importErrorView
 import io.github.rupakc.travelplanner.core.domain.search.importNights
 import io.github.rupakc.travelplanner.core.domain.search.importPlanIssue
+import io.github.rupakc.travelplanner.core.domain.search.importStage
+import io.github.rupakc.travelplanner.core.domain.search.importStageProgress
+import io.github.rupakc.travelplanner.core.domain.search.importStreamErrorView
 import io.github.rupakc.travelplanner.core.domain.search.previewToDraft
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportRequest
 import io.github.rupakc.travelplanner.core.model.importlink.ResolvePlaceRequest
 import io.github.rupakc.travelplanner.core.model.preferences.Preferences
+import io.github.rupakc.travelplanner.core.model.stream.ImportStreamEvent
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -47,9 +60,20 @@ import kotlinx.coroutines.launch
 /** What the extract call is reading (drives the first progress step and the timing hint). */
 enum class ImportSourceKind { URL, TEXT, IMAGES }
 
-/** The staged progress story while extracting (web: steps at 0 / 2.5 / 7 s, elapsed seconds). */
+/**
+ * The progress story while extracting. On the non-stream path it is the faked three-step timer (web: steps at
+ * 0 / 2.5 / 7 s, elapsed seconds). On the SSE path ([streaming] true) the [stage] and [progress] are real, from the
+ * backend's `stage` frames, and the step dots are not used; the elapsed timer and a visible Cancel remain on both.
+ */
 @Immutable
-data class ImportBusy(val kind: ImportSourceKind, val step: Int = 0, val elapsedSeconds: Int = 0)
+data class ImportBusy(
+    val kind: ImportSourceKind,
+    val step: Int = 0,
+    val elapsedSeconds: Int = 0,
+    val streaming: Boolean = false,
+    val stage: ImportStage? = null,
+    val progress: Float? = null,
+)
 
 /** "Place it" state of one unresolved place. */
 @Immutable
@@ -77,8 +101,25 @@ data class ImportUiState(
     /** The usual trip fields of the review (seeded from the known form). */
     val trip: SearchForm = SearchForm.initial(today),
     val towns: Map<String, TownLookup> = emptyMap(),
+    /** `features.import_stream`: the SSE endpoint exists, so progress is real and the plain POST is only a fallback. */
+    val importStream: Boolean = false,
+    /** `features.import_video`: the backend can watch a YouTube video. Off ⇒ caption-only; the UI is honest about it. */
+    val importVideo: Boolean = false,
+    /** `features.import_low_confidence_threshold`: null (absent) ⇒ nothing auto-unticked. */
+    val lowConfidenceThreshold: Double? = null,
 ) {
     val input: ImportInput get() = detectImportInput(text)
+
+    /** The recognised video platform/kind of the pasted link, or null (drives the up-front honest banner). */
+    val videoInput: DetectedVideo? get() = (input as? ImportInput.Url)?.let { detectVideoPlatform(it.url) }
+
+    /** Low-confidence places the review left unticked ("Unsure about N — tap to include"); 0 when the flag is absent. */
+    val unsureCount: Int
+        get() {
+            val threshold = lowConfidenceThreshold ?: return 0
+            val d = draft ?: return 0
+            return d.places.count { !it.selected && it.place.confidence < threshold }
+        }
     val tooLong: Boolean get() = shots.isEmpty() && text.length > ImportLimits.MAX_TEXT
     val sourceKind: ImportSourceKind?
         get() =
@@ -131,6 +172,12 @@ sealed interface ImportEvent {
 
     data object StartOver : ImportEvent
 
+    /** Empty-state "Paste the caption or text": back to the input, cleared and paste-ready (web `onPasteText`). */
+    data object PasteText : ImportEvent
+
+    /** Empty-state "Plan it yourself": leave the import and switch to the manual search (web `onManual`). */
+    data object PlanManually : ImportEvent
+
     data class TogglePlace(val id: String) : ImportEvent
 
     data class SetPlaceStop(val id: String, val stopName: String?) : ImportEvent
@@ -156,6 +203,9 @@ sealed interface ImportEffect {
 
     /** The reviewed import is ready to run as a normal search. */
     data class PlanReady(val search: ImportSearch) : ImportEffect
+
+    /** Empty-state "Plan it yourself": switch the Search page to the manual (known) mode. */
+    data object PlanManually : ImportEffect
 }
 
 /**
@@ -171,6 +221,7 @@ class ImportViewModel
         private val importRepository: ImportRepository,
         private val screenshotReader: ScreenshotReader,
         private val clock: AppClock,
+        private val journeyFlags: JourneyFlagsRepository,
     ) : ViewModel() {
         private val _state = MutableStateFlow(ImportUiState(today = clock.today()))
         val state: StateFlow<ImportUiState> = _state.asStateFlow()
@@ -181,6 +232,32 @@ class ImportViewModel
         private var failedKind: ImportSourceKind? = null
         private var seeded = false
 
+        /**
+         * The one-shot flag load, cached so [seed] and every [begin] await the SAME suspending call. A bare boolean
+         * guard set true before `flags()` resolved let a fast [seed]/deep-link [begin] (or a very fast manual submit)
+         * read stale all-off flags and run the non-stream / no-untick path even with the flags on; awaiting one shared
+         * [Deferred] closes that race (loaded lazily, not in init, so the scope binds to a ready dispatcher).
+         */
+        private var flagsLoad: Deferred<Unit>? = null
+
+        /**
+         * Kicks off the one-shot flag load if it hasn't started, returning the job to await. Feature-detects
+         * `import_stream` / `import_video` / the confidence threshold once (web parity: flags come from `/api/config` →
+         * `FeaturesDto` → `JourneyFlags`, never `/health`). Against an older backend all are off/absent, so the import
+         * stays caption-only, non-streaming, with no auto-untick. The `async` body up to the assignment runs without
+         * suspending, so on the single-threaded ViewModel dispatcher concurrent callers share one load.
+         */
+        private fun startFlagsLoad(): Deferred<Unit> =
+            flagsLoad ?: viewModelScope.async {
+                val f = runCatching { journeyFlags.flags() }.getOrNull() ?: return@async
+                _state.update {
+                    it.copy(importStream = f.importStream, importVideo = f.importVideo, lowConfidenceThreshold = f.importLowConfidenceThreshold)
+                }
+            }.also { flagsLoad = it }
+
+        /** Awaits the shared one-shot flag load (called from [seed] and before every [begin]). */
+        private suspend fun ensureFlags() = startFlagsLoad().await()
+
         /** The user edited the trip fields: late preferences must not overwrite them. */
         private var tripTouched = false
         private var shotSeq = 0L
@@ -189,11 +266,12 @@ class ImportViewModel
         fun seed(known: SearchForm, importUrl: String?) {
             if (seeded) return
             seeded = true
+            startFlagsLoad()
             _state.update { it.copy(trip = known.copy(mustInclude = null, importSource = null)) }
             val url = importUrl?.trim()?.takeIf { detectImportInput(it) is ImportInput.Url && it.startsWith("http", ignoreCase = true) }
             if (url != null) {
                 _state.update { it.copy(text = url) }
-                start(ImportRequest(url = url), ImportSourceKind.URL)
+                begin(ImportRequest(url = url), ImportSourceKind.URL)
             }
         }
 
@@ -203,7 +281,7 @@ class ImportViewModel
             _state.update { s -> s.copy(trip = applyPreferences(s.trip, prefs)) }
         }
 
-        @Suppress("CyclomaticComplexMethod") // one branch per event
+        @Suppress("CyclomaticComplexMethod", "LongMethod") // a flat dispatcher: one branch per event
         fun onEvent(event: ImportEvent) {
             when (event) {
                 is ImportEvent.TextChanged -> {
@@ -236,6 +314,15 @@ class ImportViewModel
 
                 ImportEvent.StartOver -> {
                     _state.update { it.copy(preview = null, draft = null, towns = emptyMap()) }
+                }
+
+                ImportEvent.PasteText -> {
+                    _state.update { it.copy(preview = null, draft = null, towns = emptyMap(), text = "", shots = emptyList(), error = null) }
+                }
+
+                ImportEvent.PlanManually -> {
+                    _state.update { it.copy(preview = null, draft = null, towns = emptyMap()) }
+                    effects.trySend(ImportEffect.PlanManually)
                 }
 
                 is ImportEvent.TogglePlace -> {
@@ -325,36 +412,115 @@ class ImportViewModel
             val s = _state.value
             if (!s.canSubmit) return
             when (s.sourceKind) {
-                ImportSourceKind.IMAGES -> start(ImportRequest(images = s.shots.map { it.image }), ImportSourceKind.IMAGES)
-                ImportSourceKind.URL -> start(ImportRequest(url = (s.input as ImportInput.Url).url), ImportSourceKind.URL)
-                ImportSourceKind.TEXT -> start(ImportRequest(text = s.text.trim()), ImportSourceKind.TEXT)
+                ImportSourceKind.IMAGES -> begin(ImportRequest(images = s.shots.map { it.image }), ImportSourceKind.IMAGES)
+                ImportSourceKind.URL -> begin(ImportRequest(url = (s.input as ImportInput.Url).url), ImportSourceKind.URL)
+                ImportSourceKind.TEXT -> begin(ImportRequest(text = s.text.trim()), ImportSourceKind.TEXT)
                 null -> Unit
             }
         }
 
-        private fun start(request: ImportRequest, kind: ImportSourceKind) {
+        /**
+         * Runs an extract. Joins the one-shot flag load first, then takes the real staged SSE path when
+         * `import_stream` is on, else the non-stream POST with the faked timer story (web parity). The honest
+         * caption/video copy is driven by the flags and the backend's `source.video`, not by this choice.
+         */
+        private fun begin(request: ImportRequest, kind: ImportSourceKind) {
             extractJob?.cancel()
             _state.update { it.copy(error = null, busy = ImportBusy(kind)) }
-            val ticker = viewModelScope.launch { tick() }
             extractJob =
                 viewModelScope.launch {
-                    val result = importRepository.extract(request)
-                    ticker.cancel()
-                    when (result) {
-                        is AppResult.Success -> {
-                            showPreview(result.value)
-                        }
+                    ensureFlags()
+                    if (_state.value.importStream) runStream(request, kind) else runPlain(request, kind)
+                }
+        }
 
-                        is AppResult.Failure -> {
-                            failedKind = kind
-                            _state.update { it.copy(busy = null, error = importErrorView(result.error)) }
+        /** Non-stream POST (today's behaviour): the faked three-step timer, then the preview or an error card. */
+        private suspend fun runPlain(request: ImportRequest, kind: ImportSourceKind) {
+            val ticker = viewModelScope.launch { tick() }
+            try {
+                when (val result = importRepository.extract(request)) {
+                    is AppResult.Success -> {
+                        showPreview(result.value)
+                    }
+
+                    is AppResult.Failure -> {
+                        failedKind = kind
+                        _state.update { it.copy(busy = null, error = importErrorView(result.error)) }
+                    }
+                }
+            } finally {
+                ticker.cancel()
+            }
+        }
+
+        /**
+         * SSE path: real staged progress ([ImportStreamEvent.Stage] → [ImportBusy.stage]/[ImportBusy.progress]), the
+         * `preview`, then `done`; a terminal `error` frame shows the matching card. A dropped / errored / 429 stream
+         * shows its OWN error card (never a silent fall back to the plain POST, which would freeze the progress and
+         * hide the failure): the failure maps exactly like web `streamImport` — [AppError.Interrupted] → `interrupted`,
+         * [AppError.RateLimited] → `rate_limited` (with its message), [AppError.Network] → `network`, else `unknown`.
+         * [runPlain] is kept ONLY for the `!importStream` path.
+         */
+        private suspend fun runStream(request: ImportRequest, kind: ImportSourceKind) {
+            _state.update { s ->
+                s.copy(busy = s.busy?.copy(streaming = true, stage = ImportStage.READING, progress = importStageProgress(ImportStage.READING)))
+            }
+            val ticker = viewModelScope.launch { streamTick() }
+            var shown = false
+            var errorFrame: ImportStreamEvent.Error? = null
+            val outcome =
+                runCatching {
+                    importRepository.extractStream(request).collect { event ->
+                        when (event) {
+                            is ImportStreamEvent.Stage -> {
+                                val stage = importStage(event.stage)
+                                _state.update { s -> s.copy(busy = s.busy?.copy(stage = stage, progress = importStageProgress(stage))) }
+                            }
+
+                            is ImportStreamEvent.Preview -> {
+                                shown = true
+                                showPreview(event.data)
+                            }
+
+                            is ImportStreamEvent.Error -> {
+                                errorFrame = event
+                            }
+
+                            ImportStreamEvent.Done, is ImportStreamEvent.Unknown -> {
+                                Unit
+                            }
                         }
                     }
                 }
-            extractJob?.invokeOnCompletion { ticker.cancel() }
+            ticker.cancel()
+            // Never swallow cancellation (user cancel / scope teardown): let it propagate.
+            outcome.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            when {
+                shown -> {
+                    Unit
+                }
+
+                errorFrame != null -> {
+                    failedKind = kind
+                    _state.update { it.copy(busy = null, error = importStreamErrorView(errorFrame?.errorCode, errorFrame?.error)) }
+                }
+
+                // Dropped / errored / 429 stream: its own honest error card (web `streamImport`), never a silent POST fallback.
+                else -> {
+                    failedKind = kind
+                    val view =
+                        when (val error = (outcome.exceptionOrNull() as? AppException)?.error) {
+                            is AppError.Interrupted -> importStreamErrorView("interrupted", null)
+                            is AppError.RateLimited -> importStreamErrorView("rate_limited", error.message)
+                            is AppError.Network -> importStreamErrorView("network", null)
+                            else -> importStreamErrorView("unknown", null)
+                        }
+                    _state.update { it.copy(busy = null, error = view) }
+                }
+            }
         }
 
-        /** The story: step 2 at 2.5 s, step 3 at 7 s; the elapsed seconds tick once a second. */
+        /** The faked story: step 2 at 2.5 s, step 3 at 7 s; the elapsed seconds tick once a second. */
         private suspend fun tick() {
             var elapsedMs = 0L
             while (viewModelScope.isActive) {
@@ -362,6 +528,16 @@ class ImportViewModel
                 elapsedMs += TICK_MS
                 val step = STEP_AT_MS.count { elapsedMs >= it } - 1
                 _state.update { s -> s.copy(busy = s.busy?.copy(step = step, elapsedSeconds = (elapsedMs / MS_PER_SECOND).toInt())) }
+            }
+        }
+
+        /** The SSE path's elapsed-seconds timer (stages drive the label; this only advances the "N s" readout). */
+        private suspend fun streamTick() {
+            var elapsedMs = 0L
+            while (viewModelScope.isActive) {
+                delay(MS_PER_SECOND)
+                elapsedMs += MS_PER_SECOND
+                _state.update { s -> s.copy(busy = s.busy?.copy(elapsedSeconds = (elapsedMs / MS_PER_SECOND).toInt())) }
             }
         }
 
@@ -373,7 +549,7 @@ class ImportViewModel
                     today = today,
                     busy = null,
                     preview = preview,
-                    draft = previewToDraft(preview),
+                    draft = previewToDraft(preview, s.lowConfidenceThreshold),
                     trip = s.trip.copy(departureDate = departure),
                     towns = emptyMap(),
                 )

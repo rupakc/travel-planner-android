@@ -88,11 +88,16 @@ class LinkImportTest {
     }
 
     @Test
-    fun `shows the rate-limit detail as-is`() {
+    fun `shows the rate-limit detail as-is with a retry, falls back to app copy without detail`() {
         val v = importErrorView(AppError.RateLimited("Too many requests — please wait 30 seconds and try again.", 30))
         assertEquals("rate_limited", v.code)
         assertEquals("Too many requests — please wait 30 seconds and try again.", v.message)
-        assertEquals(emptyList<ImportAction>(), v.actions)
+        assertEquals(listOf(ImportAction.RETRY), v.actions)
+        // A 429 with no backend text: code stays rate_limited (UI uses its own friendly copy), still offering retry.
+        val bare = importErrorView(AppError.RateLimited(null, null))
+        assertEquals("rate_limited", bare.code)
+        assertNull(bare.message)
+        assertEquals(listOf(ImportAction.RETRY), bare.actions)
     }
 
     @Test
@@ -218,5 +223,72 @@ class LinkImportTest {
         val none = draft.copy(places = draft.places.map { it.copy(selected = false) })
         assertEquals(ImportPlanIssue.NO_PLACES, importPlanIssue(form, buildImportSearch(form, preview, none), none, today))
         assertEquals(ImportPlanIssue.DEPARTURE_IN_PAST, importPlanIssue(form, built, draft, LocalDate.parse("2026-12-05")))
+    }
+
+    @Test
+    fun `detects the video platform and clip kind by host`() {
+        assertEquals(DetectedVideo(VideoPlatform.YOUTUBE, "video"), detectVideoPlatform("https://www.youtube.com/watch?v=abc"))
+        assertEquals(DetectedVideo(VideoPlatform.YOUTUBE, "video"), detectVideoPlatform("youtu.be/abc"))
+        assertEquals(DetectedVideo(VideoPlatform.YOUTUBE, "shorts"), detectVideoPlatform("https://youtube.com/shorts/xyz"))
+        assertEquals(DetectedVideo(VideoPlatform.TIKTOK, "video"), detectVideoPlatform("https://www.tiktok.com/@u/video/123"))
+        assertEquals(DetectedVideo(VideoPlatform.INSTAGRAM, "reel"), detectVideoPlatform("https://instagram.com/reel/123"))
+        assertNull(detectVideoPlatform("https://a-blog.example/post-about-youtube.com"))
+        assertNull(detectVideoPlatform("not a url"))
+        assertEquals(setOf(VideoPlatform.TIKTOK, VideoPlatform.INSTAGRAM), VIDEO_CAPTION_FALLBACK)
+    }
+
+    @Test
+    fun `timestamp links add a start offset only for youtube`() {
+        assertEquals("1:24", formatTimestamp(84))
+        assertEquals("0:05", formatTimestamp(5))
+        assertEquals("https://youtu.be/abc?t=84s", videoTimestampUrl("https://youtu.be/abc", 84))
+        assertEquals("https://www.youtube.com/watch?v=abc&t=84s", videoTimestampUrl("https://www.youtube.com/watch?v=abc", 84))
+        assertEquals("https://www.tiktok.com/@u/video/1", videoTimestampUrl("https://www.tiktok.com/@u/video/1", 84))
+        assertEquals("https://youtu.be/abc", videoTimestampUrl("https://youtu.be/abc", null))
+        assertNull(videoTimestampUrl("javascript:alert(1)", 10))
+    }
+
+    @Test
+    fun `watch link seeks only for a standard youtube url with a positive timestamp`() {
+        // Standard YouTube watch / youtu.be + positive timestamp: a real seek ("Watch at m:ss").
+        assertEquals(VideoWatchLink.Seek("https://youtu.be/abc?t=84s", 84), videoWatchLink("https://youtu.be/abc", 84))
+        assertEquals(
+            VideoWatchLink.Seek("https://www.youtube.com/watch?v=abc&t=84s", 84),
+            videoWatchLink("https://www.youtube.com/watch?v=abc", 84),
+        )
+        // No seek → plain "Watch": a Short, TikTok/Instagram, a missing or zero timestamp.
+        assertEquals(VideoWatchLink.Plain("https://www.youtube.com/shorts/abc"), videoWatchLink("https://www.youtube.com/shorts/abc", 84))
+        assertEquals(VideoWatchLink.Plain("https://www.tiktok.com/@u/video/1"), videoWatchLink("https://www.tiktok.com/@u/video/1", 84))
+        assertEquals(VideoWatchLink.Plain("https://youtu.be/abc"), videoWatchLink("https://youtu.be/abc", 0))
+        assertEquals(VideoWatchLink.Plain("https://youtu.be/abc"), videoWatchLink("https://youtu.be/abc", null))
+        // No http(s) video URL to open at all.
+        assertNull(videoWatchLink(null, 84))
+        assertNull(videoWatchLink("javascript:alert(1)", 84))
+    }
+
+    @Test
+    fun `low-confidence places start unticked only when the threshold is present`() {
+        val places =
+            listOf(
+                PreviewPlace("a", "Sure Spot", "sight", "Lisbon", destination = "Lisbon, Portugal", confidence = 0.9),
+                PreviewPlace("b", "Unsure Spot", "sight", "Lisbon", destination = "Lisbon, Portugal", confidence = 0.2),
+            )
+        val p = preview.copy(places = places)
+        // Absent threshold (older backend): nothing auto-unticked.
+        assertEquals(listOf(true, true), previewToDraft(p).places.map { it.selected })
+        // Present threshold: the low-confidence place starts unticked but is kept.
+        val draft = previewToDraft(p, IMPORT_LOW_CONFIDENCE)
+        assertEquals(listOf(true, false), draft.places.map { it.selected })
+        assertEquals(2, draft.places.size)
+    }
+
+    @Test
+    fun `stream errors reuse the import action cards, unknown stage tolerated`() {
+        assertEquals(listOf(ImportAction.TEXT, ImportAction.IMAGES), importStreamErrorView("video_unsupported", "No video").actions)
+        assertEquals("No video", importStreamErrorView("video_unsupported", "No video").message)
+        assertEquals(listOf(ImportAction.RETRY), importStreamErrorView(null, null).actions)
+        assertEquals(ImportStage.WATCHING, importStage("watching"))
+        assertEquals(ImportStage.WORKING, importStage("brewing"))
+        assertNull(importStageProgress(ImportStage.WORKING))
     }
 }
