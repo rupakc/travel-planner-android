@@ -10,8 +10,10 @@ import io.github.rupakc.travelplanner.core.data.place.PlaceNameLookup
 import io.github.rupakc.travelplanner.core.data.repository.CompareRepository
 import io.github.rupakc.travelplanner.core.domain.search.CompareErrorReason
 import io.github.rupakc.travelplanner.core.domain.search.CompareRow
+import io.github.rupakc.travelplanner.core.domain.search.IMPORT_LOW_CONFIDENCE
 import io.github.rupakc.travelplanner.core.domain.search.ImportAction
 import io.github.rupakc.travelplanner.core.domain.search.SearchForm
+import io.github.rupakc.travelplanner.core.domain.server.JourneyFlags
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreviewSource
 import io.github.rupakc.travelplanner.core.model.importlink.PreviewDestination
@@ -24,9 +26,11 @@ import io.github.rupakc.travelplanner.core.model.search.CompareSummary
 import io.github.rupakc.travelplanner.core.model.search.DiscoveredDestination
 import io.github.rupakc.travelplanner.core.model.search.DiscoveryResponse
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
+import io.github.rupakc.travelplanner.core.model.stream.ImportStreamEvent
 import io.github.rupakc.travelplanner.core.testing.MainDispatcherRule
 import io.github.rupakc.travelplanner.core.testing.fake.FakeDiscoverRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeImportRepository
+import io.github.rupakc.travelplanner.core.testing.fake.FakeJourneyFlagsRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakePreferencesRepository
 import io.github.rupakc.travelplanner.core.testing.fake.FakeSearchRepository
 import io.github.rupakc.travelplanner.feature.search.compare.CompareColumn
@@ -221,7 +225,8 @@ class ImportViewModelTest {
     @get:Rule val main = MainDispatcherRule(StandardTestDispatcher())
 
     private val repo = FakeImportRepository()
-    private val vm = ImportViewModel(repo, FakeScreenshotReader(), FixedClock)
+    private val flags = FakeJourneyFlagsRepository()
+    private val vm = ImportViewModel(repo, FakeScreenshotReader(), FixedClock, flags)
     private val known = SearchForm.initial(TestToday).copy(origin = "LHR", nationality = "British", interests = listOf("history"))
 
     private val preview =
@@ -260,7 +265,7 @@ class ImportViewModelTest {
                         return AppResult.Success(preview)
                     }
                 }
-            val vm = ImportViewModel(slow, FakeScreenshotReader(), FixedClock)
+            val vm = ImportViewModel(slow, FakeScreenshotReader(), FixedClock, flags)
             vm.onEvent(ImportEvent.TextChanged("Belém Tower and LX Factory"))
             vm.onEvent(ImportEvent.Submit)
             assertEquals(ImportSourceKind.TEXT, vm.state.value.busy?.kind)
@@ -354,5 +359,64 @@ class ImportViewModelTest {
             runCurrent()
             assertTrue(vm.state.value.draft!!.unresolved.isEmpty())
             assertEquals("Mystery Bar", vm.state.value.draft!!.places.last().place.name)
+        }
+
+    @Test
+    fun `stream path yields a preview and auto-unticks low-confidence places`() =
+        runTest(main.testDispatcher) {
+            flags.flags = JourneyFlags(trips = true, importStream = true, importVideo = true, importLowConfidenceThreshold = IMPORT_LOW_CONFIDENCE)
+            val streamed =
+                preview.copy(
+                    source = ImportPreviewSource(kind = "url", url = "https://youtu.be/abc"),
+                    places =
+                        listOf(
+                            PreviewPlace("p1", "Time Out Market", "food", "Lisbon", destination = "Lisbon, Portugal", confidence = 0.9),
+                            PreviewPlace("p3", "Half-heard spot", "sight", "Lisbon", destination = "Lisbon, Portugal", confidence = 0.2, timestampSeconds = 84),
+                        ),
+                    unresolved = emptyList(),
+                )
+            repo.streamEvents =
+                listOf(
+                    ImportStreamEvent.Stage("reading"),
+                    ImportStreamEvent.Stage("watching"),
+                    ImportStreamEvent.Preview(streamed),
+                    ImportStreamEvent.Done,
+                )
+            vm.onEvent(ImportEvent.TextChanged("https://youtu.be/abc"))
+            vm.onEvent(ImportEvent.Submit)
+            runCurrent()
+            val s = vm.state.value
+            assertEquals(1, repo.streamRequests.size)
+            assertNull(s.busy)
+            assertNotNull(s.draft)
+            assertEquals(listOf(true, false), s.draft!!.places.map { it.selected })
+            assertEquals(1, s.unsureCount)
+        }
+
+    @Test
+    fun `stream error frame reuses the import error card`() =
+        runTest(main.testDispatcher) {
+            flags.flags = JourneyFlags(trips = true, importStream = true)
+            repo.streamEvents = listOf(ImportStreamEvent.Stage("reading"), ImportStreamEvent.Error("Private video", "video_private"))
+            vm.onEvent(ImportEvent.TextChanged("https://youtu.be/abc"))
+            vm.onEvent(ImportEvent.Submit)
+            runCurrent()
+            assertEquals("video_private", vm.state.value.error?.code)
+            assertEquals(listOf(ImportAction.TEXT, ImportAction.IMAGES), vm.state.value.error?.actions)
+            assertNull(vm.state.value.preview)
+        }
+
+    @Test
+    fun `a dropped stream falls back to the caption extract`() =
+        runTest(main.testDispatcher) {
+            flags.flags = JourneyFlags(trips = true, importStream = true)
+            repo.streamFailure = AppError.Interrupted()
+            repo.extractResult = AppResult.Success(preview)
+            vm.onEvent(ImportEvent.TextChanged("https://youtu.be/abc"))
+            vm.onEvent(ImportEvent.Submit)
+            runCurrent()
+            assertEquals(1, repo.streamRequests.size)
+            assertNotNull(vm.state.value.preview)
+            assertNull(vm.state.value.busy)
         }
 }

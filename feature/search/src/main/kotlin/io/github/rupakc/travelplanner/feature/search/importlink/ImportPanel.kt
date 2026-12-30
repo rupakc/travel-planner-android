@@ -1,5 +1,6 @@
 package io.github.rupakc.travelplanner.feature.search.importlink
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,6 +54,9 @@ import io.github.rupakc.travelplanner.core.domain.search.ImportAction
 import io.github.rupakc.travelplanner.core.domain.search.ImportErrorView
 import io.github.rupakc.travelplanner.core.domain.search.ImportInput
 import io.github.rupakc.travelplanner.core.domain.search.ImportLimits
+import io.github.rupakc.travelplanner.core.domain.search.ImportStage
+import io.github.rupakc.travelplanner.core.domain.search.VIDEO_CAPTION_FALLBACK
+import io.github.rupakc.travelplanner.core.domain.search.VideoPlatform
 import io.github.rupakc.travelplanner.feature.search.R
 import io.github.rupakc.travelplanner.feature.search.components.SearchDimens
 import java.text.NumberFormat
@@ -72,7 +77,13 @@ internal fun ImportPanel(state: ImportUiState, onEvent: (ImportEvent) -> Unit, o
             Text(stringResource(R.string.search_import_sub), style = TravelTheme.typography.bodyMedium, color = TravelTheme.colors.onSurfaceVariant)
         }
         val busy = state.busy
-        if (busy != null) ImportProgress(busy, { onEvent(ImportEvent.Cancel) }) else ImportInputCard(state, onEvent, onPickImages)
+        // We only watch a YouTube video when the backend can (import_video); then the progress shows the 5-minute cap.
+        val videoCap = state.videoInput?.platform == VideoPlatform.YOUTUBE && state.importVideo
+        if (busy != null) {
+            ImportProgress(busy, videoCap, { onEvent(ImportEvent.Cancel) })
+        } else {
+            ImportInputCard(state, onEvent, onPickImages)
+        }
     }
 }
 
@@ -94,6 +105,7 @@ private fun ImportInputCard(state: ImportUiState, onEvent: (ImportEvent) -> Unit
                 supportingText = { InputHint(state) },
                 tid = "search.search_import_input_label",
             )
+            VideoHint(state, onPickImages)
             ScreenshotRow(
                 shots = state.shots,
                 problems = state.shotProblems,
@@ -130,6 +142,55 @@ private fun ImportInputCard(state: ImportUiState, onEvent: (ImportEvent) -> Unit
                 modifier = Modifier.fillMaxWidth().testTag("import_submit"),
                 tid = "search.import_panel_tp_button",
             )
+        }
+    }
+}
+
+/**
+ * Honest, up-front copy for a video link (web parity): TikTok/Instagram and YouTube-when-we-can't-watch show the
+ * "we'll read the caption — add a screenshot" banner with the screenshot action; a watchable YouTube video shows the
+ * 5-minute disclosure and the transparency line. Nothing for a non-video link.
+ */
+@Composable
+private fun VideoHint(state: ImportUiState, onPickImages: () -> Unit) {
+    val video = state.videoInput ?: return
+    val captionFallback = video.platform in VIDEO_CAPTION_FALLBACK
+    Surface(
+        shape = TravelShape.ItemCard,
+        color = TravelTheme.colors.surfaceVariant,
+        contentColor = TravelTheme.colors.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().testTag("import_video_hint"),
+    ) {
+        Column(
+            Modifier.padding(TravelTheme.spacing.md).semantics { liveRegion = LiveRegionMode.Polite },
+            verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+        ) {
+            when {
+                // TikTok / Instagram: we never watch — honest caption banner + screenshot CTA.
+                captionFallback -> {
+                    Text(stringResource(R.string.search_import_video_caption_only), style = TravelTheme.typography.bodyMedium)
+                    if (state.shots.size < ImportLimits.MAX_IMAGES) {
+                        TpButton(
+                            stringResource(R.string.search_import_video_add_shot),
+                            onPickImages,
+                            variant = TpButtonVariant.Secondary,
+                            modifier = Modifier.testTag("import_video_add_shot"),
+                            tid = "search.search_import_video_add_shot",
+                        )
+                    }
+                }
+
+                // YouTube and the backend can watch it: say so, with the transparency line.
+                state.importVideo -> {
+                    Text(stringResource(R.string.search_import_video_youtube), style = TravelTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.search_import_video_privacy), style = TravelTheme.typography.bodySmall)
+                }
+
+                // YouTube but video reading is off: honest that we read the captions/description only.
+                else -> {
+                    Text(stringResource(R.string.search_import_video_youtube_caption), style = TravelTheme.typography.bodyMedium)
+                }
+            }
         }
     }
 }
@@ -235,6 +296,12 @@ internal fun ErrorCard(error: ImportErrorView, onAction: (ImportAction) -> Unit)
             when (error.code) {
                 "network" -> R.string.search_import_network
                 "too_large" -> R.string.search_import_too_large
+                "video_unsupported" -> R.string.search_import_err_video_unsupported
+                "video_live" -> R.string.search_import_err_video_live
+                "video_private" -> R.string.search_import_err_video_private
+                "ai_limit" -> R.string.search_import_err_ai_limit
+                "interrupted" -> R.string.search_import_err_interrupted
+                "rate_limited" -> R.string.search_import_err_rate_limited
                 else -> R.string.search_import_unknown
             },
             stringResource(io.github.rupakc.travelplanner.core.ui.R.string.brand_name),
@@ -281,9 +348,73 @@ internal fun ErrorCard(error: ImportErrorView, onAction: (ImportAction) -> Unit)
     }
 }
 
+@StringRes
+private fun stageLabelRes(stage: ImportStage?): Int =
+    when (stage) {
+        ImportStage.READING -> R.string.search_import_stage_reading
+        ImportStage.WATCHING -> R.string.search_import_stage_watching
+        ImportStage.UNDERSTANDING -> R.string.search_import_stage_understanding
+        ImportStage.FINDING -> R.string.search_import_stage_finding
+        ImportStage.MAPPING -> R.string.search_import_stage_mapping
+        else -> R.string.search_import_stage_working
+    }
+
+/**
+ * Real staged progress on the SSE path: the backend's current [ImportBusy.stage] as the live title, a determinate (or
+ * indeterminate) bar, the elapsed timer and an always-visible Cancel. Honest — `watching` only shows when the backend
+ * actually watched the video.
+ */
+@Composable
+private fun StreamProgress(busy: ImportBusy, videoCap: Boolean, onCancel: () -> Unit) {
+    val title = stringResource(stageLabelRes(busy.stage))
+    TpCard(modifier = Modifier.fillMaxWidth().testTag("import_progress"), size = TpCardSize.Large) {
+        Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.md)) {
+            Text(title, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = TravelTheme.typography.titleMedium)
+            val progress = busy.progress
+            if (progress != null) {
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            } else {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            // Watching a YouTube video: honest that only the first 5 minutes are read.
+            if (videoCap) {
+                Text(
+                    stringResource(R.string.search_import_video_cap),
+                    style = TravelTheme.typography.bodySmall,
+                    color = TravelTheme.colors.onSurfaceVariant,
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // A link/video stream can take minutes; pasted text and screenshots are fast (web per-kind copy).
+                val typical =
+                    stringResource(
+                        if (busy.kind == ImportSourceKind.URL) R.string.search_import_typical_stream else R.string.search_import_typical_short,
+                    )
+                Text(
+                    if (busy.elapsedSeconds > 0) stringResource(R.string.search_import_elapsed, typical, busy.elapsedSeconds) else typical,
+                    style = TravelTheme.typography.bodySmall,
+                    color = TravelTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                TpButton(
+                    stringResource(R.string.search_import_cancel),
+                    onCancel,
+                    variant = TpButtonVariant.Text,
+                    modifier = Modifier.testTag("import_cancel"),
+                    tid = "search.search_import_cancel",
+                )
+            }
+        }
+    }
+}
+
 /** The staged story: three steps (done / active / waiting), live announcement of the current step, timing and Cancel. */
 @Composable
-private fun ImportProgress(busy: ImportBusy, onCancel: () -> Unit) {
+private fun ImportProgress(busy: ImportBusy, videoCap: Boolean, onCancel: () -> Unit) {
+    if (busy.streaming) {
+        StreamProgress(busy, videoCap, onCancel)
+        return
+    }
     val steps =
         listOf(
             stringResource(

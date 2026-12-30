@@ -66,8 +66,13 @@ import io.github.rupakc.travelplanner.core.domain.search.DraftStop
 import io.github.rupakc.travelplanner.core.domain.search.INTEREST_IDS
 import io.github.rupakc.travelplanner.core.domain.search.ImportLimits
 import io.github.rupakc.travelplanner.core.domain.search.ImportPlanIssue
+import io.github.rupakc.travelplanner.core.domain.search.VideoPlatform
+import io.github.rupakc.travelplanner.core.domain.search.VideoWatchLink
+import io.github.rupakc.travelplanner.core.domain.search.formatTimestamp
 import io.github.rupakc.travelplanner.core.domain.search.shortCity
+import io.github.rupakc.travelplanner.core.domain.search.videoWatchLink
 import io.github.rupakc.travelplanner.core.model.importlink.ImportPreview
+import io.github.rupakc.travelplanner.core.model.importlink.ImportVideoSource
 import io.github.rupakc.travelplanner.core.ui.rememberLinkOpener
 import io.github.rupakc.travelplanner.feature.search.R
 import io.github.rupakc.travelplanner.feature.search.components.AirportField
@@ -80,6 +85,9 @@ import io.github.rupakc.travelplanner.feature.search.components.formatDisplayDat
 import io.github.rupakc.travelplanner.feature.search.components.interestLabelRes
 import java.text.NumberFormat
 
+private const val SECONDS_PER_MINUTE = 60
+private const val DEFAULT_CLIP_SECONDS = 300
+
 /**
  * Web ImportPreview without the map (no map SDK): what was found, the route with nights per stop,
  * places by stop (tick, move between stops), unplaced places (place by town or add to a stop),
@@ -89,13 +97,28 @@ import java.text.NumberFormat
 internal fun ImportReview(state: ImportUiState, lookups: SearchLookups, onEvent: (ImportEvent) -> Unit, modifier: Modifier = Modifier) {
     val preview = state.preview ?: return
     val draft = state.draft ?: return
+    val videoUrl = preview.source.url?.takeIf { preview.source.video != null }
+    val quoteLabelRes =
+        preview.source.video?.let {
+            if (it.contentRead ==
+                "video"
+            ) {
+                R.string.search_import_quote_spoken
+            } else {
+                R.string.search_import_quote_caption
+            }
+        }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.lg)) {
         FoundHeader(preview, draft.places.size + draft.unresolved.size)
+        if (draft.places.isEmpty() && draft.unresolved.isEmpty()) {
+            EmptyResult(contentRead = preview.source.video?.contentRead, onEvent = onEvent)
+            return@Column
+        }
         RouteStops(state, onEvent)
         val numbers = draft.places.mapIndexed { i, p -> p.id to i + 1 }.toMap()
         draft.includedStops.forEach { stop ->
             val rows = draft.places.filter { it.place.destination == stop.name }
-            if (rows.isNotEmpty()) StopPlaces(stop, rows, numbers, draft.includedStops, onEvent)
+            if (rows.isNotEmpty()) StopPlaces(stop, rows, numbers, draft.includedStops, videoUrl, quoteLabelRes, state.lowConfidenceThreshold, onEvent)
         }
         if (draft.unresolved.isNotEmpty()) UnresolvedPlaces(state, draft.unresolved, draft.includedStops, onEvent)
         preview.warnings.filterNot { it.startsWith("We couldn't place") }.forEach { warning ->
@@ -151,6 +174,104 @@ private fun FoundHeader(preview: ImportPreview, placeCount: Int) {
                     openLink(link)
                 }, variant = TpButtonVariant.Text, tid = "search.search_import_open_source")
             }
+        }
+        source.video?.let { VideoSourceNote(it) }
+    }
+}
+
+/** Honest "how we read this video" line: platform + duration, and whether it was watched (clipped or not), captioned or from a screenshot. */
+@Composable
+private fun VideoSourceNote(video: ImportVideoSource) {
+    val platform =
+        when (video.platform) {
+            VideoPlatform.TIKTOK.wire -> stringResource(R.string.search_import_platform_tiktok)
+            VideoPlatform.INSTAGRAM.wire -> stringResource(R.string.search_import_platform_instagram)
+            else -> stringResource(R.string.search_import_platform_youtube)
+        }
+    val meta =
+        video.durationSeconds?.let {
+            stringResource(
+                R.string.search_import_video_meta,
+                platform,
+                stringResource(
+                    R.string.search_import_video_duration,
+                    (it + SECONDS_PER_MINUTE / 2) / SECONDS_PER_MINUTE,
+                ),
+            )
+        }
+            ?: platform
+    val how =
+        when (video.contentRead) {
+            "video" -> {
+                if (video.clipped) {
+                    stringResource(R.string.search_import_video_clipped, (video.clipSeconds ?: DEFAULT_CLIP_SECONDS) / SECONDS_PER_MINUTE)
+                } else {
+                    stringResource(R.string.search_import_video_read_video)
+                }
+            }
+
+            "screenshot" -> {
+                stringResource(R.string.search_import_video_read_screenshot)
+            }
+
+            else -> {
+                stringResource(R.string.search_import_video_read_caption)
+            }
+        }
+    Row(
+        Modifier.padding(top = TravelTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm),
+    ) {
+        Icon(painterResource(R.drawable.search_ic_link), contentDescription = null, tint = TravelTheme.colors.onSurfaceVariant)
+        Text("$meta · $how", style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+    }
+}
+
+/**
+ * Designed empty/low-result state: honest, reassuring, with next actions instead of a bare "0 places". The body is
+ * honest about how we read the source ([contentRead] from `source.video`): watched the video, read a caption, read a
+ * screenshot, or the generic line for a non-video import.
+ */
+@Composable
+private fun EmptyResult(contentRead: String?, onEvent: (ImportEvent) -> Unit) {
+    val body =
+        when (contentRead) {
+            "video" -> R.string.search_import_empty_body_video
+            "caption" -> R.string.search_import_empty_body_caption
+            "screenshot" -> R.string.search_import_empty_body_screenshot
+            else -> R.string.search_import_empty_body
+        }
+    TpCard(modifier = Modifier.fillMaxWidth().testTag("import_empty"), size = TpCardSize.Large) {
+        Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
+            Text(
+                stringResource(R.string.search_import_empty_title),
+                style = TravelTheme.typography.titleMedium,
+                modifier =
+                    Modifier.semantics {
+                        heading()
+                        liveRegion = LiveRegionMode.Polite
+                    },
+            )
+            Text(
+                stringResource(body),
+                style = TravelTheme.typography.bodyMedium,
+                color = TravelTheme.colors.onSurfaceVariant,
+            )
+            listOf(
+                R.string.search_import_empty_tip_paste,
+                R.string.search_import_empty_tip_shot,
+                R.string.search_import_empty_tip_manual,
+            ).forEach { tip ->
+                Text("•  " + stringResource(tip), style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant)
+            }
+            TpButton(
+                stringResource(R.string.search_import_start_over),
+                { onEvent(ImportEvent.StartOver) },
+                variant = TpButtonVariant.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+                tid = "search.search_import_start_over",
+            )
         }
     }
 }
@@ -213,7 +334,16 @@ private fun StopChip(stop: DraftStop, canToggle: Boolean, onEvent: (ImportEvent)
 }
 
 @Composable
-private fun StopPlaces(stop: DraftStop, rows: List<DraftPlace>, numbers: Map<String, Int>, stops: List<DraftStop>, onEvent: (ImportEvent) -> Unit) {
+private fun StopPlaces(
+    stop: DraftStop,
+    rows: List<DraftPlace>,
+    numbers: Map<String, Int>,
+    stops: List<DraftStop>,
+    videoUrl: String?,
+    @StringRes quoteLabelRes: Int?,
+    lowConfidenceThreshold: Double?,
+    onEvent: (ImportEvent) -> Unit,
+) {
     val city = shortCity(stop.name)
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -237,7 +367,7 @@ private fun StopPlaces(stop: DraftStop, rows: List<DraftPlace>, numbers: Map<Str
             }
         }
         HorizontalDivider(color = TravelTheme.colors.outlineVariant)
-        rows.forEach { place -> PlaceRow(place, numbers[place.id] ?: 0, stops, onEvent) }
+        rows.forEach { place -> PlaceRow(place, numbers[place.id] ?: 0, stops, videoUrl, quoteLabelRes, lowConfidenceThreshold, onEvent) }
     }
 }
 
@@ -258,9 +388,20 @@ private fun kindLabelRes(kind: String): Int =
     }
 
 @Composable
-private fun PlaceRow(draft: DraftPlace, number: Int, stops: List<DraftStop>, onEvent: (ImportEvent) -> Unit) {
+private fun PlaceRow(
+    draft: DraftPlace,
+    number: Int,
+    stops: List<DraftStop>,
+    videoUrl: String?,
+    @StringRes quoteLabelRes: Int?,
+    lowConfidenceThreshold: Double?,
+    onEvent: (ImportEvent) -> Unit,
+) {
     val place = draft.place
     val town = place.city?.takeIf { it.isNotEmpty() && shortCity(place.destination) != it }
+    val unsure = lowConfidenceThreshold != null && place.confidence < lowConfidenceThreshold
+    val watch = videoWatchLink(videoUrl, place.timestampSeconds)
+    val openLink = rememberLinkOpener()
     Row(
         Modifier
             .fillMaxWidth()
@@ -313,8 +454,38 @@ private fun PlaceRow(draft: DraftPlace, number: Int, stops: List<DraftStop>, onE
                     modifier = Modifier.semantics { contentDescription = hint },
                 )
             }
-            place.quote?.let { Text(stringResource(R.string.search_import_quote, it), style = TravelTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }
+            place.quote?.let { quote ->
+                Text(stringResource(R.string.search_import_quote, quote), style = TravelTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+                quoteLabelRes?.let { Text(stringResource(it), style = TravelTheme.typography.labelSmall, color = TravelTheme.colors.onSurfaceVariant) }
+            }
             place.note?.let { Text(it, style = TravelTheme.typography.bodySmall, color = TravelTheme.colors.onSurfaceVariant) }
+            if (watch != null) {
+                val label =
+                    when (watch) {
+                        is VideoWatchLink.Seek -> stringResource(R.string.search_import_watch_at, formatTimestamp(watch.seconds))
+                        is VideoWatchLink.Plain -> stringResource(R.string.search_import_watch)
+                    }
+                val aria =
+                    when (watch) {
+                        is VideoWatchLink.Seek -> stringResource(R.string.search_import_watch_at_aria, place.name, formatTimestamp(watch.seconds))
+                        is VideoWatchLink.Plain -> stringResource(R.string.search_import_watch_aria, place.name)
+                    }
+                TpTextButton(
+                    onClick = { openLink(watch.url) },
+                    modifier = Modifier.semantics { contentDescription = aria },
+                    tid = "search.search_import_watch_at",
+                ) {
+                    Icon(painterResource(R.drawable.search_ic_link), contentDescription = null, modifier = Modifier.size(TravelTheme.spacing.lg))
+                    Text(label)
+                }
+            }
+            if (unsure) {
+                Text(
+                    stringResource(R.string.search_import_low_confidence_hint),
+                    style = TravelTheme.typography.labelSmall,
+                    color = TravelTheme.extendedColors.onWarningContainer,
+                )
+            }
             if (stops.size > 1) {
                 StopPicker(
                     label = stringResource(R.string.search_import_stop_for, place.name),
@@ -491,7 +662,8 @@ private fun TripFields(state: ImportUiState, lookups: SearchLookups, onEvent: (I
 private fun PlanFooter(state: ImportUiState, onEvent: (ImportEvent) -> Unit) {
     val count = state.built?.form?.mustInclude?.size ?: 0
     Column(verticalArrangement = Arrangement.spacedBy(TravelTheme.spacing.sm)) {
-        state.planIssue?.let { issue ->
+        // NO_PLACES (nothing ticked) is carried by the "Tick a place to start" button below, so don't double it here.
+        state.planIssue?.takeIf { it != ImportPlanIssue.NO_PLACES }?.let { issue ->
             val text =
                 stringResource(
                     when (issue) {
@@ -516,8 +688,22 @@ private fun PlanFooter(state: ImportUiState, onEvent: (ImportEvent) -> Unit) {
                 color = TravelTheme.colors.onSurfaceVariant,
             )
         }
+        if (state.unsureCount > 0) {
+            Text(
+                stringResource(R.string.search_import_unsure_summary, state.unsureCount),
+                style = TravelTheme.typography.bodySmall,
+                color = TravelTheme.extendedColors.onWarningContainer,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        val planLabel =
+            if (count == 0) {
+                stringResource(R.string.search_import_plan_empty)
+            } else {
+                pluralStringResource(R.plurals.search_import_plan, count, count)
+            }
         TpButton(
-            pluralStringResource(R.plurals.search_import_plan, count, count),
+            planLabel,
             { onEvent(ImportEvent.Plan) },
             enabled = state.planIssue == null,
             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = TravelTheme.spacing.minTouchTarget).testTag("import_plan"),
