@@ -13,7 +13,6 @@ import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.section.TransportData
 import io.github.rupakc.travelplanner.core.model.settings.ThemeMode
-import io.github.rupakc.travelplanner.feature.results.sections.info.FakeSectionActions
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,7 +28,7 @@ class TransportSectionTest {
         val data = TravelJson.decodeFromString(TransportData.serializer(), json)
         compose.setContent {
             TravelTheme(themeMode = ThemeMode.LIGHT) {
-                Column(Modifier.verticalScroll(rememberScrollState())) { TransportSectionContent(data, FakeSectionActions()) }
+                Column(Modifier.verticalScroll(rememberScrollState())) { TransportSectionContent(data) }
             }
         }
         compose.waitForIdle()
