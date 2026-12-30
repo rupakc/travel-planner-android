@@ -128,7 +128,9 @@ private fun TransportMetaLine(option: TransportJourneyOption) {
 @Composable
 private fun PriceChip(price: TransportPrice?) {
     if (price == null) return
-    val amount = price.amount?.let { "${price.currency ?: "USD"} ${it.cleaned()}" }
+    // Never invent a currency: show the figure only when the backend sent both amount and currency; otherwise the
+    // chip is label-only (Live / Estimated). A missing amount or currency is unknown, not an assumed USD.
+    val amount = price.amount?.let { a -> price.currency?.takeIf { it.isNotBlank() }?.let { "$it ${a.cleaned()}" } }
     val live = price.basis == "live"
     val text =
         if (live) {

@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rupakc.travelplanner.core.designsystem.theme.TravelTheme
@@ -59,5 +61,16 @@ class TransportSectionTest {
                "price":{"amount":20,"currency":"USD","per":"person","basis":"estimate"}}]}]}""",
         )
         compose.onNodeWithText("Estimated", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `an amount with no currency shows a label-only chip, never a bare number`() {
+        render(
+            """{"legs":[{"from":"A","to":"B","options":[{"mode":"train","summary":"Rail",
+               "price":{"amount":45,"per":"person","basis":"estimate"}}]}]}""",
+        )
+        compose.onNodeWithText("Estimated", substring = true).assertIsDisplayed()
+        // The figure must not appear without a currency (never invent one).
+        compose.onAllNodesWithText("45", substring = true).assertCountEquals(0)
     }
 }
