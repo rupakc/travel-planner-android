@@ -195,7 +195,11 @@ internal fun <T> TypeaheadField(
     }
 }
 
-/** From / To / stop field over `/api/airports/search`; a pick stores the IATA code and shows "JFK — New York, United States". */
+/**
+ * From / To / stop field over `/api/airports/search?include=places`. Picking a **city** row stores the typed town
+ * ("Hoi An, Vietnam") so content searches the city; picking an **airport** row stores its IATA code and shows
+ * "JFK — New York, United States". See [airportFieldValue]/[airportFieldDisplay].
+ */
 @Composable
 internal fun AirportField(
     value: String,
