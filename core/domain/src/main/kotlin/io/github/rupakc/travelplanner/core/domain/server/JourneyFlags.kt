@@ -89,6 +89,11 @@ data class JourneyFlags(
      * whenever the stream sends it, which an off/older backend never does.
      */
     val multimodalTransport: Boolean = false,
+    /**
+     * A SerpAPI key is configured so live transit lookups can run (`features.live_transit`); informational — each
+     * transport option's own `basis` (live/estimate) drives its price chip, so the UI never depends on this.
+     */
+    val liveTransit: Boolean = false,
 ) {
     companion object {
         /** Everything off (config not loaded, or an older backend). */
@@ -126,6 +131,7 @@ data class JourneyFlags(
                 importVideo = f.importVideo,
                 importLowConfidenceThreshold = f.importLowConfidenceThreshold,
                 multimodalTransport = (f.multimodalTransport ?: 0) >= 1,
+                liveTransit = f.liveTransit == true,
             )
         }
     }

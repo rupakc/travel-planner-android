@@ -50,6 +50,7 @@ enum class AccentHue(
 val SectionHues: Map<SectionId, AccentHue> =
     mapOf(
         SectionId.FLIGHTS to AccentHue.SKY,
+        SectionId.TRANSPORT to AccentHue.CYAN,
         SectionId.WEATHER to AccentHue.SKY,
         SectionId.HOTELS to AccentHue.VIOLET,
         SectionId.ACTIVITIES to AccentHue.EMERALD,

@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 fun SectionId.titleRes(): Int =
     when (this) {
         SectionId.FLIGHTS -> R.string.section_flights
+        SectionId.TRANSPORT -> R.string.section_transport
         SectionId.WEATHER -> R.string.section_weather
         SectionId.HOTELS -> R.string.section_hotels
         SectionId.ACTIVITIES -> R.string.section_activities

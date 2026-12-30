@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "How to get there" section title (web results:agents.transport.label). Hand-authored: the pinned
+         web commit predates the multi-modal transport feature, so this is not in the web-sync set. -->
+    <string name="section_transport">Comment s\'y rendre</string>
+</resources>

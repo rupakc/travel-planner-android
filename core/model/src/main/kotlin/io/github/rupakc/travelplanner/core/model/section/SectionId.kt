@@ -14,6 +14,7 @@ package io.github.rupakc.travelplanner.core.model.section
  */
 enum class SectionId(val wire: String, val staticBacked: Boolean = false, val phaseOne: Boolean = true, val optional: Boolean = false) {
     FLIGHTS("flights"),
+    TRANSPORT("transport", staticBacked = true, optional = true),
     WEATHER("weather"),
     HOTELS("hotels"),
     ACTIVITIES("activities"),

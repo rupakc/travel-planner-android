@@ -51,8 +51,19 @@ data class SearchResultsState(
     /** The pre-fetched [LayoverDetails] for one airport + duration bucket, or null on a miss (the sheet then fetches on demand). */
     fun layoverDetails(airportCode: String?, bucket: String): LayoverDetails? = layoverPrefetch?.lookup(airportCode, bucket)
 
-    /** Ready sections among [SectionId.CORE] (an optional section never moves the progress count). */
-    val readyCount: Int get() = statuses.count { !it.key.optional && (it.value == SectionStatus.DONE || it.value == SectionStatus.ENHANCING) }
+    /**
+     * True when this search runs the flights agent (web `wantsFlights`): the default, or any mode set including
+     * `flight`. A ground-only search (trains/buses/car) suppresses the Flights section — it is not expected, not
+     * counted in progress, and not rendered; the Transport section takes its place.
+     */
+    val wantsFlights: Boolean get() = TravelSearchRequest.wantsFlights(request?.transportModes)
+
+    /** Core sections expected for this search: all of [SectionId.CORE], minus Flights on a ground-only search. */
+    val expectedCore: List<SectionId> get() = SectionId.CORE.filterNot { it == SectionId.FLIGHTS && !wantsFlights }
+
+    /** Ready sections among [expectedCore] (an optional section never moves the progress count). */
+    val readyCount: Int
+        get() = statuses.count { (id, s) -> id in expectedCore && (s == SectionStatus.DONE || s == SectionStatus.ENHANCING) }
 
     inline fun <reified T : SectionData> section(id: SectionId): T? = sections[id]?.data as? T
 
