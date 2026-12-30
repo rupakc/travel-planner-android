@@ -5,11 +5,13 @@ import io.github.rupakc.travelplanner.core.common.AppError
 import io.github.rupakc.travelplanner.core.common.AppException
 import io.github.rupakc.travelplanner.core.common.AppLogger
 import io.github.rupakc.travelplanner.core.model.chat.ChatRequest
+import io.github.rupakc.travelplanner.core.model.importlink.ImportRequest
 import io.github.rupakc.travelplanner.core.model.json.TravelJson
 import io.github.rupakc.travelplanner.core.model.plan.PlanLiveEvent
 import io.github.rupakc.travelplanner.core.model.search.TravelSearchRequest
 import io.github.rupakc.travelplanner.core.model.stream.ChatEvent
 import io.github.rupakc.travelplanner.core.model.stream.EventDecoder
+import io.github.rupakc.travelplanner.core.model.stream.ImportStreamEvent
 import io.github.rupakc.travelplanner.core.model.stream.SearchEvent
 import io.github.rupakc.travelplanner.core.network.HttpErrorMapper
 import io.github.rupakc.travelplanner.core.network.PLACEHOLDER_BASE_URL
@@ -183,6 +185,46 @@ class SearchStreamClient
 
         companion object {
             const val SEARCH_PATH = "api/search"
+        }
+    }
+
+/**
+ * `POST /api/import/extract/stream` as typed events (decoded on the Default dispatcher). Mirrors
+ * [SearchStreamClient]: completes after [ImportStreamEvent.Done] or a terminal [ImportStreamEvent.Error]; a stream
+ * that ends with neither throws [AppException] with [AppError.Interrupted] (the repository then falls back to the
+ * non-stream `extract`, web parity). Malformed `data:` lines are skipped.
+ */
+@Singleton
+class ImportStreamClient
+    @Inject
+    constructor(
+        private val sse: SseClient,
+        private val dispatchers: AppDispatchers,
+    ) {
+        private val json: Json = TravelJson
+
+        fun stream(request: ImportRequest): Flow<ImportStreamEvent> =
+            flow {
+                var terminal = false
+                sse.items(IMPORT_PATH, json.encodeToString(ImportRequest.serializer(), request))
+                    .map<SseItem<String>, SseItem<ImportStreamEvent?>> { item ->
+                        when (item) {
+                            is SseItem.Payload -> SseItem.Payload(EventDecoder.decodeImport(item.value, json))
+                            is SseItem.Failure -> item
+                        }
+                    }
+                    .flowOn(dispatchers.default)
+                    .dematerialize()
+                    .collect { event ->
+                        if (terminal || event == null) return@collect
+                        emit(event)
+                        if (event is ImportStreamEvent.Done || event is ImportStreamEvent.Error) terminal = true
+                    }
+                if (!terminal) throw AppException(AppError.Interrupted())
+            }
+
+        companion object {
+            const val IMPORT_PATH = "api/import/extract/stream"
         }
     }
 
