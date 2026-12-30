@@ -210,7 +210,8 @@ class SearchRepositoryImpl
 
         override suspend fun searchSync(request: TravelSearchRequest): AppResult<JsonObject> = apiCall { searchApi.searchSync(request) }
 
-        override suspend fun airports(query: String, limit: Int): AppResult<List<Airport>> = apiCall { referenceApi.airports(query, limit) }
+        override suspend fun airports(query: String, limit: Int, includePlaces: Boolean): AppResult<List<Airport>> =
+            apiCall { referenceApi.airports(query, limit, if (includePlaces) "places" else null) }
 
         override suspend fun resolveAirports(codes: List<String>): AppResult<Map<String, AirportResolveEntry>> {
             val cleaned = codes.mapNotNull { it.trim().takeIf(String::isNotEmpty) }.distinct()

@@ -124,6 +124,9 @@ class FakeSearchRepository(var events: List<SearchEvent> = Fixtures.searchEvents
     /** Every `airports` query, in order. */
     val airportQueries = mutableListOf<String>()
 
+    /** Whether the most recent `airports` lookup asked for city rows (`include=places`). */
+    var airportsIncludedPlaces: Boolean = false
+
     /** Batch code → entry for [resolveAirports]; a code absent here is omitted (unknown). */
     var resolvedAirports: Map<String, AirportResolveEntry> = emptyMap()
 
@@ -202,8 +205,9 @@ class FakeSearchRepository(var events: List<SearchEvent> = Fixtures.searchEvents
 
     override suspend fun searchSync(request: TravelSearchRequest) = syncResult
 
-    override suspend fun airports(query: String, limit: Int): AppResult<List<Airport>> {
+    override suspend fun airports(query: String, limit: Int, includePlaces: Boolean): AppResult<List<Airport>> {
         airportQueries += query
+        airportsIncludedPlaces = includePlaces
         return airportsFailure?.let { AppResult.Failure(it) } ?: AppResult.Success(airports.take(limit))
     }
 
