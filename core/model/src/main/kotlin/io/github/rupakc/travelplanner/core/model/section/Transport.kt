@@ -59,7 +59,8 @@ data class Station(val name: String? = null)
 
 /**
  * One way to travel a leg. [mode] is `train|bus|car|mixed`; [price] is a labelled estimate or a live quote (never an
- * unlabelled guess). [bookingUrl] and any segments ride along in [raw] but are not rendered (web parity).
+ * unlabelled guess). [bookingUrl] is surfaced as the "View route" source link in the View-Details sheet (a labelled
+ * web search is used when it is absent); any segments ride along in [raw].
  */
 @Serializable
 data class TransportJourneyOption(

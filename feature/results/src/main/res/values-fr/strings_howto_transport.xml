@@ -8,4 +8,18 @@
     <string name="howto_transfers">correspondances</string>
     <string name="howto_carbon_unit">kg CO₂e</string>
     <string name="howto_nearest_station">Gare la plus proche</string>
+    <string name="howto_view_route">Voir l\'itinéraire</string>
+    <string name="howto_find_online">Trouver des itinéraires en ligne</string>
+    <string name="howto_f_mode">Mode</string>
+    <string name="howto_f_duration">Durée</string>
+    <string name="howto_f_transfers">Correspondances</string>
+    <string name="howto_f_carbon">Carbone</string>
+    <string name="howto_t_operators">Opérateurs</string>
+    <string name="howto_t_stations">Gares les plus proches</string>
+    <string name="howto_per_person">par personne</string>
+    <string name="howto_per_party">pour le groupe</string>
+    <string name="howto_mode_train">Train</string>
+    <string name="howto_mode_bus">Bus</string>
+    <string name="howto_mode_car">Voiture</string>
+    <string name="howto_mode_mixed">Mixte</string>
 </resources>

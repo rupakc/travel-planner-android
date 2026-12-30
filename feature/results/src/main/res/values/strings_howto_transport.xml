@@ -8,4 +8,19 @@
     <string name="howto_transfers">transfers</string>
     <string name="howto_carbon_unit">kg CO₂e</string>
     <string name="howto_nearest_station">Nearest station</string>
+    <!-- Detail sheet (View details) + pills -->
+    <string name="howto_view_route">View route</string>
+    <string name="howto_find_online">Find routes online</string>
+    <string name="howto_f_mode">Mode</string>
+    <string name="howto_f_duration">Duration</string>
+    <string name="howto_f_transfers">Transfers</string>
+    <string name="howto_f_carbon">Carbon</string>
+    <string name="howto_t_operators">Operators</string>
+    <string name="howto_t_stations">Nearest stations</string>
+    <string name="howto_per_person">per person</string>
+    <string name="howto_per_party">for the group</string>
+    <string name="howto_mode_train">Train</string>
+    <string name="howto_mode_bus">Bus</string>
+    <string name="howto_mode_car">Car</string>
+    <string name="howto_mode_mixed">Mixed</string>
 </resources>

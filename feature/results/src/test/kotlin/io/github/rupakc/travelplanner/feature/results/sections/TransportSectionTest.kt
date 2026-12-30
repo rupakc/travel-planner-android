@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -77,6 +78,69 @@ class TransportSectionTest {
         compose.onNodeWithText("Estimated", substring = true).assertIsDisplayed()
         // The figure must not appear without a currency (never invent one).
         compose.onAllNodesWithText("45", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the card shows duration, a direct badge and a carbon badge as pills`() {
+        render(
+            """{"legs":[{"from":"Paris","to":"Lyon","options":[{"mode":"train","summary":"TGV",
+               "duration":"1h 57m","transfers":0,"carbon_kg":9,
+               "price":{"amount":45,"currency":"EUR","per":"person","basis":"live"}}]}]}""",
+        )
+        compose.onNodeWithText("1h 57m").assertIsDisplayed()
+        compose.onNodeWithText("Direct").assertIsDisplayed()
+        compose.onNodeWithText("CO₂e", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `view details opens a sheet with route facts and a view-route source link`() {
+        render(
+            """
+            {"legs":[{"from":"Paris","to":"Lyon",
+               "access_points":{"train":{"from":[{"name":"Gare de Lyon"}],"to":[{"name":"Gare Part-Dieu"}]}},
+               "options":[{"mode":"train","summary":"TGV direct","duration":"1h 57m","transfers":0,
+                 "operators":["SNCF"],"booking_url":"https://www.sncf-connect.com/route/42",
+                 "price":{"amount":45,"currency":"EUR","per":"person","basis":"live"}}]}]}
+            """.trimIndent(),
+        )
+        compose.onNodeWithContentDescription("View details for TGV direct").performClick()
+        compose.waitForIdle()
+        // Sheet-only labels (the card shows values, not these labels):
+        compose.onNodeWithText("Mode").assertExists()
+        compose.onNodeWithText("Duration").assertExists()
+        compose.onNodeWithText("Operators").assertExists()
+        // Nearest stations: one "Mode: from → to" line, filtered to the option's own mode (web parity).
+        compose.onNodeWithText("Nearest stations").assertExists()
+        compose.onNodeWithText("Train: Gare de Lyon → Gare Part-Dieu", substring = true).assertExists()
+        // A real booking_url → the source link reads "View route".
+        compose.onNodeWithText("View route").assertExists()
+    }
+
+    @Test
+    fun `with no booking url the detail sheet offers a find-routes-online search link`() {
+        render(
+            """{"legs":[{"from":"A","to":"B","options":[{"mode":"bus","summary":"Coach",
+               "price":{"amount":20,"currency":"USD","per":"person","basis":"estimate"}}]}]}""",
+        )
+        compose.onNodeWithContentDescription("View details for Coach").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Find routes online").assertExists()
+    }
+
+    @Test
+    fun `the detail sheet shares the card's single plan selection`() {
+        render(
+            """{"legs":[{"from":"Paris","to":"Lyon","options":[{"mode":"train","summary":"TGV direct",
+               "price":{"amount":45,"currency":"EUR","per":"person","basis":"live"}}]}]}""",
+        )
+        // Select on the card (only one Add-to-plan before the sheet opens).
+        compose.onNodeWithText("Add to plan").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("View details for TGV direct").performClick()
+        compose.waitForIdle()
+        // Card and sheet both reflect the selection, and it is ONE pick, not two.
+        compose.onAllNodesWithText("In your plan").assertCountEquals(2)
+        assertEquals(1, actions.value.transport.size)
     }
 
     @Test

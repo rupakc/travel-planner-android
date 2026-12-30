@@ -8,4 +8,18 @@
     <string name="howto_transfers">Umstiege</string>
     <string name="howto_carbon_unit">kg CO₂e</string>
     <string name="howto_nearest_station">Nächster Bahnhof</string>
+    <string name="howto_view_route">Route ansehen</string>
+    <string name="howto_find_online">Routen online suchen</string>
+    <string name="howto_f_mode">Verkehrsmittel</string>
+    <string name="howto_f_duration">Dauer</string>
+    <string name="howto_f_transfers">Umstiege</string>
+    <string name="howto_f_carbon">CO₂</string>
+    <string name="howto_t_operators">Betreiber</string>
+    <string name="howto_t_stations">Nächste Stationen</string>
+    <string name="howto_per_person">pro Person</string>
+    <string name="howto_per_party">für die Gruppe</string>
+    <string name="howto_mode_train">Zug</string>
+    <string name="howto_mode_bus">Bus</string>
+    <string name="howto_mode_car">Auto</string>
+    <string name="howto_mode_mixed">Gemischt</string>
 </resources>
