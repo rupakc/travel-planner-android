@@ -8,4 +8,18 @@
     <string name="howto_transfers">बदलाव</string>
     <string name="howto_carbon_unit">kg CO₂e</string>
     <string name="howto_nearest_station">निकटतम स्टेशन</string>
+    <string name="howto_view_route">रूट देखें</string>
+    <string name="howto_find_online">ऑनलाइन रूट खोजें</string>
+    <string name="howto_f_mode">माध्यम</string>
+    <string name="howto_f_duration">अवधि</string>
+    <string name="howto_f_transfers">ट्रांसफ़र</string>
+    <string name="howto_f_carbon">कार्बन</string>
+    <string name="howto_t_operators">ऑपरेटर</string>
+    <string name="howto_t_stations">निकटतम स्टेशन</string>
+    <string name="howto_per_person">प्रति व्यक्ति</string>
+    <string name="howto_per_party">समूह के लिए</string>
+    <string name="howto_mode_train">ट्रेन</string>
+    <string name="howto_mode_bus">बस</string>
+    <string name="howto_mode_car">कार</string>
+    <string name="howto_mode_mixed">मिश्रित</string>
 </resources>
