@@ -20,6 +20,7 @@
     <string name="howto_t_stations">Nearest stations</string>
     <string name="howto_t_notes">Good to know</string>
     <string name="howto_open_in_maps">Open in Maps</string>
+    <string name="howto_maps_provider">Google Maps</string>
     <string name="howto_per_person">per person</string>
     <string name="howto_per_party">for the group</string>
     <string name="howto_mode_train">Train</string>

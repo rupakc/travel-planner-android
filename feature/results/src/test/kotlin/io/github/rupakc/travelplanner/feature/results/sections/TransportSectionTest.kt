@@ -140,6 +140,9 @@ class TransportSectionTest {
         // caveat text itself also appears in the section body, so it matches twice once the sheet is open).
         compose.onNodeWithText("Good to know").assertExists()
         compose.onAllNodesWithText("Book coach seats ahead in summer.", substring = true).assertCountEquals(2)
+        // The sheet footer offers the Maps link via the app's "Open {provider}" convention — never a doubled "Open Open".
+        compose.onNodeWithText("Open Google Maps").assertExists()
+        compose.onAllNodesWithText("Open Open", substring = true).assertCountEquals(0)
     }
 
     @Test

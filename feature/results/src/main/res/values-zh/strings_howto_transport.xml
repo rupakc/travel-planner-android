@@ -19,6 +19,7 @@
     <string name="howto_t_stations">最近的车站</string>
     <string name="howto_t_notes">温馨提示</string>
     <string name="howto_open_in_maps">在地图中打开</string>
+    <string name="howto_maps_provider">Google Maps</string>
     <string name="howto_per_person">每人</string>
     <string name="howto_per_party">整个团队</string>
     <string name="howto_mode_train">火车</string>

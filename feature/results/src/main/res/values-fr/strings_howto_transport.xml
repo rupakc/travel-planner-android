@@ -19,6 +19,7 @@
     <string name="howto_t_stations">Gares les plus proches</string>
     <string name="howto_t_notes">Bon à savoir</string>
     <string name="howto_open_in_maps">Ouvrir dans Maps</string>
+    <string name="howto_maps_provider">Google Maps</string>
     <string name="howto_per_person">par personne</string>
     <string name="howto_per_party">pour le groupe</string>
     <string name="howto_mode_train">Train</string>

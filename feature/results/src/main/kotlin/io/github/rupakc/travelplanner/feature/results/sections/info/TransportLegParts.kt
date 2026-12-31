@@ -228,8 +228,10 @@ internal fun journeyDetail(option: TransportJourneyOption, leg: TransportLeg, no
             ),
         bookingUrl = transportRouteUrl(option, leg),
         bookingLabel = if (realUrl != null) stringResource(R.string.howto_view_route) else stringResource(R.string.howto_find_online),
-        // A Google Maps directions deep link for the route, alongside the source link.
-        bookingLinks = listOfNotNull(mapsUrl?.let { DetailLink(stringResource(R.string.howto_open_in_maps), it) }),
+        // A Google Maps directions deep link for the route, alongside the source link. The footer renders a
+        // DetailLink as "Open {providerName}" (BookingLinkButton), so the label is the bare provider ("Google Maps")
+        // → "Open Google Maps", matching the app's other footer links; the card's own link reads "Open in Maps".
+        bookingLinks = listOfNotNull(mapsUrl?.let { DetailLink(stringResource(R.string.howto_maps_provider), it) }),
     )
 }
 

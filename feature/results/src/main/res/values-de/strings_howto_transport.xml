@@ -19,6 +19,7 @@
     <string name="howto_t_stations">Nächste Stationen</string>
     <string name="howto_t_notes">Gut zu wissen</string>
     <string name="howto_open_in_maps">In Maps öffnen</string>
+    <string name="howto_maps_provider">Google Maps</string>
     <string name="howto_per_person">pro Person</string>
     <string name="howto_per_party">für die Gruppe</string>
     <string name="howto_mode_train">Zug</string>

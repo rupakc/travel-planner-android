@@ -19,6 +19,7 @@
     <string name="howto_t_stations">निकटतम स्टेशन</string>
     <string name="howto_t_notes">जानने योग्य बातें</string>
     <string name="howto_open_in_maps">Maps में खोलें</string>
+    <string name="howto_maps_provider">Google Maps</string>
     <string name="howto_per_person">प्रति व्यक्ति</string>
     <string name="howto_per_party">समूह के लिए</string>
     <string name="howto_mode_train">ट्रेन</string>
