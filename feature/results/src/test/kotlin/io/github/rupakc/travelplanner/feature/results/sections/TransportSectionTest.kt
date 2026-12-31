@@ -136,8 +136,10 @@ class TransportSectionTest {
         compose.onNodeWithText("Paris → Marseille", substring = true).assertExists()
         compose.onNodeWithText("Marseille → Nice", substring = true).assertExists()
         compose.onNodeWithText("FlixBus", substring = true).assertExists()
-        // Section caveats are shown under "Good to know".
-        compose.onNodeWithText("Book coach seats ahead in summer.", substring = true).assertExists()
+        // Section caveats are shown under a "Good to know" heading in the sheet (the heading is sheet-only; the
+        // caveat text itself also appears in the section body, so it matches twice once the sheet is open).
+        compose.onNodeWithText("Good to know").assertExists()
+        compose.onAllNodesWithText("Book coach seats ahead in summer.", substring = true).assertCountEquals(2)
     }
 
     @Test
@@ -148,6 +150,16 @@ class TransportSectionTest {
         )
         // The leg endpoints alone are enough to build the Google Maps directions link (no segments needed).
         compose.onNodeWithText("Open in Maps").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a malformed segments value does not drop the option`() {
+        render(
+            """{"legs":[{"from":"A","to":"B","options":[{"mode":"bus","summary":"Coach",
+               "segments":{},"price":{"amount":20,"currency":"USD","per":"person","basis":"estimate"}}]}]}""",
+        )
+        // Tolerant decoding: `segments` as an object (not an array) → empty list, and the option's card still renders.
+        compose.onNodeWithText("Coach").assertIsDisplayed()
     }
 
     @Test
