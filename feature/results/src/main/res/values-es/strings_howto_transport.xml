@@ -14,8 +14,12 @@
     <string name="howto_f_duration">Duración</string>
     <string name="howto_f_transfers">Transbordos</string>
     <string name="howto_f_carbon">Carbono</string>
+    <string name="howto_t_route">Ruta</string>
     <string name="howto_t_operators">Operadores</string>
     <string name="howto_t_stations">Estaciones cercanas</string>
+    <string name="howto_t_notes">Información útil</string>
+    <string name="howto_open_in_maps">Abrir en Maps</string>
+    <string name="howto_maps_provider">Google Maps</string>
     <string name="howto_per_person">por persona</string>
     <string name="howto_per_party">para el grupo</string>
     <string name="howto_mode_train">Tren</string>

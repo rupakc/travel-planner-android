@@ -117,6 +117,62 @@ class TransportSectionTest {
     }
 
     @Test
+    fun `the detail sheet shows the step-by-step route, caveats and a maps link`() {
+        render(
+            """
+            {"legs":[{"from":"Paris","to":"Nice",
+               "options":[{"mode":"mixed","summary":"Train + coach","duration":"7h","transfers":1,
+                 "segments":[
+                   {"mode":"train","from":"Paris","to":"Marseille","operator":"SNCF","duration":"3h20m"},
+                   {"mode":"bus","from":"Marseille","to":"Nice","operator":"FlixBus","duration":"2h45m"}],
+                 "price":{"amount":60,"currency":"EUR","per":"person","basis":"estimate"}}]}],
+             "notes":"Book coach seats ahead in summer."}
+            """.trimIndent(),
+        )
+        compose.onNodeWithContentDescription("View details for Train + coach").performClick()
+        compose.waitForIdle()
+        // The step-by-step route: a "Route" section with one line per segment (mode · from → to · operator · duration).
+        compose.onNodeWithText("Route").assertExists()
+        compose.onNodeWithText("Paris → Marseille", substring = true).assertExists()
+        compose.onNodeWithText("Marseille → Nice", substring = true).assertExists()
+        compose.onNodeWithText("FlixBus", substring = true).assertExists()
+        // Section caveats are shown under a "Good to know" heading in the sheet (the heading is sheet-only; the
+        // caveat text itself also appears in the section body, so it matches twice once the sheet is open).
+        compose.onNodeWithText("Good to know").assertExists()
+        compose.onAllNodesWithText("Book coach seats ahead in summer.", substring = true).assertCountEquals(2)
+        // The sheet footer offers the Maps link via the app's "Open {provider}" convention — never a doubled "Open Open".
+        compose.onNodeWithText("Open Google Maps").assertExists()
+        compose.onAllNodesWithText("Open Open", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `every card carries an Open in Maps directions link`() {
+        render(
+            """{"legs":[{"from":"Paris","to":"Lyon","options":[{"mode":"train","summary":"TGV direct",
+               "price":{"amount":45,"currency":"EUR","per":"person","basis":"live"}}]}]}""",
+        )
+        // The leg endpoints alone are enough to build the Google Maps directions link (no segments needed).
+        compose.onNodeWithText("Open in Maps").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a malformed segments value does not drop the option`() {
+        render(
+            """{"legs":[{"from":"A","to":"B","options":[{"mode":"bus","summary":"Coach",
+               "segments":{},"price":{"amount":20,"currency":"USD","per":"person","basis":"estimate"}}]}]}""",
+        )
+        // Tolerant decoding: `segments` as an object (not an array) → empty list, and the option's card still renders.
+        compose.onNodeWithText("Coach").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a leg with no endpoints and no segments shows no maps link`() {
+        render("""{"legs":[{"options":[{"mode":"bus","summary":"Coach"}]}]}""")
+        // Never a broken/guessed link: with nothing to route between, the Maps link is absent.
+        compose.onAllNodesWithText("Open in Maps").assertCountEquals(0)
+    }
+
+    @Test
     fun `with no booking url the detail sheet offers a find-routes-online search link`() {
         render(
             """{"legs":[{"from":"A","to":"B","options":[{"mode":"bus","summary":"Coach",

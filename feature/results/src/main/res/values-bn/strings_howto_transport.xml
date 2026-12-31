@@ -14,8 +14,12 @@
     <string name="howto_f_duration">সময়কাল</string>
     <string name="howto_f_transfers">ট্রান্সফার</string>
     <string name="howto_f_carbon">কার্বন</string>
+    <string name="howto_t_route">রুট</string>
     <string name="howto_t_operators">অপারেটর</string>
     <string name="howto_t_stations">নিকটতম স্টেশন</string>
+    <string name="howto_t_notes">জেনে রাখা ভালো</string>
+    <string name="howto_open_in_maps">Maps-এ খুলুন</string>
+    <string name="howto_maps_provider">Google Maps</string>
     <string name="howto_per_person">প্রতি জন</string>
     <string name="howto_per_party">দলের জন্য</string>
     <string name="howto_mode_train">ট্রেন</string>

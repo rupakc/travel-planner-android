@@ -7,6 +7,7 @@ import io.github.rupakc.travelplanner.core.model.json.LenientString
 import io.github.rupakc.travelplanner.core.model.json.LenientStringList
 import io.github.rupakc.travelplanner.core.model.json.RawBacked
 import io.github.rupakc.travelplanner.core.model.json.RawBackedListSerializer
+import io.github.rupakc.travelplanner.core.model.json.TolerantListSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -69,6 +70,12 @@ data class TransportJourneyOption(
     val duration: LenientString = null,
     @SerialName("duration_minutes") val durationMinutes: LenientInt = null,
     val transfers: LenientInt = null,
+    /**
+     * Per-hop breakdown of a journey (the "Route" steps in the View-Details sheet); empty for a single-mode direct
+     * leg. Tolerantly decoded: a non-array value or a malformed entry yields an empty/shorter list rather than
+     * dropping the whole option, so this stays as resilient to odd LLM output as an ignored unknown key was.
+     */
+    @Serializable(with = TransportSegmentListSerializer::class) val segments: List<TransportSegment> = emptyList(),
     val operators: LenientStringList = emptyList(),
     val price: TransportPrice? = null,
     @SerialName("booking_url") val bookingUrl: String? = null,
@@ -81,6 +88,22 @@ data class TransportJourneyOption(
 }
 
 object TransportJourneyOptionListSerializer : RawBackedListSerializer<TransportJourneyOption>(TransportJourneyOption.serializer())
+
+/**
+ * One hop of a journey option's route — a single [mode] ride from [from] to [to], optionally with the [operator]
+ * running it and its [duration]. Every field is optional (LLM output); a segment with no usable text is dropped by
+ * the renderer. Extra keys are tolerated.
+ */
+@Serializable
+data class TransportSegment(
+    val mode: String? = null,
+    val from: String? = null,
+    val to: String? = null,
+    val operator: String? = null,
+    val duration: LenientString = null,
+)
+
+object TransportSegmentListSerializer : TolerantListSerializer<TransportSegment>(TransportSegment.serializer())
 
 /**
  * A journey option's price. [per] is `person` or `party`; [basis] is `estimate` or `live`. The money ledger reads

@@ -26,6 +26,28 @@ class LiveRulesTest {
     }
 
     @Test
+    fun `google maps directions url maps mode to travelmode, encodes places, and adds waypoints`() {
+        assertEquals(
+            "https://www.google.com/maps/dir/?api=1&origin=Paris&destination=Lyon&travelmode=transit",
+            googleMapsDirectionsUrl("Paris", "Lyon", "train"),
+        )
+        // car → driving; train/bus/mixed/unknown → transit.
+        assertEquals(
+            "https://www.google.com/maps/dir/?api=1&origin=Paris&destination=Lyon&travelmode=driving",
+            googleMapsDirectionsUrl("Paris", "Lyon", "car"),
+        )
+        // Spaces encoded; blank waypoints dropped; the rest joined by a literal pipe.
+        assertEquals(
+            "https://www.google.com/maps/dir/?api=1&origin=Gare+de+Lyon&destination=Lyon+Part-Dieu&travelmode=transit&waypoints=Dijon",
+            googleMapsDirectionsUrl("Gare de Lyon", "Lyon Part-Dieu", "mixed", listOf("Dijon", "  ")),
+        )
+        // A blank origin or destination yields no link (never a broken/guessed URL).
+        assertNull(googleMapsDirectionsUrl("", "Lyon", "train"))
+        assertNull(googleMapsDirectionsUrl("Paris", "  ", "bus"))
+        assertNull(googleMapsDirectionsUrl(null, null, "car"))
+    }
+
+    @Test
     fun `errors classify by status and code, client failures carry no text`() {
         assertEquals(LiveError(LiveFailure.OFFLINE, null), AppError.Network("Unable to resolve host").toLiveError())
         assertEquals(LiveError(LiveFailure.OTHER, null), AppError.Decoding("Unexpected JSON token").toLiveError())
